@@ -173,6 +173,7 @@ import AppDraftPhone from '../features/products/AppDraftPhone';
 import { CROP, cropFiles, cropImage } from '../components/ImageCrop';
 import ProductShowcase from '../features/products/ProductShowcase';
 import ProductPreviewDialog from '../features/products/ProductPreviewDialog';
+import { rememberCompany, rememberedCompanyId, rememberedProductIn, rememberProduct } from '../utils/selectionMemory';
 
 // PrintModal pulls in the heavy PDF stack (@react-pdf/renderer) — lazy-loaded
 // so that weight only downloads when a user actually opens the print dialog.
@@ -785,6 +786,8 @@ const InnerPage = () => {
 
   useEffect(() => {
     saveStateToStorage('selectedProduct', selectedProduct);
+    // Every page that asks for a product starts with this one (client 2026-11-30).
+    if (selectedProduct?._id) rememberProduct(selectedProduct._id);
   }, [selectedProduct]);
 
   useEffect(() => {
@@ -1794,7 +1797,9 @@ const InnerPage = () => {
     }
     if (generateCodeDefaultedRef.current) return;
     generateCodeDefaultedRef.current = true;
-    setPickingCodeProduct(true);
+    // The product last chosen on any page, else Choose a product.
+    const carried = generateCodeProduct || rememberedProductIn(products);
+    if (carried) { selectGenerateCodeProduct(carried); setPickingCodeProduct(false); } else setPickingCodeProduct(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activePage, products]);
 
@@ -2037,13 +2042,26 @@ const InnerPage = () => {
   };
 
   const go = (page) => {
+    // The Dashboard's "Manage workflows": Company Profile with its
+    // Workflows dialog open (client 2026-11-30).
+    if (page === 'brand:workflows') {
+      setBrandPageTarget((t) => ({ ...(t || {}), workflowsAt: Date.now() }));
+      page = 'brand';
+    } else if (page === 'brand') {
+      // From the menu: the page only, no dialog.
+      setBrandPageTarget((t) => (t && t.workflowsAt ? { ...t, workflowsAt: 0 } : t));
+    }
     // Products opens on the list: choose a product first (client request),
     // except right after a pick was chosen in Shopper Preview: then that
     // product shows selected.
-    if (page === 'products' && !keepProductOnOpenRef.current) setSelectedProduct(null);
+    // Products opens on the product last chosen on any page, else the list
+    // (client 2026-11-30: a choice carries over between pages).
+    if (page === 'products' && !keepProductOnOpenRef.current) setSelectedProduct(rememberedProductIn(products));
     if (page === 'products') keepProductOnOpenRef.current = false;
     // Employees opens on the company cards (super admin): choose a company first.
-    if (page === 'employeeAuditLog') setEmployeesCompanyId('');
+    // Employees opens on the company last chosen on any page (super admin), else the cards.
+    if (page === 'employeeAuditLog') setEmployeesCompanyId(rememberedCompanyId());
+    if (page === 'brand') setBrandPageTarget((t) => (t?.companyId ? t : { ...(t || {}), companyId: rememberedCompanyId() }));
     setActivePage(page);
     setMobileNavOpen(false);
   };
@@ -2518,12 +2536,13 @@ const InnerPage = () => {
               products={products}
               account={company}
               companyId={brandPageTarget?.companyId || ''}
-              onCompanyChange={(id) => setBrandPageTarget({ companyId: id })}
+              onCompanyChange={(id) => { setBrandPageTarget((t) => ({ ...(t || {}), companyId: id })); if (id) rememberCompany(id); }}
               onBack={isAdmin ? () => go('companies') : undefined}
               onOpenProducts={isAdmin ? () => go('products') : undefined}
               onOpenEmployees={canSeeStaffManagement ? (id) => { go('employeeAuditLog'); if (isAdmin && id) setEmployeesCompanyId(String(id)); } : undefined}
               onBrandsChanged={setBrands}
               canManageWorkflows={isAdmin || isCompanyAccount || isSupervisor}
+              openWorkflowsAt={brandPageTarget?.workflowsAt || 0}
             />
           )}
 
@@ -2578,7 +2597,7 @@ const InnerPage = () => {
           )}
 
           {activePage === 'employeeAuditLog' && canSeeStaffManagement && (
-            <EmployeeManagementPage token={token} isAdmin={isAdmin} companyId={company?._id} chosenCompanyId={employeesCompanyId} onChooseCompany={setEmployeesCompanyId} />
+            <EmployeeManagementPage token={token} isAdmin={isAdmin} companyId={company?._id} chosenCompanyId={employeesCompanyId} onChooseCompany={(id) => { setEmployeesCompanyId(id); if (id) rememberCompany(id); }} />
           )}
 
           {activePage === 'processSteps' && !isAppUser && (isAdmin || !isEmployeeActor || company?.employeeType === 'supervisor') && (

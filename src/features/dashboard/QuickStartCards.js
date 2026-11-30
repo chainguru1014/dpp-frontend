@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Box, ButtonBase, Dialog, DialogContent, DialogTitle, IconButton, InputAdornment, TextField, Typography } from '@mui/material';
+import { Box, ButtonBase, Dialog, DialogContent, DialogTitle, IconButton, InputAdornment, Pagination, TextField, Typography } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import SearchIcon from '@mui/icons-material/Search';
 import Inventory2Icon from '@mui/icons-material/Inventory2';
@@ -14,7 +14,7 @@ import InsightsIcon from '@mui/icons-material/Insights';
 import { getFileUrl } from '../../helper';
 
 // One large, plainly labelled card: an icon, what it does, one line of help.
-function BigCard({ icon: Icon, title, text, onClick }) {
+function BigCard({ icon: Icon, title, text, onClick, wrap = false }) {
   return (
     <ButtonBase
       onClick={onClick}
@@ -46,8 +46,8 @@ function BigCard({ icon: Icon, title, text, onClick }) {
           <Icon sx={{ fontSize: 26, color: 'primary.main' }} />
         </Box>
         <Box sx={{ minWidth: 0 }}>
-          <Typography variant="h6" component="span" noWrap sx={{ display: 'block', lineHeight: 1.25, fontSize: 17 }}>{title}</Typography>
-          <Typography variant="body2" color="text.secondary" component="span" noWrap sx={{ display: 'block', fontSize: 13.5 }}>{text}</Typography>
+          <Typography variant="h6" component="span" noWrap={!wrap} sx={{ display: 'block', lineHeight: 1.25, fontSize: 17 }}>{title}</Typography>
+          <Typography variant="body2" color="text.secondary" component="span" noWrap={!wrap} sx={{ display: 'block', fontSize: 13.5 }}>{text}</Typography>
         </Box>
       </Box>
     </ButtonBase>
@@ -57,21 +57,24 @@ function BigCard({ icon: Icon, title, text, onClick }) {
 // A dialog that offers a couple of BigCards to choose between.
 function ChoiceDialog({ open, title, options, onClose }) {
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs" PaperProps={{ sx: { borderRadius: 4 } }}>
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pr: 1 }}>
         {title}
         <IconButton onClick={onClose} aria-label="Close" sx={{ color: 'inherit' }}><CloseIcon /></IconButton>
       </DialogTitle>
       <DialogContent>
-        <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: `repeat(${options.length}, 1fr)` }, pb: 1 }}>
+        {/* One under another (client 2026-11-30: side by side they were cut off). */}
+        <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: '1fr', pt: 0.5, pb: 1 }}>
           {options.map((o) => (
-            <BigCard key={o.title} {...o} onClick={() => { onClose(); o.onClick(); }} />
+            <BigCard key={o.title} {...o} wrap onClick={() => { onClose(); o.onClick(); }} />
           ))}
         </Box>
       </DialogContent>
     </Dialog>
   );
 }
+
+const PER_BRAND = 2;
 
 // Pick one product from the account's list (with a search box once the list is long).
 function ProductPickerDialog({ open, products, onClose, onPick }) {
@@ -81,6 +84,16 @@ function ProductPickerDialog({ open, products, onClose, onPick }) {
     if (!q) return products;
     return products.filter((p) => [p.name, p.model, p.brandInfo?.name, p.skuStyleNumber].some((v) => String(v || '').toLowerCase().includes(q)));
   }, [products, filter]);
+  const [pageOf, setPageOf] = useState({});
+  const groups = useMemo(() => {
+    const m = new Map();
+    shown.forEach((p) => {
+      const name = String(p.brandInfo?.name || p.company_id?.name || 'Other').trim();
+      if (!m.has(name)) m.set(name, { name, logo: p.brandInfo?.logoUrl || '', items: [] });
+      m.get(name).items.push(p);
+    });
+    return [...m.values()].sort((x, y) => x.name.localeCompare(y.name));
+  }, [shown]);
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
@@ -103,35 +116,46 @@ function ProductPickerDialog({ open, products, onClose, onPick }) {
         )}
         {products.length === 0 && <Typography color="text.secondary">You have no products yet. Add a product first.</Typography>}
         {products.length > 0 && shown.length === 0 && <Typography color="text.secondary">No products match your search.</Typography>}
-        <Box sx={{ display: 'grid', gap: 1, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' }, pb: 1 }}>
-          {shown.map((p) => {
-            const thumb = Array.isArray(p.images) ? p.images[0] : null;
-            return (
-              <ButtonBase
-                key={p._id}
-                onClick={() => { onClose(); onPick(p); }}
-                sx={{
-                  display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 1.5, p: 1.25, textAlign: 'left', width: '100%',
-                  border: '1px solid', borderColor: 'divider', borderRadius: 2,
-                  '&:hover': { borderColor: 'primary.main', bgcolor: 'rgba(47,128,200,0.06)' },
-                }}
-              >
-                <Box
-                  component="img"
-                  alt=""
-                  src={thumb ? getFileUrl(thumb) : undefined}
-                  sx={{ width: 56, height: 56, borderRadius: 1.5, objectFit: 'cover', bgcolor: '#eef1f6', flexShrink: 0, visibility: thumb ? 'visible' : 'hidden' }}
-                />
-                <Box sx={{ minWidth: 0 }}>
-                  <Typography sx={{ fontWeight: 400 }}>{p.name || 'Untitled product'}</Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {[p.model, p.brandInfo?.name].filter(Boolean).join(' · ')}
-                  </Typography>
+        {/* By company brand, two products a page each (client 2026-11-30). */}
+        {groups.map((g) => {
+          const pages = Math.max(1, Math.ceil(g.items.length / PER_BRAND));
+          const page = Math.min(pageOf[g.name] || 1, pages);
+          return (
+            <Box key={g.name} sx={{ mb: 2 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 1 }}>
+                <Box sx={{ width: 34, height: 34, borderRadius: '50%', bgcolor: '#fff', border: '1px solid #dfe5ec', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
+                  {g.logo ? <Box component="img" alt="" src={getFileUrl(g.logo)} sx={{ width: '84%', height: '84%', objectFit: 'contain' }} /> : <Typography sx={{ fontSize: 15, color: '#16324a' }}>{g.name.charAt(0)}</Typography>}
                 </Box>
-              </ButtonBase>
-            );
-          })}
-        </Box>
+                <Typography sx={{ fontSize: 17, color: '#16324a' }}>{g.name}</Typography>
+                <Typography variant="body2" color="text.secondary">{`${g.items.length} ${g.items.length === 1 ? 'product' : 'products'}`}</Typography>
+                <Box sx={{ flex: 1, height: '1px', bgcolor: '#e3e8ef', ml: 1 }} />
+                {pages > 1 && <Pagination size="small" count={pages} page={page} onChange={(e, v) => setPageOf((m) => ({ ...m, [g.name]: v }))} color="primary" shape="rounded" siblingCount={0} />}
+              </Box>
+              <Box sx={{ display: 'grid', gap: 1, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' } }}>
+                {g.items.slice((page - 1) * PER_BRAND, page * PER_BRAND).map((p) => {
+                  const thumb = Array.isArray(p.images) ? p.images[0] : null;
+                  return (
+                    <ButtonBase
+                      key={p._id}
+                      onClick={() => { onClose(); onPick(p); }}
+                      sx={{
+                        display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 1.5, p: 1.25, textAlign: 'left', width: '100%',
+                        border: '1px solid', borderColor: 'divider', borderRadius: 2,
+                        '&:hover': { borderColor: 'primary.main', bgcolor: 'rgba(47,128,200,0.06)' },
+                      }}
+                    >
+                      <Box component="img" alt="" src={thumb ? getFileUrl(thumb) : undefined} sx={{ width: 56, height: 56, borderRadius: 1.5, objectFit: 'cover', bgcolor: '#eef1f6', flexShrink: 0, visibility: thumb ? 'visible' : 'hidden' }} />
+                      <Box sx={{ minWidth: 0 }}>
+                        <Typography noWrap sx={{ fontWeight: 400 }}>{p.name || 'Untitled product'}</Typography>
+                        <Typography noWrap variant="body2" color="text.secondary">{p.model || p.productType || ''}</Typography>
+                      </Box>
+                    </ButtonBase>
+                  );
+                })}
+              </Box>
+            </Box>
+          );
+        })}
       </DialogContent>
     </Dialog>
   );
@@ -155,6 +179,8 @@ export default function QuickStartCards({
     onManageProducts && (onAddProduct
       ? { icon: ListAltIcon, title: 'Manage products', text: 'See, edit or remove the products you have.', onClick: onManageProducts }
       : { icon: ListAltIcon, title: 'See products', text: 'Your company’s products and their passports.', onClick: onManageProducts }),
+    // Codes are made for a product: here with the products (client 2026-11-30).
+    onGenerateCodes && { icon: QrCode2Icon, title: 'Generate codes', text: 'Create and print QR codes, barcodes and RFID tags for a product.', onClick: onGenerateCodes },
   ].filter(Boolean);
   const organizationOptions = [
     onManageCompanies && { icon: BusinessIcon, title: 'Manage companies', text: 'Add a company or change its details.', onClick: onManageCompanies },
@@ -172,7 +198,7 @@ export default function QuickStartCards({
       text: platform ? 'All products and their passports' : 'Your products and their passports',
       onClick: openOrGo('products', productOptions),
     },
-    onGenerateCodes && {
+    productOptions.length === 0 && onGenerateCodes && {
       icon: QrCode2Icon,
       title: 'Generate / Print codes',
       text: 'Create and print item codes',

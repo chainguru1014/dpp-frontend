@@ -6,6 +6,7 @@ import EmployeeAuditLogPage from './EmployeeAuditLogPage';
 import PageHeader from '../../components/PageHeader';
 import { BrandBar, BrandPickerGrid, companyOptionsFrom } from '../../components/BrandPicker';
 import { getAdminUserData, listBrands } from '../../helper';
+import { rememberCompany, rememberedCompanyId } from '../../utils/selectionMemory';
 
 const isPlatformAdminCompany = (c) => c.role === 'super' || c.role === 'admin' || c.name === 'admin';
 
@@ -29,6 +30,7 @@ const EmployeeManagementPage = ({ token, isAdmin, companyId, chosenCompanyId = '
   useEffect(() => { setLocalChoice(chosenCompanyId); }, [chosenCompanyId]);
   const chosen = String(localChoice || '');
   const choose = (id) => {
+    if (id) rememberCompany(id);
     setLocalChoice(id);
     setTab('roster');
     if (onChooseCompany) onChooseCompany(id);

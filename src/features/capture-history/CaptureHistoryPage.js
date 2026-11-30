@@ -22,6 +22,7 @@ import { getAdminUserData, getCaptures, listBrands, listEmployees } from '../../
 import { BrandBar, BrandPickerGrid, companyOptionsFrom } from '../../components/BrandPicker';
 import PageHeader from '../../components/PageHeader';
 import { processStepTypeLabel } from '../../utils/processStepTypes';
+import { rememberCompany, rememberedCompanyId } from '../../utils/selectionMemory';
 
 const dateKeyForToday = () => {
   const d = new Date();
@@ -46,7 +47,8 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
   const [loading, setLoading] = useState(true);
   const [workerFilter, setWorkerFilter] = useState('all');
   // Super admin: '' until a company is chosen. Others: their own ('all' = what the server returns).
-  const [companyFilter, setCompanyFilter] = useState(isAdmin ? '' : 'all');
+  // Super admin: the company last chosen on any page (client 2026-11-30).
+  const [companyFilter, setCompanyFilter] = useState(isAdmin ? rememberedCompanyId() : 'all');
   const [pickOptions, setPickOptions] = useState([]);
   useEffect(() => {
     if (!isAdmin) return;
@@ -184,7 +186,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
             return { ...o, info: `${n} ${n === 1 ? 'work record' : 'work records'}` };
           })}
           selectedId=""
-          onPick={(id) => { setCompanyFilter(String(id)); setWorkerFilter('all'); setTablePage(0); }}
+          onPick={(id) => { setCompanyFilter(String(id)); rememberCompany(id); setWorkerFilter('all'); setTablePage(0); }}
         />
       ) : (
       <>

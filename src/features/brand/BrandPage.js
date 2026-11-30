@@ -58,6 +58,9 @@ export default function BrandPage({
   // since 2026-11-25 (no Workflows menu item): super admin, the company
   // account and its Supervisors.
   canManageWorkflows = false,
+  // Set (a time stamp) when the Dashboard's "Manage workflows" was chosen:
+  // the Workflows dialog opens straight away (client 2026-11-30).
+  openWorkflowsAt = 0,
 }) {
   const [brands, setBrands] = useState([]);
   const [companies, setCompanies] = useState([]);
@@ -72,12 +75,20 @@ export default function BrandPage({
   const [showErrors, setShowErrors] = useState(false);
   const [previewId, setPreviewId] = useState('');
   const [workflowsOpen, setWorkflowsOpen] = useState(false);
+  const workflowsAsked = React.useRef(0);
 
   // The brand shown: the chosen company's (super admin) or the account's own.
   const brand = useMemo(() => {
     if (isAdmin) return companyId ? brands.find((b) => String(b.company_id) === String(companyId)) || null : null;
     return brands[0] || null;
   }, [brands, isAdmin, companyId]);
+  // Opened from the Dashboard's "Manage workflows": the dialog at once,
+  // once the company is known (a super admin chooses one first).
+  useEffect(() => {
+    if (!openWorkflowsAt || workflowsAsked.current === openWorkflowsAt || !canManageWorkflows || !brand) return;
+    workflowsAsked.current = openWorkflowsAt;
+    setWorkflowsOpen(true);
+  }, [openWorkflowsAt, canManageWorkflows, brand]);
   // A Supervisor signs in as an employee: their account is not the company,
   // so the company itself is read (its industry, Supervisor email, domains).
   const [ownCompany, setOwnCompany] = useState(null);

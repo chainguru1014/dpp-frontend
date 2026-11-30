@@ -20,6 +20,7 @@ import CopyIconButton from '../../components/CopyIconButton';
 import { getTraceItem, getTraceProduct, searchTrace } from '../../helper';
 import { processStepTypeLabel } from '../../utils/processStepTypes';
 import { METHOD_LABELS } from './TracePage';
+import { rememberedProductId, rememberProduct } from '../../utils/selectionMemory';
 
 // Google Maps when a key is configured (REACT_APP_GOOGLE_MAPS_KEY), otherwise OpenStreetMap.
 const USE_GOOGLE_MAPS = !!process.env.REACT_APP_GOOGLE_MAPS_KEY;
@@ -177,7 +178,7 @@ export default function ItemTracePage({
     load(() => searchTrace(token, value));
   };
 
-  const openProduct = (id) => load(() => getTraceProduct(token, id));
+  const openProduct = (id) => { if (id) rememberProduct(id); return load(() => getTraceProduct(token, id)); };
 
   // A code typed into the top bar arrives through `query`; a product picked
   // elsewhere (the dashboard's "Analyze products") through `productId`.
@@ -198,9 +199,14 @@ export default function ItemTracePage({
   // With only one product there is nothing to choose: show its journey.
   const autoOpened = useRef(false);
   useEffect(() => {
-    if (autoOpened.current || productsLoading || products.length !== 1 || query || productId || result || loading) return;
+    if (autoOpened.current || productsLoading || query || productId || result || loading) return;
+    // The product last chosen on any page (client 2026-11-30), else the
+    // only one.
+    const carried = rememberedProductId();
+    const id = (carried && products.some((p) => String(p._id) === carried) && carried) || (products.length === 1 && products[0]._id);
+    if (!id) return;
     autoOpened.current = true;
-    load(() => getTraceProduct(token, products[0]._id), { scroll: false });
+    load(() => getTraceProduct(token, id), { scroll: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [products, productsLoading]);
 
