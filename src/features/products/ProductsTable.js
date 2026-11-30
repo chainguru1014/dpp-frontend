@@ -402,9 +402,12 @@ export default function ProductsTable({
           its neighbors. minmax(0, 1fr) forces every column to the same
           strict 1/N width regardless of content. */}
       {(perGroup ? groupsOf(rows) : [{ brand: '', items: shown }]).map((group) => {
-        const gPages = perGroup ? Math.max(1, Math.ceil(group.items.length / PAGE_SIZE)) : 1;
+        // Grouped by company: one row per company (client 2026-11-30: 4
+        // products, then that company's own pages).
+        const GP = Math.max(1, columns);
+        const gPages = perGroup ? Math.max(1, Math.ceil(group.items.length / GP)) : 1;
         const gPage = perGroup ? Math.min(groupPages[group.brand] || 1, gPages) : 1;
-        const g = perGroup ? { ...group, total: group.items.length, items: group.items.slice((gPage - 1) * PAGE_SIZE, gPage * PAGE_SIZE) } : group;
+        const g = perGroup ? { ...group, total: group.items.length, items: group.items.slice((gPage - 1) * GP, gPage * GP) } : group;
         return (
         <Box key={g.brand || 'all'} sx={{ mb: groupByBrand ? 2.5 : 0 }}>
           {groupByBrand && (
@@ -421,7 +424,7 @@ export default function ProductsTable({
               <Box sx={{ flex: 1, height: '1px', bgcolor: '#e3e8ef', ml: 1 }} />
               {gPages > 1 && (
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
-                  <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>{`${(gPage - 1) * PAGE_SIZE + 1}–${Math.min(gPage * PAGE_SIZE, g.total)} of ${g.total}`}</Typography>
+                  <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>{`${(gPage - 1) * GP + 1}–${Math.min(gPage * GP, g.total)} of ${g.total}`}</Typography>
                   <Pagination count={gPages} page={gPage} onChange={(e, p) => setGroupPages((m) => ({ ...m, [group.brand]: p }))} color="primary" shape="rounded" siblingCount={0} />
                 </Box>
               )}

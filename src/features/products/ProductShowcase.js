@@ -166,23 +166,30 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
                       </Box>
                     )}
                   </Box>
-                  {!actionsLeft && buttons[k] && (buttons[k].primary ? (
-                    // The New product button's gradient.
-                    <Button variant="contained" fullWidth startIcon={buttons[k].icon} onClick={buttons[k].onClick} sx={{ mt: 1, height: 38 }}>{buttons[k].label}</Button>
-                  ) : (
-                    <ButtonBase
-                      onClick={buttons[k].onClick}
-                      sx={{
-                        mt: 1, width: '100%', height: 38, borderRadius: '19px', gap: 0.75, fontSize: 14,
-                        border: '1px solid', borderColor: buttons[k].danger ? 'error.light' : 'primary.main', color: buttons[k].danger ? 'error.main' : 'primary.main', '&:hover': { bgcolor: buttons[k].danger ? '#fdf1f1' : '#eef5fd' },
-                      }}
-                    >
-                      {buttons[k].icon}{buttons[k].label}
-                    </ButtonBase>
-                  ))}
                 </Box>
               ))}
             </Box>
+            {/* The buttons in their own row under the photos (client
+                2026-11-30: with fewer than four photos some disappeared). */}
+            {!actionsLeft && buttons.length > 0 && (
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 1.5, mt: 1 }}>
+                {buttons.map((b) => (b.primary ? (
+                  // The New product button's gradient.
+                  <Button key={b.label} variant="contained" fullWidth startIcon={b.icon} onClick={b.onClick} sx={{ height: 38 }}>{b.label}</Button>
+                ) : (
+                  <ButtonBase
+                    key={b.label}
+                    onClick={b.onClick}
+                    sx={{
+                      width: '100%', height: 38, borderRadius: '19px', gap: 0.75, fontSize: 14,
+                      border: '1px solid', borderColor: b.danger ? 'error.light' : 'primary.main', color: b.danger ? 'error.main' : 'primary.main', '&:hover': { bgcolor: b.danger ? '#fdf1f1' : '#eef5fd' },
+                    }}
+                  >
+                    {b.icon}{b.label}
+                  </ButtonBase>
+                )))}
+              </Box>
+            )}
             {images.length > 4 && (
               <>
                 <IconButton aria-label="Previous photo" onClick={() => step(-1)} sx={{ position: 'absolute', left: -14, top: '38%', bgcolor: '#fff', boxShadow: 2, '&:hover': { bgcolor: '#fff' } }}><ChevronLeftIcon /></IconButton>

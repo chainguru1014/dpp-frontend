@@ -4,6 +4,7 @@ import SearchIcon from '@mui/icons-material/Search';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import { BrandMark, profilePercent } from '../features/admin/CompanyManagementSection';
 import { companyTypeLabel as typeLabel } from '../constants/companyTypes';
+import { getFileUrl } from '../helper';
 
 // The industry's name, or nothing when it is not set.
 const companyTypeLabel = (key) => {
@@ -21,7 +22,7 @@ const companyTypeLabel = (key) => {
 const isPlatformAdmin = (c) => c.role === 'super' || c.role === 'admin' || c.name === 'admin';
 export const companyInfo = (count, brand) => {
   const pct = profilePercent(brand);
-  return `${count} ${count === 1 ? 'product' : 'products'} · ${pct >= 100 ? 'Profile complete' : `Profile ${pct}%`}`;
+  return `${count} ${count === 1 ? 'product' : 'products'} · ${pct >= 100 ? 'Brand profile complete' : `Brand profile ${pct}% complete`}`;
 };
 export function companyOptionsFrom(companies = [], brands = []) {
   const byCompany = new Map();
@@ -75,28 +76,40 @@ export function BrandPickerGrid({ options = [], selectedId, onPick, title = 'Cho
           <Typography color="text.secondary">{options.length ? 'No company matches your search.' : (emptyText || 'No companies yet. Add one on the Companies page.')}</Typography>
         </Box>
       ) : (
-        <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))', xl: 'repeat(4, minmax(0, 1fr))' } }}>
+        // Two companies a row (client 2026-11-30); each card leads with the
+        // brand's logo, large, then name, tagline, industry and figures.
+        <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' } }}>
           {shown.map((o) => {
             const on = o.id === selectedId;
+            const logo = o.brand?.logoUrl;
+            const industryLabel = o.companyType ? companyTypeLabel(o.companyType) : '';
             return (
               <ButtonBase
                 key={o.id}
                 onClick={() => onPick(o.id)}
                 aria-pressed={on}
+                aria-label={`${o.name}${industryLabel ? `, ${industryLabel}` : ''}`}
                 sx={{
-                  display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 1.5, p: 1.5, textAlign: 'left', width: '100%',
-                  bgcolor: on ? '#eef5fd' : '#fff', border: '1.5px solid', borderColor: on ? '#1b4f72' : '#dfe5ec', borderRadius: 3,
-                  boxShadow: '0 4px 14px rgba(31,51,97,0.06)',
-                  '&:hover': { borderColor: '#1b4f72', boxShadow: '0 8px 20px rgba(31,51,97,0.10)' },
+                  display: 'flex', alignItems: 'stretch', justifyContent: 'flex-start', gap: 2.25, p: 2, textAlign: 'left', width: '100%',
+                  bgcolor: on ? '#eef5fd' : '#fff', border: '1.5px solid', borderColor: on ? '#1b4f72' : '#e3e8ef', borderRadius: 4,
+                  boxShadow: '0 6px 18px rgba(31,51,97,0.07)', transition: 'box-shadow .15s, border-color .15s',
+                  '&:hover': { borderColor: '#1b4f72', boxShadow: '0 10px 26px rgba(31,51,97,0.12)' },
                 }}
               >
-                <BrandMark brand={o.brand} name={o.name} size={48} />
-                <Box sx={{ minWidth: 0 }}>
-                  <Typography noWrap sx={{ fontWeight: 400, fontSize: 16, color: '#16324a' }}>{o.name}</Typography>
-                  <Typography noWrap variant="body2" color="text.secondary">
-                    {[o.brand?.tagline, o.companyType ? companyTypeLabel(o.companyType) : ''].filter(Boolean).join(' · ') || 'Company'}
-                  </Typography>
-                  {o.info && <Typography noWrap variant="body2" sx={{ color: '#5b6b7c', mt: 0.25 }}>{o.info}</Typography>}
+                <Box sx={{ width: { xs: 120, sm: 168 }, minHeight: 104, flex: 'none', borderRadius: 3, bgcolor: '#f6f8fb', border: '1px solid #e6ebf1', display: 'flex', alignItems: 'center', justifyContent: 'center', p: 1.5, boxSizing: 'border-box' }}>
+                  {logo
+                    ? <Box component="img" alt="" src={getFileUrl(logo)} sx={{ maxWidth: '100%', maxHeight: 72, objectFit: 'contain', display: 'block' }} />
+                    : <Typography aria-hidden sx={{ fontFamily: 'Georgia, serif', fontSize: 40, color: '#16324a' }}>{String(o.brand?.name || o.name || '?').trim().charAt(0).toUpperCase()}</Typography>}
+                </Box>
+                <Box sx={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 0.5 }}>
+                  <Typography noWrap sx={{ fontWeight: 500, fontSize: 19, color: '#16324a' }}>{o.name}</Typography>
+                  {!!o.brand?.tagline && <Typography noWrap sx={{ fontSize: 15, color: '#5b6b7c' }}>{o.brand.tagline}</Typography>}
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mt: 0.5 }}>
+                    {!!industryLabel && (
+                      <Box component="span" sx={{ px: 1.25, py: 0.25, borderRadius: 999, bgcolor: '#e8f1fb', color: '#1b4f72', fontSize: 13, whiteSpace: 'nowrap' }}>{industryLabel}</Box>
+                    )}
+                    {o.info && <Typography component="span" variant="body2" sx={{ color: '#5b6b7c' }}>{o.info}</Typography>}
+                  </Box>
                 </Box>
               </ButtonBase>
             );
