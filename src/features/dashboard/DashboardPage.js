@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Box, Button } from '@mui/material';
 import Inventory2Icon from '@mui/icons-material/Inventory2';
 import HistoryIcon from '@mui/icons-material/History';
-import FilterListIcon from '@mui/icons-material/FilterList';
 import PageHeader from '../../components/PageHeader';
 import DashboardAnalytics from './DashboardAnalytics';
 import FavoriteIcon from '@mui/icons-material/Favorite';
@@ -35,19 +34,9 @@ const DashboardPage = ({
   const { token } = useAuth();
   // Total scans so far; null until the figures have loaded.
   const [scans, setScans] = useState(null);
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  // The filters always shown, no button for them (client 2026-12-02).
+  const filtersOpen = true;
   const [activeFilters, setActiveFilters] = useState(0);
-  const filtersButton = (
-    <Button
-      variant={filtersOpen || activeFilters ? 'contained' : 'outlined'}
-      color="primary"
-      startIcon={<FilterListIcon />}
-      onClick={() => setFiltersOpen((v) => !v)}
-      aria-expanded={filtersOpen}
-    >
-      {filtersOpen ? 'Hide filters' : `Filters${activeFilters ? ` (${activeFilters})` : ''}`}
-    </Button>
-  );
 
   const description = isAdmin
     ? 'Activity across every company on the platform.'
@@ -72,7 +61,7 @@ const DashboardPage = ({
         description={description}
         // Filters: always in the header; the filter card is hidden until
         // pressed (client request 2026-11-25).
-        actions={<>{filtersButton}{actions}</>}
+        actions={actions}
       />
 
       {/* The jobs people come here to do, as large cards (brands and staff;

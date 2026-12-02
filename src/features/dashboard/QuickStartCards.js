@@ -10,6 +10,7 @@ import BusinessIcon from '@mui/icons-material/Business';
 import BadgeIcon from '@mui/icons-material/Badge';
 import FormatListNumberedIcon from '@mui/icons-material/FormatListNumbered';
 import InsightsIcon from '@mui/icons-material/Insights';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 
 // One large, plainly labelled card: an icon, what it does, one line of help.
 function BigCard({ icon: Icon, title, text, onClick, wrap = false }) {
@@ -29,12 +30,14 @@ function BigCard({ icon: Icon, title, text, onClick, wrap = false }) {
         minHeight: 0,
         width: '100%',
         bgcolor: '#fff',
-        border: '1px solid',
-        borderColor: 'divider',
+        border: '1.5px solid',
+        borderColor: 'rgba(47,128,200,0.35)',
         borderRadius: 3,
         boxShadow: 1,
+        cursor: 'pointer',
         transition: 'box-shadow 120ms, border-color 120ms, transform 120ms',
         '&:hover': { boxShadow: 4, borderColor: 'primary.main', transform: 'translateY(-2px)' },
+        '&:hover .qs-go': { transform: 'translateX(3px)' },
         '&:focus-visible': { outline: '3px solid', outlineColor: 'primary.main', outlineOffset: 2 },
       }}
     >
@@ -43,9 +46,14 @@ function BigCard({ icon: Icon, title, text, onClick, wrap = false }) {
         <Box sx={{ width: 44, height: 44, flexShrink: 0, borderRadius: 2.5, bgcolor: 'rgba(47,128,200,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Icon sx={{ fontSize: 26, color: 'primary.main' }} />
         </Box>
-        <Box sx={{ minWidth: 0 }}>
+        <Box sx={{ minWidth: 0, flex: 1 }}>
           <Typography variant="h6" component="span" noWrap={!wrap} sx={{ display: 'block', lineHeight: 1.25, fontSize: 17 }}>{title}</Typography>
           <Typography variant="body2" color="text.secondary" component="span" noWrap={!wrap} sx={{ display: 'block', fontSize: 13.5 }}>{text}</Typography>
+        </Box>
+        {/* A round › in the theme colour: plainly something to click
+            (client 2026-12-02). */}
+        <Box className="qs-go" sx={{ width: 36, height: 36, flexShrink: 0, borderRadius: '50%', bgcolor: 'primary.main', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'transform 120ms' }}>
+          <ChevronRightIcon sx={{ fontSize: 26 }} />
         </Box>
       </Box>
     </ButtonBase>
