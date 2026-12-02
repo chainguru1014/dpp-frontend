@@ -185,7 +185,7 @@ export default function RecommendationsPage({ company, isAdmin, isAppUser = fals
   return (
     <Box>
       <PageHeader
-        title={isAppUser ? 'Recommendations' : 'Shopper Preview'}
+        title={isAppUser ? 'Recommendations' : 'Shopper app preview'}
         actions={step === 'results' ? (
           <Button variant="outlined" startIcon={<TuneIcon />} onClick={() => setStep('pick')}>Change what I like</Button>
         ) : null}

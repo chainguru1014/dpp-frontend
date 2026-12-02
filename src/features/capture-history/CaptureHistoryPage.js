@@ -136,7 +136,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
     return (
       <Box>
         <PageHeader
-          title={selfEmployee ? 'My Work Records' : 'Work Records'}
+          title={selfEmployee ? 'My work records' : 'Work records'}
           description={selfEmployee
             ? 'Work steps you recorded with the mobile app.'
             : 'Work steps your employees recorded with the mobile app, per person.'}
@@ -172,7 +172,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
   return (
     <Box>
       <PageHeader
-        title={selfOnly ? 'My Work Records' : 'Work Records'}
+        title={selfOnly ? 'My work records' : 'Work records'}
         description={selfOnly
           ? 'Work steps you recorded with the mobile app.'
           : 'Work steps your employees recorded with the mobile app, per person.'}

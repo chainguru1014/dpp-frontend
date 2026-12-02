@@ -18,7 +18,7 @@ const PAGE_HELP = {
     appUser: 'The products you own. Click one to see its details and its ownership history.',
   },
   brand: {
-    title: 'Company Profile',
+    title: 'Company profile',
     text: 'Your company on Yometel. “Brand” is what shoppers see on every product: the name, tagline, description, website, logo and cover photo; a change reaches every product page when you save. “Company account” shows your industry, Supervisor email and staff email domain (Yometel sets those). The buttons at the top open your Workflows (the steps your staff choose from in the app, for example “Receiving: Tokyo DC”) and your Employees.',
     admin: 'One company. “Brand” is what its shoppers see on every product: the name, tagline, description, website, logo and cover photo. “Company account” is its industry, Supervisor email and staff email domain. The buttons at the top open its Products, Workflows and Employees; “Change company” goes back to all companies.',
   },
@@ -27,7 +27,7 @@ const PAGE_HELP = {
     text: 'To add a product you only need its name, category, a photo and your brand. Step 4 holds repair, resale, rental and recycling: switch on what you offer and say how it works. Everything else can be added later: the Passport score shows what is still missing, and each missing item is a link to where it goes.',
   },
   generateCode: {
-    title: 'Generate Code',
+    title: 'Generate codes',
     text: 'Choose a product, pick a code type, say how many you need and press Create. Then download the codes as a PDF to print. Each code is unique and opens that product’s page when scanned.',
   },
   itemSearch: {
@@ -43,7 +43,7 @@ const PAGE_HELP = {
     text: 'Requests consumers sent from the app for repair, resale, rental or recycling. Press “Answer” to accept, decline or complete one and to write the consumer a message; they are notified each time. Consumers can only send a request for a service you switched on in the product (step 4, “Repair & disposal”).',
   },
   history: {
-    title: 'Scans & Security',
+    title: 'Scans and security',
     text: '“All scans” lists every scan of your product codes, newest first; narrow it with the filter row (person, product, dates) or “More filters”. “Suspected copies” shows codes that behave like copies.',
     appUser: 'Every product code you have scanned, newest first.',
   },
@@ -77,11 +77,11 @@ const PAGE_HELP = {
     text: 'Make a list of the items a shipment should hold, then check the RFID tags read at the gate against it: what arrived, what is missing and what was not expected.',
   },
   rfidScan: {
-    title: 'RFID Scan',
+    title: 'RFID scanning',
     text: 'Read RFID tags with a reader connected to this computer. Each tag read shows the product it belongs to. Only in the desktop app.',
   },
   users: {
-    title: 'Consumer Accounts',
+    title: 'Shopper accounts',
     text: 'People who use the Yometel DPP consumer app. Search for someone to correct their details or remove their account.',
   },
   notifications: {
@@ -93,12 +93,12 @@ const PAGE_HELP = {
     text: 'Messages for you, such as ownership transfer requests. New ones are marked NEW; click one to open it.',
   },
   recommendations: {
-    title: 'Shopper Preview',
+    title: 'Shopper app preview',
     text: 'What your shoppers get, on one page. Type or say what a shopper wants (“A warm coat under €700”), or tap the choices: the picks below update at once, each with its match and why. Questions (“What is it made of?”) are answered by the product assistant in the same place.',
     appUser: 'Products picked for you, based on what you scan and like.',
   },
   chat: {
-    title: 'Shopper Preview',
+    title: 'Shopper app preview',
     text: 'What your shoppers get, on one page. Type or say what a shopper wants, or tap the choices: the picks update at once. Questions are answered by the product assistant in the same place.',
     appUser: 'Ask about a product: materials, care, where it was made, or where to buy. Answers come from an AI assistant.',
   },

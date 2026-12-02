@@ -493,7 +493,7 @@ export default function DashboardAnalytics({
                   {traceabilityColumns.length > 0 && (
                     <TableCell align="center" colSpan={traceabilityColumns.length}>Scans by destination country</TableCell>
                   )}
-                  <TableCell rowSpan={2} align="center">Stores</TableCell>
+                  <TableCell rowSpan={2} align="center">Stores with scans</TableCell>
                 </TableRow>
                 <TableRow>
                   {traceabilityColumns.map((c) => <TableCell key={c} align="center" title={c}>{countryCode(c)}</TableCell>)}

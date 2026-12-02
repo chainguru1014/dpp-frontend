@@ -76,7 +76,7 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
   const buttons = [
     onEdit && { label: 'Edit Product', icon: <EditIcon fontSize="small" />, onClick: onEdit, primary: true },
     onPreview && { label: 'Preview Product', icon: <PhoneIphoneIcon fontSize="small" />, onClick: onPreview },
-    onCodes && { label: 'Generate Code', icon: <QrCodeIcon fontSize="small" />, onClick: onCodes },
+    onCodes && { label: 'Generate codes', icon: <QrCodeIcon fontSize="small" />, onClick: onCodes },
     onSustainability && { label: 'Sustainability', icon: <SpaIcon fontSize="small" />, onClick: onSustainability },
     onRemove && { label: 'Remove', icon: <DeleteOutlineIcon fontSize="small" />, onClick: onRemove, danger: true },
   ].filter(Boolean);

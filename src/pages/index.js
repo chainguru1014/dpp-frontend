@@ -242,10 +242,10 @@ const GLASS = {
 };
 // Menu names, for pages whose header doesn't report its own title.
 const NAV_LABELS = {
-  dashboard: 'Dashboard', products: 'Products', generateCode: 'Generate Code', captureHistory: 'Work Records',
-  shipmentInspection: 'Shipments', rfidScan: 'RFID Scan', history: 'Scans & Security', lca: 'Sustainability',
-  serviceRequests: 'Service Requests', recommendations: 'Shopper Preview', notifications: 'Announcements',
-  companies: 'Companies', processSteps: 'Workflows', employeeAuditLog: 'Employees', users: 'Consumer Accounts', brand: 'Company Profile',
+  dashboard: 'Dashboard', products: 'Products', generateCode: 'Generate codes', captureHistory: 'Work records',
+  shipmentInspection: 'Shipments', rfidScan: 'RFID scanning', history: 'Scans and security', lca: 'Sustainability',
+  serviceRequests: 'Service requests', recommendations: 'Shopper app preview', notifications: 'Announcements',
+  companies: 'Companies', processSteps: 'Workflows', employeeAuditLog: 'Employees', users: 'Shopper accounts', brand: 'Company profile',
 };
 const MOBILE_NAV_WIDTH = 260;
 
@@ -770,7 +770,7 @@ const InnerPage = () => {
 
   const sharedHeader = (() => {
     if ((activePage === 'history' || activePage === 'security') && !isAppUser) {
-      return { title: 'Scans & Security', tabs: [['history', 'All scans'], canSeeItemSearch && ['security', 'Suspected copies']], active: activePage, onChange: (p) => go(p) };
+      return { title: 'Scans and security', tabs: [['history', 'All scans'], canSeeItemSearch && ['security', 'Suspected copies']], active: activePage, onChange: (p) => go(p) };
     }
     if (activePage === 'lca' || activePage === 'esg') {
       return { title: 'Sustainability', tabs: [['lca', 'Life cycle'], ['esg', 'ESG']], active: activePage, onChange: (p) => go(p) };
@@ -2120,35 +2120,45 @@ const InnerPage = () => {
   // and shoppers get a plain list. Notifications live on the bell.
   // Each entry: [page, label, Icon, visible, alsoActiveOn?].
   const flatMenu = isWorkingEmployee || isAppUser;
+  // Menu (client 2026-12-02): plain names, each page in the group it
+  // belongs to — products and their data; following products and the
+  // work on them; what shoppers see and ask; the organization itself.
   const navGroups = flatMenu ? [
     {
       title: null,
       items: isAppUser ? [
         ['dashboard', 'Dashboard', DashboardIcon, true],
-        // (2026-11-28: no My Products, Sustainability or Chat here — a
-        // product opens from Favorites or Recommendations, with its
-        // Sustainability button.)
         ['favorites', 'Favorites', FavoriteIcon, true, ['productView']],
-        ['history', 'My Scans', HistoryIcon, true],
+        ['history', 'My scans', HistoryIcon, true],
         ['recommendations', 'Recommendations', AutoAwesomeIcon, true],
       ] : [
         ['dashboard', 'Dashboard', DashboardIcon, true],
         ['products', 'Products', Inventory2Icon, true],
-        ['generateCode', 'Generate Code', QrCode2Icon, canSeeGenerateCode],
-        ['captureHistory', 'My Work Records', AssessmentIcon, canSeeCaptureHistory],
-        ['rfidScan', 'RFID Scan', RfidIcon, canSeeRfidScan],
+        ['generateCode', 'Generate codes', QrCode2Icon, canSeeGenerateCode],
+        ['captureHistory', 'My work records', AssessmentIcon, canSeeCaptureHistory],
+        ['rfidScan', 'RFID scanning', RfidIcon, canSeeRfidScan],
       ],
     },
   ] : [
     { title: null, items: [['dashboard', 'Dashboard', DashboardIcon, true]] },
-    // Order (client 2026-11-25): Products, Shoppers, Insights, Daily work,
-    // then Platform (super admin) / Your company.
     {
       key: 'products',
       title: 'Products',
       items: [
         ['products', 'Products', Inventory2Icon, true],
-        ['generateCode', 'Generate Code', QrCode2Icon, canSeeGenerateCode],
+        ['generateCode', 'Generate codes', QrCode2Icon, canSeeGenerateCode],
+        ['lca', 'Sustainability', SpaIcon, true, ['esg']],
+      ],
+    },
+    {
+      key: 'traceability',
+      title: 'Traceability',
+      items: [
+        ['itemSearch', 'Product journey', TravelExploreIcon, canSeeItemSearch],
+        ['history', 'Scans and security', GppMaybeIcon, true, ['security']],
+        ['captureHistory', 'Work records', AssessmentIcon, canSeeCaptureHistory],
+        // Only in the desktop app (Windows, Mac or Linux): a web browser can't reach the reader.
+        ['rfidScan', 'RFID scanning', RfidIcon, canSeeRfidScan],
       ],
     },
     {
@@ -2156,43 +2166,25 @@ const InnerPage = () => {
       title: 'Shoppers',
       items: [
         // What the company's shoppers get, as a preview, and what they ask for.
-        ['recommendations', 'Shopper Preview', AutoAwesomeIcon, true, ['chat']],
-        ['serviceRequests', 'Service Requests', HandymanIcon, canSeeItemSearch],
+        ['recommendations', 'Shopper app preview', AutoAwesomeIcon, true, ['chat']],
+        ['serviceRequests', 'Service requests', HandymanIcon, canSeeItemSearch],
       ],
     },
-    {
-      key: 'insights',
-      title: 'Insights',
-      items: [
-        ['itemSearch', 'Product Journey', TravelExploreIcon, canSeeItemSearch],
-        ['history', 'Scans & Security', GppMaybeIcon, true, ['security']],
-        ['lca', 'Sustainability', SpaIcon, true, ['esg']],
-      ],
-    },
-    // (2026-11-26: no "Daily work" group any more — Work Records and RFID
-    // Scan are under Platform / Your company; Shipments is hidden.)
     isAdmin ? {
       key: 'platform',
-      title: 'Platform',
+      title: 'Administration',
       items: [
-        // Running Yometel: the companies, their employees, shoppers' accounts
-        // and announcements to everyone.
         ['companies', 'Companies', StorefrontIcon, !isEmployeeActor, ['brand']],
         ['employeeAuditLog', 'Employees', BadgeIcon, canSeeStaffManagement],
-        ['users', 'Consumer Accounts', PersonIcon, !isEmployeeActor],
+        ['users', 'Shopper accounts', PersonIcon, !isEmployeeActor],
         ['notifications', 'Announcements', CampaignIcon, true],
-        ['captureHistory', 'Work Records', AssessmentIcon, canSeeCaptureHistory],
-        // Only in the desktop app (Windows, Mac or Linux): a web browser can't reach the reader.
-        ['rfidScan', 'RFID Scan', RfidIcon, canSeeRfidScan],
       ],
     } : {
       key: 'brand',
-      title: 'Your company',
+      title: 'Your organization',
       items: [
-        ['brand', 'Company Profile', StorefrontIcon, canSeeItemSearch],
+        ['brand', 'Company profile', StorefrontIcon, canSeeItemSearch],
         ['employeeAuditLog', 'Employees', BadgeIcon, canSeeStaffManagement],
-        ['captureHistory', 'Work Records', AssessmentIcon, canSeeCaptureHistory],
-        ['rfidScan', 'RFID Scan', RfidIcon, canSeeRfidScan],
       ],
     },
   ];
