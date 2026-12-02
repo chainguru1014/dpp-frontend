@@ -107,7 +107,7 @@ const EmptyChart = ({ text = 'No scans yet.' }) => (
 // Nine categories at most, the rest together as "Other", so no two slices
 // share a colour.
 const PIE_COLORS = ['#1b4f72', '#2f80c8', '#5aa9e6', '#9cc9ef', '#24527a', '#4f7cac', '#7f9db9', '#c6dcef', '#3b6e8f', '#a7b8c9'];
-const PIE_MAX = 9;
+const PIE_MAX = 6;
 const Donut = ({ segments, labels = CATEGORY_LABELS }) => {
   const sorted = [...segments].filter((s) => s.count > 0).sort((a, b) => b.count - a.count);
   const total = sorted.reduce((t, x) => t + x.count, 0);
@@ -134,7 +134,7 @@ const Donut = ({ segments, labels = CATEGORY_LABELS }) => {
   });
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, pt: 0.5 }}>
-      <Box sx={{ flex: '0 0 46%', maxWidth: 230 }}>
+      <Box sx={{ flex: '0 0 42%', maxWidth: 170 }}>
         <svg width="100%" viewBox="0 0 220 220" role="img" aria-label="Scans by item category" style={{ display: 'block' }}>
           {slices.map((sl) => <path key={sl.key} d={sl.d} fill={sl.color} stroke="#fff" strokeWidth="1.5" />)}
         </svg>
@@ -179,7 +179,7 @@ const LineChart = ({ data, noun = 'scans', tall = false }) => {
   const rightPad = 14;
   const topPad = 12;
   const plotWidth = tall ? 340 : 380;
-  const plotHeight = tall ? 230 : 100;
+  const plotHeight = tall ? 150 : 100;
   const bottomPad = 24;
   const width = leftPad + plotWidth + rightPad;
   const height = topPad + plotHeight + bottomPad;
@@ -289,7 +289,7 @@ const CountryRows = ({ items }) => {
   const max = Math.max(1, ...items.map((i) => i.count));
   return (
     <Stack spacing={0.9} sx={{ pt: 0.5 }}>
-      {items.slice(0, 10).map((it) => (
+      {items.slice(0, 6).map((it) => (
         <Box key={it.country} sx={{ display: 'grid', gridTemplateColumns: '152px 1fr 48px 46px', alignItems: 'center', gap: 1 }}>
           <Typography sx={{ fontSize: 13.5 }} noWrap>{it.country}</Typography>
           <Box sx={{ height: 12, borderRadius: 1, bgcolor: '#eef1f6', overflow: 'hidden' }}>
