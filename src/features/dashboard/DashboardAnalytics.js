@@ -58,7 +58,7 @@ const KpiContent = ({ icon: Icon, label, value, delta, sub, linked }) => (
       </Typography>
       {delta != null && (
         <Typography variant="caption" sx={{ color: delta > 0 ? 'success.main' : delta < 0 ? 'error.main' : 'text.secondary', fontWeight: 400, display: 'block', whiteSpace: 'nowrap' }}>
-          {delta === 0 ? 'No change in 30 days' : `${delta > 0 ? '▲ +' : '▼ '}${delta}% in 30 days`}
+          {delta === 0 ? 'No change since 30 days ago' : `${delta > 0 ? '▲ +' : '▼ '}${delta}% since 30 days ago`}
         </Typography>
       )}
       {sub && (
@@ -102,14 +102,19 @@ const EmptyChart = ({ text = 'No scans yet.' }) => (
   <Typography color="text.secondary" sx={{ py: 3, textAlign: 'center' }}>{text}</Typography>
 );
 
-// Pie chart (client example): the legend on top, a full pie with soft
-// colours, white edges and each share written inside its slice.
-// Dark blue first, then clearly different blues and blue-greys.
+// Pie chart (client 2026-12-02): the pie on the left, and on its right one
+// line per category — its colour, its name and its share — largest first.
+// Nine categories at most, the rest together as "Other", so no two slices
+// share a colour.
 const PIE_COLORS = ['#1b4f72', '#2f80c8', '#5aa9e6', '#9cc9ef', '#24527a', '#4f7cac', '#7f9db9', '#c6dcef', '#3b6e8f', '#a7b8c9'];
+const PIE_MAX = 9;
 const Donut = ({ segments, labels = CATEGORY_LABELS }) => {
-  const items = [...segments].filter((s) => s.count > 0).sort((a, b) => b.count - a.count);
-  const total = items.reduce((t, x) => t + x.count, 0);
+  const sorted = [...segments].filter((s) => s.count > 0).sort((a, b) => b.count - a.count);
+  const total = sorted.reduce((t, x) => t + x.count, 0);
   if (!total) return <EmptyChart />;
+  const rest = sorted.slice(PIE_MAX).reduce((t, x) => t + x.count, 0);
+  const items = sorted.length > PIE_MAX + 1 ? [...sorted.slice(0, PIE_MAX), { category: '__other', count: rest }] : sorted;
+  const nameOf = (s) => (s.category === '__other' ? 'Other' : labels[s.category] || s.category);
   const R = 100;
   const C = 110;
   let angle = -Math.PI / 2;
@@ -125,30 +130,24 @@ const Donut = ({ segments, labels = CATEGORY_LABELS }) => {
     const d = items.length === 1
       ? `M ${C - R} ${C} A ${R} ${R} 0 1 1 ${C + R} ${C} A ${R} ${R} 0 1 1 ${C - R} ${C} Z`
       : `M ${C} ${C} L ${x0} ${y0} A ${R} ${R} 0 ${large} 1 ${x1} ${y1} Z`;
-    const [lx, ly] = p((a0 + a1) / 2, R * 0.62);
-    return { key: s.category, d, color: PIE_COLORS[i % PIE_COLORS.length], pct: frac * 100, lx, ly };
+    return { key: s.category, d, color: PIE_COLORS[i % PIE_COLORS.length], pct: frac * 100, name: nameOf(s) };
   });
   return (
-    <Box>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 1.5, rowGap: 0.5, mb: 1.5 }}>
-        {items.map((s, i) => (
-          <Box key={s.category} sx={{ display: 'flex', alignItems: 'center', gap: 0.6 }}>
-            <Box sx={{ width: 14, height: 11, borderRadius: '2px', bgcolor: PIE_COLORS[i % PIE_COLORS.length] }} />
-            <Typography sx={{ fontSize: 13, color: '#4a5568' }}>{labels[s.category] || s.category}</Typography>
-          </Box>
-        ))}
-      </Box>
-      <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-        <svg width="100%" height="230" viewBox="0 0 220 220" role="img" aria-label="Scans by item category" style={{ maxWidth: 260 }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, pt: 0.5 }}>
+      <Box sx={{ flex: '0 0 46%', maxWidth: 230 }}>
+        <svg width="100%" viewBox="0 0 220 220" role="img" aria-label="Scans by item category" style={{ display: 'block' }}>
           {slices.map((sl) => <path key={sl.key} d={sl.d} fill={sl.color} stroke="#fff" strokeWidth="1.5" />)}
-          {slices.filter((sl) => sl.pct >= 4).map((sl) => (
-            <g key={`t${sl.key}`}>
-              <rect x={sl.lx - 18} y={sl.ly - 8} width="36" height="16" rx="3" fill="rgba(255,255,255,0.75)" />
-              <text x={sl.lx} y={sl.ly + 4} textAnchor="middle" fontSize="10.5" fill="#333">{`${sl.pct.toFixed(1)}%`}</text>
-            </g>
-          ))}
         </svg>
       </Box>
+      <Stack spacing={0.6} sx={{ flex: 1, minWidth: 0 }}>
+        {slices.map((sl) => (
+          <Box key={sl.key} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Box sx={{ width: 12, height: 12, borderRadius: '3px', bgcolor: sl.color, flexShrink: 0 }} />
+            <Typography noWrap sx={{ fontSize: 13, color: '#2d3748', flex: 1, minWidth: 0 }} title={sl.name}>{sl.name}</Typography>
+            <Typography sx={{ fontSize: 13, color: 'text.secondary', flexShrink: 0 }}>{`${sl.pct.toFixed(1)}%`}</Typography>
+          </Box>
+        ))}
+      </Stack>
     </Box>
   );
 };
@@ -267,9 +266,9 @@ const Stat = ({ icon: Icon, label, value, delta, sub, onClick }) => {
       <Icon sx={{ fontSize: 34, color: 'primary.main', flexShrink: 0 }} />
       <Box sx={{ minWidth: 0 }}>
         <Typography sx={{ fontSize: 13.5, color: 'text.secondary', lineHeight: 1.2 }} noWrap>{label}</Typography>
-        <Typography sx={{ fontSize: 24, fontWeight: 600, color: '#1c2430', lineHeight: 1.25 }} noWrap>{typeof value === 'number' ? value.toLocaleString() : value}</Typography>
+        <Typography sx={{ fontSize: 24, fontWeight: 400, color: '#1c2430', lineHeight: 1.25 }} noWrap>{typeof value === 'number' ? value.toLocaleString() : value}</Typography>
         {delta != null ? (
-          <Typography sx={{ fontSize: 12.5, color: delta >= 0 ? 'primary.main' : 'error.main' }} noWrap>{`${delta > 0 ? '+' : ''}${delta}% in 30 days`}</Typography>
+          <Typography sx={{ fontSize: 12.5, color: delta >= 0 ? 'primary.main' : 'error.main' }} noWrap>{delta === 0 ? 'No change since 30 days ago' : `${delta > 0 ? '+' : ''}${delta}% since 30 days ago`}</Typography>
         ) : sub ? (
           <Typography sx={{ fontSize: 12.5, color: 'text.secondary' }} noWrap>{sub}</Typography>
         ) : null}
@@ -291,7 +290,7 @@ const CountryRows = ({ items }) => {
   return (
     <Stack spacing={0.9} sx={{ pt: 0.5 }}>
       {items.slice(0, 10).map((it) => (
-        <Box key={it.country} sx={{ display: 'grid', gridTemplateColumns: '108px 1fr 64px 48px', alignItems: 'center', gap: 1 }}>
+        <Box key={it.country} sx={{ display: 'grid', gridTemplateColumns: '152px 1fr 48px 46px', alignItems: 'center', gap: 1 }}>
           <Typography sx={{ fontSize: 13.5 }} noWrap>{it.country}</Typography>
           <Box sx={{ height: 12, borderRadius: 1, bgcolor: '#eef1f6', overflow: 'hidden' }}>
             <Box sx={{ height: '100%', width: `${(it.count / max) * 100}%`, bgcolor: 'primary.main', opacity: 0.55 + 0.45 * (it.count / max), borderRadius: 1 }} />
@@ -411,15 +410,15 @@ export default function DashboardAnalytics({
       { key: 'countries', icon: PublicIcon, label: 'Countries', value: t.countries ?? 0 },
     ]
     : [
-      { key: 'scans', icon: QrCodeScannerIcon, label: 'Total Scans', value: t.scans ?? 0, delta: t.deltas?.scans, onClick: onNavigateToScanHistory },
+      { key: 'scans', icon: QrCodeScannerIcon, label: 'Total scans', value: t.scans ?? 0, delta: t.deltas?.scans, onClick: onNavigateToScanHistory },
       // SKUs before items, neither clickable (client 2026-11-30).
-      { key: 'skus', icon: SellIcon, label: 'Unique SKUs', value: t.uniqueSkus ?? 0, delta: t.deltas?.uniqueSkus },
-      { key: 'items', icon: CheckroomIcon, label: 'Unique Items', value: t.uniqueItems ?? 0, delta: t.deltas?.uniqueItems },
+      { key: 'skus', icon: SellIcon, label: 'Products (SKUs)', value: t.uniqueSkus ?? 0, delta: t.deltas?.uniqueSkus },
+      { key: 'items', icon: CheckroomIcon, label: 'Items scanned', value: t.uniqueItems ?? 0, delta: t.deltas?.uniqueItems },
       // No 30-day-old store count to compare with yet: a short line instead
       // (the same green note as Countries / Data Integrity).
-      { key: 'stores', icon: StorefrontIcon, label: 'Retail Stores', value: t.retailStores ?? 0, delta: t.deltas?.retailStores, sub: t.deltas?.retailStores == null ? 'Stores with scans' : undefined },
-      { key: 'countries', icon: PublicIcon, label: 'Countries', value: t.countries ?? 0, sub: 'Where scanned' },
-      { key: 'integrity', icon: VerifiedUserOutlinedIcon, label: 'Data Integrity', value: `${t.dataIntegrity ?? 100}%`, sub: 'Verified' },
+      { key: 'stores', icon: StorefrontIcon, label: 'Stores', value: t.retailStores ?? 0, delta: t.deltas?.retailStores, sub: t.deltas?.retailStores == null ? 'Where items were scanned' : undefined },
+      { key: 'countries', icon: PublicIcon, label: 'Countries', value: t.countries ?? 0, sub: 'Where items were scanned' },
+      { key: 'integrity', icon: VerifiedUserOutlinedIcon, label: 'Data integrity', value: `${t.dataIntegrity ?? 100}%`, sub: 'Records verified' },
     ];
 
   const set = (k) => (e) => setFilters((f) => ({ ...f, [k]: e.target.value }));
@@ -435,15 +434,15 @@ export default function DashboardAnalytics({
     <Collapse in={filtersOpen} unmountOnExit>
     <Paper sx={{ px: 2, py: 1.5, mb: 2, display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: { xs: 'wrap', lg: 'nowrap' } }}>
       <TextField size="small" type="date" label="From" InputLabelProps={{ shrink: true }} value={filters.date_from} onChange={set('date_from')} sx={{ width: 150, flexShrink: 0 }} />
-      <Typography color="text.secondary">~</Typography>
+      <Typography color="text.secondary">to</Typography>
       <TextField size="small" type="date" label="To" InputLabelProps={{ shrink: true }} value={filters.date_to} onChange={set('date_to')} sx={{ width: 150, flexShrink: 0 }} />
-      {sel('Item Category', 'item_category', a.filterOptions?.itemCategories || [], 'All', (k) => categoryLabels[k] || k)}
-      {sel('Origin Location', 'origin_country', a.filterOptions?.originCountries || [], 'All')}
-      {sel('Destination Country', 'destination_country', a.filterOptions?.destinationCountries || [], 'All', undefined, 175)}
+      {sel('Category', 'item_category', a.filterOptions?.itemCategories || [], 'All', (k) => categoryLabels[k] || k)}
+      {sel('Made in', 'origin_country', a.filterOptions?.originCountries || [], 'All')}
+      {sel('Destination country', 'destination_country', a.filterOptions?.destinationCountries || [], 'All', undefined, 175)}
       {sel('City', 'city', a.filterOptions?.cities || [], 'All')}
       <Stack direction="row" alignItems="center" spacing={1} sx={{ flexShrink: 0 }}>
         <Button variant="contained" onClick={() => setAppliedFilters(filters)} sx={{ minWidth: 88 }}>Apply</Button>
-        <Button onClick={() => { setFilters(EMPTY_FILTERS); setAppliedFilters(EMPTY_FILTERS); }}>Reset</Button>
+        <Button onClick={() => { setFilters(EMPTY_FILTERS); setAppliedFilters(EMPTY_FILTERS); }}>Clear filters</Button>
       </Stack>
     </Paper>
     </Collapse>
@@ -461,17 +460,17 @@ export default function DashboardAnalytics({
 
       <Grid container spacing={2} sx={{ mb: 2 }}>
         <Grid item xs={12} md={4}>
-          <Section title={isAppUser ? 'My scans by item category' : 'Scans by Item Category'}>
+          <Section title={isAppUser ? 'My scans by category' : 'Scans by category'}>
             <Donut segments={(a.categoryBreakdown || []).filter((x) => x.count > 0)} labels={categoryLabels} />
           </Section>
         </Grid>
         <Grid item xs={12} md={4}>
-          <Section title="Scans Trend (Last 30 Days)">
+          <Section title="Scans in the last 30 days">
             <LineChart data={a.scansByDay || []} tall />
           </Section>
         </Grid>
         <Grid item xs={12} md={4}>
-          <Section title="Scans by Country (Destination)">
+          <Section title="Scans by destination country">
             <CountryRows items={a.countryBreakdown || []} />
           </Section>
         </Grid>
@@ -481,17 +480,17 @@ export default function DashboardAnalytics({
 
       {!isAppUser && (
         <Paper sx={{ px: 2, py: 1.5 }}>
-          <Typography variant="subtitle1" component="h2" sx={{ mb: 1 }}>Traceability Overview</Typography>
+          <Typography variant="subtitle1" component="h2" sx={{ mb: 1 }}>Traceability overview</Typography>
           <Box sx={{ overflowX: 'auto' }}>
             <Table size="small" sx={{ '& th': { fontSize: 13, color: 'text.secondary', bgcolor: '#f6f8fb', whiteSpace: 'nowrap', py: 0.5, lineHeight: 1.3 }, '& td': { fontSize: 13.5 } }}>
               <TableHead>
                 <TableRow>
-                  <TableCell rowSpan={2}>Item Category</TableCell>
-                  <TableCell rowSpan={2}>SKU / Style No.</TableCell>
-                  <TableCell rowSpan={2} sx={{ minWidth: 190 }}>Origin Location</TableCell>
-                  <TableCell rowSpan={2} align="center">Total Scanned (PCS)</TableCell>
+                  <TableCell rowSpan={2}>Category</TableCell>
+                  <TableCell rowSpan={2}>SKU / style no.</TableCell>
+                  <TableCell rowSpan={2} sx={{ minWidth: 190 }}>Made in</TableCell>
+                  <TableCell rowSpan={2} align="center">Items scanned</TableCell>
                   {traceabilityColumns.length > 0 && (
-                    <TableCell align="center" colSpan={traceabilityColumns.length}>Destination (Country)</TableCell>
+                    <TableCell align="center" colSpan={traceabilityColumns.length}>Scans by destination country</TableCell>
                   )}
                   <TableCell rowSpan={2} align="center">Stores</TableCell>
                 </TableRow>
@@ -512,7 +511,7 @@ export default function DashboardAnalytics({
                       </TableCell>
                       <TableCell>{row.skuStyleNumber || '—'}</TableCell>
                       <TableCell sx={{ whiteSpace: 'nowrap' }}>{row.originCountry || '—'}</TableCell>
-                      <TableCell align="center" sx={{ fontWeight: 600 }}>{Number(row.totalScanned || 0).toLocaleString()}</TableCell>
+                      <TableCell align="center" sx={{ fontWeight: 400 }}>{Number(row.totalScanned || 0).toLocaleString()}</TableCell>
                       {traceabilityColumns.map((c) => (
                         <TableCell key={c} align="center">{Number(row.destinationBreakdown?.[c] || 0).toLocaleString()}</TableCell>
                       ))}
@@ -524,7 +523,7 @@ export default function DashboardAnalytics({
                   <TableRow>
                     <TableCell colSpan={5 + traceabilityColumns.length}>
                       <Typography color="text.secondary" sx={{ py: 2, textAlign: 'center' }}>
-                        No scans yet. Figures appear here once people scan your product codes.
+                        No scans yet. Figures will appear here once people scan your product codes.
                       </Typography>
                     </TableCell>
                   </TableRow>

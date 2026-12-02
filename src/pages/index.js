@@ -333,6 +333,9 @@ const InnerPage = () => {
   const [itemSearchQuery, setItemSearchQuery] = useState('');
   // A product picked on the dashboard ("Analyze products") to open there.
   const [itemSearchProductId, setItemSearchProductId] = useState('');
+  // "Analyze a product" on the dashboard: Product Journey opens on its
+  // product list (not on the last product) so the person picks one.
+  const [itemSearchPick, setItemSearchPick] = useState(false);
 
   // AuthPage and AiConciergeConsentPage are separate conditional
   // early-returns below, each mounting its own <AuthShell> — called once
@@ -2337,7 +2340,7 @@ const InnerPage = () => {
               <TextField
                 size="small"
                 fullWidth
-                placeholder="Find item"
+                placeholder="Find an item"
                 inputProps={{ 'aria-label': 'Find an item by any of its codes' }}
                 value={headerSearch}
                 onChange={(e) => setHeaderSearch(e.target.value)}
@@ -2416,7 +2419,8 @@ const InnerPage = () => {
                 go('generateCode');
               }}
               onAnalyzeProduct={canSeeItemSearch ? (prod) => {
-                setItemSearchProductId(prod._id);
+                if (prod) setItemSearchProductId(prod._id);
+                else setItemSearchPick(true);
                 go('itemSearch');
               } : undefined}
               onNavigateToNewProduct={() => {
@@ -2526,6 +2530,8 @@ const InnerPage = () => {
               onQueryHandled={() => setItemSearchQuery('')}
               productId={itemSearchProductId}
               onProductHandled={() => setItemSearchProductId('')}
+              startPicking={itemSearchPick}
+              onPickingHandled={() => setItemSearchPick(false)}
             />
           )}
 

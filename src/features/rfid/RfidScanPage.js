@@ -170,8 +170,8 @@ export default function RfidScanPage() {
             To scan RFID tags, please use one of these:
           </Typography>
           <Box component="ul" sx={{ m: 0, pl: 2.5, '& li': { mb: 0.75 } }}>
-            <li><b>Yometel DPP Manager</b> for Windows, Mac or Linux, with a fixed reader such as the Impinj R700.</li>
-            <li><b>The Yometel DPP mobile app</b> on iPhone or Android, with a handheld reader: open Record work and choose RFID.</li>
+            <li><span>Yometel DPP Manager</span> for Windows, Mac or Linux, with a fixed reader such as the Impinj R700.</li>
+            <li><span>The Yometel DPP mobile app</span> on iPhone or Android, with a handheld reader: open Record work and choose RFID.</li>
           </Box>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
             Everything you record there appears here right away, in Work Records and Product Journey.

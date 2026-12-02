@@ -43,6 +43,9 @@ const theme = createTheme({
     fontWeightRegular: 400,
     fontWeightMedium: 400,
     fontWeightBold: 400,
+    h1: { fontWeight: 400 },
+    h2: { fontWeight: 400 },
+    h3: { fontWeight: 400 },
     h4: { fontWeight: 400 },
     h5: { fontWeight: 400, fontSize: '1.9rem' },
     h6: { fontWeight: 400, fontSize: '1.35rem' },
@@ -60,6 +63,8 @@ const theme = createTheme({
     // (app/public/index.html).
     MuiCssBaseline: {
       styleOverrides: {
+        // No bold anywhere (client 2026-12-02), even in plain HTML.
+        'b, strong, th, h1, h2, h3, h4, h5, h6, .leaflet-container b': { fontWeight: 400 },
         '*': { scrollbarWidth: 'thin', scrollbarColor: '#428acb #e6eef8' },
         '*::-webkit-scrollbar': { width: 10, height: 10 },
         '*::-webkit-scrollbar-track': { background: '#e6eef8' },

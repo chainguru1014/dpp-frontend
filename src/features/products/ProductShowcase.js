@@ -114,7 +114,7 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
             <Stack direction="row" spacing={1.25} alignItems="center" sx={{ mb: 2 }}>
               {brand.logoUrl && <Box component="img" src={getFileUrl(brand.logoUrl)} alt="" sx={{ width: 40, height: 40, objectFit: 'contain' }} />}
               <Box>
-                <Typography sx={{ fontWeight: 600, letterSpacing: 2, fontSize: 15, color: 'primary.main' }}>{String(brand.name || '').toUpperCase()}</Typography>
+                <Typography sx={{ fontWeight: 400, letterSpacing: 2, fontSize: 15, color: 'primary.main' }}>{String(brand.name || '').toUpperCase()}</Typography>
                 {!!brand.tagline && <Typography sx={{ fontSize: 10.5, letterSpacing: 1.5, color: 'primary.main' }}>{String(brand.tagline).toUpperCase()}</Typography>}
               </Box>
             </Stack>
@@ -220,7 +220,7 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
       </Paper>
 
       <Paper sx={{ px: 2, py: 1 }}>
-        <Table size="small" sx={{ '& th': { color: 'primary.main', fontWeight: 600 } }}>
+        <Table size="small" sx={{ '& th': { color: 'primary.main', fontWeight: 400 } }}>
           <TableHead>
             <TableRow>
               <TableCell>Time</TableCell>

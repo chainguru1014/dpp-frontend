@@ -82,7 +82,7 @@ function Legend({ showLifecycle = true }) {
       <style>{'.dpp-life-label{background:rgba(255,255,255,.95);border:0;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.25);padding:2px 8px;font:12px -apple-system,Segoe UI,Roboto,sans-serif;color:#1c2430;white-space:nowrap}.dpp-life-label:before{display:none}'}</style>
       <div style={{ margin: 10, background: 'rgba(255,255,255,0.95)', border: '1px solid #d5dbe3', borderRadius: 8, padding: open ? '8px 10px' : '4px 8px', font: '12px -apple-system,Segoe UI,Roboto,sans-serif', color: '#333', maxWidth: 260 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, cursor: 'pointer' }} onClick={() => setOpen((v) => !v)} role="button" aria-expanded={open}>
-          <b>Legend</b><span>{open ? '×' : '+'}</span>
+          <span>Legend</span><span>{open ? '×' : '+'}</span>
         </div>
         {open && (
           <div style={{ marginTop: 6, display: 'grid', gap: 4 }}>
@@ -92,7 +92,7 @@ function Legend({ showLifecycle = true }) {
               </div>
             ))}
             <div style={{ borderTop: '1px solid #e3e7ec', marginTop: 4, paddingTop: 4 }}>• Position from the phone&apos;s GPS</div>
-            <div><b>IP</b> Position from the internet address</div>
+            <div><span>IP</span> Position from the internet address</div>
             <div>Number: how many records at that place</div>
           </div>
         )}
@@ -112,7 +112,7 @@ function Bubble({ group }) {
       eventHandlers={{ click: () => map.flyTo([group.lat, group.lng], Math.max(map.getZoom() + 3, 7), { duration: 0.8 }) }}
     >
       <Popup>
-        <div style={{ fontWeight: 600, marginBottom: 4 }}>{group.place || 'Here'}</div>
+        <div style={{ fontWeight: 400, marginBottom: 4 }}>{group.place || 'Here'}</div>
         <div style={{ maxHeight: 180, overflowY: 'auto' }}>
           {group.items.slice(0, 12).map((it, i) => <div key={i} style={{ fontSize: 12, padding: '2px 0' }}>{it.label}</div>)}
           {group.items.length > 12 && <div style={{ fontSize: 12, color: '#6b7280' }}>…and {group.items.length - 12} more</div>}
@@ -164,7 +164,7 @@ function LifecycleLayer({ steps }) {
         }),
       }).addTo(group);
       if (s.place) m.bindTooltip(escHtml(s.place), { permanent: true, direction: 'right', offset: [12, 0], className: 'dpp-life-label' });
-      m.bindPopup(`<b>${s.n}. ${escHtml(s.place || '')}</b><br>${s.labels.map(escHtml).join('<br>')}`);
+      m.bindPopup(`<span>${s.n}. ${escHtml(s.place || '')}</span><br>${s.labels.map(escHtml).join('<br>')}`);
       m.on('click', () => map.flyTo([s.lat, s.lng], Math.max(map.getZoom() + 3, 6), { duration: 0.8 }));
       return m;
     });

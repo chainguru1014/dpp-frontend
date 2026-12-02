@@ -102,7 +102,7 @@ export function BrandPickerGrid({ options = [], selectedId, onPick, title = 'Cho
                     : <Typography aria-hidden sx={{ fontFamily: 'Georgia, serif', fontSize: 40, color: '#16324a' }}>{String(o.brand?.name || o.name || '?').trim().charAt(0).toUpperCase()}</Typography>}
                 </Box>
                 <Box sx={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 0.5 }}>
-                  <Typography noWrap sx={{ fontWeight: 500, fontSize: 19, color: '#16324a' }}>{o.name}</Typography>
+                  <Typography noWrap sx={{ fontWeight: 400, fontSize: 19, color: '#16324a' }}>{o.name}</Typography>
                   {!!o.brand?.tagline && <Typography noWrap sx={{ fontSize: 15, color: '#5b6b7c' }}>{o.brand.tagline}</Typography>}
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mt: 0.5 }}>
                     {!!industryLabel && (

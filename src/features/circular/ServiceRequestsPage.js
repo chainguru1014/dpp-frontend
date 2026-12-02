@@ -76,7 +76,7 @@ function RequestDialog({ request, canWrite, onClose, onSaved, token }) {
             <Box component="img" alt="" src={productThumb(request) ? getFileUrl(productThumb(request)) : undefined}
               sx={{ width: 64, height: 64, borderRadius: 2, objectFit: 'cover', bgcolor: '#eef1f6', flexShrink: 0, visibility: productThumb(request) ? 'visible' : 'hidden' }} />
             <Box sx={{ minWidth: 0 }}>
-              <Typography sx={{ fontSize: 18, fontWeight: 600 }}>
+              <Typography sx={{ fontSize: 18, fontWeight: 400 }}>
                 {request.product_id?.name || request.productName || 'Product'}
                 {request.qrcode_id ? <Box component="span" sx={{ color: 'text.secondary', fontWeight: 400 }}>{` · item #${request.qrcode_id}`}</Box> : null}
               </Typography>
@@ -129,7 +129,7 @@ function RequestDialog({ request, canWrite, onClose, onSaved, token }) {
                   <Box component="li" key={i} sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start', pb: 1 }}>
                     <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: i === request.history.length - 1 ? 'primary.main' : '#c7cfda', mt: '6px', flexShrink: 0 }} />
                     <Typography variant="body2">
-                      <b>{(REQUEST_STATUS[h.status] || {}).label || h.status}</b>
+                      <span>{(REQUEST_STATUS[h.status] || {}).label || h.status}</span>
                       <Box component="span" sx={{ color: 'text.secondary' }}>{` · ${formatWhen(h.at)}${h.by ? ` · ${h.by}` : ''}`}</Box>
                     </Typography>
                   </Box>
@@ -259,7 +259,7 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
                 <Box component="img" alt="" src={thumb ? getFileUrl(thumb) : undefined}
                   sx={{ width: 56, height: 56, borderRadius: 2, objectFit: 'cover', bgcolor: '#eef1f6', visibility: thumb ? 'visible' : 'hidden', gridRow: { xs: 'span 2', md: 'auto' } }} />
                 <Box sx={{ minWidth: 0 }}>
-                  <Typography sx={{ fontWeight: 600, fontSize: 16 }} noWrap>{row.product_id?.name || row.productName || 'Product'}</Typography>
+                  <Typography sx={{ fontWeight: 400, fontSize: 16 }} noWrap>{row.product_id?.name || row.productName || 'Product'}</Typography>
                   <Stack direction="row" spacing={0.75} alignItems="center" sx={{ color: 'text.secondary', mt: 0.25 }}>
                     {Icon && <Icon sx={{ fontSize: 17 }} />}
                     <Typography variant="body2" sx={{ flexShrink: 0 }}>{SERVICE_META[row.kind].title}</Typography>

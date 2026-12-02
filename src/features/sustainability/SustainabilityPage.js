@@ -413,7 +413,7 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
               {/* What is still missing, under the figures. */}
               {current.missing.length > 0 && (
                 <Box sx={{ mt: 2, px: 2, py: 1.25, borderRadius: 2, bgcolor: '#fff8e6', border: '1px solid #f3dfa8' }}>
-                  <Typography variant="body2"><b>Not added yet:</b> {current.missing.join(', ')}.</Typography>
+                  <Typography variant="body2"><span>Not added yet:</span> {current.missing.join(', ')}.</Typography>
                 </Box>
               )}
             </Paper>

@@ -8,7 +8,6 @@ import DashboardAnalytics from './DashboardAnalytics';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import QuickStartCards from './QuickStartCards';
 import NeedsAttention from './NeedsAttention';
-import AddIcon from '@mui/icons-material/Add';
 import SetupStrip from './SetupStrip';
 import { useAuth } from '../auth/AuthContext';
 
@@ -64,9 +63,7 @@ const DashboardPage = ({
       <Button variant="outlined" startIcon={<Inventory2Icon />} onClick={onNavigateToProducts}>My products</Button>
       <Button variant="outlined" startIcon={<HistoryIcon />} onClick={onNavigateToScanHistory}>My scans</Button>
     </>
-  ) : canEditProducts && onNavigateToNewProduct ? (
-    <Button variant="contained" startIcon={<AddIcon />} onClick={onNavigateToNewProduct}>New product</Button>
-  ) : null;
+  ) : null; // No "New product" here: "Add and manage products" below has it (client 2026-12-02).
 
   return (
     <Box>

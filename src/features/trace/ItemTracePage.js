@@ -142,6 +142,8 @@ function Timeline({ events, showItem, onOpenItem, emptyText }) {
 export default function ItemTracePage({
   token, products = [], productsLoading = false, showOwner = false, onReloadProducts,
   query, onQueryHandled, productId, onProductHandled,
+  // From the dashboard's "Analyze a product": start on the product list.
+  startPicking = false, onPickingHandled,
 }) {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -197,7 +199,8 @@ export default function ItemTracePage({
   }, [productId]);
 
   // With only one product there is nothing to choose: show its journey.
-  const autoOpened = useRef(false);
+  const autoOpened = useRef(!!startPicking);
+  useEffect(() => { if (startPicking && onPickingHandled) onPickingHandled(); }, [startPicking]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (autoOpened.current || productsLoading || query || productId || result || loading) return;
     // The product last chosen on any page (client 2026-11-30), else the
