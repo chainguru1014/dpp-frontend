@@ -58,7 +58,7 @@ const KpiContent = ({ icon: Icon, label, value, delta, sub, linked }) => (
       </Typography>
       {delta != null && (
         <Typography variant="caption" sx={{ color: delta > 0 ? 'success.main' : delta < 0 ? 'error.main' : 'text.secondary', fontWeight: 400, display: 'block', whiteSpace: 'nowrap' }}>
-          {delta === 0 ? 'No change since 30 days ago' : `${delta > 0 ? '▲ +' : '▼ '}${delta}% since 30 days ago`}
+          {delta === 0 ? 'No change in 30 days' : `${delta > 0 ? '▲ +' : '▼ '}${delta}% over 30 days`}
         </Typography>
       )}
       {sub && (
@@ -268,7 +268,7 @@ const Stat = ({ icon: Icon, label, value, delta, sub, onClick }) => {
         <Typography sx={{ fontSize: 13.5, color: 'text.secondary', lineHeight: 1.2 }} noWrap>{label}</Typography>
         <Typography sx={{ fontSize: 24, fontWeight: 400, color: '#1c2430', lineHeight: 1.25 }} noWrap>{typeof value === 'number' ? value.toLocaleString() : value}</Typography>
         {delta != null ? (
-          <Typography sx={{ fontSize: 12.5, color: delta >= 0 ? 'primary.main' : 'error.main' }} noWrap>{delta === 0 ? 'No change since 30 days ago' : `${delta > 0 ? '+' : ''}${delta}% since 30 days ago`}</Typography>
+          <Typography sx={{ fontSize: 12.5, color: delta >= 0 ? 'primary.main' : 'error.main' }} noWrap>{delta === 0 ? 'No change in 30 days' : `${delta > 0 ? '+' : ''}${delta}% over 30 days`}</Typography>
         ) : sub ? (
           <Typography sx={{ fontSize: 12.5, color: 'text.secondary' }} noWrap>{sub}</Typography>
         ) : null}
@@ -416,8 +416,8 @@ export default function DashboardAnalytics({
       { key: 'items', icon: CheckroomIcon, label: 'Items scanned', value: t.uniqueItems ?? 0, delta: t.deltas?.uniqueItems },
       // No 30-day-old store count to compare with yet: a short line instead
       // (the same green note as Countries / Data Integrity).
-      { key: 'stores', icon: StorefrontIcon, label: 'Stores', value: t.retailStores ?? 0, delta: t.deltas?.retailStores, sub: t.deltas?.retailStores == null ? 'Where items were scanned' : undefined },
-      { key: 'countries', icon: PublicIcon, label: 'Countries', value: t.countries ?? 0, sub: 'Where items were scanned' },
+      { key: 'stores', icon: StorefrontIcon, label: 'Stores', value: t.retailStores ?? 0, delta: t.deltas?.retailStores, sub: t.deltas?.retailStores == null ? 'With scans' : undefined },
+      { key: 'countries', icon: PublicIcon, label: 'Countries', value: t.countries ?? 0, sub: 'Scan locations' },
       { key: 'integrity', icon: VerifiedUserOutlinedIcon, label: 'Data integrity', value: `${t.dataIntegrity ?? 100}%`, sub: 'Records verified' },
     ];
 
