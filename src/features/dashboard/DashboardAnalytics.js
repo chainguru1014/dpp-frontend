@@ -58,7 +58,7 @@ const KpiContent = ({ icon: Icon, label, value, delta, sub, linked }) => (
       </Typography>
       {delta != null && (
         <Typography variant="caption" sx={{ color: delta > 0 ? 'success.main' : delta < 0 ? 'error.main' : 'text.secondary', fontWeight: 400, display: 'block', whiteSpace: 'nowrap' }}>
-          {delta === 0 ? 'No change in 30 days' : `${delta > 0 ? '▲ +' : '▼ '}${delta}% over 30 days`}
+          {delta === 0 ? 'No change (30 days)' : `${delta > 0 ? '▲ +' : '▼ '}${delta}% (30 days)`}
         </Typography>
       )}
       {sub && (
@@ -268,7 +268,7 @@ const Stat = ({ icon: Icon, label, value, delta, sub, onClick }) => {
         <Typography sx={{ fontSize: 13.5, color: 'text.secondary', lineHeight: 1.2 }} noWrap>{label}</Typography>
         <Typography sx={{ fontSize: 24, fontWeight: 400, color: '#1c2430', lineHeight: 1.25 }} noWrap>{typeof value === 'number' ? value.toLocaleString() : value}</Typography>
         {delta != null ? (
-          <Typography sx={{ fontSize: 12.5, color: delta >= 0 ? 'primary.main' : 'error.main' }} noWrap>{delta === 0 ? 'No change in 30 days' : `${delta > 0 ? '+' : ''}${delta}% over 30 days`}</Typography>
+          <Typography sx={{ fontSize: 12.5, color: delta >= 0 ? 'primary.main' : 'error.main' }} noWrap>{delta === 0 ? 'No change (30 days)' : `${delta > 0 ? '+' : ''}${delta}% (30 days)`}</Typography>
         ) : sub ? (
           <Typography sx={{ fontSize: 12.5, color: 'text.secondary' }} noWrap>{sub}</Typography>
         ) : null}

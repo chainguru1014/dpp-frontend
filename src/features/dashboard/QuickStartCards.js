@@ -22,7 +22,7 @@ function BigCard({ icon: Icon, title, text, onClick, wrap = false }) {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'flex-start',
-        justifyContent: 'flex-start',
+        justifyContent: 'center',
         textAlign: 'left',
         gap: 0.75,
         px: 2,
