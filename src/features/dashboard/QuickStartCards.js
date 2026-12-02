@@ -149,8 +149,8 @@ export default function QuickStartCards({
     },
     codeOptions.length > 0 && {
       icon: QrCode2Icon,
-      title: titleOf(codeOptions, 'Generate codes and analyze products'),
-      text: 'Item codes, and each product’s journey',
+      title: titleOf(codeOptions, 'Codes and analysis'),
+      text: 'Generate codes or follow a product’s journey',
       onClick: openOrGo('codes', codeOptions),
     },
     organizationOptions.length > 0 && {
@@ -169,7 +169,7 @@ export default function QuickStartCards({
         {cards.map((c) => <BigCard key={c.title} {...c} wrap />)}
       </Box>
       <ChoiceDialog open={dialog === 'products'} title="Add and manage products" options={productOptions} onClose={close} />
-      <ChoiceDialog open={dialog === 'codes'} title="Generate codes and analyze products" options={codeOptions} onClose={close} />
+      <ChoiceDialog open={dialog === 'codes'} title="Codes and analysis" options={codeOptions} onClose={close} />
       <ChoiceDialog open={dialog === 'organization'} title="Manage organization" options={organizationOptions} onClose={close} />
     </Box>
   );

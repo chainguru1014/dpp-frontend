@@ -134,12 +134,13 @@ const Donut = ({ segments, labels = CATEGORY_LABELS }) => {
   });
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, pt: 0.5 }}>
-      <Box sx={{ flex: '0 0 42%', maxWidth: 170 }}>
+      <Box sx={{ flex: '0 0 48%', maxWidth: 200 }}>
         <svg width="100%" viewBox="0 0 220 220" role="img" aria-label="Scans by item category" style={{ display: 'block' }}>
           {slices.map((sl) => <path key={sl.key} d={sl.d} fill={sl.color} stroke="#fff" strokeWidth="1.5" />)}
         </svg>
       </Box>
-      <Stack spacing={0.6} sx={{ flex: 1, minWidth: 0 }}>
+      {/* The list on the right, its names next to their shares (client 2026-12-02). */}
+      <Stack spacing={0.6} sx={{ flex: '0 1 210px', minWidth: 0, ml: 'auto' }}>
         {slices.map((sl) => (
           <Box key={sl.key} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <Box sx={{ width: 12, height: 12, borderRadius: '3px', bgcolor: sl.color, flexShrink: 0 }} />
@@ -289,7 +290,7 @@ const CountryRows = ({ items }) => {
   const max = Math.max(1, ...items.map((i) => i.count));
   return (
     <Stack spacing={0.9} sx={{ pt: 0.5 }}>
-      {items.slice(0, 6).map((it) => (
+      {items.slice(0, 8).map((it) => (
         <Box key={it.country} sx={{ display: 'grid', gridTemplateColumns: '152px 1fr 48px 46px', alignItems: 'center', gap: 1 }}>
           <Typography sx={{ fontSize: 13.5 }} noWrap>{it.country}</Typography>
           <Box sx={{ height: 12, borderRadius: 1, bgcolor: '#eef1f6', overflow: 'hidden' }}>
@@ -410,7 +411,7 @@ export default function DashboardAnalytics({
       { key: 'countries', icon: PublicIcon, label: 'Countries', value: t.countries ?? 0 },
     ]
     : [
-      { key: 'scans', icon: QrCodeScannerIcon, label: 'Total scans', value: t.scans ?? 0, delta: t.deltas?.scans, onClick: onNavigateToScanHistory },
+      { key: 'scans', icon: QrCodeScannerIcon, label: 'Total scans', value: t.scans ?? 0, delta: t.deltas?.scans },
       // SKUs before items, neither clickable (client 2026-11-30).
       { key: 'skus', icon: SellIcon, label: 'Products (SKUs)', value: t.uniqueSkus ?? 0, delta: t.deltas?.uniqueSkus },
       { key: 'items', icon: CheckroomIcon, label: 'Items scanned', value: t.uniqueItems ?? 0, delta: t.deltas?.uniqueItems },
