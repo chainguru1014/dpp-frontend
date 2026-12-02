@@ -22,11 +22,11 @@ import CampaignIcon from '@mui/icons-material/Campaign';
 import { useAuth } from '../auth/AuthContext';
 import {
   getNotifications,
-  getUnreadNotificationCount,
   markAllNotificationsRead,
   markNotificationRead,
 } from '../../helper';
 import NotificationDetailDialog from './NotificationDetailDialog';
+import { subscribeNotificationCount } from '../../utils/notificationSocket';
 
 const LEVEL_COLOR = {
   info: '#4a96dd',
@@ -59,7 +59,7 @@ const formatWhen = (value) => {
 };
 
 const NotificationBell = ({ onShowAll }) => {
-  const { company, isAppUser } = useAuth();
+  const { company, isAppUser, token } = useAuth();
   const recipientId = company?._id ? String(company._id) : '';
   const recipientKind = isAppUser ? 'User' : 'Company';
   const [anchorEl, setAnchorEl] = useState(null);
@@ -70,31 +70,34 @@ const NotificationBell = ({ onShowAll }) => {
 
   const open = Boolean(anchorEl);
 
-  const refreshCount = useCallback(async () => {
-    if (!recipientId) {
-      setUnread(0);
-      return;
-    }
-    const count = await getUnreadNotificationCount(recipientKind, recipientId);
-    if (activeRef.current) setUnread(count);
-  }, [recipientId]);
-
-  // Poll the unread count every 3 seconds for near real-time updates.
-  useEffect(() => {
-    activeRef.current = true;
-    refreshCount();
-    const id = setInterval(refreshCount, 3000);
-    return () => {
-      activeRef.current = false;
-      clearInterval(id);
-    };
-  }, [refreshCount]);
-
-  const handleOpen = async (e) => {
-    setAnchorEl(e.currentTarget);
+  // The unread count arrives over the socket (no polling): at once, and
+  // whenever a notification for this account is added, read or removed.
+  const openRef = useRef(false);
+  openRef.current = open;
+  const loadList = useCallback(async () => {
     if (!recipientId) return;
     const res = await getNotifications(recipientKind, recipientId, 50);
     if (activeRef.current) setItems(Array.isArray(res?.data) ? res.data : []);
+  }, [recipientId, recipientKind]);
+  useEffect(() => {
+    activeRef.current = true;
+    let first = true;
+    const stop = subscribeNotificationCount({ token, recipientId, recipientKind }, (count) => {
+      if (!activeRef.current) return;
+      setUnread(count);
+      // The list is open: show what changed.
+      if (!first && openRef.current) loadList();
+      first = false;
+    });
+    return () => {
+      activeRef.current = false;
+      stop();
+    };
+  }, [token, recipientId, recipientKind, loadList]);
+
+  const handleOpen = async (e) => {
+    setAnchorEl(e.currentTarget);
+    loadList();
   };
 
   const handleClose = () => setAnchorEl(null);
@@ -104,7 +107,7 @@ const NotificationBell = ({ onShowAll }) => {
   const handleItemClick = (n) => {
     if (!n.read && recipientId) {
       setItems((prev) => prev.map((x) => (x._id === n._id ? { ...x, read: true } : x)));
-      markNotificationRead(n._id, recipientId).then(refreshCount);
+      markNotificationRead(n._id, recipientId);
     }
     setDetail(n);
     handleClose();
@@ -138,7 +141,7 @@ const NotificationBell = ({ onShowAll }) => {
               onClick={async () => {
                 if (recipientId) {
                   await markAllNotificationsRead(recipientKind, recipientId);
-                  refreshCount();
+                  loadList();
                 }
               }}
             >
@@ -215,7 +218,7 @@ const NotificationBell = ({ onShowAll }) => {
         recipientKind={recipientKind}
         recipientId={recipientId}
         onClose={() => setDetail(null)}
-        onActionDone={refreshCount}
+        onActionDone={loadList}
       />
     </>
   );

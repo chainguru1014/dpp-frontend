@@ -19,6 +19,7 @@ import CancelIcon from '@mui/icons-material/Cancel';
 import CampaignIcon from '@mui/icons-material/Campaign';
 import { useAuth } from '../auth/AuthContext';
 import { getNotifications, markAllNotificationsRead, markNotificationRead } from '../../helper';
+import { subscribeNotificationCount } from '../../utils/notificationSocket';
 import NotificationDetailDialog from './NotificationDetailDialog';
 import PageHeader from '../../components/PageHeader';
 
@@ -44,7 +45,7 @@ const typeIcon = (type, color) => {
 };
 
 const AllNotificationsPage = () => {
-  const { company, isAppUser } = useAuth();
+  const { company, isAppUser, token } = useAuth();
   const recipientId = company?._id ? String(company._id) : '';
   const recipientKind = isAppUser ? 'User' : 'Company';
   const [items, setItems] = useState([]);
@@ -66,6 +67,14 @@ const AllNotificationsPage = () => {
   useEffect(() => {
     load();
   }, [load]);
+  // A new or changed notification (the live count moved): load the list again.
+  useEffect(() => {
+    let last = null;
+    return subscribeNotificationCount({ token, recipientId, recipientKind }, (count) => {
+      if (last != null && count !== last) load();
+      last = count;
+    });
+  }, [token, recipientId, recipientKind, load]);
 
   const handleMarkAll = async () => {
     if (!recipientId) return;
