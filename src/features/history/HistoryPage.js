@@ -42,7 +42,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
   const [rows, setRows] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 5 });
+  const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 3 });
   const [filters, setFilters] = useState({
     from: '',
     to: '',
@@ -224,14 +224,14 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
       <Collapse in>
       <Paper elevation={0} sx={{ p: 0, mb: 2, bgcolor: 'transparent' }} aria-label={`Filters${activeFilterCount ? ` (${activeFilterCount} on)` : ''}`}>
         <Grid container spacing={2} alignItems="center">
-          <Grid item xs={12} sm={6} md={3} xl={2}>
-            <TextField label="From date" type="date" fullWidth InputLabelProps={{ shrink: true }} value={filters.from} onChange={setF('from')} />
+          <Grid item xs={12} sm={6} md={3} lg={2}>
+            <TextField size="small" label="From date" type="date" fullWidth InputLabelProps={{ shrink: true }} value={filters.from} onChange={setF('from')} />
           </Grid>
-          <Grid item xs={12} sm={6} md={3} xl={2}>
-            <TextField label="To date" type="date" fullWidth InputLabelProps={{ shrink: true }} value={filters.to} onChange={setF('to')} />
+          <Grid item xs={12} sm={6} md={3} lg={2}>
+            <TextField size="small" label="To date" type="date" fullWidth InputLabelProps={{ shrink: true }} value={filters.to} onChange={setF('to')} />
           </Grid>
-          <Grid item xs={12} sm={6} md={3} xl={3}>
-            <TextField select label="Product" fullWidth value={filters.product_id} onChange={setF('product_id')}>
+          <Grid item xs={12} sm={6} md={3} lg={3}>
+            <TextField size="small" select label="Product" fullWidth value={filters.product_id} onChange={setF('product_id')}>
               <MenuItem value="">All products</MenuItem>
               {productOptions.map((p) => (
                 <MenuItem key={p._id} value={p._id}>{p.name || p._id}</MenuItem>
@@ -239,8 +239,9 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
             </TextField>
           </Grid>
           {!isAppUser && (
-            <Grid item xs={12} sm={6} md={3} xl={3}>
+            <Grid item xs={12} sm={6} md={3} lg={3}>
               <TextField
+                size="small"
                 label="Scanned by"
                 placeholder="Name or email"
                 fullWidth
@@ -249,7 +250,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
               />
             </Grid>
           )}
-          <Grid item xs={12} xl={isAppUser ? 5 : 2} sx={{ display: 'flex', gap: 1, justifyContent: { xs: 'flex-start', xl: 'flex-end' } }}>
+          <Grid item xs={12} lg={isAppUser ? 5 : 2} sx={{ display: 'flex', gap: 1, justifyContent: { xs: 'flex-start', lg: 'flex-end' } }}>
             <Button variant="outlined" startIcon={<FilterListIcon />} onClick={() => setShowMore((v) => !v)} aria-expanded={showMore} sx={{ whiteSpace: 'nowrap' }}>
               {showMore ? 'Fewer filters' : `More filters${moreFilterCount ? ` (${moreFilterCount})` : ''}`}
             </Button>
@@ -304,8 +305,8 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
           paginationMode="server"
           paginationModel={paginationModel}
           onPaginationModelChange={setPaginationModel}
-          // Five a page (client 2026-12-03).
-          pageSizeOptions={[5, 10, 25, 50]}
+          // Three a page, so the page needs no scrolling (client 2026-12-03).
+          pageSizeOptions={[3, 5, 10, 25]}
           disableRowSelectionOnClick
           disableColumnMenu
           getRowHeight={() => 'auto'}

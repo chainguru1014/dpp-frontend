@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Box, Card, CardActionArea, CardContent, Typography, Grid, Stack, TextField, MenuItem, Button, Table,
-  TableHead, TableRow, TableCell, TableBody, Paper, Collapse,
+  TableHead, TableRow, TableCell, TableBody, Paper, Collapse, Pagination,
 } from '@mui/material';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner';
@@ -50,25 +50,25 @@ const KpiContent = ({ icon: Icon, label, value, delta, sub, linked }) => (
       <Icon sx={{ fontSize: 24, color: 'primary.main' }} />
     </Box>
     <Box sx={{ minWidth: 0, flex: 1 }}>
-      <Typography sx={{ color: 'primary.main', fontWeight: 400, fontSize: '1.45rem', lineHeight: 1.15 }}>
+      <Typography sx={{ color: 'primary.main', fontWeight: 300, fontSize: '1.45rem', lineHeight: 1.15 }}>
         {value}
       </Typography>
       <Typography sx={{ fontSize: '0.95rem', color: 'text.secondary', lineHeight: 1.3 }}>
         {label}
       </Typography>
       {delta != null && (
-        <Typography variant="caption" sx={{ color: delta > 0 ? 'success.main' : delta < 0 ? 'error.main' : 'text.secondary', fontWeight: 400, display: 'block', whiteSpace: 'nowrap' }}>
+        <Typography variant="caption" sx={{ color: delta > 0 ? 'success.main' : delta < 0 ? 'error.main' : 'text.secondary', fontWeight: 300, display: 'block', whiteSpace: 'nowrap' }}>
           {delta === 0 ? 'No change (30 days)' : `${delta > 0 ? '▲ +' : '▼ '}${delta}% (30 days)`}
         </Typography>
       )}
       {sub && (
-        <Typography variant="caption" sx={{ color: 'success.main', fontWeight: 400, display: 'block' }}>
+        <Typography variant="caption" sx={{ color: 'success.main', fontWeight: 300, display: 'block' }}>
           {sub}
         </Typography>
       )}
     </Box>
     {linked && (
-      <Box sx={{ position: 'absolute', top: 8, right: 8, display: 'flex', alignItems: 'center', color: 'primary.main', fontSize: '0.85rem', fontWeight: 400 }}>
+      <Box sx={{ position: 'absolute', top: 8, right: 8, display: 'flex', alignItems: 'center', color: 'primary.main', fontSize: '0.85rem', fontWeight: 300 }}>
         View<ChevronRightIcon fontSize="small" />
       </Box>
     )}
@@ -86,6 +86,8 @@ const Kpi = ({ onClick, ...props }) => (
     )}
   </Card>
 );
+
+const TRACE_PAGE = 3;
 
 const Section = ({ title, children, sx }) => (
   <Card sx={{ height: '100%', ...sx }}>
@@ -134,7 +136,7 @@ const Donut = ({ segments, labels = CATEGORY_LABELS }) => {
   });
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, pt: 0.5 }}>
-      <Box sx={{ flex: '0 0 48%', maxWidth: 200 }}>
+      <Box sx={{ flex: '0 0 40%', maxWidth: 150 }}>
         <svg width="100%" viewBox="0 0 220 220" role="img" aria-label="Scans by item category" style={{ display: 'block' }}>
           {slices.map((sl) => <path key={sl.key} d={sl.d} fill={sl.color} stroke="#fff" strokeWidth="1.5" />)}
         </svg>
@@ -180,7 +182,8 @@ const LineChart = ({ data, noun = 'scans', tall = false }) => {
   const rightPad = 14;
   const topPad = 12;
   const plotWidth = tall ? 340 : 380;
-  const plotHeight = tall ? 150 : 100;
+  // Kept low, so the three charts fit five countries (client 2026-12-03).
+  const plotHeight = tall ? 104 : 100;
   const bottomPad = 24;
   const width = leftPad + plotWidth + rightPad;
   const height = topPad + plotHeight + bottomPad;
@@ -247,7 +250,7 @@ const CountryBars = ({ items }) => {
         <Box key={it.country}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.4, gap: 1 }}>
             <Typography variant="body1">{it.country}</Typography>
-            <Typography variant="body1" sx={{ fontWeight: 400, whiteSpace: 'nowrap' }}>
+            <Typography variant="body1" sx={{ fontWeight: 300, whiteSpace: 'nowrap' }}>
               {it.count} <Typography component="span" variant="body2" color="text.secondary">({Math.round((it.count / total) * 100)}%)</Typography>
             </Typography>
           </Box>
@@ -267,7 +270,7 @@ const Stat = ({ icon: Icon, label, value, delta, sub, onClick }) => {
       <Icon sx={{ fontSize: 34, color: 'primary.main', flexShrink: 0 }} />
       <Box sx={{ minWidth: 0 }}>
         <Typography sx={{ fontSize: 13.5, color: 'text.secondary', lineHeight: 1.2 }} noWrap>{label}</Typography>
-        <Typography sx={{ fontSize: 24, fontWeight: 400, color: '#1c2430', lineHeight: 1.25 }} noWrap>{typeof value === 'number' ? value.toLocaleString() : value}</Typography>
+        <Typography sx={{ fontSize: 24, fontWeight: 300, color: '#1c2430', lineHeight: 1.25 }} noWrap>{typeof value === 'number' ? value.toLocaleString() : value}</Typography>
         {delta != null ? (
           <Typography sx={{ fontSize: 12.5, color: delta >= 0 ? 'primary.main' : 'error.main' }} noWrap>{delta === 0 ? 'No change (30 days)' : `${delta > 0 ? '+' : ''}${delta}% (30 days)`}</Typography>
         ) : sub ? (
@@ -290,7 +293,8 @@ const CountryRows = ({ items }) => {
   const max = Math.max(1, ...items.map((i) => i.count));
   return (
     <Stack spacing={0.9} sx={{ pt: 0.5 }}>
-      {items.slice(0, 8).map((it) => (
+      {/* The top five countries (client 2026-12-03). */}
+      {items.slice(0, 5).map((it) => (
         <Box key={it.country} sx={{ display: 'grid', gridTemplateColumns: '152px 1fr 48px 46px', alignItems: 'center', gap: 1 }}>
           <Typography sx={{ fontSize: 13.5 }} noWrap>{it.country}</Typography>
           <Box sx={{ height: 12, borderRadius: 1, bgcolor: '#eef1f6', overflow: 'hidden' }}>
@@ -352,6 +356,9 @@ export default function DashboardAnalytics({
   const [a, setA] = useState(null);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [appliedFilters, setAppliedFilters] = useState(EMPTY_FILTERS);
+  // Traceability overview, three rows a page (client 2026-12-03).
+  const [tracePage, setTracePage] = useState(1);
+  useEffect(() => { setTracePage(1); }, [appliedFilters]);
 
   useEffect(() => {
     setA(null);
@@ -500,7 +507,7 @@ export default function DashboardAnalytics({
                 </TableRow>
               </TableHead>
               <TableBody>
-                {(a.traceabilityOverview || []).map((row) => {
+                {(a.traceabilityOverview || []).slice((tracePage - 1) * TRACE_PAGE, tracePage * TRACE_PAGE).map((row) => {
                   const CategoryIcon = CATEGORY_ICONS[row.itemCategory] || SellIcon;
                   return (
                     <TableRow key={`${row.skuStyleNumber || row.originCountry}-${row.itemCategory}`} hover>
@@ -512,7 +519,7 @@ export default function DashboardAnalytics({
                       </TableCell>
                       <TableCell>{row.skuStyleNumber || '—'}</TableCell>
                       <TableCell sx={{ whiteSpace: 'nowrap' }}>{row.originCountry || '—'}</TableCell>
-                      <TableCell align="center" sx={{ fontWeight: 400 }}>{Number(row.totalScanned || 0).toLocaleString()}</TableCell>
+                      <TableCell align="center" sx={{ fontWeight: 300 }}>{Number(row.totalScanned || 0).toLocaleString()}</TableCell>
                       {traceabilityColumns.map((c) => (
                         <TableCell key={c} align="center">{Number(row.destinationBreakdown?.[c] || 0).toLocaleString()}</TableCell>
                       ))}
@@ -532,6 +539,14 @@ export default function DashboardAnalytics({
               </TableBody>
             </Table>
           </Box>
+          {(a.traceabilityOverview || []).length > TRACE_PAGE && (
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1, pt: 1 }}>
+              <Typography variant="body2" color="text.secondary">
+                Showing {(tracePage - 1) * TRACE_PAGE + 1}–{Math.min(tracePage * TRACE_PAGE, a.traceabilityOverview.length)} of {a.traceabilityOverview.length}
+              </Typography>
+              <Pagination count={Math.ceil(a.traceabilityOverview.length / TRACE_PAGE)} page={tracePage} onChange={(e, p) => setTracePage(p)} color="primary" shape="rounded" size="small" />
+            </Box>
+          )}
         </Paper>
       )}
     </Box>

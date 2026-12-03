@@ -137,7 +137,7 @@ export default function ProductDraftCard({ product, onPreview, onTransferHistory
               />
             ) : null}
             <Box sx={{ minWidth: 0 }}>
-              <Typography variant="subtitle2" sx={{ fontWeight: 400, letterSpacing: 0.5, textTransform: 'uppercase' }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 300, letterSpacing: 0.5, textTransform: 'uppercase' }}>
                 {brand.name || 'Unbranded'}
               </Typography>
               {brand.detail && (
@@ -153,7 +153,7 @@ export default function ProductDraftCard({ product, onPreview, onTransferHistory
             </Box>
           </Stack>
 
-          <Typography variant="h6" sx={{ fontWeight: 400 }}>{product.name || 'Untitled product'}</Typography>
+          <Typography variant="h6" sx={{ fontWeight: 300 }}>{product.name || 'Untitled product'}</Typography>
           {product.model && (
             <Typography variant="body2" color="primary" sx={{ mb: 1.5 }}>{product.model}</Typography>
           )}

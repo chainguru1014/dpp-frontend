@@ -18,7 +18,7 @@ export default function ProductBar({ product, onChange, right, children }) {
         {thumb && <Box component="img" src={getFileUrl(thumb)} alt="" sx={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
       </Box>
       <Box sx={{ flex: '1 1 220px', minWidth: 0 }}>
-        <Typography noWrap sx={{ fontWeight: 400, fontSize: 18, color: '#16324a' }}>{product.name || 'Untitled product'}</Typography>
+        <Typography noWrap sx={{ fontWeight: 300, fontSize: 18, color: '#16324a' }}>{product.name || 'Untitled product'}</Typography>
         {line && <Typography noWrap color="text.secondary">{line}</Typography>}
         {children}
       </Box>

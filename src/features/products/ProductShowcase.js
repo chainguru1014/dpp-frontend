@@ -116,11 +116,11 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
             <Stack direction="row" spacing={1.25} alignItems="center" sx={{ mb: 2 }}>
               {brand.logoUrl && <Box component="img" src={getFileUrl(brand.logoUrl)} alt="" sx={{ width: 40, height: 40, objectFit: 'contain' }} />}
               <Box>
-                <Typography sx={{ fontWeight: 400, letterSpacing: 2, fontSize: 15, color: 'primary.main' }}>{String(brand.name || '').toUpperCase()}</Typography>
+                <Typography sx={{ fontWeight: 300, letterSpacing: 2, fontSize: 15, color: 'primary.main' }}>{String(brand.name || '').toUpperCase()}</Typography>
                 {!!brand.tagline && <Typography sx={{ fontSize: 10.5, letterSpacing: 1.5, color: 'primary.main' }}>{String(brand.tagline).toUpperCase()}</Typography>}
               </Box>
             </Stack>
-            <Typography sx={{ fontSize: 26, fontWeight: 400, lineHeight: 1.15, color: '#0f2a4a' }}>{String(product?.name || '').toUpperCase()}</Typography>
+            <Typography sx={{ fontSize: 26, fontWeight: 300, lineHeight: 1.15, color: '#0f2a4a' }}>{String(product?.name || '').toUpperCase()}</Typography>
             <Typography sx={{ fontSize: 17, color: 'primary.main', mt: 0.5, pb: 1.5, mb: 1.5, borderBottom: '1px solid', borderColor: 'divider' }}>{product?.model || product?.productType || ''}</Typography>
             <Stack spacing={1.1}>
               {FACTS.filter(([k]) => facts[k]).map(([k, Icon, label]) => (
@@ -223,7 +223,7 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
       </Paper>
 
       <Paper sx={{ px: 2, py: 1 }}>
-        <Table size="small" sx={{ '& th': { color: 'primary.main', fontWeight: 400 } }}>
+        <Table size="small" sx={{ '& th': { color: 'primary.main', fontWeight: 300 } }}>
           <TableHead>
             <TableRow>
               <TableCell>Time</TableCell>

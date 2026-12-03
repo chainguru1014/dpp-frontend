@@ -111,7 +111,7 @@ const ConsumerLocationStepsPage = ({ token }) => {
       <Paper variant="outlined" sx={{ p: 2 }}>
         {steps.map((step, index) => (
           <Box key={index} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-            <Typography sx={{ width: 32, fontWeight: 400, fontSize: '1.1rem', textAlign: 'center' }}>{index + 1}</Typography>
+            <Typography sx={{ width: 32, fontWeight: 300, fontSize: '1.1rem', textAlign: 'center' }}>{index + 1}</Typography>
             <TextField
               label="Name"
               placeholder="e.g. Store"

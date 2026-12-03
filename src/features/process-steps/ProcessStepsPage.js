@@ -166,15 +166,15 @@ const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId 
               }}
               >
                 <Box sx={{ flex: '1 1 220px', minWidth: 0 }}>
-                  <Typography sx={{ fontSize: 18, fontWeight: 400, color: '#16324a' }}>
-                    Steps <Box component="span" sx={{ color: 'text.secondary', fontWeight: 400 }}>({steps.length} of {MAX_STEPS})</Box>
+                  <Typography sx={{ fontSize: 18, fontWeight: 300, color: '#16324a' }}>
+                    Steps <Box component="span" sx={{ color: 'text.secondary', fontWeight: 300 }}>({steps.length} of {MAX_STEPS})</Box>
                   </Typography>
                   <Chip
                     size="small"
                     label={loading ? 'Loading…' : dirty ? 'Not saved yet' : 'All changes saved'}
                     color={dirty ? 'warning' : 'success'}
                     variant={dirty ? 'filled' : 'outlined'}
-                    sx={{ mt: 0.5, fontWeight: 400 }}
+                    sx={{ mt: 0.5, fontWeight: 300 }}
                   />
                 </Box>
                 {dirty && (
@@ -199,7 +199,7 @@ const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId 
                       '&:hover': { borderColor: '#b9cbe0' },
                     }}
                   >
-                    <Box sx={{ width: 28, height: 28, flex: 'none', borderRadius: '50%', bgcolor: '#1b4f72', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 400, fontSize: 14 }}>
+                    <Box sx={{ width: 28, height: 28, flex: 'none', borderRadius: '50%', bgcolor: '#1b4f72', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 300, fontSize: 14 }}>
                       {index + 1}
                     </Box>
                     <TextField

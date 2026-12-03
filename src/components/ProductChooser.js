@@ -53,7 +53,7 @@ export default function ProductChooser({
         onSubmit={onSubmit ? (e) => { e.preventDefault(); onSubmit(); } : undefined}
         sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', mb: 2 }}
       >
-        <Typography variant="h6" component="h2" sx={{ fontSize: 18, fontWeight: 400, color: '#16324a' }}>{title}</Typography>
+        <Typography variant="h6" component="h2" sx={{ fontSize: 18, fontWeight: 300, color: '#16324a' }}>{title}</Typography>
         <TextField
           id={searchId}
           placeholder={hint}

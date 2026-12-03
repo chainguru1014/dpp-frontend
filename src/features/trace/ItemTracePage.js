@@ -1,5 +1,7 @@
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Box, Button, Chip, Link, MenuItem, Stack, TextField, Tooltip, Typography } from '@mui/material';
+import { Alert, Box, Button, Chip, Dialog, DialogContent, DialogTitle, IconButton, Link, MenuItem, Pagination, Stack, TextField, Tooltip, Typography } from '@mui/material';
+import CloseIcon from '@mui/icons-material/Close';
+import HistoryIcon from '@mui/icons-material/History';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner';
@@ -28,6 +30,14 @@ const ItemMap = React.lazy(() => (USE_GOOGLE_MAPS ? import('./GoogleItemMap') : 
 // Same green as the lifecycle line and dots on the map.
 const LIFECYCLE_COLOR = '#1b4f72';
 const LIFECYCLE_ICONS = { materials: SpaIcon, manufacturing: PrecisionManufacturingIcon, transport: LocalShippingIcon };
+
+// The panels under the product, and the map's height: what the window leaves
+// under the top bar and the product card.
+const PANEL_SX = { bgcolor: '#fff', borderRadius: '24px', boxShadow: '0 1px 2px rgba(18,58,86,0.06)', p: 2 };
+const MAP_H = 'max(320px, calc(100vh - 330px))';
+const MAP_PANEL_H = 'max(380px, calc(100vh - 262px))';
+// Activity in the window, a page at a time.
+const ACT_PAGE = 6;
 
 const IDENTIFIER_LABELS = { qr: 'QR code', barcode: 'Barcode', nfc: 'NFC tag', rfid: 'RFID tag', gs1dl: 'GS1 Digital Link' };
 
@@ -98,7 +108,7 @@ function CodeLine({ label, value }) {
   );
 }
 
-function Timeline({ events, showItem, onOpenItem, emptyText }) {
+export function Timeline({ events, showItem, onOpenItem, emptyText }) {
   if (!events.length) {
     return <Typography color="text.secondary">{emptyText || <>Nothing has been recorded yet. Scans, recorded work steps and ownership transfers appear here as they happen.</>}</Typography>;
   }
@@ -109,13 +119,13 @@ function Timeline({ events, showItem, onOpenItem, emptyText }) {
         const where = placeText(e.place);
         const detail = eventDetail(e);
         return (
-          <Box component="li" key={i} sx={{ display: 'flex', gap: 1.5, position: 'relative', pb: 2 }}>
+          <Box component="li" key={i} sx={{ display: 'flex', gap: 1.5, position: 'relative', pb: 1.5 }}>
             {i < events.length - 1 && <Box sx={{ position: 'absolute', left: 15, top: 32, bottom: 0, width: 2, bgcolor: 'divider' }} />}
             <Box sx={{ width: 32, height: 32, borderRadius: '50%', bgcolor: kind.color, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               <kind.Icon sx={{ fontSize: 18 }} />
             </Box>
             <Box sx={{ minWidth: 0 }}>
-              <Typography variant="body1" sx={{ fontWeight: 400 }}>{kind.title(e)}</Typography>
+              <Typography variant="body1" sx={{ fontWeight: 300 }}>{kind.title(e)}</Typography>
               <Typography variant="body2" color="text.secondary">
                 {formatWhen(e.at)}{where ? ` · ${where}` : ''}
               </Typography>
@@ -247,6 +257,8 @@ export default function ItemTracePage({
       place: [...new Set([e.place?.city, e.place?.country].filter(Boolean))].join(', ') || e.place?.region || '',
     }));
   const selectedId = result && result.type !== 'list' ? result.product?._id : undefined;
+  const [activityOpen, setActivityOpen] = useState(false);
+  const [actPage, setActPage] = useState(1);
   // The product list shows while choosing; afterwards the product bar.
   const [pickingProduct, setPickingProduct] = useState(false);
   // The lifecycle the brand entered for the product, in order.
@@ -260,6 +272,7 @@ export default function ItemTracePage({
       <PageHeader
         title="Product Journey"
         description="Click a product to see where and when it was scanned, handled by your employees or changed owner."
+        moreActions={result && result.type !== 'list' ? [{ label: 'Reload', icon: RefreshIcon, onClick: refresh }] : undefined}
       />
 
       {/* The same product chooser as on every page; its box also looks a
@@ -287,7 +300,7 @@ export default function ItemTracePage({
         />
       )}
 
-      <Box ref={resultRef} sx={{ mt: 2.5, scrollMarginTop: 16 }}>
+      <Box ref={resultRef} sx={{ mt: selectedId && !pickingProduct ? 0 : 2.5, scrollMarginTop: 16 }}>
         {error && <Alert severity="warning" sx={{ mb: 2 }}>{error}</Alert>}
         {loading && <Loader label="Loading the activity…" />}
 
@@ -308,6 +321,13 @@ export default function ItemTracePage({
             )}
             <ProductBar
               product={{ ...((products || []).find((p) => p._id === result.product?._id) || {}), ...result.product }}
+              right={(
+                // The activity opens in a window (client 2026-12-03), so the
+                // page itself fits on one screen.
+                <Button variant="contained" startIcon={<HistoryIcon />} onClick={() => { setActPage(1); setActivityOpen(true); }}>
+                  {result.type === 'item' ? 'Item history' : 'Activity'} ({filtered ? `${events.length} of ${allEvents.length}` : allEvents.length})
+                </Button>
+              )}
               onChange={selectedId && !pickingProduct ? () => {
                 setPickingProduct(true);
                 // Up to the search box and the products to choose from.
@@ -334,50 +354,32 @@ export default function ItemTracePage({
               )}
             </ProductBar>
 
-            {/* Filters for the activity list and the map (all by default). */}
-            <Box sx={{ bgcolor: '#fff', borderRadius: '20px', boxShadow: '0 1px 2px rgba(18,58,86,0.06)', px: 2, py: 1.5, mb: 2, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.5 }}>
-              <TextField type="date" size="small" label="From" value={flt.from} onChange={(e) => setFlt((v) => ({ ...v, from: e.target.value }))} InputLabelProps={{ shrink: true }} sx={{ width: 170 }} inputProps={{ max: flt.to || undefined }} />
-              <Typography color="text.secondary">~</Typography>
-              <TextField type="date" size="small" label="To" value={flt.to} onChange={(e) => setFlt((v) => ({ ...v, to: e.target.value }))} InputLabelProps={{ shrink: true }} sx={{ width: 170 }} inputProps={{ min: flt.from || undefined }} />
-              <TextField select size="small" value={flt.who} onChange={(e) => setFlt((v) => ({ ...v, who: e.target.value }))} sx={{ minWidth: 210 }} inputProps={{ 'aria-label': 'User type' }}>
-                {WHO.map(([k, l]) => <MenuItem key={k} value={k}>{l}</MenuItem>)}
-              </TextField>
-              <TextField select size="small" value={flt.outcome} onChange={(e) => setFlt((v) => ({ ...v, outcome: e.target.value }))} sx={{ minWidth: 210 }} inputProps={{ 'aria-label': 'Result' }}>
-                {OUTCOME.map(([k, l]) => <MenuItem key={k} value={k}>{l}</MenuItem>)}
-              </TextField>
-              <Button variant="outlined" startIcon={<RefreshIcon />} onClick={refresh} disabled={loading}>Refresh</Button>
-              <Button startIcon={<RestartAltIcon />} onClick={() => setFlt(NO_FILTER)} disabled={!filtered}>Reset</Button>
-              <Typography variant="body2" color="text.secondary" sx={{ ml: 'auto' }}>
-                {filtered ? `Showing ${events.length} of ${allEvents.length} activities` : `${allEvents.length} ${allEvents.length === 1 ? 'activity' : 'activities'}`}
-              </Typography>
-            </Box>
-
-            {/* Lists take a third of the width, the map two thirds. */}
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) minmax(0, 2fr)' }, gap: 2, alignItems: 'start' }}>
-              <Stack spacing={2}>
-              {/* What the brand entered for the product: materials, where it was made, how it was shipped. */}
-              <Box sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: '0 1px 2px rgba(18,58,86,0.06)', p: 2 }}>
-                <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>Product lifecycle</Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                  From the product’s information: where its materials come from, where it was made and how it was shipped.
+            {/* Under the product: its journey as a list (a third) and the
+                map (two thirds), both as tall as the window leaves, so the
+                page needs no scrolling (client 2026-12-03). */}
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) minmax(0, 2fr)' }, gap: 2, alignItems: 'stretch' }}>
+              <Box sx={{ ...PANEL_SX, display: 'flex', flexDirection: 'column', minHeight: 0, maxHeight: { lg: MAP_PANEL_H } }}>
+                <Typography variant="h6" component="h3">Product lifecycle</Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+                  Where its materials come from, where it was made and how it was shipped.
                 </Typography>
                 {lifecycle.length === 0 ? (
                   <Typography color="text.secondary">
                     No lifecycle places entered yet. Add the country of manufacture, material suppliers and shipping route in the product’s “Origin &amp; shipping” step.
                   </Typography>
                 ) : (
-                  <Box component="ol" sx={{ listStyle: 'none', m: 0, p: 0 }}>
+                  <Box component="ol" sx={{ listStyle: 'none', m: 0, p: 0, overflowY: 'auto', minHeight: 0 }}>
                     {lifecycle.map((s, i) => {
                       const StepIcon = LIFECYCLE_ICONS[s.stage] || SpaIcon;
                       return (
-                        <Box component="li" key={i} sx={{ display: 'flex', gap: 1.5, position: 'relative', pb: i < lifecycle.length - 1 ? 2 : 0 }}>
-                          {i < lifecycle.length - 1 && <Box sx={{ position: 'absolute', left: 15, top: 32, bottom: 0, width: 2, bgcolor: LIFECYCLE_COLOR, opacity: 0.4 }} />}
-                          <Box sx={{ width: 32, height: 32, borderRadius: '50%', bgcolor: LIFECYCLE_COLOR, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                            <StepIcon sx={{ fontSize: 18 }} />
+                        <Box component="li" key={i} sx={{ display: 'flex', gap: 1.25, position: 'relative', pb: i < lifecycle.length - 1 ? 1.5 : 0 }}>
+                          {i < lifecycle.length - 1 && <Box sx={{ position: 'absolute', left: 13, top: 28, bottom: 0, width: 2, bgcolor: LIFECYCLE_COLOR, opacity: 0.3 }} />}
+                          <Box sx={{ width: 28, height: 28, borderRadius: '50%', bgcolor: LIFECYCLE_COLOR, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                            <StepIcon sx={{ fontSize: 16 }} />
                           </Box>
                           <Box sx={{ minWidth: 0 }}>
-                            <Typography variant="body1" sx={{ fontWeight: 400 }}>{i + 1}. {s.title}</Typography>
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography sx={{ fontWeight: 300, fontSize: 15, lineHeight: 1.35 }}>{s.title}</Typography>
+                            <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.4 }}>
                               {s.detail}{s.latitude == null ? ' · not found on the map' : ''}
                             </Typography>
                           </Box>
@@ -387,52 +389,77 @@ export default function ItemTracePage({
                   </Box>
                 )}
               </Box>
-              <Box sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: '0 1px 2px rgba(18,58,86,0.06)', p: 2 }}>
-                <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>
-                  {result.type === 'item' ? `History of item #${result.item.qrcodeId}` : `Activity for ${result.product?.name || 'this product'}`}
-                </Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                  {result.type === 'item' ? 'This item only, newest first.' : `Only this product: all its ${result.product?.totalCodes ?? ''} codes, newest first.`.replace('all its  codes', 'all its codes')}
-                </Typography>
-                <Timeline
-                  events={events}
-                  showItem={result.type === 'product'}
-                  onOpenItem={(itemId) => openItem(result.product._id, itemId)}
-                  emptyText={filtered ? 'No activity matches these filters.' : undefined}
-                />
-              </Box>
-              </Stack>
-              <Box sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: '0 1px 2px rgba(18,58,86,0.06)', p: 2, position: { lg: 'sticky' }, top: { lg: 0 } }}>
-                <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>On the map</Typography>
-                {/* The product's journey (materials, made, delivered) and its
-                    recorded activity as bubbles (client 2026-12-03). */}
-                {mapPoints.length || lifecyclePoints.length ? (
-                  <>
-                    <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap sx={{ mb: 1.5 }}>
-                      {lifecyclePoints.length > 0 && (
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                          <Box sx={{ width: 22, height: 0, borderTop: '3px solid #1b4f72', position: 'relative' }}>
-                            <Box sx={{ position: 'absolute', left: 6, top: -7, width: 11, height: 11, borderRadius: '50%', bgcolor: '#1b4f72', border: '2px solid #fff', boxSizing: 'border-box' }} />
-                          </Box>
-                          <Typography variant="body2" color="text.secondary">Product journey (materials, made, delivered)</Typography>
-                        </Box>
-                      )}
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                        <Box sx={{ width: 14, height: 14, borderRadius: '50%', bgcolor: '#2f80c8', border: '2px solid #fff', boxShadow: '0 0 0 1px #c5cbd6' }} />
-                        <Typography variant="body2" color="text.secondary">Recorded activity ({mapPoints.length} of {events.length} with a place{filtered ? ', filtered' : ''})</Typography>
+              <Box sx={PANEL_SX}>
+                <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', columnGap: 2, rowGap: 0.5, mb: 1 }}>
+                  <Typography variant="h6" component="h3" sx={{ mr: 'auto' }}>On the map</Typography>
+                  {lifecyclePoints.length > 0 && (
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                      <Box sx={{ width: 22, height: 0, borderTop: '3px solid #1b4f72', position: 'relative' }}>
+                        <Box sx={{ position: 'absolute', left: 6, top: -7, width: 11, height: 11, borderRadius: '50%', bgcolor: '#1b4f72', border: '2px solid #fff', boxSizing: 'border-box' }} />
                       </Box>
-                    </Stack>
-                    <Suspense fallback={<Loader label="Loading the map…" />}>
-                      {/* The product's own journey (as on the app) under the recorded
-                          scans and work records (client 2026-12-03). */}
-                      <ItemMap points={mapPoints} lifecycle={lifecyclePoints} height={520} />
-                    </Suspense>
-                  </>
+                      <Typography variant="body2" color="text.secondary">Product journey</Typography>
+                    </Box>
+                  )}
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                    <Box sx={{ width: 14, height: 14, borderRadius: '50%', bgcolor: '#2f80c8', border: '2px solid #fff', boxShadow: '0 0 0 1px #c5cbd6' }} />
+                    <Typography variant="body2" color="text.secondary">Recorded activity ({mapPoints.length} with a place{filtered ? ', filtered' : ''})</Typography>
+                  </Box>
+                  {filtered && <Button size="small" startIcon={<RestartAltIcon />} onClick={() => setFlt(NO_FILTER)}>Show all</Button>}
+                </Box>
+                {mapPoints.length || lifecyclePoints.length ? (
+                  <Suspense fallback={<Loader label="Loading the map…" />}>
+                    {/* The product's own journey (as on the app) under the
+                        recorded scans and work records. */}
+                    <ItemMap points={mapPoints} lifecycle={lifecyclePoints} height={MAP_H} />
+                  </Suspense>
                 ) : (
                   <Typography color="text.secondary">{filtered ? 'No activity with a place matches these filters.' : 'No activity with a place yet. Located scans, work steps and transfers of this product appear here.'}</Typography>
                 )}
               </Box>
             </Box>
+
+            {/* The activity, in a window: filters on top (they also filter
+                the map), then the list, a few at a time. */}
+            <Dialog open={activityOpen} onClose={() => setActivityOpen(false)} fullWidth maxWidth="md" PaperProps={{ sx: { borderRadius: 4 } }}>
+              <DialogTitle sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, pb: 1 }}>
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Typography component="span" sx={{ display: 'block', fontSize: 20, color: '#16324a' }}>
+                    {result.type === 'item' ? `History of item #${result.item.qrcodeId}` : `Activity for ${result.product?.name || 'this product'}`}
+                  </Typography>
+                  <Typography component="span" variant="body2" color="text.secondary" sx={{ display: 'block' }}>
+                    {result.type === 'item' ? 'This item only, newest first.' : `All its ${result.product?.totalCodes ?? ''} codes, newest first.`.replace('All its  codes', 'All its codes')}
+                  </Typography>
+                </Box>
+                <IconButton onClick={() => setActivityOpen(false)} aria-label="Close" size="small" sx={{ bgcolor: 'rgba(0,0,0,0.05)' }}><CloseIcon fontSize="small" /></IconButton>
+              </DialogTitle>
+              <DialogContent sx={{ pt: '8px !important' }}>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.25, mb: 2 }}>
+                  <TextField type="date" size="small" label="From" value={flt.from} onChange={(e) => { setActPage(1); setFlt((v) => ({ ...v, from: e.target.value })); }} InputLabelProps={{ shrink: true }} sx={{ width: 160 }} inputProps={{ max: flt.to || undefined }} />
+                  <TextField type="date" size="small" label="To" value={flt.to} onChange={(e) => { setActPage(1); setFlt((v) => ({ ...v, to: e.target.value })); }} InputLabelProps={{ shrink: true }} sx={{ width: 160 }} inputProps={{ min: flt.from || undefined }} />
+                  <TextField select size="small" value={flt.who} onChange={(e) => { setActPage(1); setFlt((v) => ({ ...v, who: e.target.value })); }} sx={{ minWidth: 190 }} inputProps={{ 'aria-label': 'User type' }}>
+                    {WHO.map(([k, l]) => <MenuItem key={k} value={k}>{l}</MenuItem>)}
+                  </TextField>
+                  <TextField select size="small" value={flt.outcome} onChange={(e) => { setActPage(1); setFlt((v) => ({ ...v, outcome: e.target.value })); }} sx={{ minWidth: 190 }} inputProps={{ 'aria-label': 'Result' }}>
+                    {OUTCOME.map(([k, l]) => <MenuItem key={k} value={k}>{l}</MenuItem>)}
+                  </TextField>
+                  <Button startIcon={<RestartAltIcon />} onClick={() => { setActPage(1); setFlt(NO_FILTER); }} disabled={!filtered}>Reset</Button>
+                </Box>
+                <Timeline
+                  events={events.slice((actPage - 1) * ACT_PAGE, actPage * ACT_PAGE)}
+                  showItem={result.type === 'product'}
+                  onOpenItem={(itemId) => { setActivityOpen(false); openItem(result.product._id, itemId); }}
+                  emptyText={filtered ? 'No activity matches these filters.' : undefined}
+                />
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1, mt: 1 }}>
+                  <Typography variant="body2" color="text.secondary">
+                    {events.length ? `Showing ${(actPage - 1) * ACT_PAGE + 1}–${Math.min(actPage * ACT_PAGE, events.length)} of ${events.length}` : ''}
+                  </Typography>
+                  {events.length > ACT_PAGE && (
+                    <Pagination count={Math.ceil(events.length / ACT_PAGE)} page={actPage} onChange={(e, p) => setActPage(p)} color="primary" shape="rounded" size="small" />
+                  )}
+                </Box>
+              </DialogContent>
+            </Dialog>
           </Box>
         )}
       </Box>

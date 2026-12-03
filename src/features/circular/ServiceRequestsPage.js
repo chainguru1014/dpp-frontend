@@ -12,8 +12,8 @@ import { notifyError, notifySuccess } from '../../utils/feedbackBus';
 import { NEXT_STATUS, REQUEST_STATUS, SERVICE_KINDS, SERVICE_META } from '../../utils/circularity';
 import { SERVICE_ICONS } from '../products/CircularityEditor';
 
-// Ten a page (client 2026-12-03), rows kept low so a page fits without scrolling.
-const PAGE_SIZE = 10;
+// Eight a page (client 2026-12-03), rows kept low so a page fits without scrolling.
+const PAGE_SIZE = 8;
 
 const TABS = [
   { value: 'open', label: 'To do' },
@@ -79,9 +79,9 @@ function RequestDialog({ request, canWrite, onClose, onSaved, token }) {
             <Box component="img" alt="" src={productThumb(request) ? getFileUrl(productThumb(request)) : undefined}
               sx={{ width: 64, height: 64, borderRadius: 2, objectFit: 'cover', bgcolor: '#eef1f6', flexShrink: 0, visibility: productThumb(request) ? 'visible' : 'hidden' }} />
             <Box sx={{ minWidth: 0 }}>
-              <Typography sx={{ fontSize: 18, fontWeight: 400 }}>
+              <Typography sx={{ fontSize: 18, fontWeight: 300 }}>
                 {request.product_id?.name || request.productName || 'Product'}
-                {request.qrcode_id ? <Box component="span" sx={{ color: 'text.secondary', fontWeight: 400 }}>{` · item #${request.qrcode_id}`}</Box> : null}
+                {request.qrcode_id ? <Box component="span" sx={{ color: 'text.secondary', fontWeight: 300 }}>{` · item #${request.qrcode_id}`}</Box> : null}
               </Typography>
               <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5 }} flexWrap="wrap" useFlexGap>
                 <Chip size="small" variant="outlined" label={meta.title} />
@@ -266,7 +266,7 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
                 <Box component="img" alt="" src={thumb ? getFileUrl(thumb) : undefined}
                   sx={{ width: 40, height: 40, borderRadius: 1.5, objectFit: 'cover', bgcolor: '#eef1f6', visibility: thumb ? 'visible' : 'hidden', gridRow: { xs: 'span 2', md: 'auto' } }} />
                 <Box sx={{ minWidth: 0 }}>
-                  <Typography sx={{ fontWeight: 400, fontSize: 15, lineHeight: 1.3 }} noWrap>{row.product_id?.name || row.productName || 'Product'}</Typography>
+                  <Typography sx={{ fontWeight: 300, fontSize: 15, lineHeight: 1.3 }} noWrap>{row.product_id?.name || row.productName || 'Product'}</Typography>
                   <Stack direction="row" spacing={0.75} alignItems="center" sx={{ color: 'text.secondary', mt: 0 }}>
                     {Icon && <Icon sx={{ fontSize: 17 }} />}
                     <Typography variant="body2" sx={{ flexShrink: 0 }}>{SERVICE_META[row.kind].title}</Typography>

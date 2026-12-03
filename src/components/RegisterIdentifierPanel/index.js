@@ -45,6 +45,32 @@ const EXISTING_LABEL = {
   nfc: 'Tag ID',
 };
 const MAX_GENERATE = 500;
+// What Create makes, per type, in the button ("Create 10 barcodes"), as on
+// the QR tab's "Create 10 QR codes" (client 2026-12-03).
+const CREATE_NOUN = { barcode: ['barcode', 'barcodes'], gs1dl: ['GS1 Digital Link', 'GS1 Digital Links'], rfid: ['RFID tag number', 'RFID tag numbers'] };
+
+/* global BigInt */
+// An SGTIN-96 EPC (the standard number written onto an RFID tag) for a
+// GTIN-14 and a serial number: header 0x30, filter 1 (item), partition 5
+// (7-digit company prefix, 6-digit item reference), 38-bit serial. Readers
+// decode the same GTIN whatever the real prefix length is.
+const sgtin96 = (gtin14, serial) => {
+  const g = String(gtin14).padStart(14, '0');
+  const company = BigInt(g.slice(1, 8));
+  const item = BigInt(g[0] + g.slice(8, 13));
+  let v = BigInt(0x30);
+  v = (v << BigInt(3)) | BigInt(1);
+  v = (v << BigInt(3)) | BigInt(5);
+  v = (v << BigInt(24)) | company;
+  v = (v << BigInt(20)) | item;
+  v = (v << BigInt(38)) | BigInt(serial);
+  return v.toString(16).toUpperCase().padStart(24, '0');
+};
+const sgtinSerial = (epc) => {
+  const hex = String(epc || '').replace(/[^0-9a-f]/gi, '');
+  if (hex.length !== 24 || !/^30/i.test(hex)) return 0;
+  return Number(BigInt(`0x${hex}`) & ((BigInt(1) << BigInt(38)) - BigInt(1)));
+};
 
 // Just enough width for each type's actual value shape (short numeric
 // barcode vs. a full GS1 Digital Link URL) instead of one wide field sized
@@ -133,7 +159,9 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
   //    company may use for its own items without registering them;
   //  - GS1 Digital Link: the product's GTIN with a serial number per item
   //    (https://id.gs1.org/01/<GTIN-14>/21/<serial>).
-  const canGenerate = lockedSourceType === 'barcode' || lockedSourceType === 'gs1dl';
+  //  - RFID: SGTIN-96 tag numbers (EPCs) to write onto blank tags.
+  // NFC tag IDs are set in the factory, so NFC only has Add.
+  const canGenerate = lockedSourceType === 'barcode' || lockedSourceType === 'gs1dl' || lockedSourceType === 'rfid';
   const gtinDigits = String(product?.gtin || '').replace(/\D/g, '');
   const ownGtin14 = gtinDigits.length >= 8 && gtinDigits.length <= 14 ? gtinDigits.padStart(14, '0') : '';
   // No GTIN on the product yet: an in-house one (GS1's restricted range,
@@ -160,6 +188,16 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
         const d12 = `2${Array.from({ length: 11 }, () => Math.floor(Math.random() * 10)).join('')}`;
         const code = toValidEan13(d12);
         if (!taken.has(code) && !values.includes(code)) values.push(code);
+      }
+    } else if (lockedSourceType === 'rfid' && gtin14) {
+      // Next free serial numbers after this product's own SGTIN tags.
+      const prefix = sgtin96(gtin14, 0).slice(0, 14);
+      const used = identifiers.filter((i) => i.source_type === 'rfid' && String(i.raw_value).toUpperCase().startsWith(prefix)).map((i) => sgtinSerial(i.raw_value));
+      let serial = Math.max(0, ...used);
+      while (values.length < amount) {
+        serial += 1;
+        const epc = sgtin96(gtin14, serial);
+        if (!taken.has(epc)) values.push(epc);
       }
     } else if (gtin14) {
       // Next free serial numbers after the ones this product already has.
@@ -259,7 +297,7 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
   return (
     <Box sx={{ mb: 2, p: 2, borderRadius: 3, bgcolor: '#fff', border: '1px solid', borderColor: 'divider' }}>
       {!lockedSourceType && (
-        <Typography variant="h6" sx={{ mb: 1, fontWeight: 400 }}>Codes you already have</Typography>
+        <Typography variant="h6" sx={{ mb: 1, fontWeight: 300 }}>Codes you already have</Typography>
       )}
       {!lockedSourceType && (
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
@@ -285,11 +323,11 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
               variant="contained"
               startIcon={<AddIcon />}
               onClick={handleGenerate}
-              disabled={generating || !companyId || !(Number(genAmount) > 0) || (lockedSourceType === 'gs1dl' && !gtin14)}
-              title={lockedSourceType === 'gs1dl' && !gtin14 ? 'Save the product first.' : undefined}
+              disabled={generating || !companyId || !(Number(genAmount) > 0) || (lockedSourceType !== 'barcode' && !gtin14)}
+              title={lockedSourceType !== 'barcode' && !gtin14 ? 'Save the product first.' : undefined}
               sx={{ height: 48, whiteSpace: 'nowrap' }}
             >
-              {generating ? 'Creating…' : `Create ${Number(genAmount) > 0 ? Number(genAmount) : ''}`}
+              {generating ? 'Creating…' : `Create ${Number(genAmount) > 0 ? Number(genAmount) : ''} ${(CREATE_NOUN[lockedSourceType] || ['code', 'codes'])[Number(genAmount) === 1 ? 0 : 1]}`}
             </Button>
             <Divider orientation="vertical" flexItem sx={{ mx: 0.5 }} />
           </>
@@ -357,7 +395,7 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
           </Button>
         )}
       </Box>
-      {canGenerate && lockedSourceType === 'gs1dl' && !ownGtin14 && (
+      {canGenerate && lockedSourceType !== 'barcode' && !ownGtin14 && (
         <Typography variant="body2" color="text.secondary" sx={{ mt: -1, mb: 1.5 }}>
           This product has no GTIN yet, so Create uses an in-house number ({gtin14}). To use your GS1 number, add the GTIN in Edit product &gt; Basics.
         </Typography>

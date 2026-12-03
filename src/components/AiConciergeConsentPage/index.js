@@ -82,7 +82,7 @@ const AiConciergeConsentPage = ({ mode, initialConsent, onSubmit, onClose, savin
                 <Icon sx={{ fontSize: 26, color: NAVY }} />
               </Box>
               <Box>
-                <Typography sx={{ fontWeight: 400, fontSize: 15, color: '#10233f' }}>{title}</Typography>
+                <Typography sx={{ fontWeight: 300, fontSize: 15, color: '#10233f' }}>{title}</Typography>
                 <Typography sx={{ fontSize: 14, lineHeight: 1.45, color: '#2b3a52' }}>{text}</Typography>
               </Box>
             </Box>

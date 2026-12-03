@@ -40,21 +40,24 @@ const theme = createTheme({
   typography: {
     fontFamily: '-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",system-ui,Roboto,sans-serif',
     fontSize: 16,
-    fontWeightRegular: 400,
-    fontWeightMedium: 400,
-    fontWeightBold: 400,
-    h1: { fontWeight: 400 },
-    h2: { fontWeight: 400 },
-    h3: { fontWeight: 400 },
-    h4: { fontWeight: 400 },
-    h5: { fontWeight: 400, fontSize: '1.9rem' },
-    h6: { fontWeight: 400, fontSize: '1.35rem' },
-    subtitle1: { fontWeight: 400, fontSize: '1.15rem' },
-    subtitle2: { fontWeight: 400, fontSize: '1.02rem' },
-    body1: { fontWeight: 400, fontSize: '1.0625rem', lineHeight: 1.6 },
-    body2: { fontWeight: 400, fontSize: '1rem', lineHeight: 1.55 },
-    caption: { fontSize: '0.9rem', lineHeight: 1.45 },
-    overline: { fontSize: '0.85rem', fontWeight: 400, letterSpacing: '0.06em' },
+    // Titles and content in a light weight (client 2026-12-03: no heavy
+    // titles or text); buttons, tabs, chips and typed text stay regular.
+    fontWeightLight: 300,
+    fontWeightRegular: 300,
+    fontWeightMedium: 300,
+    fontWeightBold: 300,
+    h1: { fontWeight: 300 },
+    h2: { fontWeight: 300 },
+    h3: { fontWeight: 300 },
+    h4: { fontWeight: 300 },
+    h5: { fontWeight: 300, fontSize: '1.9rem' },
+    h6: { fontWeight: 300, fontSize: '1.35rem' },
+    subtitle1: { fontWeight: 300, fontSize: '1.15rem' },
+    subtitle2: { fontWeight: 300, fontSize: '1.02rem' },
+    body1: { fontWeight: 300, fontSize: '1.0625rem', lineHeight: 1.6 },
+    body2: { fontWeight: 300, fontSize: '1rem', lineHeight: 1.55 },
+    caption: { fontSize: '0.9rem', fontWeight: 300, lineHeight: 1.45 },
+    overline: { fontSize: '0.85rem', fontWeight: 300, letterSpacing: '0.06em' },
     button: { textTransform: 'none', fontWeight: 400, fontSize: '1.0625rem' },
   },
   components: {
@@ -64,7 +67,9 @@ const theme = createTheme({
     MuiCssBaseline: {
       styleOverrides: {
         // No bold anywhere (client 2026-12-02), even in plain HTML.
-        'b, strong, th, h1, h2, h3, h4, h5, h6, .leaflet-container b': { fontWeight: 400 },
+        'b, strong, th, h1, h2, h3, h4, h5, h6, .leaflet-container b': { fontWeight: 300 },
+        // Typed text stays regular, so it reads clearly.
+        'input, textarea, select': { fontWeight: 400 },
         '*': { scrollbarWidth: 'thin', scrollbarColor: '#428acb #e6eef8' },
         '*::-webkit-scrollbar': { width: 10, height: 10 },
         '*::-webkit-scrollbar-track': { background: '#e6eef8' },
@@ -241,7 +246,7 @@ const theme = createTheme({
         root: {
           backgroundColor: '#ffffff',
           color: '#1c1c1e',
-          fontWeight: 400,
+          fontWeight: 300,
           fontSize: 22,
           padding: '22px 28px 6px',
           display: 'flex',

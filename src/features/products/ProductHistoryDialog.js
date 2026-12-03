@@ -69,7 +69,7 @@ export default function ProductHistoryDialog({ open, onClose, product }) {
     <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth PaperProps={{ sx: { minHeight: '55vh' } }}>
       <DialogTitle>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Typography variant="h6" sx={{ fontWeight: 400 }}>
+          <Typography variant="h6" sx={{ fontWeight: 300 }}>
             Ownership history — {product?.name || ''}
           </Typography>
         </Box>

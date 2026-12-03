@@ -46,7 +46,7 @@ export default function CodeList({ codes = [], printedAmount = 0, identifiersByQ
   };
   return (
     <Box sx={{ bgcolor: '#fff', border: '1px solid #dfe5ec', borderRadius: 3, overflow: 'hidden' }}>
-      <Box sx={{ display: { xs: 'none', md: 'grid' }, gridTemplateColumns: 'minmax(0, 2.4fr) 120px 140px 150px', gap: 2, px: 2, py: 1.25, bgcolor: '#f2f5f9', fontWeight: 400, color: '#16324a', fontSize: 15 }}>
+      <Box sx={{ display: { xs: 'none', md: 'grid' }, gridTemplateColumns: 'minmax(0, 2.4fr) 120px 140px 150px', gap: 2, px: 2, py: 1.25, bgcolor: '#f2f5f9', fontWeight: 300, color: '#16324a', fontSize: 15 }}>
         <span>Code</span><span>Number</span><span>Printed</span><span />
       </Box>
       {codes.map((item) => {

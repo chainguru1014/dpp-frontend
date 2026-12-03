@@ -334,14 +334,14 @@ export default function BrandPage({
               {/* 1. The brand: everything shoppers see. */}
               <Grid item xs={12} lg={7}>
                 <Box sx={{ bgcolor: '#fff', borderRadius: 3, boxShadow: 1, p: { xs: 2, md: 3 }, height: '100%' }}>
-                  <Typography component="h2" sx={{ fontSize: 20, fontWeight: 400, color: '#16324a' }}>Brand</Typography>
+                  <Typography component="h2" sx={{ fontSize: 20, fontWeight: 300, color: '#16324a' }}>Brand</Typography>
                   <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>What shoppers see on every product of {isAdmin ? 'this company' : 'your company'}.</Typography>
                   {!canEdit && (
                     <Alert severity="info" sx={{ mb: 2.5 }}>Only a Supervisor or the company account can change these.</Alert>
                   )}
                   {/* Cover photo, with the logo on it (as on the product pages). */}
                   <Box sx={{
-                    position: 'relative', borderRadius: 3, overflow: 'hidden', mb: 2.5, aspectRatio: '5 / 1.4', minHeight: 120,
+                    position: 'relative', borderRadius: 3, overflow: 'hidden', mb: 2, aspectRatio: '5 / 0.95', minHeight: 110, // lower (client 2026-12-03)
                     background: details.coverUrl
                       ? `url(${getFileUrl(details.coverUrl)}) center/cover no-repeat`
                       : 'linear-gradient(120deg, #2b3a4d 0%, #4a6a8a 60%, #9fb8d6 100%)',
@@ -397,7 +397,7 @@ export default function BrandPage({
                   </Stack>
                 )}
                 <Box sx={{ bgcolor: '#fff', borderRadius: 3, boxShadow: 1, p: { xs: 2, md: 3 }, flex: 1 }}>
-                  <Typography component="h2" sx={{ fontSize: 20, fontWeight: 400, color: '#16324a' }}>Company account</Typography>
+                  <Typography component="h2" sx={{ fontSize: 20, fontWeight: 300, color: '#16324a' }}>Company account</Typography>
                   <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>Who runs the account and who can sign in as staff.</Typography>
                   {!isAdmin && (
                     <Alert severity="info" sx={{ mb: 2.5 }}>Yometel sets these. Ask your Yometel contact to change them.</Alert>

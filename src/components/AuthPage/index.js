@@ -414,7 +414,7 @@ const AuthPage = ({
                 {isSignup ? 'Already have an account?' : 'New here?'}
                 <Button
                   onClick={() => { setAuthMode(isSignup ? 'signin' : 'signup'); setOtpNotice(''); }}
-                  sx={{ minHeight: 40, ml: 0.5, px: 1, fontWeight: 400, ...onGlass, textDecoration: 'underline', '&:hover': { bgcolor: 'rgba(255,255,255,0.35)', textDecoration: 'underline' } }}
+                  sx={{ minHeight: 40, ml: 0.5, px: 1, fontWeight: 300, ...onGlass, textDecoration: 'underline', '&:hover': { bgcolor: 'rgba(255,255,255,0.35)', textDecoration: 'underline' } }}
                 >
                   {isSignup ? 'Sign in' : 'Create an account'}
                 </Button>
@@ -454,7 +454,7 @@ const AuthPage = ({
                   inputMode: 'numeric',
                   pattern: '[0-9]*',
                   maxLength: 6,
-                  style: { letterSpacing: 10, textAlign: 'center', fontSize: '1.6rem', fontWeight: 400 },
+                  style: { letterSpacing: 10, textAlign: 'center', fontSize: '1.6rem', fontWeight: 300 },
                 }}
                 sx={bigFieldSx}
               />

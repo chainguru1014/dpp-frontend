@@ -22,7 +22,7 @@ const Row = ({ icon: Icon, tone, title, sub, action, onClick }) => (
       <Icon />
     </Box>
     <Box sx={{ flex: 1, minWidth: 0 }}>
-      <Typography noWrap sx={{ fontWeight: 400, color: '#16324a' }} title={typeof title === 'string' ? title : undefined}>{title}</Typography>
+      <Typography noWrap sx={{ fontWeight: 300, color: '#16324a' }} title={typeof title === 'string' ? title : undefined}>{title}</Typography>
       {sub && <Typography noWrap variant="body2" color="text.secondary" title={typeof sub === 'string' ? sub : undefined}>{sub}</Typography>}
     </Box>
     <Button variant="outlined" size="small" onClick={onClick} sx={{ flex: 'none', minWidth: 96 }}>{action}</Button>

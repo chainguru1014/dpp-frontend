@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Box, Button, Chip, TextField, Typography, Pagination, ToggleButton, ToggleButtonGroup } from '@mui/material';
+import { Box, Button, Chip, TextField, Typography, Pagination } from '@mui/material';
+import { BarTabs } from '../../components/PageHeader';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
 import LanguageIcon from '@mui/icons-material/Language';
@@ -24,12 +25,12 @@ const SECURITY_BASE_URL = process.env.REACT_APP_SECURITY_BASE_URL || process.env
 // `help` is one plain sentence under the tabs so a first-time user knows
 // which code type to pick.
 const TABS = [
-  { key: 'qr', label: 'QR Code', icon: QrCode2Icon, short: 'The usual choice: one label per item', help: 'The usual choice. Each QR code is a unique label; scanning it with a phone opens this product\u2019s page.' },
-  { key: 'securityQr', label: 'Security QR Code', icon: VerifiedUserIcon, short: 'Shoppers can check it is genuine', help: 'A QR code with a hidden security key, so shoppers can check the product is genuine. Use it for valuable items.' },
-  { key: 'gs1dl', label: 'GS1 Digital Link', icon: LanguageIcon, short: 'Your GTIN as a link', help: 'For products that already have a GS1 barcode number (GTIN). Enter your GS1 link to connect it to this product.' },
-  { key: 'rfid', label: 'RFID Tag', icon: SensorsIcon, short: 'Tags sewn in or attached', help: 'For RFID tags sewn into or attached to the product. Enter each tag\u2019s number (EPC) or import a list from a CSV file.' },
-  { key: 'nfc', label: 'NFC Tag', icon: NfcIcon, short: 'Phones read it by touch', help: 'For NFC tags that phones read by touching them. Enter each tag\u2019s ID.' },
-  { key: 'barcode', label: 'Barcode', icon: ViewWeekIcon, short: 'An existing EAN-13 barcode', help: 'For an existing printed barcode (EAN-13). Enter the 13-digit number to connect it to this product.' },
+  { key: 'qr', tab: 'QR Code', label: 'QR Code', icon: QrCode2Icon, short: 'The usual choice: one label per item', help: 'The usual choice. Each QR code is a unique label; scanning it with a phone opens this product\u2019s page.' },
+  { key: 'securityQr', tab: 'Security QR', label: 'Security QR Code', icon: VerifiedUserIcon, short: 'Shoppers can check it is genuine', help: 'A QR code with a hidden security key, so shoppers can check the product is genuine. Use it for valuable items.' },
+  { key: 'gs1dl', tab: 'GS1 Digital Link', label: 'GS1 Digital Link', icon: LanguageIcon, short: 'Your GTIN as a link', help: 'For products that already have a GS1 barcode number (GTIN). Enter your GS1 link to connect it to this product.' },
+  { key: 'rfid', tab: 'RFID Tag', label: 'RFID Tag', icon: SensorsIcon, short: 'Tags sewn in or attached', help: 'For RFID tags sewn into or attached to the product. Enter each tag\u2019s number (EPC) or import a list from a CSV file.' },
+  { key: 'nfc', tab: 'NFC Tag', label: 'NFC Tag', icon: NfcIcon, short: 'Phones read it by touch', help: 'For NFC tags that phones read by touching them. Enter each tag\u2019s ID.' },
+  { key: 'barcode', tab: 'Barcode', label: 'Barcode', icon: ViewWeekIcon, short: 'An existing EAN-13 barcode', help: 'For an existing printed barcode (EAN-13). Enter the 13-digit number to connect it to this product.' },
 ];
 
 // 5 per row, filling the dialog's full width — same sizing for every tab
@@ -72,8 +73,8 @@ const GenerateAndPrintPanel = ({
   const [tab, setTab] = useState('qr');
   const [securityPrintOpen, setSecurityPrintOpen] = useState(false);
   const [pairOpen, setPairOpen] = useState(false);
-  // QR codes as a list (default) or as pictures.
-  const [qrView, setQrView] = useState('list');
+  // QR codes as a list (the Pictures view was removed, client 2026-12-03).
+  const qrView = 'list';
   const [printFilter, setPrintFilter] = useState('all');
 
   // Same 10-per-display-page / 100-per-backend-batch split ProductMintSection
@@ -158,37 +159,9 @@ const GenerateAndPrintPanel = ({
 
   return (
     <Box>
-      {/* Code types as cards, each with one line on what it is for. */}
-      <Box role="radiogroup" aria-label="Type of code" sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(165px, 1fr))', gap: 1, mb: 1.5 }}>
-        {TABS.map((t) => {
-          const on = tab === t.key;
-          const Icon = t.icon;
-          return (
-            <Box
-              key={t.key}
-              component="button"
-              type="button"
-              role="radio"
-              aria-checked={on}
-              onClick={() => setTab(t.key)}
-              sx={{
-                display: 'flex', alignItems: 'center', gap: 1.25, px: 1.25, py: 1, textAlign: 'left', cursor: 'pointer', font: 'inherit',
-                borderRadius: 3, border: '1.5px solid', borderColor: on ? '#1b4f72' : '#dfe5ec', bgcolor: on ? '#eef5fd' : '#fff', color: '#16324a',
-                '&:hover': { borderColor: '#1b4f72' },
-              }}
-            >
-              <Box sx={{ width: 36, height: 36, borderRadius: '50%', bgcolor: on ? '#1b4f72' : '#e8f1fb', color: on ? '#fff' : '#1b4f72', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
-                <Icon />
-              </Box>
-              <Box sx={{ minWidth: 0 }}>
-                <Typography noWrap sx={{ fontWeight: 400, fontSize: 15, lineHeight: 1.3 }}>{t.label}</Typography>
-                {/* At most two short lines, so every card stays low. */}
-                <Typography variant="body2" color="text.secondary" sx={{ fontSize: 13, lineHeight: 1.35, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{t.short}</Typography>
-              </Box>
-            </Box>
-          );
-        })}
-      </Box>
+      {/* The code types as tabs in the top bar, as on the other pages
+          (client 2026-12-03). */}
+      <BarTabs value={tab} onChange={setTab} label="Type of code" tabs={TABS.map((t) => [t.key, t.tab])} />
       <Typography color="text.secondary" sx={{ mb: 2 }}>
         {TABS.find((t) => t.key === tab)?.help}
       </Typography>
@@ -245,12 +218,6 @@ const GenerateAndPrintPanel = ({
                   />
                 ))}
               </Box>
-            )}
-            {total > 0 && (
-              <ToggleButtonGroup size="small" exclusive value={qrView} onChange={(e, v) => v && setQrView(v)} aria-label="Show codes as">
-                <ToggleButton value="list">List</ToggleButton>
-                <ToggleButton value="pictures">Pictures</ToggleButton>
-              </ToggleButtonGroup>
             )}
             {total > PAGE_SIZE && (
               <Pagination

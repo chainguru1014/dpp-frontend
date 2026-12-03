@@ -59,7 +59,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [tablePage, setTablePage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(5); // five a page (client 2026-12-03)
+  const [rowsPerPage, setRowsPerPage] = useState(4); // four a page (client 2026-12-03)
 
   useEffect(() => {
     setLoading(true);
@@ -164,7 +164,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
 
   const Stat = ({ label, value }) => (
     <Paper variant="outlined" sx={{ p: 2, textAlign: 'center', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-      <Typography sx={{ fontSize: '1.8rem', fontWeight: 400, color: 'primary.main', lineHeight: 1.2 }}>{value}</Typography>
+      <Typography sx={{ fontSize: '1.8rem', fontWeight: 300, color: 'primary.main', lineHeight: 1.2 }}>{value}</Typography>
       <Typography color="text.secondary">{label}</Typography>
     </Paper>
   );
@@ -239,7 +239,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
                     <Box sx={{ flex: 1, bgcolor: '#eef2f8', borderRadius: 1, height: 12, overflow: 'hidden' }}>
                       <Box sx={{ width: `${(w.total / maxTotal) * 100}%`, bgcolor: '#2f80c8', height: '100%' }} />
                     </Box>
-                    <Typography sx={{ width: 36, textAlign: 'right', fontWeight: 400 }}>{w.total}</Typography>
+                    <Typography sx={{ width: 36, textAlign: 'right', fontWeight: 300 }}>{w.total}</Typography>
                   </ButtonBase>
                 );
               })
@@ -331,7 +331,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
           onPageChange={(_, p) => setTablePage(p)}
           rowsPerPage={rowsPerPage}
           onRowsPerPageChange={(e) => { setRowsPerPage(parseInt(e.target.value, 10)); setTablePage(0); }}
-          rowsPerPageOptions={[5, 10, 25, 50]}
+          rowsPerPageOptions={[4, 10, 25, 50]}
           labelRowsPerPage="Rows per page"
         />
       </Paper>

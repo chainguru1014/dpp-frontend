@@ -45,7 +45,7 @@ const bubbleIcon = (count, color, viaIp, problem) => {
     className: '',
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
-    html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${color}55;border:3px solid ${problem ? '#e5484d' : color};display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.25);font:600 ${size > 34 ? 12 : 11}px -apple-system,Segoe UI,Roboto,sans-serif;color:#1c2430;cursor:pointer">${text}</div>`,
+    html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${color}55;border:3px solid ${problem ? '#e5484d' : color};display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.25);font:400 ${size > 34 ? 12 : 11}px -apple-system,Segoe UI,Roboto,sans-serif;color:#1c2430;cursor:pointer">${text}</div>`,
   });
 };
 
@@ -134,7 +134,7 @@ function Bubble({ group }) {
       eventHandlers={{ click: () => map.flyTo([group.lat, group.lng], Math.max(map.getZoom() + 3, 7), { duration: 0.8 }) }}
     >
       <Popup>
-        <div style={{ fontWeight: 400, marginBottom: 4 }}>{group.place || 'Here'}</div>
+        <div style={{ fontWeight: 300, marginBottom: 4 }}>{group.place || 'Here'}</div>
         <div style={{ maxHeight: 180, overflowY: 'auto' }}>
           {group.items.slice(0, 12).map((it, i) => <div key={i} style={{ fontSize: 12, padding: '2px 0' }}>{it.label}</div>)}
           {group.items.length > 12 && <div style={{ fontSize: 12, color: '#6b7280' }}>…and {group.items.length - 12} more</div>}

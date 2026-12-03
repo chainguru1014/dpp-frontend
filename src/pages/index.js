@@ -2099,7 +2099,7 @@ const InnerPage = () => {
     '& .MuiListItemText-root': { my: 0 },
     '& .MuiListItemIcon-root': { color: '#1c1c1e', minWidth: 36, justifyContent: 'flex-start' },
     '& .MuiListItemIcon-root .MuiSvgIcon-root': { fontSize: 22 },
-    '& .MuiListItemText-primary': { fontSize: '1rem', fontWeight: 400, color: '#1c1c1e' },
+    '& .MuiListItemText-primary': { fontSize: '1rem', fontWeight: 300, color: '#1c1c1e' },
     '& .MuiListItemButton-root:hover': { backgroundColor: 'rgba(120,120,128,0.1)' },
     '& .MuiListItemButton-root:focus-visible': { outline: '2px solid #2a78bd', outlineOffset: -2 },
     '& .MuiListItemButton-root.Mui-selected': {
@@ -2216,7 +2216,7 @@ const InnerPage = () => {
             <ListSubheader
               component="div"
               disableSticky
-              sx={{ bgcolor: 'transparent', color: '#5f6b78', fontSize: 12, fontWeight: 400, letterSpacing: '0.4px', textTransform: 'uppercase', lineHeight: '28px', mt: 1, px: 1.5 }}
+              sx={{ bgcolor: 'transparent', color: '#5f6b78', fontSize: 12, fontWeight: 300, letterSpacing: '0.4px', textTransform: 'uppercase', lineHeight: '28px', mt: 1, px: 1.5 }}
             >
               {group.title}
             </ListSubheader>
@@ -2352,10 +2352,10 @@ const InnerPage = () => {
             endIcon={<ExpandMoreIcon />}
             sx={{ ...GLASS, color: '#1c1c1e', textTransform: 'none', minHeight: 42, borderRadius: '21px', pl: 0.5, pr: 1.5, gap: 0.5, '&:hover': { bgcolor: 'rgba(255,255,255,0.9)' } }}
           >
-            <Avatar src={getFileUrl(company.avatar)} sx={{ width: 34, height: 34, backgroundImage: 'linear-gradient(135deg,#2a78bd,#1b4f72)', color: '#ffffff', fontWeight: 400 }}>
+            <Avatar src={getFileUrl(company.avatar)} sx={{ width: 34, height: 34, backgroundImage: 'linear-gradient(135deg,#2a78bd,#1b4f72)', color: '#ffffff', fontWeight: 300 }}>
               {!company.avatar && (company.displayName || company.name)?.[0]?.toUpperCase()}
             </Avatar>
-            <Box component="span" sx={{ display: { xs: 'none', xl: 'inline' }, ml: 1, fontWeight: 400, whiteSpace: 'nowrap' }}>
+            <Box component="span" sx={{ display: { xs: 'none', xl: 'inline' }, ml: 1, fontWeight: 300, whiteSpace: 'nowrap' }}>
               {company.displayName || company.name}
             </Box>
           </Button>
@@ -2856,7 +2856,7 @@ const InnerPage = () => {
             <DialogTitle
               id="product-dialog-title"
               sx={editorAsPage
-                ? { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, backgroundImage: 'none', bgcolor: '#fff', color: '#16324a', fontSize: 26, fontWeight: 400, px: 3, pt: 2, pb: 1.5, borderBottom: '1px solid #e8edf3' }
+                ? { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, backgroundImage: 'none', bgcolor: '#fff', color: '#16324a', fontSize: 26, fontWeight: 300, px: 3, pt: 2, pb: 1.5, borderBottom: '1px solid #e8edf3' }
                 : { display: 'flex', alignItems: 'center', justifyContent: 'space-between', pr: 1 }}
             >
               {editorAsPage && (
@@ -2899,7 +2899,7 @@ const InnerPage = () => {
                       // Codes belong to a saved product.
                       disabled={mode === 'print' && !isEditing}
                       label={mode === 'print' && !isEditing ? `${label} (save first)` : label}
-                      sx={{ fontWeight: 400, textTransform: 'none', fontSize: '1rem' }}
+                      sx={{ fontWeight: 300, textTransform: 'none', fontSize: '1rem' }}
                     />
                   ))}
                 </Tabs>
@@ -3174,7 +3174,7 @@ const InnerPage = () => {
                           <Box component="img" src={getFileUrl(formBrand.logoUrl)} alt=""
                             sx={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'contain', bgcolor: '#eef2f7', border: '1px solid #dfe5ec', flex: 'none' }} />
                         ) : (
-                          <Box aria-hidden sx={{ width: 48, height: 48, borderRadius: '50%', bgcolor: '#16324a', color: '#c9dcef', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Georgia, serif', fontWeight: 400, fontSize: 22, flex: 'none' }}>
+                          <Box aria-hidden sx={{ width: 48, height: 48, borderRadius: '50%', bgcolor: '#16324a', color: '#c9dcef', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Georgia, serif', fontWeight: 300, fontSize: 22, flex: 'none' }}>
                             {String(formBrand?.name || '?').charAt(0).toUpperCase()}
                           </Box>
                         )}
@@ -3194,7 +3194,7 @@ const InnerPage = () => {
                             </TextField>
                           ) : (
                             <>
-                              <Typography sx={{ fontWeight: 400, color: '#16324a' }}>
+                              <Typography sx={{ fontWeight: 300, color: '#16324a' }}>
                                 {formBrand?.name || brandInfo.name}
                                 {formBrand?.tagline ? <Typography component="span" color="text.secondary">{` · ${formBrand.tagline}`}</Typography> : null}
                               </Typography>

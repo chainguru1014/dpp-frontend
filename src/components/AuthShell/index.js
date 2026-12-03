@@ -191,13 +191,13 @@ const AuthShell = ({ children, cardSx, activeSlide: controlledActiveSlide }) => 
         zIndex: 1,
       }}
     >
-      <Typography variant="h4" sx={{ fontFamily: taglineFontFamily, fontWeight: 400, fontSize: taglineFontSize, lineHeight: 1.2 }}>
+      <Typography variant="h4" sx={{ fontFamily: taglineFontFamily, fontWeight: 300, fontSize: taglineFontSize, lineHeight: 1.2 }}>
         Digital Product Passport
       </Typography>
-      <Typography variant="h4" sx={{ fontFamily: taglineFontFamily, fontWeight: 400, fontSize: taglineFontSize, lineHeight: 1.2, fontStyle: 'italic', my: 0.3 }}>
+      <Typography variant="h4" sx={{ fontFamily: taglineFontFamily, fontWeight: 300, fontSize: taglineFontSize, lineHeight: 1.2, fontStyle: 'italic', my: 0.3 }}>
         for
       </Typography>
-      <Typography variant="h4" sx={{ fontFamily: taglineFontFamily, fontWeight: 400, fontSize: taglineFontSize, lineHeight: 1.2 }}>
+      <Typography variant="h4" sx={{ fontFamily: taglineFontFamily, fontWeight: 300, fontSize: taglineFontSize, lineHeight: 1.2 }}>
         a circular economy
       </Typography>
     </Box>
@@ -276,13 +276,13 @@ const AuthShell = ({ children, cardSx, activeSlide: controlledActiveSlide }) => 
         zIndex: 1,
       }}
     >
-      <Typography variant="h4" sx={{ fontFamily: taglineFontFamily, fontWeight: 400, fontSize: taglineFontSize, lineHeight: 1.2 }}>
+      <Typography variant="h4" sx={{ fontFamily: taglineFontFamily, fontWeight: 300, fontSize: taglineFontSize, lineHeight: 1.2 }}>
         Better traceability
       </Typography>
-      <Typography variant="h4" sx={{ fontFamily: taglineFontFamily, fontWeight: 400, fontSize: taglineFontSize, lineHeight: 1.2, fontStyle: 'italic', my: 0.3 }}>
+      <Typography variant="h4" sx={{ fontFamily: taglineFontFamily, fontWeight: 300, fontSize: taglineFontSize, lineHeight: 1.2, fontStyle: 'italic', my: 0.3 }}>
         as
       </Typography>
-      <Typography variant="h4" sx={{ fontFamily: taglineFontFamily, fontWeight: 400, fontSize: taglineFontSize, lineHeight: 1.2 }}>
+      <Typography variant="h4" sx={{ fontFamily: taglineFontFamily, fontWeight: 300, fontSize: taglineFontSize, lineHeight: 1.2 }}>
         Your AI Concierge
       </Typography>
     </Box>

@@ -125,4 +125,21 @@ const PageHeader = ({ title: ownTitle, description, actions, moreActions, icon, 
   );
 };
 
+// A page's own segmented tabs, shown in the shell's top bar beside the title
+// on wide screens (as Sustainability's Life cycle / ESG), in the page on
+// narrow ones. tabs: [[value, label]].
+export const SEGMENT_SX = { minHeight: 0, display: 'inline-flex', bgcolor: 'rgba(120,120,128,0.14)', borderRadius: '20px', p: '3px', '& .MuiTabs-indicator': { display: 'none' }, '& .MuiTab-root': { minHeight: 34, minWidth: 0, borderRadius: '17px', px: 2, py: 0.5, color: '#1c1c1e', fontWeight: 400, textTransform: 'none' }, '& .MuiTab-root.Mui-selected': { bgcolor: '#ffffff', color: '#1c1c1e', boxShadow: '0 3px 10px rgba(0,0,0,0.12)' } };
+export function BarTabs({ value, onChange, tabs, label }) {
+  const wide = useMediaQuery('(min-width:1200px)');
+  const [slot, setSlot] = useState(null);
+  useEffect(() => { setSlot(document.getElementById('toolbar-tabs')); }, []);
+  const node = (
+    <Tabs value={value} onChange={(e, v) => onChange(v)} aria-label={label} variant="scrollable" scrollButtons={false}
+      sx={{ ...SEGMENT_SX, mb: wide && slot ? 0 : 2, ml: wide && slot ? 2 : 0, maxWidth: '100%' }}>
+      {tabs.map(([v, l]) => <Tab key={v} value={v} label={l} />)}
+    </Tabs>
+  );
+  return wide && slot ? createPortal(node, slot) : node;
+}
+
 export default PageHeader;
