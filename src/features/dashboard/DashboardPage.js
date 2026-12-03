@@ -124,6 +124,8 @@ const DashboardPage = ({
         onNavigateToProducts={onNavigateToProducts}
         onNavigateToFavorites={onNavigateToFavorites}
         onNavigateToGenerateCode={onNavigateToGenerateCode}
+        // A Traceability overview row opens that product's journey.
+        onOpenProduct={onAnalyzeProduct ? (id) => onAnalyzeProduct({ _id: id }) : undefined}
         filtersOpen={filtersOpen}
         onTotalsLoaded={(totals) => setScans(totals.scans || 0)}
         moreOpen={moreOpen}

@@ -352,6 +352,8 @@ export default function DashboardAnalytics({
   // of the first row, the six figures on the right in two columns (scans,
   // captures), the two charts below.
   attention = null,
+  // Opens a product's Product Journey (a Traceability overview row).
+  onOpenProduct,
 }) {
   const [a, setA] = useState(null);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
@@ -493,6 +495,7 @@ export default function DashboardAnalytics({
             <Table size="small" sx={{ '& th': { fontSize: 13, color: 'text.secondary', bgcolor: '#f6f8fb', whiteSpace: 'nowrap', py: 0.5, lineHeight: 1.3 }, '& td': { fontSize: 13.5, py: 0.9 } }}>
               <TableHead>
                 <TableRow>
+                  <TableCell rowSpan={2}>Product</TableCell>
                   <TableCell rowSpan={2}>Category</TableCell>
                   <TableCell rowSpan={2}>SKU / style no.</TableCell>
                   <TableCell rowSpan={2} sx={{ minWidth: 190 }}>Made in</TableCell>
@@ -510,7 +513,20 @@ export default function DashboardAnalytics({
                 {(a.traceabilityOverview || []).slice((tracePage - 1) * TRACE_PAGE, tracePage * TRACE_PAGE).map((row) => {
                   const CategoryIcon = CATEGORY_ICONS[row.itemCategory] || SellIcon;
                   return (
-                    <TableRow key={`${row.skuStyleNumber || row.originCountry}-${row.itemCategory}`} hover>
+                    // Each row opens the product's journey (client 2026-12-03).
+                    <TableRow
+                      key={row.productId || `${row.skuStyleNumber || row.originCountry}-${row.itemCategory}`}
+                      hover
+                      onClick={onOpenProduct && row.productId ? () => onOpenProduct(row.productId) : undefined}
+                      onKeyDown={onOpenProduct && row.productId ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpenProduct(row.productId); } } : undefined}
+                      tabIndex={onOpenProduct && row.productId ? 0 : undefined}
+                      role={onOpenProduct && row.productId ? 'link' : undefined}
+                      aria-label={onOpenProduct && row.productId ? `Open the journey of ${row.productName || 'this product'}` : undefined}
+                      sx={onOpenProduct && row.productId ? { cursor: 'pointer', '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: -2 } } : undefined}
+                    >
+                      <TableCell sx={{ maxWidth: 220 }}>
+                        <Typography noWrap title={row.productName} sx={{ fontSize: 13.5, color: onOpenProduct ? 'primary.main' : 'inherit' }}>{row.productName || '—'}</Typography>
+                      </TableCell>
                       <TableCell>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                           <CategoryIcon sx={{ fontSize: 22, color: 'primary.main' }} />
@@ -529,7 +545,7 @@ export default function DashboardAnalytics({
                 })}
                 {!(a.traceabilityOverview || []).length && (
                   <TableRow>
-                    <TableCell colSpan={5 + traceabilityColumns.length}>
+                    <TableCell colSpan={6 + traceabilityColumns.length}>
                       <Typography color="text.secondary" sx={{ py: 2, textAlign: 'center' }}>
                         No scans yet. Figures will appear here once people scan your product codes.
                       </Typography>

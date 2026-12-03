@@ -2805,6 +2805,8 @@ const InnerPage = () => {
                   <ProductShowcase
                     product={products.find((p) => p._id === selectedProduct._id) || selectedProduct}
                     onPreview={() => setOpenPreviewModal(true)}
+                    // Its Product Journey (client 2026-12-03).
+                    onAnalyze={canSeeItemSearch ? () => { setItemSearchProductId(selectedProduct._id); go('itemSearch'); } : undefined}
                     onCodes={isAppUser ? undefined : () => {
                       keepGenerateSelectionRef.current = true;
                       selectGenerateCodeProduct(selectedProduct);

@@ -13,6 +13,7 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import InsightsIcon from '@mui/icons-material/Insights';
 import { getFileUrl, getProductTransfers, getYoutubeVideoId, isVideoFileUrl } from '../../helper';
 import MediaLightbox from '../../components/MediaLightbox';
 import { METHOD_LABELS, StatusChip } from '../trace/TracePage';
@@ -47,7 +48,7 @@ const SHOW_TRANSFERS = false;
 // One height for the four buttons under the photos (client 2026-12-03).
 const BTN_H = 44;
 
-export default function ProductShowcase({ product, onEdit, onPreview, onCodes, onRemove, onChange, onSustainability, actionsLeft = false }) {
+export default function ProductShowcase({ product, onEdit, onPreview, onCodes, onAnalyze, onRemove, onChange, onSustainability, actionsLeft = false }) {
   // Photos, then videos (as in the app); each tile says which it is with an
   // icon at its bottom right (client 2026-11-26).
   const images = useMemo(() => {
@@ -76,9 +77,12 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
   const brand = product?.brandInfo || {};
   const facts = product?.detailFacts || {};
   const buttons = [
-    onEdit && { label: 'Edit Product', icon: <EditIcon fontSize="small" />, onClick: onEdit, primary: true },
+    // Edit Product sits in the left column under the facts (client
+    // 2026-12-03); under the photos: Preview, Generate codes, Analyze, Remove.
+    actionsLeft && onEdit && { label: 'Edit Product', icon: <EditIcon fontSize="small" />, onClick: onEdit, primary: true },
     onPreview && { label: 'Preview Product', icon: <PhoneIphoneIcon fontSize="small" />, onClick: onPreview },
     onCodes && { label: 'Generate codes', icon: <QrCodeIcon fontSize="small" />, onClick: onCodes },
+    onAnalyze && { label: 'Analyze product', icon: <InsightsIcon fontSize="small" />, onClick: onAnalyze },
     onSustainability && { label: 'Sustainability', icon: <SpaIcon fontSize="small" />, onClick: onSustainability },
     onRemove && { label: 'Remove', icon: <DeleteOutlineIcon fontSize="small" />, onClick: onRemove, danger: true },
   ].filter(Boolean);
@@ -111,8 +115,8 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
   return (
     <Box>
       <Paper sx={{ p: 2.5, mb: 2, border: '2px solid', borderColor: 'primary.main', borderRadius: '20px' }}>
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(260px, 340px) 1fr' }, gap: 2.5, alignItems: 'start' }}>
-          <Box>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(260px, 340px) 1fr' }, gap: 2.5, alignItems: 'stretch' }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column' }}>
             <Stack direction="row" spacing={1.25} alignItems="center" sx={{ mb: 2 }}>
               {brand.logoUrl && <Box component="img" src={getFileUrl(brand.logoUrl)} alt="" sx={{ width: 40, height: 40, objectFit: 'contain' }} />}
               <Box>
@@ -145,6 +149,14 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
               </Box>
             )}
             {onChange && <Button variant="contained" fullWidth startIcon={<SwapHorizIcon />} onClick={onChange} sx={{ mt: 2.5, height: 44, maxWidth: 300 }}>Change product</Button>}
+            {/* Edit Product at the foot of the left column, level with the
+                buttons under the photos. */}
+            {!actionsLeft && onEdit && (
+              <Button variant="contained" fullWidth startIcon={<EditIcon fontSize="small" />} onClick={onEdit}
+                sx={{ mt: 'auto', py: 0, height: BTN_H, minHeight: BTN_H, fontSize: 15 }}>
+                Edit Product
+              </Button>
+            )}
           </Box>
 
           {/* Four photos; < > move along one at a time (round the end). Each
@@ -185,7 +197,8 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
                     onClick={b.onClick}
                     sx={{
                       width: '100%', height: BTN_H, borderRadius: `${BTN_H / 2}px`, gap: 0.75, fontSize: 15,
-                      border: '1px solid', borderColor: b.danger ? 'error.light' : 'primary.main', color: b.danger ? 'error.main' : 'primary.main', '&:hover': { bgcolor: b.danger ? '#fdf1f1' : '#eef5fd' },
+                      // Remove in red (client 2026-12-03).
+                      border: '1px solid', borderColor: b.danger ? '#e5484d' : 'primary.main', color: b.danger ? '#c62828' : 'primary.main', bgcolor: b.danger ? '#fdf1f1' : 'transparent', '&:hover': { bgcolor: b.danger ? '#fbe3e3' : '#eef5fd' },
                     }}
                   >
                     {b.icon}{b.label}
