@@ -104,7 +104,7 @@ function Legend({ showLifecycle = true }) {
           <div style={{ marginTop: 6, display: 'grid', gap: 4 }}>
             {showLifecycle && JOURNEY_KEY.map(([role, label]) => (
               <div key={role} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ width: 14, display: 'inline-flex', justifyContent: 'center' }} dangerouslySetInnerHTML={{ __html: roleHtml(role).replace(/width:\d+px;height:\d+px/, 'width:12px;height:12px').replace('border:6px', 'border:4px') }} />{label}
+                <span style={{ width: 14, display: 'inline-flex', justifyContent: 'center' }} dangerouslySetInnerHTML={{ __html: roleHtml(role).replace(/width:\d+px;height:\d+px/, 'width:12px;height:12px').replace('border:6px', 'border:4px').replace('border:3px solid #fff', 'border:1.5px solid #fff') }} />{label}
               </div>
             ))}
             {showLifecycle && <div style={{ borderTop: '1px solid #e3e7ec', marginTop: 2 }} />}

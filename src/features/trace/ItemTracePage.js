@@ -409,6 +409,14 @@ export default function ItemTracePage({
                 {mapPoints.length || lifecyclePoints.length ? (
                   <>
                     <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap sx={{ mb: 1.5 }}>
+                      {lifecyclePoints.length > 0 && (
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                          <Box sx={{ width: 22, height: 0, borderTop: '3px solid #1b4f72', position: 'relative' }}>
+                            <Box sx={{ position: 'absolute', left: 6, top: -7, width: 11, height: 11, borderRadius: '50%', bgcolor: '#1b4f72', border: '2px solid #fff', boxSizing: 'border-box' }} />
+                          </Box>
+                          <Typography variant="body2" color="text.secondary">Product journey (materials, made, delivered)</Typography>
+                        </Box>
+                      )}
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                         <Box sx={{ width: 14, height: 14, borderRadius: '50%', bgcolor: '#2f80c8', border: '2px solid #fff', boxShadow: '0 0 0 1px #c5cbd6' }} />
                         <Typography variant="body2" color="text.secondary">Recorded activity ({mapPoints.length} of {events.length} with a place{filtered ? ', filtered' : ''})</Typography>
