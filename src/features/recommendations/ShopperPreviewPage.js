@@ -266,7 +266,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
   };
 
   const pill = (on) => ({
-    borderRadius: '999px', minHeight: 32, px: 1.5, fontSize: '0.92rem', whiteSpace: 'nowrap',
+    borderRadius: '999px', minHeight: 34, height: 34, py: 0, px: 1.5, fontSize: '0.92rem', whiteSpace: 'nowrap',
     bgcolor: on ? 'transparent' : 'rgba(120,120,128,0.12)',
     backgroundImage: on ? 'linear-gradient(135deg,#2a78bd,#1b4f72)' : 'none',
     color: on ? '#fff' : '#1c1c1e',
@@ -360,7 +360,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
               <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center', mt: 1, ml: { md: voiceSupported ? 7.25 : 0 } }}>
                 <Typography variant="body2" color="text.secondary">Examples:</Typography>
                 {EXAMPLES.map((ex) => (
-                  <Button key={ex} size="small" onClick={() => send(ex)} sx={{ ...pill(false), minHeight: 30, fontSize: '0.88rem' }}>{ex}</Button>
+                  <Button key={ex} size="small" onClick={() => send(ex)} sx={{ ...pill(false), minHeight: 30, height: 30, fontSize: '0.88rem' }}>{ex}</Button>
                 ))}
               </Box>
             ) : (
@@ -403,7 +403,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
                   {groups.map((g) => (
                     <Box key={g.key}>
                       <Typography sx={{ fontSize: 13, color: '#5f6b78', textTransform: 'uppercase', letterSpacing: '0.04em', mb: 0.5 }}>{g.label}</Typography>
-                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
+                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.6 }}>
                         {g.options.map(([k, label]) => {
                           const on = prefs[g.key].includes(k);
                           return <Button key={k} onClick={() => toggle(g.key, k)} aria-pressed={on} sx={pill(on)}>{label}</Button>;

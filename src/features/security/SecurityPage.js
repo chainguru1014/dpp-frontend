@@ -69,7 +69,7 @@ export function SecurityFigures({ totals, data, view = 'security' }) {
         <Box sx={grid}>
           <Kpi icon={QrCodeScannerIcon} value={totals.scans.toLocaleString()} label="Scans" />
           <Kpi icon={QrCodeScannerIcon} value={totals.itemsScanned.toLocaleString()} label="Codes scanned" />
-          <Kpi icon={ReplayIcon} value={totals.repeatItems.toLocaleString()} label="Codes scanned more than once" />
+          <Kpi icon={ReplayIcon} value={totals.repeatItems.toLocaleString()} label="Scanned more than once" />
           <Kpi icon={PublicIcon} value={countries.length.toLocaleString()} label={countries.length === 1 ? 'Country' : 'Countries'} />
         </Box>
         {data && (
@@ -87,7 +87,7 @@ export function SecurityFigures({ totals, data, view = 'security' }) {
         <Kpi icon={GppMaybeIcon} value={totals.highRisk.toLocaleString()} label={totals.highRisk === 1 ? 'Likely copy' : 'Likely copies'} color={totals.highRisk ? 'error.main' : 'success.main'} />
         <Kpi icon={GppMaybeIcon} value={totals.mediumRisk.toLocaleString()} label="Worth a look" color={totals.mediumRisk ? 'warning.main' : 'success.main'} />
         <Kpi icon={BlockIcon} value={totals.blocked.toLocaleString()} label={`Marked as ${totals.blocked === 1 ? 'a copy' : 'copies'}`} color="text.secondary" />
-        <Kpi icon={VerifiedUserIcon} value={totals.securityVerified.toLocaleString()} label="Security QR checks passed" sub={`${totals.securityFailed} failed`} color={totals.securityFailed ? 'error.main' : 'success.main'} />
+        <Kpi icon={VerifiedUserIcon} value={totals.securityVerified.toLocaleString()} label="Security QR passed" sub={totals.securityFailed ? `${totals.securityFailed} failed` : undefined} color={totals.securityFailed ? 'error.main' : 'success.main'} />
       </Box>
       {data && (
         <Section title="How many times each code was scanned" description="Most codes are scanned once or a few times. Codes scanned many times, or in many places, are worth a look.">
