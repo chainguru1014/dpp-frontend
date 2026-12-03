@@ -36,6 +36,12 @@ const TABS = [
 // that shows an image (QR, Security QR, and RegisterIdentifierPanel's own
 // grid for GS1-DL/Barcode/RFID/NFC).
 const GRID_SX = { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 2, width: '100%' };
+// Every code type's content in the same white card, with the same rows:
+// Create / Add on one line, then "Showing a–b of n" with the pages on the
+// right, then the table (client 2026-12-03: each tab looked different).
+export const CODE_CARD_SX = { p: 2, borderRadius: 3, bgcolor: '#fff', border: '1px solid', borderColor: 'divider' };
+export const CODE_ROW_SX = { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.25, mb: 2 };
+export const CODE_BTN_H = 48;
 
 // Replaces the old single-section print view (ProductMintSection) with one
 // tab per identifier format. QR/Security QR keep the existing mint+print
@@ -76,7 +82,8 @@ const GenerateAndPrintPanel = ({
   // actually still have a QRcode document — see backend qrcodeController),
   // not bare strings keyed by array position, so a deleted item just stops
   // appearing instead of leaving a positional gap.
-  const PAGE_SIZE = 10;
+  // Five a page, so the table fits without scrolling (client 2026-12-03).
+  const PAGE_SIZE = 5;
   const BACKEND_SIZE = 100;
   const total = Number(totalAmount) || 0;
   const [displayPage, setDisplayPage] = useState(1);
@@ -187,35 +194,34 @@ const GenerateAndPrintPanel = ({
       </Typography>
 
       {tab === 'qr' && (
-        <Box>
+        <Box sx={CODE_CARD_SX}>
           {canGenerate && (
-            <Box sx={{ display: 'flex', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2, mb: 2 }}>
+            <Box sx={CODE_ROW_SX}>
               <TextField
                 type="number"
-                label="How many QR codes?"
+                label="How many?"
                 value={mintAmount}
                 onChange={(e) => setMintAmount(e.target.value)}
                 inputProps={{ min: 1 }}
-                helperText="One code per physical item."
-                sx={{ width: 240 }}
+                sx={{ width: 110 }}
               />
               <Button
                 variant="contained"
                 startIcon={<AddIcon />}
                 onClick={batchMintHandler}
                 disabled={!mintAmount || mintAmount <= 0 || isMinting}
-                sx={{ mt: 0.5 }}
+                sx={{ height: CODE_BTN_H, whiteSpace: 'nowrap' }}
               >
                 {isMinting ? 'Creating…' : `Create ${Number(mintAmount) > 0 ? Number(mintAmount) : ''} QR codes`}
               </Button>
               {isMinting && <CircularProgressWithLabel value={mintingProgress} />}
               <Box sx={{ flexGrow: 1 }} />
               {/* Tie RFID / NFC tags to individual items (one tag per QR code). */}
-              <Button variant="outlined" startIcon={<LinkIcon />} onClick={() => setPairOpen(true)} disabled={total === 0} sx={{ mt: 0.5 }}>
+              <Button variant="outlined" startIcon={<LinkIcon />} onClick={() => setPairOpen(true)} disabled={total === 0} sx={{ height: CODE_BTN_H, whiteSpace: 'nowrap' }}>
                 Pair tags with items
               </Button>
-              <Button variant="outlined" startIcon={<DownloadIcon />} onClick={onOpenPrint} disabled={total === 0} sx={{ mt: 0.5 }}>
-                Download codes to print
+              <Button variant="outlined" startIcon={<DownloadIcon />} onClick={onOpenPrint} disabled={total === 0} sx={{ height: CODE_BTN_H, whiteSpace: 'nowrap' }}>
+                Download to print
               </Button>
             </Box>
           )}
@@ -303,24 +309,23 @@ const GenerateAndPrintPanel = ({
       )}
 
       {tab === 'securityQr' && (
-        <Box>
+        <Box sx={CODE_CARD_SX}>
           {canGenerate && (
-            <Box sx={{ display: 'flex', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2, mb: 2 }}>
+            <Box sx={CODE_ROW_SX}>
               <TextField
                 type="number"
-                label="How many Security QR codes?"
+                label="How many?"
                 value={mintAmount}
                 onChange={(e) => setMintAmount(e.target.value)}
                 inputProps={{ min: 1 }}
-                helperText="One code per physical item."
-                sx={{ width: 240 }}
+                sx={{ width: 110 }}
               />
               <Button
                 variant="contained"
                 startIcon={<AddIcon />}
                 onClick={onGenerateSecurityQR}
                 disabled={!mintAmount || mintAmount <= 0 || isMinting}
-                sx={{ mt: 0.5 }}
+                sx={{ height: CODE_BTN_H, whiteSpace: 'nowrap' }}
               >
                 {isMinting ? 'Creating…' : `Create ${Number(mintAmount) > 0 ? Number(mintAmount) : ''} Security QR codes`}
               </Button>
@@ -331,9 +336,9 @@ const GenerateAndPrintPanel = ({
                 startIcon={<DownloadIcon />}
                 onClick={() => setSecurityPrintOpen(true)}
                 disabled={securityTotal === 0}
-                sx={{ mt: 0.5 }}
+                sx={{ height: CODE_BTN_H, whiteSpace: 'nowrap' }}
               >
-                Download codes to print
+                Download to print
               </Button>
             </Box>
           )}
@@ -341,7 +346,7 @@ const GenerateAndPrintPanel = ({
             <Box>
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.5, mb: 1.5 }}>
                 <Typography variant="body2" color="text.secondary">
-                  Showing {securityOffset + 1}–{Math.min(securityOffset + PAGE_SIZE, securityTotal)} of {securityTotal}
+                  Showing {securityOffset + 1}–{Math.min(securityOffset + PAGE_SIZE, securityTotal)} of {securityTotal} Security QR codes
                 </Typography>
                 {securityTotal > PAGE_SIZE && (
                   <Pagination
@@ -379,7 +384,7 @@ const GenerateAndPrintPanel = ({
               />
             </Box>
           ) : (
-            <Typography color="text.secondary" sx={{ fontStyle: 'italic' }}>
+            <Typography variant="body2" color="text.secondary">
               No Security QR codes yet. Enter how many you need and press Create.
             </Typography>
           )}

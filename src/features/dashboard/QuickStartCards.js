@@ -60,44 +60,52 @@ function BigCard({ icon: Icon, title, text, onClick, wrap = false }) {
   );
 }
 
-// One choice in a dialog: upright, the icon in a round on top, the name,
-// then one line on what it does, all centred.
-function ChoiceCard({ icon: Icon, title, text, onClick }) {
+// One choice in a dialog (client 2026-12-03, redesigned): a row in one
+// grouped list, as Apple's settings - the icon in a tinted square, the name
+// and one line on what it does, and a chevron that says it opens.
+function ChoiceRow({ icon: Icon, title, text, onClick, first }) {
   return (
     <ButtonBase
       onClick={onClick}
       focusRipple
       sx={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', textAlign: 'center',
-        gap: 1, px: 2.5, py: 3, width: '100%', height: '100%',
-        bgcolor: '#fff', border: '1px solid', borderColor: 'divider', borderRadius: 3,
-        transition: 'box-shadow 120ms, border-color 120ms, transform 120ms',
-        '&:hover': { boxShadow: 4, borderColor: 'primary.main', transform: 'translateY(-2px)' },
-        '&:focus-visible': { outline: '3px solid', outlineColor: 'primary.main', outlineOffset: 2 },
+        display: 'flex', alignItems: 'center', gap: 2, width: '100%', textAlign: 'left',
+        px: 2, py: 1.75, bgcolor: '#fff',
+        borderTop: first ? 0 : '1px solid', borderColor: 'divider',
+        transition: 'background-color 120ms',
+        '&:hover': { bgcolor: 'rgba(47,128,200,0.06)' },
+        '&:hover .qs-row-go': { transform: 'translateX(3px)', color: 'primary.main' },
+        '&:focus-visible': { outline: '3px solid', outlineColor: 'primary.main', outlineOffset: -3 },
       }}
     >
-      <Box sx={{ width: 64, height: 64, borderRadius: '50%', bgcolor: 'rgba(47,128,200,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 0.5 }}>
-        <Icon sx={{ fontSize: 32, color: 'primary.main' }} />
+      <Box sx={{ width: 48, height: 48, flexShrink: 0, borderRadius: 2.5, bgcolor: 'rgba(47,128,200,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <Icon sx={{ fontSize: 26, color: 'primary.main' }} />
       </Box>
-      <Typography component="span" sx={{ fontSize: 18, lineHeight: 1.3, color: '#16324a' }}>{title}</Typography>
-      <Typography component="span" variant="body2" color="text.secondary" sx={{ fontSize: 14, lineHeight: 1.45 }}>{text}</Typography>
+      <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Typography component="span" sx={{ display: 'block', fontSize: 17, lineHeight: 1.3, color: '#16324a' }}>{title}</Typography>
+        <Typography component="span" variant="body2" color="text.secondary" sx={{ display: 'block', fontSize: 14, lineHeight: 1.4, mt: 0.25 }}>{text}</Typography>
+      </Box>
+      <ChevronRightIcon className="qs-row-go" sx={{ fontSize: 26, color: 'text.secondary', flexShrink: 0, transition: 'transform 120ms, color 120ms' }} />
     </ButtonBase>
   );
 }
 
-// A dialog with its choices side by side (client 2026-12-02), one under
-// another only on a narrow screen.
-function ChoiceDialog({ open, title, options, onClose }) {
+// A dialog with its choices as one grouped list under a short line on what
+// to pick (client 2026-12-03: the side-by-side cards left large empty boxes).
+function ChoiceDialog({ open, title, subtitle, options, onClose }) {
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth={options.length > 2 ? 'md' : 'sm'} PaperProps={{ sx: { borderRadius: 4 } }}>
-      <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pr: 1 }}>
-        {title}
-        <IconButton onClick={onClose} aria-label="Close" sx={{ color: 'inherit' }}><CloseIcon /></IconButton>
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: 4, bgcolor: '#f5f7fa' } }}>
+      <DialogTitle sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 1, pr: 1.5, pb: 0.5 }}>
+        <Box>
+          <Typography component="span" sx={{ display: 'block', fontSize: 21, lineHeight: 1.3, color: '#16324a' }}>{title}</Typography>
+          {!!subtitle && <Typography component="span" variant="body2" color="text.secondary" sx={{ display: 'block', fontSize: 14, mt: 0.25 }}>{subtitle}</Typography>}
+        </Box>
+        <IconButton onClick={onClose} aria-label="Close" sx={{ color: 'text.secondary', bgcolor: 'rgba(0,0,0,0.05)', '&:hover': { bgcolor: 'rgba(0,0,0,0.09)' } }} size="small"><CloseIcon fontSize="small" /></IconButton>
       </DialogTitle>
-      <DialogContent>
-        <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: `repeat(${options.length}, 1fr)` }, pt: 0.5, pb: 1 }}>
-          {options.map((o) => (
-            <ChoiceCard key={o.title} {...o} onClick={() => { onClose(); o.onClick(); }} />
+      <DialogContent sx={{ pt: '12px !important', pb: 2.5 }}>
+        <Box sx={{ borderRadius: 3, overflow: 'hidden', border: '1px solid', borderColor: 'divider', bgcolor: '#fff' }}>
+          {options.map((o, i) => (
+            <ChoiceRow key={o.title} {...o} first={i === 0} onClick={() => { onClose(); o.onClick(); }} />
           ))}
         </Box>
       </DialogContent>
@@ -168,9 +176,9 @@ export default function QuickStartCards({
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: `repeat(${cards.length}, 1fr)` } }}>
         {cards.map((c) => <BigCard key={c.title} {...c} wrap />)}
       </Box>
-      <ChoiceDialog open={dialog === 'products'} title="Add and manage products" options={productOptions} onClose={close} />
-      <ChoiceDialog open={dialog === 'codes'} title="Codes and analysis" options={codeOptions} onClose={close} />
-      <ChoiceDialog open={dialog === 'organization'} title="Manage organization" options={organizationOptions} onClose={close} />
+      <ChoiceDialog open={dialog === 'products'} title="Add and manage products" subtitle="What would you like to do?" options={productOptions} onClose={close} />
+      <ChoiceDialog open={dialog === 'codes'} title="Codes and analysis" subtitle="What would you like to do?" options={codeOptions} onClose={close} />
+      <ChoiceDialog open={dialog === 'organization'} title="Manage organization" subtitle="What would you like to manage?" options={organizationOptions} onClose={close} />
     </Box>
   );
 }

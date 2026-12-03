@@ -404,9 +404,9 @@ export default function ItemTracePage({
               </Stack>
               <Box sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: '0 1px 2px rgba(18,58,86,0.06)', p: 2, position: { lg: 'sticky' }, top: { lg: 0 } }}>
                 <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>On the map</Typography>
-                {/* Only this product's own activity, as circles (client 2026-11-26):
-                    the lifecycle has its own panel on the left. */}
-                {mapPoints.length ? (
+                {/* The product's journey (materials, made, delivered) and its
+                    recorded activity as bubbles (client 2026-12-03). */}
+                {mapPoints.length || lifecyclePoints.length ? (
                   <>
                     <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap sx={{ mb: 1.5 }}>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
@@ -415,7 +415,9 @@ export default function ItemTracePage({
                       </Box>
                     </Stack>
                     <Suspense fallback={<Loader label="Loading the map…" />}>
-                      <ItemMap points={mapPoints} height={520} />
+                      {/* The product's own journey (as on the app) under the recorded
+                          scans and work records (client 2026-12-03). */}
+                      <ItemMap points={mapPoints} lifecycle={lifecyclePoints} height={520} />
                     </Suspense>
                   </>
                 ) : (

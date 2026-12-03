@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import ProductBar from '../../components/ProductBar';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import ProductChooser from '../../components/ProductChooser';
 import {
   Box,
@@ -138,22 +139,37 @@ const Completeness = ({ value, dense }) => (
   </Box>
 );
 
-const Stage = ({ icon: Icon, title, children, empty }) => (
-  <Paper variant="outlined" sx={{ p: 1.5, height: '100%', borderRadius: 2 }}>
-    <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
-      <Box sx={{ width: 30, height: 30, borderRadius: '50%', bgcolor: 'primary.main', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-        <Icon sx={{ color: '#fff', fontSize: 18 }} />
+// One stage / pillar (client 2026-12-03, a better look): a soft card, the
+// icon in a tinted round with the step over the name, then each fact as a
+// small gray label over its value. `arrow`: a › to the next stage (wide
+// screens), so the life cycle reads left to right.
+const Stage = ({ icon: Icon, step, title, children, empty, arrow }) => (
+  <Box sx={{ position: 'relative', height: '100%' }}>
+    <Box sx={{ p: 2, height: '100%', borderRadius: 3, bgcolor: '#f6f8fb', border: '1px solid #e6ebf1' }}>
+      <Stack direction="row" spacing={1.25} alignItems="center" sx={{ mb: 1.5 }}>
+        <Box sx={{ width: 40, height: 40, borderRadius: '50%', bgcolor: '#e3eefa', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <Icon sx={{ color: 'primary.main', fontSize: 22 }} />
+        </Box>
+        <Box sx={{ minWidth: 0 }}>
+          {!!step && <Typography sx={{ fontSize: 11.5, letterSpacing: 0.6, color: 'text.secondary', textTransform: 'uppercase', lineHeight: 1.2 }}>Step {step}</Typography>}
+          <Typography component="h3" sx={{ fontSize: 16, lineHeight: 1.3, color: '#16324a', overflowWrap: 'anywhere' }}>{title}</Typography>
+        </Box>
+      </Stack>
+      {empty ? <Typography variant="body2" color="text.secondary">Not added yet</Typography> : children}
+    </Box>
+    {arrow && (
+      <Box aria-hidden sx={{ display: { xs: 'none', lg: 'flex' }, position: 'absolute', right: -15, top: 28, zIndex: 1, width: 20, height: 20, borderRadius: '50%', bgcolor: '#fff', border: '1px solid #dfe5ec', alignItems: 'center', justifyContent: 'center', color: 'text.secondary' }}>
+        <ChevronRightIcon sx={{ fontSize: 16 }} />
       </Box>
-      <Typography variant="subtitle1" component="h3" sx={{ fontSize: '1rem', lineHeight: 1.25, minWidth: 0, overflowWrap: 'anywhere' }}>{title}</Typography>
-    </Stack>
-    {empty ? <Typography color="text.secondary">Not added yet</Typography> : children}
-  </Paper>
+    )}
+  </Box>
 );
 
 const Line = ({ label, value }) => (value ? (
-  <Typography variant="body2" sx={{ mb: 0.5 }}>
-    <Box component="span" sx={{ color: 'text.secondary' }}>{label}: </Box>{value}
-  </Typography>
+  <Box sx={{ mb: 1, '&:last-child': { mb: 0 } }}>
+    <Typography sx={{ fontSize: 12, lineHeight: 1.3, color: 'text.secondary' }}>{label}</Typography>
+    <Typography sx={{ fontSize: 14.5, lineHeight: 1.4, color: '#1c2430', overflowWrap: 'anywhere' }}>{value}</Typography>
+  </Box>
 ) : null);
 
 // What differs between the two pages this component draws.
@@ -252,6 +268,19 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
         </Paper>
       ) : (
         <>
+          {current && (
+            <ProductBar
+              product={current.p}
+              onChange={rows.length > 1 ? () => setSelectedId('') : undefined}
+              right={canEdit && onEditProduct && current.missing.length > 0 ? (
+                <Button variant="outlined" startIcon={<EditIcon />} onClick={() => onEditProduct(current.p)}>
+                  Add missing information
+                </Button>
+              ) : null}
+            />
+          )}
+          {/* The product first, then the figures for all products
+              (client 2026-12-03). */}
           <Grid container spacing={2} sx={{ mb: 2 }}>
             {/* Life cycle: the footprint and where it comes from, where
                 products are made, and their second life. ESG: one figure
@@ -285,45 +314,45 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
           )}
           {current && (
             <>
-            <ProductBar
-              product={current.p}
-              onChange={rows.length > 1 ? () => setSelectedId('') : undefined}
-              right={canEdit && onEditProduct && current.missing.length > 0 ? (
-                <Button variant="outlined" startIcon={<EditIcon />} onClick={() => onEditProduct(current.p)}>
-                  Add missing information
-                </Button>
-              ) : null}
-            />
-            <Paper sx={{ p: 2, mb: 2 }}>
+            <Paper sx={{ p: 2.5, mb: 2 }}>
 
               {/* LCA: the five life-cycle stages */}
               {isLca && (
               <>
-              <Typography variant="h6" component="h2" sx={{ mb: 1 }}>Life cycle (LCA)</Typography>
-              <Grid container spacing={1.5}>
+              <Typography variant="h6" component="h2">Life cycle (LCA)</Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>From its materials to its second life, step by step.</Typography>
+              <Grid container spacing={2}>
                 <Grid item xs={12} sm={6} lg={2.4}>
-                  <Stage icon={GrassIcon} title="1. Materials" empty={!current.materials.length && !current.origins.length}>
-                    {current.materials.map((m, i) => (
-                      <Typography key={i} variant="body2" sx={{ mb: 0.5 }}>
-                        {m.material}{m.percent ? ` ${m.percent}%` : ''}{m.origin ? ` · ${m.origin}` : ''}
-                      </Typography>
-                    ))}
-                    {current.origins.map((o, i) => (
-                      <Typography key={`o${i}`} variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
-                        {[o.material, o.companyName, o.country].filter(Boolean).join(' · ')}
-                      </Typography>
+                  <Stage icon={GrassIcon} step={1} title="Materials" arrow empty={!current.materials.length && !current.origins.length}>
+                    {/* Each material: its share on the right, where it comes from under it. */}
+                    {current.materials.map((m, i) => {
+                      const o = current.origins.find((x) => x.material && m.material && x.material.toLowerCase() === m.material.toLowerCase());
+                      return (
+                        <Box key={i} sx={{ mb: 1, '&:last-child': { mb: 0 } }}>
+                          <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
+                            <Typography sx={{ fontSize: 14.5, lineHeight: 1.4, color: '#1c2430' }}>{m.material}</Typography>
+                            {!!m.percent && <Typography sx={{ fontSize: 14.5, lineHeight: 1.4, color: 'primary.main' }}>{m.percent}%</Typography>}
+                          </Box>
+                          <Typography sx={{ fontSize: 12.5, lineHeight: 1.35, color: 'text.secondary' }}>
+                            {[o?.companyName, m.origin || o?.country].filter(Boolean).join(' · ')}
+                          </Typography>
+                        </Box>
+                      );
+                    })}
+                    {!current.materials.length && current.origins.map((o, i) => (
+                      <Line key={`o${i}`} label={o.material || 'Supplier'} value={[o.companyName, o.country].filter(Boolean).join(' · ')} />
                     ))}
                   </Stage>
                 </Grid>
                 <Grid item xs={12} sm={6} lg={2.4}>
-                  <Stage icon={FactoryIcon} title="2. Manufacturing" empty={!current.madeIn && current.co2Production == null && !current.p.manufactureDate}>
+                  <Stage icon={FactoryIcon} step={2} title="Manufacturing" arrow empty={!current.madeIn && current.co2Production == null && !current.p.manufactureDate}>
                     <Line label="Made in" value={current.madeIn} />
                     <Line label="Date" value={current.p.manufactureDate} />
                     <Line label="CO₂" value={current.co2Production != null ? formatKg(current.co2Production) : ''} />
                   </Stage>
                 </Grid>
                 <Grid item xs={12} sm={6} lg={2.4}>
-                  <Stage icon={LocalShippingIcon} title="3. Transport" empty={!current.route.origin && !current.route.destination && !current.esg.shippingLog && current.co2Transport == null}>
+                  <Stage icon={LocalShippingIcon} step={3} title="Transport" arrow empty={!current.route.origin && !current.route.destination && !current.esg.shippingLog && current.co2Transport == null}>
                     <Line label="Route" value={[current.route.origin, current.route.destination].filter(Boolean).join(' → ') || current.esg.shippingLog} />
                     <Line label="By" value={current.route.mode} />
                     <Line label="Distance" value={current.esg.distance} />
@@ -331,27 +360,20 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
                   </Stage>
                 </Grid>
                 <Grid item xs={12} sm={6} lg={2.4}>
-                  <Stage icon={CheckroomIcon} title="4. Use" empty={!current.careCount && !current.p.warrantyStatus && !current.p.warrantyValidYears}>
+                  <Stage icon={CheckroomIcon} step={4} title="Use" arrow empty={!current.careCount && !current.p.warrantyStatus && !current.p.warrantyValidYears}>
                     <Line label="Care" value={current.careCount ? `${(current.p.maintenance?.iconIds || []).length} care symbols, ${(current.p.maintenance?.tips || []).length} tips` : ''} />
                     <Line label="Warranty" value={current.p.warrantyValidYears ? `${current.p.warrantyValidYears} years` : current.p.warrantyStatus} />
                   </Stage>
                 </Grid>
                 <Grid item xs={12} sm={12} lg={2.4}>
-                  <Stage icon={RecyclingIcon} title="5. End of life" empty={!current.endOfLife.length}>
-                    <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                  <Stage icon={RecyclingIcon} step={5} title="End of life" empty={!current.endOfLife.length}>
+                    {/* One link a line, with the "opens elsewhere" icon. */}
+                    <Stack spacing={0.75}>
                       {current.endOfLife.map((d) => (
-                        <Chip
-                          key={d.key}
-                          label={d.label}
-                          component="a"
-                          href={current.disposal[d.key]}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          clickable
-                          icon={<OpenInNewIcon />}
-                          variant="outlined"
-                          color="success"
-                        />
+                        <Link key={d.key} href={current.disposal[d.key]} target="_blank" rel="noopener noreferrer" underline="hover"
+                          sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, fontSize: 14.5, color: '#1c2430' }}>
+                          {d.label}<OpenInNewIcon sx={{ fontSize: 16, color: 'text.secondary' }} />
+                        </Link>
                       ))}
                     </Stack>
                   </Stage>
@@ -364,8 +386,9 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
               {/* ESG */}
               {!isLca && (
               <>
-              <Typography variant="h6" component="h2" sx={{ mb: 1 }}>ESG</Typography>
-              <Grid container spacing={1.5}>
+              <Typography variant="h6" component="h2">ESG</Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Environmental, social and governance information for this product.</Typography>
+              <Grid container spacing={2}>
                 <Grid item xs={12} md={4}>
                   <Stage icon={EcoIcon} title="Environmental" empty={current.co2Total == null && !current.impactItems.length && !current.impact.waterSaved && !current.impact.energySaved && !current.impact.co2Avoided}>
                     <Line label="Carbon footprint" value={current.co2Total != null ? formatKg(current.co2Total) : ''} />
@@ -390,8 +413,7 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
                             key={i}
                             label={c.title}
                             icon={c.icon ? <Box component="img" src={getFileUrl(c.icon)} alt="" sx={{ width: 18, height: 18, borderRadius: '50%' }} /> : <VerifiedIcon />}
-                            color="primary"
-                            variant="outlined"
+                            sx={{ bgcolor: '#fff', border: '1px solid #dfe5ec', color: '#1c2430', '& .MuiChip-icon': { color: 'primary.main' } }}
                           />
                         ))}
                       </Stack>
@@ -420,56 +442,7 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
             </>
           )}
 
-          {/* All products at a glance (beside a chosen product). */}
-          {current && (
-          <Paper sx={{ p: 2 }}>
-            <Typography variant="h6" component="h2" sx={{ mb: 0.5 }}>All products</Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-              {isLca ? 'Click a product to see its full life cycle above.' : 'Click a product to see its ESG information above.'}
-            </Typography>
-            <Box sx={{ overflowX: 'auto' }}>
-              <Table size="small">
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Product</TableCell>
-                    {isLca && <TableCell>Made in</TableCell>}
-                    {isLca && <TableCell>Main materials</TableCell>}
-                    <TableCell align="right">Carbon footprint</TableCell>
-                    {!isLca && <TableCell>Certifications</TableCell>}
-                    {!isLca && <TableCell>Known suppliers</TableCell>}
-                    <TableCell>End of life</TableCell>
-                    <TableCell>Passport</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {rows.map((r) => (
-                    <TableRow
-                      key={r.p._id}
-                      hover
-                      selected={r.p._id === selectedId}
-                      onClick={() => { setSelectedId(r.p._id); window.scrollTo?.(0, 0); }}
-                      sx={{ cursor: 'pointer' }}
-                    >
-                      <TableCell>
-                        <Link component="button" type="button" underline="hover" onClick={() => setSelectedId(r.p._id)} sx={{ textAlign: 'left' }}>
-                          {r.p.name}
-                        </Link>
-                      </TableCell>
-                      {isLca && <TableCell>{r.madeIn || '—'}</TableCell>}
-                      {isLca && <TableCell>{r.materials.slice(0, 2).map((m) => `${m.material}${m.percent ? ` ${m.percent}%` : ''}`).join(', ') || '—'}</TableCell>}
-                      <TableCell align="right">{formatKg(r.co2Total)}</TableCell>
-                      {!isLca && <TableCell>{r.certs.length ? r.certs.map((c) => c.title).join(', ') : '—'}</TableCell>}
-                      {!isLca && <TableCell>{r.origins.length || '—'}</TableCell>}
-                      <TableCell>{r.endOfLife.length ? r.endOfLife.map((d) => d.label).join(', ') : '—'}</TableCell>
-                      <TableCell><Completeness value={r.completeness} dense /></TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </Box>
-          </Paper>
-          )}
-
+          {/* No "All products" table (client 2026-12-03): the product chooser does that job. */}
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
             Figures come from the information entered for each product.{' '}
             <Link href={LCA_LEARN_MORE_URL} target="_blank" rel="noopener noreferrer">

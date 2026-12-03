@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem, Stack, Tab, Tabs,
+  Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem, Pagination, Stack, Tab, Tabs,
   TextField, Tooltip, Typography,
 } from '@mui/material';
 import RefreshIcon from '@mui/icons-material/Refresh';
@@ -11,6 +11,9 @@ import { getFileUrl, getServiceRequests, updateServiceRequest } from '../../help
 import { notifyError, notifySuccess } from '../../utils/feedbackBus';
 import { NEXT_STATUS, REQUEST_STATUS, SERVICE_KINDS, SERVICE_META } from '../../utils/circularity';
 import { SERVICE_ICONS } from '../products/CircularityEditor';
+
+// Ten a page (client 2026-12-03), rows kept low so a page fits without scrolling.
+const PAGE_SIZE = 10;
 
 const TABS = [
   { value: 'open', label: 'To do' },
@@ -171,6 +174,10 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
   const [counts, setCounts] = useState({});
   const [canWrite, setCanWrite] = useState(false);
   const [selected, setSelected] = useState(null);
+  const [page, setPage] = useState(1);
+  useEffect(() => { setPage(1); }, [tab, kind]);
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  const shown = rows.slice((Math.min(page, pages) - 1) * PAGE_SIZE, Math.min(page, pages) * PAGE_SIZE);
 
   const load = async () => {
     setLoading(true);
@@ -242,7 +249,7 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
               <Typography key={i} sx={{ fontSize: 13, color: 'text.secondary' }}>{h}</Typography>
             ))}
           </Box>
-          {rows.map((row, i) => {
+          {shown.map((row, i) => {
             const Icon = SERVICE_ICONS[row.kind];
             const status = REQUEST_STATUS[row.status] || REQUEST_STATUS.new;
             const thumb = productThumb(row);
@@ -251,16 +258,16 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
               <Box
                 key={row._id}
                 sx={{
-                  position: 'relative', display: 'grid', gridTemplateColumns: { xs: '56px 1fr', md: GRID }, gap: { xs: 1.5, md: 2 }, alignItems: 'center',
-                  px: 2.5, py: 1.75, borderTop: i ? '1px solid' : 0, borderColor: 'divider', '&:hover': { bgcolor: '#fafbfd' },
+                  position: 'relative', display: 'grid', gridTemplateColumns: { xs: '40px 1fr', md: GRID }, gap: { xs: 1.5, md: 2 }, alignItems: 'center',
+                  px: 2.5, py: 0.75, borderTop: i ? '1px solid' : 0, borderColor: 'divider', '&:hover': { bgcolor: '#fafbfd' },
                 }}
               >
-                {row.status === 'new' && <Box aria-hidden sx={{ position: 'absolute', left: 0, top: 10, bottom: 10, width: 4, borderRadius: '0 4px 4px 0', bgcolor: 'warning.main' }} />}
+                {row.status === 'new' && <Box aria-hidden sx={{ position: 'absolute', left: 0, top: 6, bottom: 6, width: 4, borderRadius: '0 4px 4px 0', bgcolor: 'warning.main' }} />}
                 <Box component="img" alt="" src={thumb ? getFileUrl(thumb) : undefined}
-                  sx={{ width: 56, height: 56, borderRadius: 2, objectFit: 'cover', bgcolor: '#eef1f6', visibility: thumb ? 'visible' : 'hidden', gridRow: { xs: 'span 2', md: 'auto' } }} />
+                  sx={{ width: 40, height: 40, borderRadius: 1.5, objectFit: 'cover', bgcolor: '#eef1f6', visibility: thumb ? 'visible' : 'hidden', gridRow: { xs: 'span 2', md: 'auto' } }} />
                 <Box sx={{ minWidth: 0 }}>
-                  <Typography sx={{ fontWeight: 400, fontSize: 16 }} noWrap>{row.product_id?.name || row.productName || 'Product'}</Typography>
-                  <Stack direction="row" spacing={0.75} alignItems="center" sx={{ color: 'text.secondary', mt: 0.25 }}>
+                  <Typography sx={{ fontWeight: 400, fontSize: 15, lineHeight: 1.3 }} noWrap>{row.product_id?.name || row.productName || 'Product'}</Typography>
+                  <Stack direction="row" spacing={0.75} alignItems="center" sx={{ color: 'text.secondary', mt: 0 }}>
                     {Icon && <Icon sx={{ fontSize: 17 }} />}
                     <Typography variant="body2" sx={{ flexShrink: 0 }}>{SERVICE_META[row.kind].title}</Typography>
                     {!!row.message && <Typography variant="body2" noWrap sx={{ minWidth: 0 }}>{`· “${String(row.message).split('\n')[0]}”`}</Typography>}
@@ -279,13 +286,21 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
                     <Chip size="small" color={status.color} label={status.label} />
                     <Typography variant="body2" color="text.secondary">{formatWhen(row.createdAt)}</Typography>
                   </Box>
-                  <Button variant={actionable ? 'contained' : 'outlined'} onClick={() => setSelected(row)} sx={{ minWidth: 104 }}>
+                  <Button size="small" variant={actionable ? 'contained' : 'outlined'} onClick={() => setSelected(row)} sx={{ minWidth: 96, height: 34 }}>
                     {actionable ? 'Answer' : 'View'}
                   </Button>
                 </Box>
               </Box>
             );
           })}
+          {rows.length > PAGE_SIZE && (
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1, px: 2.5, py: 1, borderTop: '1px solid', borderColor: 'divider', bgcolor: '#f7f9fb' }}>
+              <Typography variant="body2" color="text.secondary">
+                Showing {(Math.min(page, pages) - 1) * PAGE_SIZE + 1}–{Math.min(Math.min(page, pages) * PAGE_SIZE, rows.length)} of {rows.length} requests
+              </Typography>
+              <Pagination count={pages} page={Math.min(page, pages)} onChange={(e, p) => setPage(p)} color="primary" shape="rounded" size="small" />
+            </Box>
+          )}
         </Box>
       )}
 

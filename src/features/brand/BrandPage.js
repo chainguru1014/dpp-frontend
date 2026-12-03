@@ -364,12 +364,15 @@ export default function BrandPage({
                     )}
                   </Box>
                   <Stack spacing={2.25}>
-                    <TextField label="Brand name" required fullWidth value={details.name} disabled={!canEdit} onChange={setField('name')}
-                      error={showErrors && !details.name.trim()}
-                      helperText={showErrors && !details.name.trim() ? 'Please enter the brand name.' : 'The name shoppers see on your products.'} />
-                    <TextField label="Short tagline" fullWidth placeholder="e.g. Maison Européenne" value={details.tagline} disabled={!canEdit} onChange={setField('tagline')}
-                      inputProps={{ maxLength: 120 }}
-                      helperText="A short line under the brand name. Shoppers and staff see it when they scan your products." />
+                    {/* Name and tagline side by side, on one line (client 2026-12-03). */}
+                    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, alignItems: 'start' }}>
+                      <TextField label="Brand name" required fullWidth value={details.name} disabled={!canEdit} onChange={setField('name')}
+                        error={showErrors && !details.name.trim()}
+                        helperText={showErrors && !details.name.trim() ? 'Please enter the brand name.' : 'The name shoppers see on your products.'} />
+                      <TextField label="Short tagline" fullWidth placeholder="e.g. Maison Européenne" value={details.tagline} disabled={!canEdit} onChange={setField('tagline')}
+                        inputProps={{ maxLength: 120 }}
+                        helperText="The line under the brand name when a product is scanned." />
+                    </Box>
                     <TextField label="About the brand" fullWidth multiline minRows={3} value={details.detail} disabled={!canEdit} onChange={setField('detail')}
                       helperText="A sentence or two. Shoppers see it on your products." />
                     <TextField label="Website" fullWidth placeholder="https://www.example.com" value={details.websiteUrl} disabled={!canEdit} onChange={setField('websiteUrl')} />

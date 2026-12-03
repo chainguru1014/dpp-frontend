@@ -12,7 +12,6 @@ import PhoneIphoneIcon from '@mui/icons-material/PhoneIphone';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
-import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import { getFileUrl, getProductTransfers, getYoutubeVideoId, isVideoFileUrl } from '../../helper';
 import MediaLightbox from '../../components/MediaLightbox';
@@ -45,6 +44,9 @@ const SHOW_TRANSFERS = false;
 
 // actionsLeft: the buttons in the left column under the facts, two a row
 // (shoppers, client 2026-11-28) instead of under the photos.
+// One height for the four buttons under the photos (client 2026-12-03).
+const BTN_H = 44;
+
 export default function ProductShowcase({ product, onEdit, onPreview, onCodes, onRemove, onChange, onSustainability, actionsLeft = false }) {
   // Photos, then videos (as in the app); each tile says which it is with an
   // icon at its bottom right (client 2026-11-26).
@@ -159,10 +161,11 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
                     sx={{ position: 'relative', width: '100%', p: 0, font: 'inherit', cursor: img ? 'zoom-in' : 'default', aspectRatio: '3 / 4.4', borderRadius: 2, overflow: 'hidden', border: '1px solid', borderColor: 'divider', bgcolor: '#eef1f4', display: 'block' }}>
                     {img && img.src && <Box component="img" src={img.src} alt={`${product?.name || ''} ${k + 1}`} sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
                     {img && !img.src && img.file && <Box component="video" src={img.file} muted preload="metadata" playsInline sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', bgcolor: '#000' }} />}
-                    {img && (
-                      <Box aria-label={img.kind === 'video' ? 'Video' : 'Photo'} title={img.kind === 'video' ? 'Video' : 'Photo'}
+                    {/* Only videos carry a badge (client 2026-12-03): a photo needs none. */}
+                    {img && img.kind === 'video' && (
+                      <Box aria-label="Video" title="Video"
                         sx={{ position: 'absolute', right: 8, bottom: 8, width: 30, height: 30, borderRadius: '50%', bgcolor: 'rgba(255,255,255,0.92)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 1px 4px rgba(0,0,0,0.15)' }}>
-                        {img.kind === 'video' ? <PlayArrowIcon sx={{ fontSize: 20, color: '#1c1c1e' }} /> : <ImageOutlinedIcon sx={{ fontSize: 18, color: '#1c1c1e' }} />}
+                        <PlayArrowIcon sx={{ fontSize: 20, color: '#1c1c1e' }} />
                       </Box>
                     )}
                   </Box>
@@ -175,13 +178,13 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
               <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 1.5, mt: 1 }}>
                 {buttons.map((b) => (b.primary ? (
                   // The New product button's gradient.
-                  <Button key={b.label} variant="contained" fullWidth startIcon={b.icon} onClick={b.onClick} sx={{ height: 38 }}>{b.label}</Button>
+                  <Button key={b.label} variant="contained" fullWidth startIcon={b.icon} onClick={b.onClick} sx={{ height: BTN_H, minHeight: BTN_H, py: 0, fontSize: 15 }}>{b.label}</Button>
                 ) : (
                   <ButtonBase
                     key={b.label}
                     onClick={b.onClick}
                     sx={{
-                      width: '100%', height: 38, borderRadius: '19px', gap: 0.75, fontSize: 14,
+                      width: '100%', height: BTN_H, borderRadius: `${BTN_H / 2}px`, gap: 0.75, fontSize: 15,
                       border: '1px solid', borderColor: b.danger ? 'error.light' : 'primary.main', color: b.danger ? 'error.main' : 'primary.main', '&:hover': { bgcolor: b.danger ? '#fdf1f1' : '#eef5fd' },
                     }}
                   >

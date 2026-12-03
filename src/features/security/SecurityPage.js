@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Box, Button, Chip, IconButton, MenuItem, Stack, TextField, Tooltip, Typography } from '@mui/material';
+import { Alert, Box, Button, MenuItem, Pagination, Stack, TextField, Typography } from '@mui/material';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined';
+import ScheduleIcon from '@mui/icons-material/Schedule';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import GppMaybeIcon from '@mui/icons-material/GppMaybe';
 import BlockIcon from '@mui/icons-material/Block';
@@ -33,14 +36,17 @@ const formatWhen = (d) => {
   }
 };
 
+// A figure card, kept low (client 2026-12-03: the four cards were too tall):
+// the icon, the number, and its name on one line under it.
 function Kpi({ icon: Icon, label, value, sub, color = 'primary.main' }) {
   return (
-    <Box sx={{ bgcolor: '#fff', borderRadius: 2, boxShadow: 1, p: 2, display: 'flex', gap: 1.5, alignItems: 'center', minWidth: 0 }}>
-      <Icon sx={{ fontSize: 34, color }} />
+    <Box sx={{ bgcolor: '#fff', borderRadius: 2, boxShadow: 1, px: 2, py: 1.25, display: 'flex', gap: 1.5, alignItems: 'center', minWidth: 0 }}>
+      <Icon sx={{ fontSize: 28, color }} />
       <Box sx={{ minWidth: 0 }}>
-        <Typography variant="h5" component="p" sx={{ lineHeight: 1.1 }}>{value}</Typography>
-        <Typography variant="body2" color="text.secondary">{label}</Typography>
-        {sub && <Typography variant="caption" color="text.secondary">{sub}</Typography>}
+        <Typography component="p" sx={{ fontSize: 22, lineHeight: 1.15 }}>{value}</Typography>
+        <Typography variant="body2" color="text.secondary" noWrap title={sub ? `${label} · ${sub}` : label}>
+          {label}{sub ? ` · ${sub}` : ''}
+        </Typography>
       </Box>
     </Box>
   );
@@ -61,14 +67,15 @@ export function SecurityFigures({ totals, data, view = 'security' }) {
     return (
       <Stack spacing={2}>
         <Box sx={grid}>
-          <Kpi icon={QrCodeScannerIcon} value={totals.scans.toLocaleString()} label="Scans" sub="Last 90 days" />
+          <Kpi icon={QrCodeScannerIcon} value={totals.scans.toLocaleString()} label="Scans" />
           <Kpi icon={QrCodeScannerIcon} value={totals.itemsScanned.toLocaleString()} label="Codes scanned" />
           <Kpi icon={ReplayIcon} value={totals.repeatItems.toLocaleString()} label="Codes scanned more than once" />
           <Kpi icon={PublicIcon} value={countries.length.toLocaleString()} label={countries.length === 1 ? 'Country' : 'Countries'} />
         </Box>
         {data && (
-          <Section title="Scans by country">
-            <Bars rows={countries.map((c) => ({ label: c.country, value: c.count }))} unit="scans" unitOne="scan" color="#1b4f72" emptyText="No located scans in this period." />
+          // The six countries with the most scans (client 2026-12-03).
+          <Section title="Scans by country" description={countries.length > 6 ? `The top 6 of ${countries.length} countries.` : undefined}>
+            <Bars rows={[...countries].sort((a, b) => b.count - a.count).slice(0, 6).map((c) => ({ label: c.country, value: c.count }))} unit="scans" unitOne="scan" color="#1b4f72" emptyText="No located scans in this period." />
           </Section>
         )}
       </Stack>
@@ -138,6 +145,83 @@ function Bars({ rows, unit, unitOne = unit, color = '#2f80c8', emptyText }) {
   );
 }
 
+// Codes to check, five a page (client 2026-12-03).
+const SUSPECT_PAGE = 5;
+
+// How sure: a coloured bar down the left edge and a small tinted label.
+const TONE = {
+  high: { bar: '#e5484d', bg: '#fdecec', fg: '#b4232a' },
+  medium: { bar: '#f5a524', bg: '#fff4e0', fg: '#9a5b00' },
+  none: { bar: '#c5ccd6', bg: '#eef1f5', fg: '#5f6b78' },
+};
+
+// One code to check, read top to bottom (client 2026-12-03: simpler, easy
+// to understand): the product picture; its name and how sure we are; the
+// code; three plain facts (scans, where, when); why it was flagged; then
+// what to do. A code already marked shows that in red.
+function SuspectRow({ row, busy, canBlock, onOpen, onToggle }) {
+  const level = LEVELS[row.level] || LEVELS.none;
+  const tone = TONE[row.level] || TONE.none;
+  const Fact = ({ icon: Icon, children }) => (
+    <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, color: 'text.secondary', fontSize: 13.5 }}>
+      <Icon sx={{ fontSize: 16 }} />{children}
+    </Box>
+  );
+  return (
+    <Box sx={{ display: 'flex', gap: 1.75, alignItems: 'center', flexWrap: 'wrap', bgcolor: '#fff', border: '1px solid', borderColor: row.blocked ? 'error.light' : '#e3e8ee', borderLeft: '4px solid', borderLeftColor: row.blocked ? 'error.main' : tone.bar, borderRadius: 2.5, px: 2, py: 1.5 }}>
+      <Box
+        component="img"
+        alt=""
+        src={row.productImage ? getFileUrl(row.productImage) : undefined}
+        sx={{ width: 52, height: 52, borderRadius: 2, objectFit: 'cover', bgcolor: '#eef1f6', flexShrink: 0, visibility: row.productImage ? 'visible' : 'hidden' }}
+      />
+      <Box sx={{ flex: '1 1 320px', minWidth: 0 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+          <Typography sx={{ fontSize: 16, lineHeight: 1.3, color: '#1c2430' }}>{row.productName}</Typography>
+          <Box component="span" sx={{ px: 1, py: 0.25, borderRadius: 10, fontSize: 12, bgcolor: tone.bg, color: tone.fg }}>{level.label}</Box>
+          {row.blocked && (
+            <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, px: 1, py: 0.25, borderRadius: 10, fontSize: 12, bgcolor: '#fdecec', color: '#b4232a' }}>
+              <BlockIcon sx={{ fontSize: 14 }} />Marked as copy
+            </Box>
+          )}
+        </Box>
+        <Typography sx={{ fontSize: 13, color: 'text.secondary', mt: 0.25 }}>
+          Code #{row.qrcodeId}{row.pmcCode ? ` · Passport ID ${row.pmcCode}` : ''}
+        </Typography>
+        <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mt: 0.75 }}>
+          <Fact icon={QrCodeScannerIcon}>{row.scans.toLocaleString()} {row.scans === 1 ? 'scan' : 'scans'}</Fact>
+          {row.countries.length > 0 && <Fact icon={PlaceOutlinedIcon}>{row.countries.join(', ')}</Fact>}
+          {row.lastScan && <Fact icon={ScheduleIcon}>Last {formatWhen(row.lastScan)}</Fact>}
+        </Box>
+        {row.reasons.length > 0 && (
+          <Box sx={{ mt: 1, px: 1.25, py: 0.75, borderRadius: 1.5, bgcolor: '#f6f8fb' }}>
+            <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>Why it was flagged</Typography>
+            {row.reasons.map((reason, i) => (
+              <Typography key={i} sx={{ fontSize: 13.5, lineHeight: 1.45, color: '#1c2430' }}>{reason}</Typography>
+            ))}
+          </Box>
+        )}
+      </Box>
+      <Stack direction={{ xs: 'row', md: 'column' }} spacing={1} sx={{ flexShrink: 0, minWidth: { md: 200 } }}>
+        {canBlock && (
+          <Button
+            variant={row.blocked ? 'outlined' : 'contained'}
+            color={row.blocked ? 'primary' : 'error'}
+            disabled={busy}
+            onClick={onToggle}
+            sx={{ height: 40, whiteSpace: 'nowrap' }}
+          >
+            {row.blocked ? 'Remove warning' : 'Mark as copy'}
+          </Button>
+        )}
+        {onOpen && (
+          <Button variant="outlined" endIcon={<ChevronRightIcon />} onClick={onOpen} sx={{ height: 40, whiteSpace: 'nowrap' }}>See its history</Button>
+        )}
+      </Stack>
+    </Box>
+  );
+}
+
 const Section = ({ title, description, children }) => (
   <Box sx={{ bgcolor: '#fff', borderRadius: 2, boxShadow: 1, p: 2 }}>
     <Typography variant="h6" component="h2" sx={{ mb: description ? 0.25 : 1.5 }}>{title}</Typography>
@@ -157,6 +241,8 @@ export default function SecurityPage({ token, canBlock, onOpenItem }) {
   const [loading, setLoading] = useState(!insightsCache.get(90));
   const [error, setError] = useState('');
   const [busyKey, setBusyKey] = useState('');
+  const [page, setPage] = useState(1);
+  useEffect(() => { setPage(1); }, [days]);
 
   const load = async (period = days) => {
     if (!insightsCache.get(period)) setLoading(true);
@@ -234,50 +320,28 @@ export default function SecurityPage({ token, canBlock, onOpenItem }) {
             {data.suspects.length === 0 ? (
               <Alert severity="success">No code shows warning signs in this period.</Alert>
             ) : (
-              <Stack spacing={1.5}>
-                {data.suspects.map((row) => {
-                  const key = `${row.productId}:${row.qrcodeId}`;
-                  const level = LEVELS[row.level] || LEVELS.none;
-                  return (
-                    <Box key={key} sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start', flexWrap: 'wrap', border: '1px solid', borderColor: row.blocked ? 'error.main' : 'divider', borderRadius: 2, p: 1.5 }}>
-                      <Box
-                        component="img"
-                        alt=""
-                        src={row.productImage ? getFileUrl(row.productImage) : undefined}
-                        sx={{ width: 56, height: 56, borderRadius: 1.5, objectFit: 'cover', bgcolor: '#eef1f6', flexShrink: 0, visibility: row.productImage ? 'visible' : 'hidden' }}
-                      />
-                      <Box sx={{ flex: '1 1 320px', minWidth: 0 }}>
-                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-                          <Typography variant="subtitle1">{row.productName} · code #{row.qrcodeId}</Typography>
-                          <Chip size="small" color={level.color} label={level.label} />
-                          {row.blocked && <Chip size="small" color="error" variant="outlined" icon={<BlockIcon />} label="Marked as suspected copy" />}
-                        </Stack>
-                        <Typography variant="body2" color="text.secondary">
-                          {[row.pmcCode && `Passport ID ${row.pmcCode}`, `${row.scans} scans`, row.countries.length && row.countries.join(', '), row.lastScan && `last scanned ${formatWhen(row.lastScan)}`].filter(Boolean).join(' · ')}
-                        </Typography>
-                        {row.reasons.map((reason, i) => (
-                          <Typography key={i} variant="body2" sx={{ mt: 0.5 }}>• {reason}</Typography>
-                        ))}
-                      </Box>
-                      <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ flexShrink: 0 }}>
-                        {onOpenItem && (
-                          <Button variant="outlined" onClick={() => onOpenItem(row)}>See its history</Button>
-                        )}
-                        {canBlock && (
-                          <Button
-                            variant={row.blocked ? 'outlined' : 'contained'}
-                            color={row.blocked ? 'primary' : 'error'}
-                            disabled={busyKey === key}
-                            onClick={() => toggleBlocked(row)}
-                          >
-                            {row.blocked ? 'Remove warning' : 'Mark as suspected copy'}
-                          </Button>
-                        )}
-                      </Stack>
-                    </Box>
-                  );
-                })}
-              </Stack>
+              <>
+                <Stack spacing={1.25}>
+                  {data.suspects.slice((page - 1) * SUSPECT_PAGE, page * SUSPECT_PAGE).map((row) => (
+                    <SuspectRow
+                      key={`${row.productId}:${row.qrcodeId}`}
+                      row={row}
+                      busy={busyKey === `${row.productId}:${row.qrcodeId}`}
+                      canBlock={canBlock}
+                      onOpen={onOpenItem ? () => onOpenItem(row) : undefined}
+                      onToggle={() => toggleBlocked(row)}
+                    />
+                  ))}
+                </Stack>
+                {data.suspects.length > SUSPECT_PAGE && (
+                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1, mt: 2 }}>
+                    <Typography variant="body2" color="text.secondary">
+                      Showing {(page - 1) * SUSPECT_PAGE + 1}–{Math.min(page * SUSPECT_PAGE, data.suspects.length)} of {data.suspects.length} codes
+                    </Typography>
+                    <Pagination count={Math.ceil(data.suspects.length / SUSPECT_PAGE)} page={page} onChange={(e, p) => setPage(p)} color="primary" shape="rounded" />
+                  </Box>
+                )}
+              </>
             )}
           </Section>
 

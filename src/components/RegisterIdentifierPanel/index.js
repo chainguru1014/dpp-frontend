@@ -35,7 +35,8 @@ const SOURCE_TYPES = [
   { value: 'gs1dl', label: 'GS1 Digital Link' },
 ];
 
-const PAGE_SIZE = 10;
+// Five a page, as the QR codes (client 2026-12-03).
+const PAGE_SIZE = 5;
 // The field for a code the brand already has, per type.
 const EXISTING_LABEL = {
   barcode: 'Existing barcode',
@@ -256,7 +257,7 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
   if (!productId) return null;
 
   return (
-    <Box sx={{ mb: 2, p: 2, borderRadius: 2, bgcolor: 'background.paper', boxShadow: 1, border: '1px solid', borderColor: 'divider' }}>
+    <Box sx={{ mb: 2, p: 2, borderRadius: 3, bgcolor: '#fff', border: '1px solid', borderColor: 'divider' }}>
       {!lockedSourceType && (
         <Typography variant="h6" sx={{ mb: 1, fontWeight: 400 }}>Codes you already have</Typography>
       )}
@@ -391,7 +392,7 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
         <>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.5, mb: 1.5 }}>
             <Typography variant="body2" color="text.secondary">
-              Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, visibleIdentifiers.length)} of {visibleIdentifiers.length}
+              Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, visibleIdentifiers.length)} of {visibleIdentifiers.length} {activeLabel || 'codes'}
             </Typography>
             {totalPages > 1 && (
               <Pagination
@@ -436,7 +437,7 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
           />
         </>
       ) : (
-        <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic' }}>
+        <Typography variant="body2" color="text.secondary">
           {lockedSourceType ? `No ${activeLabel} added to this product yet.` : 'No codes added to this product yet.'}
         </Typography>
       )}

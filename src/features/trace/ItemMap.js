@@ -13,8 +13,24 @@ export const MAP_KINDS = {
   staff: { color: '#2f80c8', label: 'Staff work record' },
   transfer: { color: '#a46fd8', label: 'Ownership change' },
   mixed: { color: '#8e7cc3', label: 'Several kinds of activity' },
-  lifecycle: { color: LIFECYCLE_COLOR, label: 'Product lifecycle (where it was made)' },
 };
+
+// The product's own journey, drawn as on the app's Journey map (client
+// 2026-12-03): no numbers; a material's source = small hollow circle, where
+// it was made = filled circle, where it went = ring; other stops = dot.
+const ROLE_SIZE = { mat: 14, made: 18, dest: 20, mid: 12 };
+const roleHtml = (role) => {
+  const c = LIFECYCLE_COLOR;
+  const z = ROLE_SIZE[role];
+  const style = {
+    mat: `background:#fff;border:3px solid ${c}`,
+    made: `background:${c};border:3px solid #fff`,
+    dest: `background:#fff;border:6px solid ${c}`,
+    mid: `background:${c};border:2px solid #fff`,
+  }[role];
+  return `<div style="box-sizing:border-box;width:${z}px;height:${z}px;border-radius:50%;${style};box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer"></div>`;
+};
+export const JOURNEY_KEY = [['mat', 'Materials'], ['made', 'Made'], ['dest', 'Delivered']];
 
 // Places closer than this are one bubble (about a city).
 const key = (lat, lng) => `${lat.toFixed(1)},${lng.toFixed(1)}`;
@@ -86,7 +102,13 @@ function Legend({ showLifecycle = true }) {
         </div>
         {open && (
           <div style={{ marginTop: 6, display: 'grid', gap: 4 }}>
-            {Object.entries(MAP_KINDS).filter(([key]) => showLifecycle || key !== 'lifecycle').map(([, k]) => (
+            {showLifecycle && JOURNEY_KEY.map(([role, label]) => (
+              <div key={role} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span style={{ width: 14, display: 'inline-flex', justifyContent: 'center' }} dangerouslySetInnerHTML={{ __html: roleHtml(role).replace(/width:\d+px;height:\d+px/, 'width:12px;height:12px').replace('border:6px', 'border:4px') }} />{label}
+              </div>
+            ))}
+            {showLifecycle && <div style={{ borderTop: '1px solid #e3e7ec', marginTop: 2 }} />}
+            {Object.entries(MAP_KINDS).map(([, k]) => (
               <div key={k.label} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <span style={{ width: 12, height: 12, borderRadius: 6, background: `${k.color}55`, border: `2px solid ${k.color}`, display: 'inline-block' }} />{k.label}
               </div>
@@ -124,10 +146,10 @@ function Bubble({ group }) {
 
 const escHtml = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-// The product lifecycle, as on the app's Journey map: one numbered circle
-// per place (steps in the same place share it), the place's name written
-// beside it, and dashed lines as goods move: each material to the factory,
-// then the factory onward. Every place's name is shown: each takes the
+// The product lifecycle, as on the app's Journey map: one circle per place
+// drawn by its role (steps in the same place share it), the place's name
+// written beside it, and lines with arrows as goods move: each material to
+// the factory (dashed), then the factory onward (solid). Every place's name is shown: each takes the
 // first spot (right / left / above / below its circle, then a little
 // further out) clear of other names, lifecycle circles and the map's
 // buttons; activity bubbles may sit under a name. With no clear spot it
@@ -139,32 +161,48 @@ function LifecycleLayer({ steps }) {
   useEffect(() => {
     if (!steps.length) return undefined;
     const group = L.layerGroup().addTo(map);
-    const line = (a, b) => L.polyline([a, b], { color: LIFECYCLE_COLOR, weight: 3, opacity: 0.85, dashArray: '6 6' }).addTo(group);
+    // A material's line dashed and lighter, the product's route solid; an
+    // arrow two thirds along each, outlined on a material's line.
+    const line = (a, b, main) => {
+      if (a[0] === b[0] && a[1] === b[1]) return;
+      L.polyline([a, b], main ? { color: LIFECYCLE_COLOR, weight: 3, opacity: 0.9 } : { color: LIFECYCLE_COLOR, weight: 2, opacity: 0.6, dashArray: '5 6' }).addTo(group);
+      const crs = map.options.crs;
+      const pa = crs.latLngToPoint(L.latLng(a), 0);
+      const pb = crs.latLngToPoint(L.latLng(b), 0);
+      const ang = (Math.atan2(pb.y - pa.y, pb.x - pa.x) * 180) / Math.PI;
+      const at = crs.pointToLatLng(pa.multiplyBy(1 / 3).add(pb.multiplyBy(2 / 3)), 0);
+      L.marker(at, {
+        interactive: false, keyboard: false,
+        icon: L.divIcon({ className: '', iconSize: [12, 12], iconAnchor: [6, 6], html: `<svg width="12" height="12" viewBox="0 0 10 10" style="display:block;transform:rotate(${ang}deg)"><path d="M1.5 1.5 L8.5 5 L1.5 8.5 Z" fill="${main ? LIFECYCLE_COLOR : '#ffffff'}" stroke="${LIFECYCLE_COLOR}" stroke-width="1.5" stroke-linejoin="round"/></svg>` }),
+      }).addTo(group);
+    };
     const mats = steps.filter((p) => p.stage === 'materials');
     const rest = steps.filter((p) => p.stage !== 'materials');
-    if (rest.length && mats.length) mats.forEach((m) => line([m.lat, m.lng], [rest[0].lat, rest[0].lng]));
+    if (rest.length && mats.length) mats.forEach((m) => line([m.lat, m.lng], [rest[0].lat, rest[0].lng], false));
     const chain = rest.length ? rest : steps;
-    for (let i = 1; i < chain.length; i += 1) line([chain[i - 1].lat, chain[i - 1].lng], [chain[i].lat, chain[i].lng]);
+    for (let i = 1; i < chain.length; i += 1) line([chain[i - 1].lat, chain[i - 1].lng], [chain[i].lat, chain[i].lng], true);
+    const keyOf = (p) => `${p.lat.toFixed(3)},${p.lng.toFixed(3)}`;
+    const madeK = rest.length ? keyOf(rest[0]) : '';
+    const lastP = steps[steps.length - 1];
+    const destK = lastP && lastP.stage !== 'materials' && keyOf(lastP) !== madeK ? keyOf(lastP) : '';
 
     const places = [];
     const byKey = {};
     steps.forEach((p) => {
       const k = `${p.lat.toFixed(3)},${p.lng.toFixed(3)}`;
-      if (!byKey[k]) { byKey[k] = { lat: p.lat, lng: p.lng, n: places.length + 1, place: p.place, labels: [] }; places.push(byKey[k]); }
+      if (!byKey[k]) { byKey[k] = { k, lat: p.lat, lng: p.lng, n: places.length + 1, place: p.place, labels: [], mat: true }; places.push(byKey[k]); }
       byKey[k].labels.push(p.label);
+      if (p.stage !== 'materials') byKey[k].mat = false;
     });
     const markers = places.map((s) => {
+      const role = s.k === destK ? 'dest' : s.k === madeK ? 'made' : s.mat ? 'mat' : 'mid';
+      const z = ROLE_SIZE[role];
       const m = L.marker([s.lat, s.lng], {
-        zIndexOffset: 1000,
-        icon: L.divIcon({
-          className: '',
-          iconSize: [24, 24],
-          iconAnchor: [12, 12],
-          html: `<div style="width:24px;height:24px;border-radius:12px;background:${LIFECYCLE_COLOR};color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font:600 11px -apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer">${s.n}</div>`,
-        }),
+        zIndexOffset: role === 'dest' || role === 'made' ? 1100 : 1000,
+        icon: L.divIcon({ className: '', iconSize: [z, z], iconAnchor: [z / 2, z / 2], html: roleHtml(role) }),
       }).addTo(group);
-      if (s.place) m.bindTooltip(escHtml(s.place), { permanent: true, direction: 'right', offset: [12, 0], className: 'dpp-life-label' });
-      m.bindPopup(`<span>${s.n}. ${escHtml(s.place || '')}</span><br>${s.labels.map(escHtml).join('<br>')}`);
+      if (s.place) m.bindTooltip(escHtml(s.place), { permanent: true, direction: 'right', offset: [z / 2 + 3, 0], className: 'dpp-life-label' });
+      m.bindPopup(`<span>${escHtml(s.place || '')}</span><br>${s.labels.map(escHtml).join('<br>')}`);
       m.on('click', () => map.flyTo([s.lat, s.lng], Math.max(map.getZoom() + 3, 6), { duration: 0.8 }));
       return m;
     });

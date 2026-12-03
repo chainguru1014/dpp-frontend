@@ -59,7 +59,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [tablePage, setTablePage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(25);
+  const [rowsPerPage, setRowsPerPage] = useState(5); // five a page (client 2026-12-03)
 
   useEffect(() => {
     setLoading(true);
@@ -331,7 +331,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
           onPageChange={(_, p) => setTablePage(p)}
           rowsPerPage={rowsPerPage}
           onRowsPerPageChange={(e) => { setRowsPerPage(parseInt(e.target.value, 10)); setTablePage(0); }}
-          rowsPerPageOptions={[25, 50, 100]}
+          rowsPerPageOptions={[5, 10, 25, 50]}
           labelRowsPerPage="Rows per page"
         />
       </Paper>

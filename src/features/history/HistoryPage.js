@@ -42,7 +42,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
   const [rows, setRows] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 25 });
+  const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 5 });
   const [filters, setFilters] = useState({
     from: '',
     to: '',
@@ -304,7 +304,8 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
           paginationMode="server"
           paginationModel={paginationModel}
           onPaginationModelChange={setPaginationModel}
-          pageSizeOptions={[10, 25, 50, 100]}
+          // Five a page (client 2026-12-03).
+          pageSizeOptions={[5, 10, 25, 50]}
           disableRowSelectionOnClick
           disableColumnMenu
           getRowHeight={() => 'auto'}
