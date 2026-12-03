@@ -45,6 +45,7 @@ const EXISTING_LABEL = {
   nfc: 'Tag ID',
 };
 const MAX_GENERATE = 500;
+const PLURAL = { barcode: 'barcodes', nfc: 'NFC tags', rfid: 'RFID tags', gs1dl: 'GS1 Digital Links' };
 // What Create makes, per type, in the button ("Create 10 barcodes"), as on
 // the QR tab's "Create 10 QR codes" (client 2026-12-03).
 const CREATE_NOUN = { barcode: ['barcode', 'barcodes'], gs1dl: ['GS1 Digital Link', 'GS1 Digital Links'], rfid: ['RFID tag number', 'RFID tag numbers'] };
@@ -430,7 +431,7 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
         <>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.5, mb: 1.5 }}>
             <Typography variant="body2" color="text.secondary">
-              Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, visibleIdentifiers.length)} of {visibleIdentifiers.length} {activeLabel || 'codes'}
+              Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, visibleIdentifiers.length)} of {visibleIdentifiers.length} {PLURAL[lockedSourceType] || 'codes'}
             </Typography>
             {totalPages > 1 && (
               <Pagination

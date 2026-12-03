@@ -490,7 +490,7 @@ export default function DashboardAnalytics({
         <Paper sx={{ px: 2, py: 1.5 }}>
           <Typography variant="subtitle1" component="h2" sx={{ mb: 1 }}>Traceability overview</Typography>
           <Box sx={{ overflowX: 'auto' }}>
-            <Table size="small" sx={{ '& th': { fontSize: 13, color: 'text.secondary', bgcolor: '#f6f8fb', whiteSpace: 'nowrap', py: 0.5, lineHeight: 1.3 }, '& td': { fontSize: 13.5 } }}>
+            <Table size="small" sx={{ '& th': { fontSize: 13, color: 'text.secondary', bgcolor: '#f6f8fb', whiteSpace: 'nowrap', py: 0.5, lineHeight: 1.3 }, '& td': { fontSize: 13.5, py: 0.9 } }}>
               <TableHead>
                 <TableRow>
                   <TableCell rowSpan={2}>Category</TableCell>
