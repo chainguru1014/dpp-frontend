@@ -12,8 +12,8 @@ import { notifyError, notifySuccess } from '../../utils/feedbackBus';
 import { NEXT_STATUS, REQUEST_STATUS, SERVICE_KINDS, SERVICE_META } from '../../utils/circularity';
 import { SERVICE_ICONS } from '../products/CircularityEditor';
 
-// Eight a page (client 2026-12-03), rows kept low so a page fits without scrolling.
-const PAGE_SIZE = 8;
+// Ten a page (client 2026-12-03), rows kept low so a page fits without scrolling.
+const PAGE_SIZE = 10;
 
 const TABS = [
   { value: 'open', label: 'To do' },

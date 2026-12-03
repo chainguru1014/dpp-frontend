@@ -37,7 +37,7 @@ const PANEL_SX = { bgcolor: '#fff', borderRadius: '24px', boxShadow: '0 1px 2px 
 const MAP_H = 'max(320px, calc(100vh - 330px))';
 const MAP_PANEL_H = 'max(380px, calc(100vh - 262px))';
 // Activity in the window, a page at a time.
-const ACT_PAGE = 6;
+const ACT_PAGE = 5;
 
 const IDENTIFIER_LABELS = { qr: 'QR code', barcode: 'Barcode', nfc: 'NFC tag', rfid: 'RFID tag', gs1dl: 'GS1 Digital Link' };
 
@@ -433,16 +433,17 @@ export default function ItemTracePage({
                 <IconButton onClick={() => setActivityOpen(false)} aria-label="Close" size="small" sx={{ bgcolor: 'rgba(0,0,0,0.05)' }}><CloseIcon fontSize="small" /></IconButton>
               </DialogTitle>
               <DialogContent sx={{ pt: '8px !important' }}>
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.25, mb: 2 }}>
-                  <TextField type="date" size="small" label="From" value={flt.from} onChange={(e) => { setActPage(1); setFlt((v) => ({ ...v, from: e.target.value })); }} InputLabelProps={{ shrink: true }} sx={{ width: 160 }} inputProps={{ max: flt.to || undefined }} />
-                  <TextField type="date" size="small" label="To" value={flt.to} onChange={(e) => { setActPage(1); setFlt((v) => ({ ...v, to: e.target.value })); }} InputLabelProps={{ shrink: true }} sx={{ width: 160 }} inputProps={{ min: flt.from || undefined }} />
-                  <TextField select size="small" value={flt.who} onChange={(e) => { setActPage(1); setFlt((v) => ({ ...v, who: e.target.value })); }} sx={{ minWidth: 190 }} inputProps={{ 'aria-label': 'User type' }}>
+                {/* The filters and Reset on one line (client 2026-12-03). */}
+                <Box sx={{ display: 'flex', flexWrap: { xs: 'wrap', md: 'nowrap' }, alignItems: 'center', gap: 1.25, mb: 2 }}>
+                  <TextField type="date" size="small" label="From" value={flt.from} onChange={(e) => { setActPage(1); setFlt((v) => ({ ...v, from: e.target.value })); }} InputLabelProps={{ shrink: true }} sx={{ width: 150, flexShrink: 0 }} inputProps={{ max: flt.to || undefined }} />
+                  <TextField type="date" size="small" label="To" value={flt.to} onChange={(e) => { setActPage(1); setFlt((v) => ({ ...v, to: e.target.value })); }} InputLabelProps={{ shrink: true }} sx={{ width: 150, flexShrink: 0 }} inputProps={{ min: flt.from || undefined }} />
+                  <TextField select size="small" value={flt.who} onChange={(e) => { setActPage(1); setFlt((v) => ({ ...v, who: e.target.value })); }} sx={{ flex: '1 1 170px', minWidth: 150 }} inputProps={{ 'aria-label': 'User type' }}>
                     {WHO.map(([k, l]) => <MenuItem key={k} value={k}>{l}</MenuItem>)}
                   </TextField>
-                  <TextField select size="small" value={flt.outcome} onChange={(e) => { setActPage(1); setFlt((v) => ({ ...v, outcome: e.target.value })); }} sx={{ minWidth: 190 }} inputProps={{ 'aria-label': 'Result' }}>
+                  <TextField select size="small" value={flt.outcome} onChange={(e) => { setActPage(1); setFlt((v) => ({ ...v, outcome: e.target.value })); }} sx={{ flex: '1 1 170px', minWidth: 150 }} inputProps={{ 'aria-label': 'Result' }}>
                     {OUTCOME.map(([k, l]) => <MenuItem key={k} value={k}>{l}</MenuItem>)}
                   </TextField>
-                  <Button startIcon={<RestartAltIcon />} onClick={() => { setActPage(1); setFlt(NO_FILTER); }} disabled={!filtered}>Reset</Button>
+                  <Button startIcon={<RestartAltIcon />} onClick={() => { setActPage(1); setFlt(NO_FILTER); }} disabled={!filtered} sx={{ flexShrink: 0, ml: 'auto' }}>Reset</Button>
                 </Box>
                 <Timeline
                   events={events.slice((actPage - 1) * ACT_PAGE, actPage * ACT_PAGE)}
