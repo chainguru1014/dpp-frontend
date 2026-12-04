@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import TopPager from '../../components/TopPager';
 import {
   Box,
   Typography,
@@ -13,7 +14,6 @@ import {
   TableCell,
   Chip,
   CircularProgress,
-  TablePagination,
   TextField,
   Button,
   ButtonBase,
@@ -59,7 +59,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [tablePage, setTablePage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(4); // four a page (client 2026-12-03)
+  const rowsPerPage = 4; // four a page (client 2026-12-03)
 
   useEffect(() => {
     setLoading(true);
@@ -287,6 +287,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
         </Box>
       </Box>
 
+      <TopPager page={tablePage + 1} pageSize={rowsPerPage} total={rangedDocs.length} onChange={(p) => setTablePage(p - 1)} noun="work records" />
       <Paper variant="outlined" sx={{ overflowX: 'auto' }}>
         <Table size="small">
           <TableHead>
@@ -324,16 +325,6 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
             )}
           </TableBody>
         </Table>
-        <TablePagination
-          component="div"
-          count={rangedDocs.length}
-          page={tablePage}
-          onPageChange={(_, p) => setTablePage(p)}
-          rowsPerPage={rowsPerPage}
-          onRowsPerPageChange={(e) => { setRowsPerPage(parseInt(e.target.value, 10)); setTablePage(0); }}
-          rowsPerPageOptions={[4, 10, 25, 50]}
-          labelRowsPerPage="Rows per page"
-        />
       </Paper>
       </>
       )}

@@ -20,6 +20,7 @@ import {
   FormHelperText,
 } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
+import TopPager from '../../components/TopPager';
 import EditIcon from '@mui/icons-material/Edit';
 import SaveIcon from '@mui/icons-material/Save';
 import CloseIcon from '@mui/icons-material/Close';
@@ -258,6 +259,9 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
   const [companyFilter] = useState('');
   const [domainFilter] = useState('');
   const [employeeTypeFilter, setEmployeeTypeFilter] = useState('all');
+  const [rosterPage, setRosterPage] = useState(1);
+  // A new search or role filter starts on page 1.
+  useEffect(() => { setRosterPage(1); }, [query, employeeTypeFilter]);
 
   const reload = () => {
     setLoading(true);
@@ -449,10 +453,8 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
             <MenuItem value="supervisor">Supervisor</MenuItem>
           </Select>
         </FormControl>
-        <Typography color="text.secondary" sx={{ ml: 'auto' }}>
-          {filteredEmployees.length} {filteredEmployees.length === 1 ? 'person' : 'people'}
-        </Typography>
       </Box>
+      <TopPager page={rosterPage} pageSize={10} total={filteredEmployees.length} onChange={setRosterPage} noun={filteredEmployees.length === 1 ? 'employee' : 'employees'} />
       <Box sx={{ bgcolor: '#fff', borderRadius: 1, boxShadow: 1 }}>
         <DataGrid
           loading={loading}
@@ -460,8 +462,9 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
           rows={filteredEmployees}
           getRowId={(row) => row._id}
           autoHeight
-          initialState={{ pagination: { paginationModel: { page: 0, pageSize: 10 } } }}
-          pageSizeOptions={[10, 25]}
+          paginationModel={{ page: rosterPage - 1, pageSize: 10 }}
+          onPaginationModelChange={(m) => setRosterPage(m.page + 1)}
+          hideFooter
           sx={{ minHeight: 260 }}
         />
       </Box>

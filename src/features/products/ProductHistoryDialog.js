@@ -11,6 +11,7 @@ import {
   Chip,
 } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
+import TopPager from '../../components/TopPager';
 import { getProductTransfers } from '../../helper';
 import { METHOD_LABELS, StatusChip } from '../trace/TracePage';
 
@@ -49,6 +50,7 @@ const columns = [
 
 export default function ProductHistoryDialog({ open, onClose, product }) {
   const [rows, setRows] = useState([]);
+  const [histPage, setHistPage] = useState(1);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -75,6 +77,7 @@ export default function ProductHistoryDialog({ open, onClose, product }) {
         </Box>
       <DialogClose onClick={onClose} /></DialogTitle>
       <DialogContent dividers>
+        <TopPager page={histPage} pageSize={10} total={rows.length} onChange={setHistPage} noun="transfers" />
         <Box sx={{ height: 460 }}>
           <DataGrid
             rows={rows}
@@ -82,10 +85,10 @@ export default function ProductHistoryDialog({ open, onClose, product }) {
             loading={loading}
             getRowHeight={() => 'auto'}
             disableRowSelectionOnClick
-            initialState={{ pagination: { paginationModel: { page: 0, pageSize: 25 } } }}
-            pageSizeOptions={[10, 25, 50]}
+            paginationModel={{ page: histPage - 1, pageSize: 10 }}
+            onPaginationModelChange={(m) => setHistPage(m.page + 1)}
             localeText={{ noRowsLabel: 'No ownership transfers yet' }}
-            hideFooter={!loading && rows.length === 0}
+            hideFooter
             sx={{
               border: 0,
               '& .MuiDataGrid-columnHeaders': { backgroundColor: '#eef1f6' },

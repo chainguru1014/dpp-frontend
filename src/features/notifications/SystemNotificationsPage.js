@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import TopPager from '../../components/TopPager';
 import DialogClose from '../../components/DialogClose';
 import {
   Box,
@@ -25,7 +26,6 @@ import {
   CircularProgress,
   Snackbar,
   Alert,
-  TablePagination,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
@@ -61,7 +61,7 @@ const SystemNotificationsPage = () => {
   const [rows, setRows] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const rowsPerPage = 10;
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [form, setForm] = useState(emptyForm);
@@ -196,6 +196,7 @@ const SystemNotificationsPage = () => {
         )}
       />
 
+      <TopPager page={page + 1} pageSize={rowsPerPage} total={total} onChange={(p) => setPage(p - 1)} noun={total === 1 ? 'announcement' : 'announcements'} />
       <Paper sx={{ borderRadius: 2, overflow: 'hidden' }}>
         <TableContainer>
           <Table>
@@ -274,18 +275,6 @@ const SystemNotificationsPage = () => {
             </TableBody>
           </Table>
         </TableContainer>
-        <TablePagination
-          component="div"
-          count={total}
-          page={page}
-          onPageChange={(_, p) => setPage(p)}
-          rowsPerPage={rowsPerPage}
-          onRowsPerPageChange={(e) => {
-            setRowsPerPage(parseInt(e.target.value, 10));
-            setPage(0);
-          }}
-          rowsPerPageOptions={[10, 20, 50]}
-        />
       </Paper>
 
       <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} fullWidth maxWidth="sm">

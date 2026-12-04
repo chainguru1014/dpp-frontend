@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Box, Typography, CircularProgress } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
+import TopPager from '../../components/TopPager';
 import { getEmployeeAuditLog } from '../../helper';
 
 // Read-only view of the tamper-evident employee audit trail (see
@@ -18,7 +19,7 @@ const EmployeeAuditLogPage = ({ token, showCompanyColumn, companyId }) => {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(false);
   const [total, setTotal] = useState(0);
-  const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 25 });
+  const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 });
 
   useEffect(() => {
     setLoading(true);
@@ -83,6 +84,7 @@ const EmployeeAuditLogPage = ({ token, showCompanyColumn, companyId }) => {
       <Typography color="text.secondary" sx={{ mb: 2 }}>
         When employees signed in and what they did. This record cannot be edited or deleted.
       </Typography>
+      <TopPager page={paginationModel.page + 1} pageSize={paginationModel.pageSize} total={total} onChange={(p) => setPaginationModel((m) => ({ ...m, page: p - 1 }))} noun="sign-ins" />
       <Box sx={{ bgcolor: '#fff', borderRadius: 1, boxShadow: 1 }}>
         <DataGrid
           loading={loading}
@@ -93,7 +95,7 @@ const EmployeeAuditLogPage = ({ token, showCompanyColumn, companyId }) => {
           paginationMode="server"
           paginationModel={paginationModel}
           onPaginationModelChange={setPaginationModel}
-          pageSizeOptions={[25, 50, 100]}
+          hideFooter
           autoHeight
           sx={{ minHeight: 260 }}
           slots={{

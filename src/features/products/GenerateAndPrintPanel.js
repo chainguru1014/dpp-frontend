@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Box, Button, Chip, TextField, Typography, Pagination } from '@mui/material';
+import { Box, Button, TextField, Typography, Pagination } from '@mui/material';
 import { BarTabs } from '../../components/PageHeader';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
@@ -75,7 +75,6 @@ const GenerateAndPrintPanel = ({
   const [pairOpen, setPairOpen] = useState(false);
   // QR codes as a list (the Pictures view was removed, client 2026-12-03).
   const qrView = 'list';
-  const [printFilter, setPrintFilter] = useState('all');
 
   // Same 10-per-display-page / 100-per-backend-batch split ProductMintSection
   // used — the backend serves codes in batches of 100 (parent's page/setPage).
@@ -110,13 +109,7 @@ const GenerateAndPrintPanel = ({
 
   const offsetInBackend = ((displayPage - 1) * PAGE_SIZE) % BACKEND_SIZE;
   const printedCount = Number(selectedProduct?.printed_amount) || 0;
-  const pageCodes = (qrcodes || []).slice(offsetInBackend, offsetInBackend + PAGE_SIZE)
-    .filter((item) => printFilter === 'all' || (printFilter === 'printed') === (Number(item.qrcode_id) <= printedCount));
-  const choosePrintFilter = (next) => {
-    setPrintFilter(next);
-    if (next === 'notPrinted') setDisplayPage(Math.min(totalPages, Math.floor(printedCount / PAGE_SIZE) + 1));
-    else setDisplayPage(1);
-  };
+  const pageCodes = (qrcodes || []).slice(offsetInBackend, offsetInBackend + PAGE_SIZE);
   const startItem = total === 0 ? 0 : (displayPage - 1) * PAGE_SIZE + 1;
   const endItem = Math.min(displayPage * PAGE_SIZE, total);
 
@@ -204,21 +197,7 @@ const GenerateAndPrintPanel = ({
                 ? `Showing ${startItem}–${endItem} of ${total} QR codes · ${Math.min(total, Number(selectedProduct?.printed_amount) || 0)} printed`
                 : 'No QR codes yet. Enter how many you need and press Create.'}
             </Typography>
-            {total > 0 && (
-              <Box sx={{ display: 'flex', gap: 1 }} role="group" aria-label="Show">
-                {[['all', 'All'], ['notPrinted', 'Not printed'], ['printed', 'Printed']].map(([key, label]) => (
-                  <Chip
-                    key={key}
-                    label={label}
-                    clickable
-                    onClick={() => choosePrintFilter(key)}
-                    color={printFilter === key ? 'primary' : 'default'}
-                    variant={printFilter === key ? 'filled' : 'outlined'}
-                    aria-pressed={printFilter === key}
-                  />
-                ))}
-              </Box>
-            )}
+            {/* No All / Not printed / Printed filter (client 2026-12-04). */}
             {total > PAGE_SIZE && (
               <Pagination
                 count={totalPages}

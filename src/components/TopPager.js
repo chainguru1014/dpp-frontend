@@ -1,0 +1,32 @@
+import React from 'react';
+import { Box, Pagination, Typography } from '@mui/material';
+
+// One pager for every table (client 2026-12-04): "Showing 1–10 of 40 …" on
+// the left and the page numbers on the right, right above the table, as on
+// Generate codes. `page` counts from 1.
+export default function TopPager({ page, pageSize, total, onChange, noun = 'items', sx }) {
+  if (!total) return null;
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  const current = Math.min(Math.max(1, page), pages);
+  const first = (current - 1) * pageSize + 1;
+  const last = Math.min(current * pageSize, total);
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.5, mb: 1.5, minHeight: 32, ...sx }}>
+      <Typography variant="body2" color="text.secondary">
+        {`Showing ${first}–${last} of ${total.toLocaleString()} ${noun}`}
+      </Typography>
+      {pages > 1 && (
+        <Pagination
+          count={pages}
+          page={current}
+          onChange={(e, p) => onChange(p)}
+          color="primary"
+          shape="rounded"
+          size="small"
+          siblingCount={1}
+          boundaryCount={1}
+        />
+      )}
+    </Box>
+  );
+}

@@ -19,6 +19,7 @@ import { SecurityFiguresLive } from '../security/SecurityPage';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { DataGrid } from '@mui/x-data-grid';
+import TopPager from '../../components/TopPager';
 import { getScanHistory, getProductsByUser, getOwnedProducts } from '../../helper';
 
 const fmtShort = (d) => {
@@ -295,6 +296,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
       </Paper>
       </Collapse>
 
+      <TopPager page={paginationModel.page + 1} pageSize={paginationModel.pageSize} total={total} onChange={(p) => setPaginationModel((m) => ({ ...m, page: p - 1 }))} noun="scans" />
       <Paper sx={{ p: 1 }}>
         <DataGrid
           autoHeight
@@ -306,7 +308,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
           paginationModel={paginationModel}
           onPaginationModelChange={setPaginationModel}
           // Three a page, so the page needs no scrolling (client 2026-12-03).
-          pageSizeOptions={[4, 10, 25, 50]}
+          hideFooter
           disableRowSelectionOnClick
           disableColumnMenu
           getRowHeight={() => 'auto'}

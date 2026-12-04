@@ -9,6 +9,7 @@ import {
   CircularProgress,
 } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
+import TopPager from '../../components/TopPager';
 import { Delete, Edit, Refresh } from '@mui/icons-material';
 import UserEditDialog from '../../components/UserEditDialog';
 import { getAdminUserData, removeUser, updateUserProfile } from '../../helper';
@@ -36,6 +37,9 @@ const AdminLoadingOverlay = () => (
 );
 
 const NormalUsersTable = ({ users, loading, onEdit, onRemove }) => {
+  const [page, setPage] = useState(1);
+  // A new search starts on page 1.
+  useEffect(() => { setPage(1); }, [users.length]);
   const columns = [
     { field: 'name', headerName: 'Username', flex: 1, minWidth: 120 },
     { field: 'email', headerName: 'Email', flex: 1.5, minWidth: 180 },
@@ -67,21 +71,22 @@ const NormalUsersTable = ({ users, loading, onEdit, onRemove }) => {
   ];
 
   return (
+    <>
+    {/* Pages on top right, like every table (client 2026-12-04). */}
+    <TopPager page={page} pageSize={10} total={users.length} onChange={setPage} noun={users.length === 1 ? 'consumer' : 'consumers'} />
     <DataGrid
       loading={loading}
       slots={{ loadingOverlay: AdminLoadingOverlay }}
       columns={columns}
       rows={users}
-      initialState={{
-        pagination: {
-          paginationModel: { page: 0, pageSize: 10 },
-        },
-      }}
-      pageSizeOptions={[10, 25, 50]}
+      paginationModel={{ page: page - 1, pageSize: 10 }}
+      onPaginationModelChange={(m) => setPage(m.page + 1)}
+      hideFooter
       autoHeight
       sx={{ minHeight: 260, '& .MuiDataGrid-overlayWrapper': { minHeight: 180 } }}
       getRowId={(data) => data._id}
     />
+    </>
   );
 };
 
@@ -150,7 +155,6 @@ const AdminUsersPage = () => {
           onChange={(e) => setUsernameFilter(e.target.value)}
           sx={{ flex: '1 1 300px', maxWidth: 460, bgcolor: 'background.paper', borderRadius: 2 }}
         />
-        <Typography color="text.secondary" sx={{ ml: 'auto !important' }}>{filteredUsers.length} {filteredUsers.length === 1 ? 'person' : 'people'}</Typography>
       </Stack>
       <NormalUsersTable
         users={filteredUsers}
