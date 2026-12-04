@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import ProductBar from '../../components/ProductBar';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import ProductChooser from '../../components/ProductChooser';
@@ -209,10 +209,14 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
   const controlled = selectedProductId !== undefined;
   const selectedId = controlled ? (selectedProductId || '') : ownSelectedId;
   const setSelectedId = (id) => (controlled ? onSelectProduct?.(id) : setOwnSelectedId(id));
+  // Set by "Change product": show the chooser, don't pick the remembered
+  // product again straight away (it brought the same product back, so the
+  // chooser never showed; 2026-12-04).
+  const choosingRef = useRef(false);
   useEffect(() => {
     if (!rows.length) return;
     if (selectedId && !rows.some((r) => r.p._id === selectedId)) setSelectedId('');
-    else if (!selectedId) {
+    else if (!selectedId && !choosingRef.current) {
       // The product last chosen on any page (client 2026-11-30), else the only one.
       const carried = rememberedProductId();
       if (carried && rows.some((r) => String(r.p._id) === carried)) setSelectedId(carried);
@@ -272,7 +276,7 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
           {current && (
             <ProductBar
               product={current.p}
-              onChange={rows.length > 1 ? () => setSelectedId('') : undefined}
+              onChange={rows.length > 1 ? () => { choosingRef.current = true; setSelectedId(''); } : undefined}
               right={canEdit && onEditProduct && current.missing.length > 0 ? (
                 <Button variant="outlined" startIcon={<EditIcon />} onClick={() => onEditProduct(current.p)}>
                   Add missing information
@@ -309,7 +313,7 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
               selectedId={selectedId}
               showOwner={showOwner}
               isAppUser={isAppUser}
-              onSelect={(p) => setSelectedId(p._id)}
+              onSelect={(p) => { choosingRef.current = false; setSelectedId(p._id); }}
               cardInfo={cardInfo}
             />
           )}
