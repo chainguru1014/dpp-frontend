@@ -7,12 +7,14 @@ export const LIFECYCLE_COLOR = '#1b4f72';
 
 // What a place on the map is about (the bubble's colour), as in the
 // client's example map.
+// Blues only, like the rest of the admin site (client 2026-12-04): light to
+// dark; a problem has the darkest blue and a thicker ring.
 export const MAP_KINDS = {
-  genuine: { color: '#4cd964', label: 'Genuine scan' },
-  problem: { color: '#e5484d', label: 'Problem found (failed check)' },
+  genuine: { color: '#6cb4e4', label: 'Genuine scan' },
+  problem: { color: '#0b2545', label: 'Problem found (failed check)' },
   staff: { color: '#2f80c8', label: 'Staff work record' },
-  transfer: { color: '#a46fd8', label: 'Ownership change' },
-  mixed: { color: '#8e7cc3', label: 'Several kinds of activity' },
+  transfer: { color: '#3f51b5', label: 'Ownership change' },
+  mixed: { color: '#8fa3b8', label: 'Several kinds of activity' },
 };
 
 // The product's own journey, drawn as on the app's Journey map (client
@@ -48,7 +50,7 @@ const bubbleIcon = (count, color, viaIp, problem) => {
     className: '',
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
-    html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${color}44;border:2px solid ${problem ? '#e5484d' : color};display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.2);font:400 ${size > 30 ? 11 : 10}px -apple-system,Segoe UI,Roboto,sans-serif;color:#1c2430;cursor:pointer">${text}</div>`,
+    html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${color}44;border:${problem ? 3 : 2}px solid ${problem ? MAP_KINDS.problem.color : color};display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.2);font:400 ${size > 30 ? 11 : 10}px -apple-system,Segoe UI,Roboto,sans-serif;color:#1c2430;cursor:pointer">${text}</div>`,
   });
 };
 
@@ -106,19 +108,19 @@ function Legend({ showLifecycle = true }) {
         {open && (
           <div style={{ marginTop: 6, display: 'grid', gap: 4 }}>
             {showLifecycle && JOURNEY_KEY.map(([role, label]) => (
-              <div key={role} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ width: 14, display: 'inline-flex', justifyContent: 'center' }} dangerouslySetInnerHTML={{ __html: roleHtml(role).replace(/width:\d+px;height:\d+px/, 'width:12px;height:12px').replace('border:4px solid', 'border:3px solid').replace('border:8px', 'border:4px').replace('border:3px solid #fff', 'border:1.5px solid #fff') }} />{label}
+              <div key={role} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ width: 22, display: 'inline-flex', justifyContent: 'center' }} dangerouslySetInnerHTML={{ __html: roleHtml(role).replace(/width:\d+px;height:\d+px/, 'width:18px;height:18px').replace('border:4px solid', 'border:4px solid').replace('border:8px', 'border:6px').replace('border:3px solid #fff', 'border:2px solid #fff') }} />{label}
               </div>
             ))}
             {showLifecycle && <div style={{ borderTop: '1px solid #e3e7ec', marginTop: 2 }} />}
             {Object.entries(MAP_KINDS).map(([, k]) => (
-              <div key={k.label} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ width: 12, height: 12, borderRadius: 6, background: `${k.color}55`, border: `2px solid ${k.color}`, display: 'inline-block' }} />{k.label}
+              <div key={k.label} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ width: 22, display: 'inline-flex', justifyContent: 'center' }}><span style={{ width: 16, height: 16, borderRadius: 8, boxSizing: 'border-box', background: `${k.color}55`, border: `2px solid ${k.color}`, display: 'inline-block' }} /></span>{k.label}
               </div>
             ))}
-            <div style={{ borderTop: '1px solid #e3e7ec', marginTop: 4, paddingTop: 4 }}>• Position from the phone&apos;s GPS</div>
-            <div><span>IP</span> Position from the internet address</div>
-            <div>Number: how many records at that place</div>
+            <div style={{ borderTop: '1px solid #e3e7ec', marginTop: 4, paddingTop: 4 }}>• = position from the phone’s GPS</div>
+            <div>IP = position from the internet address</div>
+            <div>Number = how many records at that place</div>
           </div>
         )}
       </div>

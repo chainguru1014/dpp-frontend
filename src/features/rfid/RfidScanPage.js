@@ -174,7 +174,7 @@ export default function RfidScanPage() {
             <li><span>The Yometel DPP mobile app</span> on iPhone or Android, with a handheld reader: open Record work and choose RFID.</li>
           </Box>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
-            Everything you record there appears here right away, in Work records and Product journey.
+            Everything you record there appears here right away, in Work records and Product analysis.
           </Typography>
         </DialogContent>
         <DialogActions>

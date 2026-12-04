@@ -244,7 +244,7 @@ const GLASS = {
 const NAV_LABELS = {
   dashboard: 'Dashboard', products: 'Products', generateCode: 'Generate codes', captureHistory: 'Work records',
   shipmentInspection: 'Shipments', rfidScan: 'RFID scanning', history: 'Scans and security', lca: 'Sustainability',
-  serviceRequests: 'Service requests', recommendations: 'Consumer app preview', notifications: 'Announcements',
+  serviceRequests: 'Service requests', recommendations: 'AI recommendations', notifications: 'Announcements',
   companies: 'Companies', processSteps: 'Workflows', employeeAuditLog: 'Employees', users: 'Consumers', brand: 'Company profile',
 };
 const MOBILE_NAV_WIDTH = 260;
@@ -764,7 +764,7 @@ const InnerPage = () => {
     setBarTitles((m) => (m[page] === title ? m : { ...m, [page]: title }));
   }), []);
   const navLabelOf = (page) => {
-    const extra = { profile: 'My profile', allNotifications: 'Notifications', newProduct: 'New product', editProduct: 'Edit product', itemSearch: 'Product journey', security: 'Scans and security', esg: 'Sustainability', chat: 'Consumer app preview', favorites: 'Favorites' };
+    const extra = { profile: 'My profile', allNotifications: 'Notifications', newProduct: 'New product', editProduct: 'Edit product', itemSearch: 'Product analysis', security: 'Scans and security', esg: 'Sustainability', chat: 'Consumer app preview', favorites: 'Favorites' };
     return extra[page] || NAV_LABELS[page] || '';
   };
 
@@ -2154,7 +2154,7 @@ const InnerPage = () => {
       key: 'traceability',
       title: 'Traceability',
       items: [
-        ['itemSearch', 'Product journey', TravelExploreIcon, canSeeItemSearch],
+        ['itemSearch', 'Product analysis', TravelExploreIcon, canSeeItemSearch],
         ['history', 'Scans and security', GppMaybeIcon, true, ['security']],
         ['captureHistory', 'Work records', FactCheckIcon, canSeeCaptureHistory],
         // Only in the desktop app (Windows, Mac or Linux): a web browser can't reach the reader.
@@ -2166,7 +2166,7 @@ const InnerPage = () => {
       title: 'Consumers',
       items: [
         // What the company's consumers get, as a preview, and what they ask for.
-        ['recommendations', 'Consumer app preview', AutoAwesomeIcon, true, ['chat']],
+        ['recommendations', 'AI recommendations', AutoAwesomeIcon, true, ['chat']],
         ['serviceRequests', 'Service requests', HandymanIcon, canSeeItemSearch],
       ],
     },

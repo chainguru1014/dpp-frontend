@@ -277,7 +277,7 @@ function SuspectDialog({ row, token, canBlock, busy, onToggle, onClose, onOpenIt
       </DialogContent>
       {(canBlock || onOpenItem) && (
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, px: 3, pb: 2.5 }}>
-          {onOpenItem && <Button onClick={() => { onClose(); onOpenItem(row); }} sx={{ mr: 'auto' }}>Open in Product journey</Button>}
+          {onOpenItem && <Button onClick={() => { onClose(); onOpenItem(row); }} sx={{ mr: 'auto' }}>Open in Product analysis</Button>}
           {canBlock && (
           <Button
             variant={row.blocked ? 'outlined' : 'contained'}

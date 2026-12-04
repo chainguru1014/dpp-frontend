@@ -31,7 +31,7 @@ const PAGE_HELP = {
     text: 'Choose a product, pick a code type, say how many you need and press Create. Then download the codes as a PDF to print. Each code is unique and opens that product’s page when scanned.',
   },
   itemSearch: {
-    title: 'Product journey',
+    title: 'Product analysis',
     text: 'Click a product to see everything recorded for it: scans, work steps your employees recorded and changes of owner, with a map of where they happened. It also shows the lifecycle you entered for the product (materials, where it was made, shipping) on the same map. To look up one item, type its code or tag number and press “Find code”.',
   },
   security: {
@@ -93,12 +93,12 @@ const PAGE_HELP = {
     text: 'Messages for you, such as ownership transfer requests. New ones are marked NEW; click one to open it.',
   },
   recommendations: {
-    title: 'Consumer app preview',
+    title: 'AI recommendations',
     text: 'What your consumers get, on one page. Type or say what a consumer wants (“A warm coat under €700”), or tap the choices: the picks below update at once, each with its match and why. Questions (“What is it made of?”) are answered by the product assistant in the same place.',
     appUser: 'Products picked for you, based on what you scan and like.',
   },
   chat: {
-    title: 'Consumer app preview',
+    title: 'AI recommendations',
     text: 'What your consumers get, on one page. Type or say what a consumer wants, or tap the choices: the picks update at once. Questions are answered by the product assistant in the same place.',
     appUser: 'Ask about a product: materials, care, where it was made, or where to buy. Answers come from an AI assistant.',
   },

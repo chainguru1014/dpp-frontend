@@ -287,7 +287,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
   return (
     <Box>
       <PageHeader
-        title={forShopper ? 'Recommendations' : 'Consumer app preview'}
+        title={forShopper ? 'Recommendations' : 'AI recommendations'}
         description={forShopper
           ? 'Find products that suit you: describe what you are looking for, or choose your preferences.'
           : 'See the products the AI suggests to a consumer: describe a wish or choose preferences, as consumers do in the app.'}
