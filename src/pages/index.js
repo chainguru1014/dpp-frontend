@@ -245,7 +245,7 @@ const NAV_LABELS = {
   dashboard: 'Dashboard', products: 'Products', generateCode: 'Generate codes', captureHistory: 'Work records',
   shipmentInspection: 'Shipments', rfidScan: 'RFID scanning', history: 'Scans and security', lca: 'Sustainability',
   serviceRequests: 'Service requests', recommendations: 'Shopper app preview', notifications: 'Announcements',
-  companies: 'Companies', processSteps: 'Workflows', employeeAuditLog: 'Employees', users: 'Shopper accounts', brand: 'Company profile',
+  companies: 'Companies', processSteps: 'Workflows', employeeAuditLog: 'Employees', users: 'Consumer accounts', brand: 'Company profile',
 };
 const MOBILE_NAV_WIDTH = 260;
 
@@ -2176,7 +2176,7 @@ const InnerPage = () => {
       items: [
         ['companies', 'Companies', StorefrontIcon, !isEmployeeActor, ['brand']],
         ['employeeAuditLog', 'Employees', BadgeIcon, canSeeStaffManagement],
-        ['users', 'Shopper accounts', PersonIcon, !isEmployeeActor],
+        ['users', 'Consumer accounts', PersonIcon, !isEmployeeActor],
         ['notifications', 'Announcements', CampaignIcon, true],
       ],
     } : {
