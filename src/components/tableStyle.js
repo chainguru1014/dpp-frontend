@@ -2,7 +2,7 @@
 // with round corners and a soft shadow, a light gray band for the column
 // names in gray, and thin lines between rows. The theme gives MUI tables and
 // DataGrids the band and text; these are for wrappers and hand-built tables.
-export const TABLE_HEAD_BG = '#eef1f6';
+export const TABLE_HEAD_BG = '#f6f8fb';
 export const TABLE_HEAD_COLOR = '#5f6b78';
 export const TABLE_ROW_LINE = '#eef0f2';
 

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem, Pagination, Stack,
+  Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem, Stack,
   TextField, Tooltip, Typography,
 } from '@mui/material';
 import RefreshIcon from '@mui/icons-material/Refresh';
@@ -12,6 +12,7 @@ import { notifyError, notifySuccess } from '../../utils/feedbackBus';
 import { NEXT_STATUS, REQUEST_STATUS, SERVICE_KINDS, SERVICE_META } from '../../utils/circularity';
 import { SERVICE_ICONS } from '../products/CircularityEditor';
 import { TABLE_CARD_SX, TABLE_HEAD_SX } from '../../components/tableStyle';
+import TopPager from '../../components/TopPager';
 
 // Ten a page (client 2026-12-03), rows kept low so a page fits without scrolling.
 const PAGE_SIZE = 10;
@@ -254,6 +255,8 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
       )}
 
       {!loading && rows.length > 0 && (
+        <>
+        <TopPager page={Math.min(page, pages)} pageSize={PAGE_SIZE} total={rows.length} onChange={setPage} noun="requests" />
         <Box sx={TABLE_CARD_SX}>
           {/* Column names (wide screens) */}
           <Box sx={{ ...TABLE_HEAD_SX, display: { xs: 'none', md: 'grid' }, gridTemplateColumns: GRID, gap: 2, px: 2.5 }}>
@@ -306,15 +309,8 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
               </Box>
             );
           })}
-          {rows.length > PAGE_SIZE && (
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1, px: 2.5, py: 1, borderTop: '1px solid', borderColor: 'divider', bgcolor: '#f7f9fb' }}>
-              <Typography variant="body2" color="text.secondary">
-                Showing {(Math.min(page, pages) - 1) * PAGE_SIZE + 1}–{Math.min(Math.min(page, pages) * PAGE_SIZE, rows.length)} of {rows.length} requests
-              </Typography>
-              <Pagination count={pages} page={Math.min(page, pages)} onChange={(e, p) => setPage(p)} color="primary" shape="rounded" size="small" />
-            </Box>
-          )}
         </Box>
+        </>
       )}
 
       <RequestDialog

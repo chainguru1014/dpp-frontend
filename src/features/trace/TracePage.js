@@ -219,7 +219,7 @@ export default function TracePage({ ownerKind = null, ownerId = null }) {
           sx={{
             border: 0,
             minHeight: 240,
-            '& .MuiDataGrid-columnHeaders': { backgroundColor: '#eef1f6' },
+            '& .MuiDataGrid-columnHeaders': { backgroundColor: '#f6f8fb' },
             '& .MuiDataGrid-cell': { py: 1 },
           }}
         />
