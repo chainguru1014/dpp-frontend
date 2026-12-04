@@ -198,8 +198,6 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, kind, token]);
 
-  const openCount = OPEN.reduce((sum, s) => sum + (counts[s] || 0), 0);
-  const tabCount = (value) => (value === 'open' ? openCount : counts[value] || 0);
   const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
 
   // The service picker sits in the list's header row, so the top bar keeps
@@ -229,7 +227,7 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
       />
 
       {/* In the top bar, as on the other pages (client 2026-12-03). */}
-      <BarTabs value={tab} onChange={setTab} label="Request status" tabs={TABS.map((t) => [t.value, `${t.label} (${tabCount(t.value)})`])} />
+      <BarTabs value={tab} onChange={setTab} label="Request status" tabs={TABS.map((t) => [t.value, t.label])} />
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
       {loading && <Loader label="Loading requests…" />}
