@@ -3,6 +3,7 @@ import {
   Alert, Box, Button, CircularProgress, Dialog, DialogContent, DialogTitle, Grid, IconButton, MenuItem, Stack, TextField, Typography,
 } from '@mui/material';
 import AccountTreeIcon from '@mui/icons-material/AccountTreeOutlined';
+import FactCheckIcon from '@mui/icons-material/FactCheckOutlined';
 import CloseIcon from '@mui/icons-material/Close';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import SaveIcon from '@mui/icons-material/Save';
@@ -53,7 +54,7 @@ const domainsText = (list) => (list || []).join(', ');
 // only. Super admin: opened from the Brands page (companyId), with a brand
 // picker, and may also change Industry and the sign-in details.
 export default function BrandPage({
-  token, isAdmin = false, products = [], account, companyId, onCompanyChange, onBack, onOpenProducts, onOpenEmployees, onBrandsChanged,
+  token, isAdmin = false, products = [], account, companyId, onCompanyChange, onBack, onOpenProducts, onOpenEmployees, onOpenWorkRecords, onBrandsChanged,
   // The company's workflows (the app's Select workflow steps) are edited here
   // since 2026-11-25 (no Workflows menu item): super admin, the company
   // account and its Supervisors.
@@ -315,6 +316,10 @@ export default function BrandPage({
               <>
                 {isAdmin && onOpenProducts && (
                   <Button variant="outlined" startIcon={<Inventory2Icon />} onClick={() => onOpenProducts(brand.company_id)}>Products</Button>
+                )}
+                {/* This company's work records (client 2026-12-04). */}
+                {onOpenWorkRecords && (
+                  <Button variant="outlined" startIcon={<FactCheckIcon />} onClick={() => onOpenWorkRecords(brand.company_id)}>Work records</Button>
                 )}
                 {canManageWorkflows && (
                   <Button variant="outlined" startIcon={<AccountTreeIcon />} onClick={() => setWorkflowsOpen(true)}>Workflows</Button>

@@ -2552,6 +2552,8 @@ const InnerPage = () => {
               onCompanyChange={(id) => { setBrandPageTarget((t) => ({ ...(t || {}), companyId: id })); }}
               onBack={isAdmin ? () => go('companies') : undefined}
               onOpenProducts={isAdmin ? () => go('products') : undefined}
+              // Work records opens on this company (its own page memory).
+              onOpenWorkRecords={canSeeCaptureHistory ? (id) => { if (isAdmin && id) rememberPageCompany('workRecords', String(id?._id || id)); go('captureHistory'); } : undefined}
               onOpenEmployees={canSeeStaffManagement ? (id) => { go('employeeAuditLog'); if (isAdmin && id) setEmployeesCompanyId(String(id)); } : undefined}
               onBrandsChanged={setBrands}
               canManageWorkflows={isAdmin || isCompanyAccount || isSupervisor}
