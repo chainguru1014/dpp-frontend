@@ -38,8 +38,8 @@ export const DPP_FONTS = [
 
 // Choices offered for each style setting (first = the standard look).
 export const DPP_CHOICES = {
-  headerStyle: [{ value: 'gradient', label: 'Gradient' }, { value: 'solid', label: 'Plain colour' }],
-  buttonStyle: [{ value: 'gradient', label: 'Gradient' }, { value: 'solid', label: 'Plain colour' }, { value: 'outline', label: 'Outline' }],
+  headerStyle: [{ value: 'gradient', label: 'Gradient' }, { value: 'solid', label: 'Plain color' }],
+  buttonStyle: [{ value: 'gradient', label: 'Gradient' }, { value: 'solid', label: 'Plain color' }, { value: 'outline', label: 'Outline' }],
   cardStyle: [{ value: 'shadow', label: 'Soft shadow' }, { value: 'border', label: 'Thin border' }, { value: 'flat', label: 'Flat' }],
   tabStyle: [{ value: 'underline', label: 'Underline' }, { value: 'pills', label: 'Pills' }],
   textScale: [{ value: 'small', label: 'Small' }, { value: 'normal', label: 'Normal' }, { value: 'large', label: 'Large' }],

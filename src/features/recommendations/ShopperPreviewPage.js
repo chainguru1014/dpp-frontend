@@ -32,7 +32,7 @@ const COLOURS = [
   ['blue', 'Blue & navy', /blue|navy|indigo/],
   ['beige', 'Beige & camel', /beige|camel|sand|honey|khaki|tan/],
   ['white', 'White & cream', /white|cream|ivory|ecru/],
-  ['grey', 'Grey', /gr[ae]y/],
+  ['grey', 'Gray', /gr[ae]y/],
   ['brown', 'Brown & rust', /brown|rust|chocolate|cognac/],
   ['green', 'Green', /green|olive|khaki/],
   ['red', 'Red & pink', /red|burgundy|pink/],
@@ -57,7 +57,7 @@ function optionsFrom(products) {
   const cats = [...new Set(products.map((p) => String(p.itemCategory || '').toLowerCase()).filter(Boolean))].sort();
   return [
     { key: 'category', label: 'Category', options: cats.map((c) => [c, cap(c)]) },
-    { key: 'colour', label: 'Colour', options: COLOURS.filter(([, , re]) => products.some((p) => re.test(String(p.color || '').toLowerCase()))).map(([k, l]) => [k, l]) },
+    { key: 'colour', label: 'Color', options: COLOURS.filter(([, , re]) => products.some((p) => re.test(String(p.color || '').toLowerCase()))).map(([k, l]) => [k, l]) },
     { key: 'material', label: 'Material', options: MATERIALS.filter((m) => texts.some((x) => x.t.includes(m))).map((m) => [m, cap(m)]) },
     { key: 'style', label: 'Style', options: STYLES.filter(([, , re]) => texts.some((x) => re.test(x.t))).map(([k, l]) => [k, l]) },
     { key: 'budget', label: 'Budget', options: BUDGETS.filter(([lo, hi]) => products.some((p) => p.price >= lo && p.price < hi)).map(([lo, hi, l]) => [`${lo}-${hi}`, l]) },
