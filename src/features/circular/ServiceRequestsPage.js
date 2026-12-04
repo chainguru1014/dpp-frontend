@@ -209,7 +209,7 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
         description="Repair, resale, rental and recycling requests consumers sent from the app."
         actions={(
           <>
-            <TextField select size="small" value={kind} onChange={(e) => setKind(e.target.value)} inputProps={{ 'aria-label': 'Service' }} sx={{ minWidth: 190, bgcolor: 'background.paper' }} SelectProps={{ displayEmpty: true }}>
+            <TextField select size="small" value={kind} onChange={(e) => setKind(e.target.value)} inputProps={{ 'aria-label': 'Service' }} sx={{ minWidth: 150, bgcolor: 'background.paper' }} SelectProps={{ displayEmpty: true }}>
               <MenuItem value="">All services</MenuItem>
               {SERVICE_KINDS.map((k) => <MenuItem key={k} value={k}>{SERVICE_META[k].title}</MenuItem>)}
             </TextField>

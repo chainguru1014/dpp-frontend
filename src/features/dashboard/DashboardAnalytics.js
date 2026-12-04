@@ -141,13 +141,13 @@ const Donut = ({ segments, labels = CATEGORY_LABELS }) => {
   const cols = twoCol ? [slices.slice(0, 5), slices.slice(5)] : [slices];
   const fs = twoCol ? 12.5 : 13;
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: twoCol ? 2 : 2.5, pt: 0.25 }}>
-      <Box sx={{ flex: twoCol ? '0 0 28%' : '0 0 34%', maxWidth: twoCol ? 112 : 124 }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: twoCol ? 1.5 : 2.5, pt: 0.25 }}>
+      <Box sx={{ flex: twoCol ? '0 0 88px' : '0 0 34%', maxWidth: twoCol ? 88 : 124 }}>
         <svg width="100%" viewBox="0 0 220 220" role="img" aria-label="Scans by item category" style={{ display: 'block' }}>
           {slices.map((sl) => <path key={sl.key} d={sl.d} fill={sl.color} stroke="#fff" strokeWidth="1.5" />)}
         </svg>
       </Box>
-      <Box sx={{ display: 'flex', gap: twoCol ? 3.5 : 0, minWidth: 0, flex: '0 1 auto' }}>
+      <Box sx={{ display: 'flex', gap: twoCol ? 3 : 0, minWidth: 0, flex: '0 1 auto' }}>
         {cols.map((col, ci) => (
           <Box key={ci} sx={{ display: 'grid', gridTemplateColumns: '11px minmax(0, auto) auto', columnGap: 0.75, rowGap: 0.6, alignItems: 'center', alignContent: 'start', minWidth: 0 }}>
             {col.map((sl) => (
