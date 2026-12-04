@@ -373,9 +373,9 @@ export default function ItemTracePage({
                       const StepIcon = LIFECYCLE_ICONS[s.stage] || SpaIcon;
                       return (
                         <Box component="li" key={i} sx={{ display: 'flex', gap: 1.25, position: 'relative', pb: i < lifecycle.length - 1 ? 1.5 : 0 }}>
-                          {i < lifecycle.length - 1 && <Box sx={{ position: 'absolute', left: 13, top: 28, bottom: 0, width: 2, bgcolor: LIFECYCLE_COLOR, opacity: 0.3 }} />}
-                          <Box sx={{ width: 28, height: 28, borderRadius: '50%', bgcolor: LIFECYCLE_COLOR, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                            <StepIcon sx={{ fontSize: 16 }} />
+                          {i < lifecycle.length - 1 && <Box sx={{ position: 'absolute', left: 16, top: 34, bottom: 0, width: 2, bgcolor: LIFECYCLE_COLOR, opacity: 0.3 }} />}
+                          <Box sx={{ width: 34, height: 34, borderRadius: '50%', bgcolor: LIFECYCLE_COLOR, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                            <StepIcon sx={{ fontSize: 20 }} />
                           </Box>
                           <Box sx={{ minWidth: 0 }}>
                             <Typography sx={{ fontWeight: 300, fontSize: 15, lineHeight: 1.35 }}>{s.title}</Typography>
