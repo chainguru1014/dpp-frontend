@@ -91,7 +91,6 @@ export default function ProductHistoryDialog({ open, onClose, product }) {
             hideFooter
             sx={{
               border: 0,
-              '& .MuiDataGrid-columnHeaders': { backgroundColor: '#eef1f6' },
               '& .MuiDataGrid-cell': { py: 1 },
             }}
           />

@@ -5,6 +5,7 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import qrcode from 'qrcode';
 import DownloadIcon from '@mui/icons-material/Download';
 import { notifySuccess } from '../../utils/feedbackBus';
+import { TABLE_CARD_NESTED_SX, TABLE_HEAD_SX } from '../../components/tableStyle';
 
 // Download a QR code as a 600 px PNG (made on click).
 export const downloadQrImage = async (data, name) => {
@@ -45,8 +46,8 @@ export default function CodeList({ codes = [], printedAmount = 0, identifiersByQ
     } catch (e) { /* clipboard blocked */ }
   };
   return (
-    <Box sx={{ bgcolor: '#fff', border: '1px solid #dfe5ec', borderRadius: 3, overflow: 'hidden' }}>
-      <Box sx={{ display: { xs: 'none', md: 'grid' }, gridTemplateColumns: 'minmax(0, 2.4fr) 120px 140px 150px', gap: 2, px: 2, py: 1.25, bgcolor: '#f2f5f9', fontWeight: 300, color: '#16324a', fontSize: 15 }}>
+    <Box sx={TABLE_CARD_NESTED_SX}>
+      <Box sx={{ ...TABLE_HEAD_SX, display: { xs: 'none', md: 'grid' }, gridTemplateColumns: 'minmax(0, 2.4fr) 120px 140px 150px', gap: 2, fontSize: 15 }}>
         <span>Code</span><span>Number</span><span>Printed</span><span />
       </Box>
       {codes.map((item) => {

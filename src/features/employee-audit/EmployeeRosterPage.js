@@ -21,6 +21,7 @@ import {
 } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import TopPager from '../../components/TopPager';
+import { TABLE_CARD_SX } from '../../components/tableStyle';
 import EditIcon from '@mui/icons-material/Edit';
 import SaveIcon from '@mui/icons-material/Save';
 import CloseIcon from '@mui/icons-material/Close';
@@ -455,7 +456,7 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
         </FormControl>
       </Box>
       <TopPager page={rosterPage} pageSize={10} total={filteredEmployees.length} onChange={setRosterPage} noun={filteredEmployees.length === 1 ? 'employee' : 'employees'} />
-      <Box sx={{ bgcolor: '#fff', borderRadius: 1, boxShadow: 1 }}>
+      <Box sx={TABLE_CARD_SX}>
         <DataGrid
           loading={loading}
           columns={columns}

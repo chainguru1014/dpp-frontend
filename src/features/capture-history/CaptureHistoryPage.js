@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import TopPager from '../../components/TopPager';
+import { TABLE_CARD_SX } from '../../components/tableStyle';
 import {
   Box,
   Typography,
@@ -288,8 +289,8 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
       </Box>
 
       <TopPager page={tablePage + 1} pageSize={rowsPerPage} total={rangedDocs.length} onChange={(p) => setTablePage(p - 1)} noun="work records" />
-      <Paper variant="outlined" sx={{ overflowX: 'auto' }}>
-        <Table size="small">
+      <Box sx={{ ...TABLE_CARD_SX, overflowX: 'auto' }}>
+        <Table>
           <TableHead>
             <TableRow>
               <TableCell>Reference</TableCell>
@@ -325,7 +326,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
             )}
           </TableBody>
         </Table>
-      </Paper>
+      </Box>
       </>
       )}
     </Box>

@@ -17,6 +17,7 @@ import {
   listShipmentManifests, createShipmentManifest, getShipmentManifestHistory, deleteShipmentManifest,
 } from '../../helper';
 import { notifyError, notifySuccess, confirmAction } from '../../utils/feedbackBus';
+import { TABLE_CARD_SX } from '../../components/tableStyle';
 
 const STATUS_META = {
   pending: { label: 'Pending', color: 'default' },
@@ -83,8 +84,8 @@ export default function ShipmentInspectionPage({ token, products }) {
       ) : manifests.length === 0 ? (
         <EmptyState icon={LocalShippingIcon} title="No shipments yet" text="Make a list of the items a shipment should hold, then check the tags read at the gate against it." compact />
       ) : (
-        <TableContainer component={Paper} sx={{ boxShadow: 1 }}>
-          <Table size="small">
+        <TableContainer sx={TABLE_CARD_SX}>
+          <Table>
             <TableHead>
               <TableRow>
                 <TableCell>Code</TableCell>

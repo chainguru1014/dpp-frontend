@@ -7,6 +7,7 @@ import DownloadIcon from '@mui/icons-material/Download';
 import qrcode from 'qrcode';
 import { notifySuccess } from '../../utils/feedbackBus';
 import { downloadQrImage } from './CodeList';
+import { TABLE_CARD_NESTED_SX, TABLE_HEAD_SX } from '../../components/tableStyle';
 
 // A small QR picture for a table row.
 export const QrThumb = ({ data }) => {
@@ -77,12 +78,12 @@ export default function CodeTable({ rows = [], codeLabel = 'Code', numberLabel =
   };
   const cols = 'minmax(0, 2.2fr) minmax(150px, 1fr) 120px 130px';
   return (
-    <Box sx={{ bgcolor: '#fff', border: '1px solid #dfe5ec', borderRadius: 3, overflow: 'hidden' }}>
-      <Box sx={{ display: { xs: 'none', md: 'grid' }, gridTemplateColumns: cols, gap: 2, px: 2, py: 1.25, bgcolor: '#f2f5f9', fontWeight: 300, color: '#16324a', fontSize: 15 }}>
+    <Box sx={TABLE_CARD_NESTED_SX}>
+      <Box sx={{ ...TABLE_HEAD_SX, display: { xs: 'none', md: 'grid' }, gridTemplateColumns: cols, gap: 2 }}>
         <span>{codeLabel}</span><span>{numberLabel}</span><span>Printed</span><span />
       </Box>
       {rows.map((row) => (
-        <Box key={row.key} sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr) auto', md: cols }, gap: 2, alignItems: 'center', px: 2, py: 1, borderTop: '1px solid #e8edf3' }}>
+        <Box key={row.key} sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr) auto', md: cols }, gap: 2, alignItems: 'center', px: 2, py: 1, borderTop: '1px solid #eef0f2' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
             {/* A QR or barcode picture opens big. */}
             {(row.previewQr || row.previewSrc) ? (

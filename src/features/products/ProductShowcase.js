@@ -236,8 +236,8 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
         <IconButton aria-label="Reload" onClick={load} color="primary"><RefreshIcon /></IconButton>
       </Paper>
 
-      <Paper sx={{ px: 2, py: 1 }}>
-        <Table size="small" sx={{ '& th': { color: 'primary.main', fontWeight: 300 } }}>
+      <Paper sx={{ p: 0, overflow: 'hidden' }}>
+        <Table>
           <TableHead>
             <TableRow>
               <TableCell>Time</TableCell>

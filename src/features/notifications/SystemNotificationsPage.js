@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import TopPager from '../../components/TopPager';
+import { TABLE_CARD_SX } from '../../components/tableStyle';
 import DialogClose from '../../components/DialogClose';
 import {
   Box,
@@ -197,11 +198,11 @@ const SystemNotificationsPage = () => {
       />
 
       <TopPager page={page + 1} pageSize={rowsPerPage} total={total} onChange={(p) => setPage(p - 1)} noun={total === 1 ? 'announcement' : 'announcements'} />
-      <Paper sx={{ borderRadius: 2, overflow: 'hidden' }}>
+      <Box sx={TABLE_CARD_SX}>
         <TableContainer>
           <Table>
             <TableHead>
-              <TableRow sx={{ '& th': { fontWeight: 300, bgcolor: 'background.default' } }}>
+              <TableRow>
                 <TableCell>Title</TableCell>
                 <TableCell>Message</TableCell>
                 <TableCell>Importance</TableCell>
@@ -275,7 +276,7 @@ const SystemNotificationsPage = () => {
             </TableBody>
           </Table>
         </TableContainer>
-      </Paper>
+      </Box>
 
       <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} fullWidth maxWidth="sm">
         <DialogTitle>{isEditing ? 'Edit announcement' : 'New announcement'}<DialogClose onClick={() => setDialogOpen(false)} /></DialogTitle>

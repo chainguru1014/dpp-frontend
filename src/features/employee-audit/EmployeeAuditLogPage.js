@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Box, Typography, CircularProgress } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import TopPager from '../../components/TopPager';
+import { TABLE_CARD_SX } from '../../components/tableStyle';
 import { getEmployeeAuditLog } from '../../helper';
 
 // Read-only view of the tamper-evident employee audit trail (see
@@ -85,7 +86,7 @@ const EmployeeAuditLogPage = ({ token, showCompanyColumn, companyId }) => {
         When employees signed in and what they did. This record cannot be edited or deleted.
       </Typography>
       <TopPager page={paginationModel.page + 1} pageSize={paginationModel.pageSize} total={total} onChange={(p) => setPaginationModel((m) => ({ ...m, page: p - 1 }))} noun="sign-ins" />
-      <Box sx={{ bgcolor: '#fff', borderRadius: 1, boxShadow: 1 }}>
+      <Box sx={TABLE_CARD_SX}>
         <DataGrid
           loading={loading}
           columns={columns}

@@ -20,6 +20,7 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { DataGrid } from '@mui/x-data-grid';
 import TopPager from '../../components/TopPager';
+import { TABLE_CARD_SX } from '../../components/tableStyle';
 import { getScanHistory, getProductsByUser, getOwnedProducts } from '../../helper';
 
 const fmtShort = (d) => {
@@ -297,7 +298,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
       </Collapse>
 
       <TopPager page={paginationModel.page + 1} pageSize={paginationModel.pageSize} total={total} onChange={(p) => setPaginationModel((m) => ({ ...m, page: p - 1 }))} noun="scans" />
-      <Paper sx={{ p: 1 }}>
+      <Box sx={TABLE_CARD_SX}>
         <DataGrid
           autoHeight
           rows={rows}
@@ -316,11 +317,10 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
           sx={{
             border: 0,
             minHeight: 260,
-            '& .MuiDataGrid-columnHeaders': { backgroundColor: '#eef1f6' },
             '& .MuiDataGrid-cell': { py: 0.5, alignItems: 'center' },
           }}
         />
-      </Paper>
+      </Box>
     </Box>
   );
 }

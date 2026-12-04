@@ -228,11 +228,12 @@ const theme = createTheme({
     },
     MuiDataGrid: {
       styleOverrides: {
-        root: { fontSize: '1rem', border: 0, borderRadius: 24, backgroundColor: '#ffffff', '& .MuiDataGrid-columnHeaders': { backgroundColor: '#ffffff' } },
+        root: { fontSize: '1rem', border: 0, borderRadius: 24, overflow: 'hidden', backgroundColor: '#ffffff', boxShadow: '0 1px 2px rgba(18,58,86,0.06)', '& .MuiDataGrid-columnHeaders': { backgroundColor: '#eef1f6' }, '& .MuiDataGrid-cell': { borderBottomColor: '#eef0f2' } },
         columnHeaderTitle: { fontWeight: 400, color: '#5f6b78', fontSize: '0.875rem' },
       },
     },
-    MuiTableHead: { styleOverrides: { root: { backgroundColor: 'transparent' } } },
+    // One table look everywhere (client 2026-12-04): gray band for the column names.
+    MuiTableHead: { styleOverrides: { root: { backgroundColor: '#eef1f6' } } },
     MuiAlert: { styleOverrides: { root: { fontSize: '1rem' } } },
     // Unified dialog look across the admin panel: rounded card + gradient header bar.
     MuiDialog: {

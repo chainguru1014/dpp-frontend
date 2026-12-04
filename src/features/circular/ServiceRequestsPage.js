@@ -11,6 +11,7 @@ import { getFileUrl, getServiceRequests, updateServiceRequest } from '../../help
 import { notifyError, notifySuccess } from '../../utils/feedbackBus';
 import { NEXT_STATUS, REQUEST_STATUS, SERVICE_KINDS, SERVICE_META } from '../../utils/circularity';
 import { SERVICE_ICONS } from '../products/CircularityEditor';
+import { TABLE_CARD_SX, TABLE_HEAD_SX } from '../../components/tableStyle';
 
 // Ten a page (client 2026-12-03), rows kept low so a page fits without scrolling.
 const PAGE_SIZE = 10;
@@ -253,11 +254,11 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
       )}
 
       {!loading && rows.length > 0 && (
-        <Box sx={{ bgcolor: '#fff', borderRadius: 3, boxShadow: '0 1px 3px rgba(16,42,67,0.06)', overflow: 'hidden' }}>
+        <Box sx={TABLE_CARD_SX}>
           {/* Column names (wide screens) */}
-          <Box sx={{ display: { xs: 'none', md: 'grid' }, gridTemplateColumns: GRID, gap: 2, px: 2.5, py: 1.25, bgcolor: '#f7f9fb', borderBottom: '1px solid', borderColor: 'divider' }}>
+          <Box sx={{ ...TABLE_HEAD_SX, display: { xs: 'none', md: 'grid' }, gridTemplateColumns: GRID, gap: 2, px: 2.5 }}>
             {['', 'Product and request', 'Consumer', 'Received', 'Status'].map((h, i) => (
-              <Typography key={i} sx={{ fontSize: 13, color: 'text.secondary' }}>{h}</Typography>
+              <Typography key={i} sx={{ fontSize: 14, color: 'inherit' }}>{h}</Typography>
             ))}
             <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>{servicePicker}</Box>
           </Box>
