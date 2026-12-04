@@ -67,6 +67,23 @@ const CopyBtn = ({ text, label, onCopy }) => (
   </Tooltip>
 );
 
+// What a code tab shows before it has any codes (client 2026-12-04): the
+// type's icon in a soft blue circle, a short title and what to do next, in
+// a light dashed box where the table will be.
+export function CodeEmptyState({ icon: Icon, title, text }) {
+  return (
+    <Box sx={{ border: '1px dashed #cfd8e3', borderRadius: '20px', bgcolor: '#fafbfd', px: 3, py: 4, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 1 }}>
+      {Icon && (
+        <Box sx={{ width: 56, height: 56, borderRadius: '50%', bgcolor: '#eaf2fb', color: 'primary.main', display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 0.5 }}>
+          <Icon sx={{ fontSize: 28 }} />
+        </Box>
+      )}
+      <Typography sx={{ fontSize: 17, fontWeight: 300, color: '#16324a' }}>{title}</Typography>
+      {text && <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 460 }}>{text}</Typography>}
+    </Box>
+  );
+}
+
 export default function CodeTable({ rows = [], codeLabel = 'Code', numberLabel = 'Number', copyNoun = 'code' }) {
   const [preview, setPreview] = useState(null);
   if (!rows.length) return null;

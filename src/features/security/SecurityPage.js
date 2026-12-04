@@ -295,10 +295,16 @@ function SuspectDialog({ row, token, canBlock, busy, onToggle, onClose, onOpenIt
   );
 }
 
-const Section = ({ title, description, children }) => (
+// `action` (e.g. the pager) sits at the right of the description line.
+const Section = ({ title, description, action, children }) => (
   <Box sx={{ bgcolor: '#fff', borderRadius: 2, boxShadow: 1, px: 2, py: 1.5 }}>
     <Typography variant="h6" component="h2" sx={{ mb: description ? 0.25 : 1 }}>{title}</Typography>
-    {description && <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{description}</Typography>}
+    {(description || action) && (
+      <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', columnGap: 2, rowGap: 0.5, mb: 1 }}>
+        {description && <Typography variant="body2" color="text.secondary" sx={{ mr: 'auto' }}>{description}</Typography>}
+        {action}
+      </Box>
+    )}
     {children}
   </Box>
 );
@@ -393,6 +399,15 @@ export default function SecurityPage({ token, canBlock, onOpenItem }) {
           <Section
             title="Codes to check"
             description="Codes that behave like copies. Open one to see why, and what happened to it."
+            action={data.suspects.length > SUSPECT_PAGE && (
+              // Count and pages at the top right (client 2026-12-04).
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, ml: 'auto' }}>
+                <Typography variant="body2" color="text.secondary">
+                  Showing {(page - 1) * SUSPECT_PAGE + 1}–{Math.min(page * SUSPECT_PAGE, data.suspects.length)} of {data.suspects.length} codes
+                </Typography>
+                <Pagination count={Math.ceil(data.suspects.length / SUSPECT_PAGE)} page={page} onChange={(e, p) => setPage(p)} color="primary" shape="rounded" size="small" />
+              </Box>
+            )}
           >
             {data.suspects.length === 0 ? (
               <Typography sx={{ px: 2, py: 1.25, borderRadius: 2, bgcolor: '#f4f6f9', color: '#5f6b78' }}>No code shows warning signs in this period.</Typography>
@@ -407,14 +422,6 @@ export default function SecurityPage({ token, canBlock, onOpenItem }) {
                     />
                   ))}
                 </Stack>
-                {data.suspects.length > SUSPECT_PAGE && (
-                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, mt: 2 }}>
-                    <Typography variant="body2" color="text.secondary">
-                      Showing {(page - 1) * SUSPECT_PAGE + 1}–{Math.min(page * SUSPECT_PAGE, data.suspects.length)} of {data.suspects.length} codes
-                    </Typography>
-                    <Pagination count={Math.ceil(data.suspects.length / SUSPECT_PAGE)} page={page} onChange={(e, p) => setPage(p)} color="primary" shape="rounded" />
-                  </Box>
-                )}
               </>
             )}
           </Section>

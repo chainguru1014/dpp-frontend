@@ -114,7 +114,7 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
 
   return (
     <Box>
-      <Paper sx={{ p: 2.5, mb: 2, border: '2px solid', borderColor: 'primary.main', borderRadius: '20px' }}>
+      <Paper sx={{ p: 2.5, mb: 2, borderRadius: '20px' }}>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(260px, 340px) 1fr' }, gap: 2.5, alignItems: 'stretch' }}>
           <Box sx={{ display: 'flex', flexDirection: 'column' }}>
             <Stack direction="row" spacing={1.25} alignItems="center" sx={{ mb: 2 }}>

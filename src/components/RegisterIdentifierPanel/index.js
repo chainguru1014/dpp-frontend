@@ -23,7 +23,9 @@ import {
   printProductIdentifiers,
 } from '../../helper';
 import { renderEan13ToDataUrl, toValidEan13 } from '../../utils/barcodeRenderer';
-import CodeTable, { ImageThumb, QrThumb } from '../../features/products/CodeTable';
+import CodeTable, { CodeEmptyState, ImageThumb, QrThumb } from '../../features/products/CodeTable';
+import ViewWeekIcon from '@mui/icons-material/ViewWeek';
+import LinkIcon from '@mui/icons-material/Link';
 import { parseIdentifierCsv } from '../../utils/parseIdentifierCsv';
 import PrintDialog from '../printModal/PrintDialog';
 import { confirmAction } from '../../utils/feedbackBus';
@@ -45,6 +47,13 @@ const EXISTING_LABEL = {
   nfc: 'Tag ID',
 };
 const MAX_GENERATE = 500;
+// The empty state per type (client 2026-12-04): its icon, title and next step.
+const EMPTY = {
+  barcode: { icon: ViewWeekIcon, title: 'No barcodes yet', text: 'Press Create to make new barcodes, or enter a barcode already printed on the packaging and press Add.' },
+  gs1dl: { icon: LinkIcon, title: 'No GS1 Digital Links yet', text: 'Press Create to make new links, or enter a link you already use and press Add.' },
+  rfid: { icon: SensorsIcon, title: 'No RFID tags yet', text: 'Press Create to make tag numbers to write onto tags, or enter a tag number (EPC) and press Add.' },
+  nfc: { icon: NfcIcon, title: 'No NFC tags yet', text: 'Enter the ID of a tag for this product and press Add. Phones read it by touching the tag.' },
+};
 const PLURAL = { barcode: 'barcodes', nfc: 'NFC tags', rfid: 'RFID tags', gs1dl: 'GS1 Digital Links' };
 // What Create makes, per type, in the button ("Create 10 barcodes"), as on
 // the QR tab's "Create 10 QR codes" (client 2026-12-03).
@@ -476,9 +485,7 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
           />
         </>
       ) : (
-        <Typography variant="body2" color="text.secondary">
-          {lockedSourceType ? `No ${activeLabel} added to this product yet.` : 'No codes added to this product yet.'}
-        </Typography>
+        <CodeEmptyState {...(EMPTY[lockedSourceType] || { icon: SensorsIcon, title: 'No codes yet', text: 'Codes you add to this product are listed here.' })} />
       )}
     </Box>
   );

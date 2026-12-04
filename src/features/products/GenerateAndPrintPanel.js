@@ -7,7 +7,7 @@ import LanguageIcon from '@mui/icons-material/Language';
 import SensorsIcon from '../../components/icons/RfidIcon';
 import NfcIcon from '@mui/icons-material/Nfc';
 import ViewWeekIcon from '@mui/icons-material/ViewWeek';
-import CodeTable, { QrThumb } from './CodeTable';
+import CodeTable, { CodeEmptyState, QrThumb } from './CodeTable';
 import AddIcon from '@mui/icons-material/Add';
 import DownloadIcon from '@mui/icons-material/Download';
 import LinkIcon from '@mui/icons-material/Link';
@@ -191,11 +191,13 @@ const GenerateAndPrintPanel = ({
               </Button>
             </Box>
           )}
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: total > 0 ? 'flex-end' : 'flex-start', flexWrap: 'wrap', gap: 1.5, mb: 1.5 }}>
+          {total === 0 && (
+            <CodeEmptyState icon={QrCode2Icon} title="No QR codes yet" text="Enter how many you need above and press Create. Each QR code is a unique label for one item." />
+          )}
+          {total > 0 && (
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, mb: 1.5 }}>
             <Typography variant="body2" color="text.secondary">
-              {total > 0
-                ? `Showing ${startItem}–${endItem} of ${total} QR codes · ${Math.min(total, Number(selectedProduct?.printed_amount) || 0)} printed`
-                : 'No QR codes yet. Enter how many you need and press Create.'}
+              {`Showing ${startItem}–${endItem} of ${total} QR codes · ${Math.min(total, Number(selectedProduct?.printed_amount) || 0)} printed`}
             </Typography>
             {/* No All / Not printed / Printed filter (client 2026-12-04). */}
             {total > PAGE_SIZE && (
@@ -211,6 +213,7 @@ const GenerateAndPrintPanel = ({
               />
             )}
           </Box>
+          )}
           <PairTagsDialog open={pairOpen} onClose={() => setPairOpen(false)} product={selectedProduct} totalItems={total} />
           {qrView === 'list' ? (
             // The same table as the GS1 Digital Link tab: the link and its
@@ -330,9 +333,7 @@ const GenerateAndPrintPanel = ({
               />
             </Box>
           ) : (
-            <Typography variant="body2" color="text.secondary">
-              No Security QR codes yet. Enter how many you need and press Create.
-            </Typography>
+            <CodeEmptyState icon={VerifiedUserIcon} title="No Security QR codes yet" text="Enter how many you need above and press Create. Each one carries a check that shows whether a scan is genuine." />
           )}
           <PrintDialog
             open={securityPrintOpen}
