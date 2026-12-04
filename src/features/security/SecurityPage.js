@@ -38,18 +38,16 @@ const formatWhen = (d) => {
   }
 };
 
-// A figure card, kept low (client 2026-12-03: the four cards were too tall):
-// the icon, the number, and its name on one line under it.
-function Kpi({ icon: Icon, label, value, sub, color = 'primary.main' }) {
+// A figure card as on Work records (client 2026-12-03): the number large
+// and centred, its name under it.
+// eslint-disable-next-line no-unused-vars
+function Kpi({ icon, label, value, sub, color = 'primary.main' }) {
   return (
-    <Box sx={{ bgcolor: '#fff', borderRadius: 2, boxShadow: 1, px: 2, py: 1.25, display: 'flex', gap: 1.5, alignItems: 'center', minWidth: 0 }}>
-      <Icon sx={{ fontSize: 28, color }} />
-      <Box sx={{ minWidth: 0 }}>
-        <Typography component="p" sx={{ fontSize: 22, lineHeight: 1.15 }}>{value}</Typography>
-        <Typography variant="body2" color="text.secondary" noWrap title={sub ? `${label} · ${sub}` : label}>
-          {label}{sub ? ` · ${sub}` : ''}
-        </Typography>
-      </Box>
+    <Box sx={{ bgcolor: '#fff', borderRadius: 2, boxShadow: 1, px: 2, py: 1.5, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', minWidth: 0, height: '100%' }}>
+      <Typography component="p" sx={{ fontSize: '1.8rem', lineHeight: 1.2, color }}>{value}</Typography>
+      <Typography color="text.secondary" noWrap sx={{ maxWidth: '100%' }} title={sub ? `${label} · ${sub}` : label}>
+        {label}{sub ? ` · ${sub}` : ''}
+      </Typography>
     </Box>
   );
 }
@@ -63,36 +61,33 @@ function Kpi({ icon: Icon, label, value, sub, color = 'primary.main' }) {
 //    (a long tail is the copy signal).
 export function SecurityFigures({ totals, data, view = 'security' }) {
   if (!totals) return null;
-  const grid = { display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' } };
+  // The chart on the left, the four figures as a 2 x 2 block on its right,
+  // as on Work records (client 2026-12-03).
+  const wrap = { display: 'grid', gap: 2, alignItems: 'stretch', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } };
+  const grid = { display: 'grid', gap: 2, gridTemplateColumns: '1fr 1fr', gridAutoRows: '1fr' };
   const countries = data?.countries || [];
   if (view === 'scans') {
     return (
-      <Stack spacing={2}>
-        <Box sx={grid}>
-          <Kpi icon={QrCodeScannerIcon} value={totals.scans.toLocaleString()} label="Scans" />
-          <Kpi icon={QrCodeScannerIcon} value={totals.itemsScanned.toLocaleString()} label="Codes scanned" />
-          <Kpi icon={ReplayIcon} value={totals.repeatItems.toLocaleString()} label="Scanned more than once" />
-          <Kpi icon={PublicIcon} value={countries.length.toLocaleString()} label={countries.length === 1 ? 'Country' : 'Countries'} />
-        </Box>
+      <Box sx={wrap}>
         {data && (
           // The six countries with the most scans (client 2026-12-03).
           <Section title="Scans by country" description={countries.length > 6 ? `The top 6 of ${countries.length} countries.` : undefined}>
             <Bars rows={[...countries].sort((a, b) => b.count - a.count).slice(0, 6).map((c) => ({ label: c.country, value: c.count }))} unit="scans" unitOne="scan" color="#1b4f72" emptyText="No located scans in this period." />
           </Section>
         )}
-      </Stack>
+        <Box sx={grid}>
+          <Kpi icon={QrCodeScannerIcon} value={totals.scans.toLocaleString()} label="Scans" />
+          <Kpi icon={QrCodeScannerIcon} value={totals.itemsScanned.toLocaleString()} label="Codes scanned" />
+          <Kpi icon={ReplayIcon} value={totals.repeatItems.toLocaleString()} label="Scanned more than once" />
+          <Kpi icon={PublicIcon} value={countries.length.toLocaleString()} label={countries.length === 1 ? 'Country' : 'Countries'} />
+        </Box>
+      </Box>
     );
   }
   return (
-    <Stack spacing={2}>
-      <Box sx={grid}>
-        <Kpi icon={GppMaybeIcon} value={totals.highRisk.toLocaleString()} label={totals.highRisk === 1 ? 'Likely copy' : 'Likely copies'} color={totals.highRisk ? 'error.main' : 'success.main'} />
-        <Kpi icon={GppMaybeIcon} value={totals.mediumRisk.toLocaleString()} label="Worth a look" color={totals.mediumRisk ? 'warning.main' : 'success.main'} />
-        <Kpi icon={BlockIcon} value={totals.blocked.toLocaleString()} label={`Marked as ${totals.blocked === 1 ? 'a copy' : 'copies'}`} color="text.secondary" />
-        <Kpi icon={VerifiedUserIcon} value={totals.securityVerified.toLocaleString()} label="Security QR passed" sub={totals.securityFailed ? `${totals.securityFailed} failed` : undefined} color={totals.securityFailed ? 'error.main' : 'success.main'} />
-      </Box>
+    <Box sx={wrap}>
       {data && (
-        <Section title="How many times each code was scanned" description="Most codes are scanned once or a few times. Codes scanned many times, or in many places, are worth a look.">
+        <Section title="How many times each code was scanned" description="Codes scanned many times, or in many places, are worth a look.">
           <Bars
             rows={data.repeatHistogram.map((b) => ({ label: `${b.label} ${b.label === '1' ? 'scan' : 'scans'}`, value: b.items }))}
             unit="codes"
@@ -101,7 +96,13 @@ export function SecurityFigures({ totals, data, view = 'security' }) {
           />
         </Section>
       )}
-    </Stack>
+      <Box sx={grid}>
+        <Kpi icon={GppMaybeIcon} value={totals.highRisk.toLocaleString()} label={totals.highRisk === 1 ? 'Likely copy' : 'Likely copies'} color={totals.highRisk ? 'error.main' : 'success.main'} />
+        <Kpi icon={GppMaybeIcon} value={totals.mediumRisk.toLocaleString()} label="Worth a look" color={totals.mediumRisk ? 'warning.main' : 'success.main'} />
+        <Kpi icon={BlockIcon} value={totals.blocked.toLocaleString()} label={`Marked as ${totals.blocked === 1 ? 'a copy' : 'copies'}`} color="text.secondary" />
+        <Kpi icon={VerifiedUserIcon} value={totals.securityVerified.toLocaleString()} label="Security QR passed" sub={totals.securityFailed ? `${totals.securityFailed} failed` : undefined} color={totals.securityFailed ? 'error.main' : 'success.main'} />
+      </Box>
+    </Box>
   );
 }
 
@@ -147,8 +148,8 @@ function Bars({ rows, unit, unitOne = unit, color = '#2f80c8', emptyText }) {
   );
 }
 
-// Codes to check, three a page, so the page needs no scrolling (client 2026-12-03).
-const SUSPECT_PAGE = 3;
+// Codes to check, four a page, so the page needs no scrolling (client 2026-12-03).
+const SUSPECT_PAGE = 4;
 // The activity in a code's detail window, a page at a time.
 const LOG_PAGE = 5;
 
@@ -294,9 +295,9 @@ function SuspectDialog({ row, token, canBlock, busy, onToggle, onClose, onOpenIt
 }
 
 const Section = ({ title, description, children }) => (
-  <Box sx={{ bgcolor: '#fff', borderRadius: 2, boxShadow: 1, p: 2 }}>
-    <Typography variant="h6" component="h2" sx={{ mb: description ? 0.25 : 1.5 }}>{title}</Typography>
-    {description && <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>{description}</Typography>}
+  <Box sx={{ bgcolor: '#fff', borderRadius: 2, boxShadow: 1, px: 2, py: 1.5 }}>
+    <Typography variant="h6" component="h2" sx={{ mb: description ? 0.25 : 1 }}>{title}</Typography>
+    {description && <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{description}</Typography>}
     {children}
   </Box>
 );

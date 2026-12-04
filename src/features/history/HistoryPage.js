@@ -42,7 +42,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
   const [rows, setRows] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 3 });
+  const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 4 });
   const [filters, setFilters] = useState({
     from: '',
     to: '',
@@ -306,7 +306,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
           paginationModel={paginationModel}
           onPaginationModelChange={setPaginationModel}
           // Three a page, so the page needs no scrolling (client 2026-12-03).
-          pageSizeOptions={[3, 5, 10, 25]}
+          pageSizeOptions={[4, 10, 25, 50]}
           disableRowSelectionOnClick
           disableColumnMenu
           getRowHeight={() => 'auto'}

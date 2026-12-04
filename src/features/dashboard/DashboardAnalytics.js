@@ -87,7 +87,7 @@ const Kpi = ({ onClick, ...props }) => (
   </Card>
 );
 
-const TRACE_PAGE = 3;
+const TRACE_PAGE = 4;
 
 const Section = ({ title, children, sx }) => (
   <Card sx={{ height: '100%', ...sx }}>
@@ -109,7 +109,7 @@ const EmptyChart = ({ text = 'No scans yet.' }) => (
 // Nine categories at most, the rest together as "Other", so no two slices
 // share a colour.
 const PIE_COLORS = ['#1b4f72', '#2f80c8', '#5aa9e6', '#9cc9ef', '#24527a', '#4f7cac', '#7f9db9', '#c6dcef', '#3b6e8f', '#a7b8c9'];
-const PIE_MAX = 6;
+const PIE_MAX = 9;
 const Donut = ({ segments, labels = CATEGORY_LABELS }) => {
   const sorted = [...segments].filter((s) => s.count > 0).sort((a, b) => b.count - a.count);
   const total = sorted.reduce((t, x) => t + x.count, 0);
@@ -134,26 +134,29 @@ const Donut = ({ segments, labels = CATEGORY_LABELS }) => {
       : `M ${C} ${C} L ${x0} ${y0} A ${R} ${R} 0 ${large} 1 ${x1} ${y1} Z`;
     return { key: s.category, d, color: PIE_COLORS[i % PIE_COLORS.length], pct: frac * 100, name: nameOf(s) };
   });
-  // Many categories: the list in two columns and the pie a little smaller
-  // (client 2026-12-03).
-  const twoCol = slices.length > 4;
+  // Six or more: the list in two columns, read down the first (largest five)
+  // then the second; fewer: one column (client 2026-12-03). In each column
+  // the share sits right after the name, the columns well apart.
+  const twoCol = slices.length >= 6;
+  const cols = twoCol ? [slices.slice(0, 5), slices.slice(5)] : [slices];
+  const fs = twoCol ? 12.5 : 13;
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: twoCol ? 1.5 : 2, pt: 0.25 }}>
-      <Box sx={{ flex: twoCol ? '0 0 30%' : '0 0 34%', maxWidth: twoCol ? 112 : 124 }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: twoCol ? 2 : 2.5, pt: 0.25 }}>
+      <Box sx={{ flex: twoCol ? '0 0 28%' : '0 0 34%', maxWidth: twoCol ? 112 : 124 }}>
         <svg width="100%" viewBox="0 0 220 220" role="img" aria-label="Scans by item category" style={{ display: 'block' }}>
           {slices.map((sl) => <path key={sl.key} d={sl.d} fill={sl.color} stroke="#fff" strokeWidth="1.5" />)}
         </svg>
       </Box>
-      {/* The list on the right, its names next to their shares (client 2026-12-02). */}
-      <Box sx={twoCol
-        ? { flex: 1, minWidth: 0, display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 1.75, rowGap: 0.6 }
-        : { flex: '0 1 210px', minWidth: 0, ml: 'auto', display: 'grid', rowGap: 0.6 }}
-      >
-        {slices.map((sl) => (
-          <Box key={sl.key} sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 }}>
-            <Box sx={{ width: 11, height: 11, borderRadius: '3px', bgcolor: sl.color, flexShrink: 0 }} />
-            <Typography noWrap sx={{ fontSize: twoCol ? 12.5 : 13, color: '#2d3748', flex: 1, minWidth: 0 }} title={sl.name}>{sl.name}</Typography>
-            <Typography sx={{ fontSize: twoCol ? 12.5 : 13, color: 'text.secondary', flexShrink: 0 }}>{`${sl.pct.toFixed(sl.pct >= 10 ? 0 : 1)}%`}</Typography>
+      <Box sx={{ display: 'flex', gap: twoCol ? 3.5 : 0, minWidth: 0, flex: '0 1 auto' }}>
+        {cols.map((col, ci) => (
+          <Box key={ci} sx={{ display: 'grid', gridTemplateColumns: '11px minmax(0, auto) auto', columnGap: 0.75, rowGap: 0.6, alignItems: 'center', alignContent: 'start', minWidth: 0 }}>
+            {col.map((sl) => (
+              <React.Fragment key={sl.key}>
+                <Box sx={{ width: 11, height: 11, borderRadius: '3px', bgcolor: sl.color }} />
+                <Typography noWrap sx={{ fontSize: fs, color: '#2d3748', minWidth: 0 }} title={sl.name}>{sl.name}</Typography>
+                <Typography sx={{ fontSize: fs, color: 'text.secondary', textAlign: 'right', pl: 0.5 }}>{`${sl.pct.toFixed(sl.pct >= 10 ? 0 : 1)}%`}</Typography>
+              </React.Fragment>
+            ))}
           </Box>
         ))}
       </Box>

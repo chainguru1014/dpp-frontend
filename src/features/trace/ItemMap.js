@@ -18,17 +18,19 @@ export const MAP_KINDS = {
 // The product's own journey, drawn as on the app's Journey map (client
 // 2026-12-03): no numbers; a material's source = small hollow circle, where
 // it was made = filled circle, where it went = ring; other stops = dot.
-const ROLE_SIZE = { mat: 14, made: 18, dest: 20, mid: 12 };
+// Bigger than the activity bubbles, so the journey is seen first (client
+// 2026-12-03).
+const ROLE_SIZE = { mat: 20, made: 26, dest: 28, mid: 16 };
 const roleHtml = (role) => {
   const c = LIFECYCLE_COLOR;
   const z = ROLE_SIZE[role];
   const style = {
-    mat: `background:#fff;border:3px solid ${c}`,
+    mat: `background:#fff;border:4px solid ${c}`,
     made: `background:${c};border:3px solid #fff`,
-    dest: `background:#fff;border:6px solid ${c}`,
+    dest: `background:#fff;border:8px solid ${c}`,
     mid: `background:${c};border:2px solid #fff`,
   }[role];
-  return `<div style="box-sizing:border-box;width:${z}px;height:${z}px;border-radius:50%;${style};box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer"></div>`;
+  return `<div style="box-sizing:border-box;width:${z}px;height:${z}px;border-radius:50%;${style};box-shadow:0 1px 5px rgba(0,0,0,.4);cursor:pointer"></div>`;
 };
 export const JOURNEY_KEY = [['mat', 'Materials'], ['made', 'Made'], ['dest', 'Delivered']];
 
@@ -38,14 +40,15 @@ const key = (lat, lng) => `${lat.toFixed(1)},${lng.toFixed(1)}`;
 // One bubble: the count inside (• = GPS position, IP = from the internet
 // address), its size growing with the count, a ring in its colour.
 const bubbleIcon = (count, color, viaIp, problem) => {
-  const size = Math.round(Math.min(64, 24 + Math.sqrt(count) * 7));
+  // Smaller than the journey's circles, noticed after them (client 2026-12-03).
+  const size = Math.round(Math.min(44, 18 + Math.sqrt(count) * 5));
   const mark = viaIp ? 'IP' : '•';
   const text = count > 1 ? `${count >= 1000 ? `${Math.round(count / 100) / 10}k` : count}${viaIp ? ' IP' : ''}` : mark;
   return L.divIcon({
     className: '',
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
-    html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${color}55;border:3px solid ${problem ? '#e5484d' : color};display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.25);font:400 ${size > 34 ? 12 : 11}px -apple-system,Segoe UI,Roboto,sans-serif;color:#1c2430;cursor:pointer">${text}</div>`,
+    html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${color}44;border:2px solid ${problem ? '#e5484d' : color};display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.2);font:400 ${size > 30 ? 11 : 10}px -apple-system,Segoe UI,Roboto,sans-serif;color:#1c2430;cursor:pointer">${text}</div>`,
   });
 };
 
@@ -104,7 +107,7 @@ function Legend({ showLifecycle = true }) {
           <div style={{ marginTop: 6, display: 'grid', gap: 4 }}>
             {showLifecycle && JOURNEY_KEY.map(([role, label]) => (
               <div key={role} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ width: 14, display: 'inline-flex', justifyContent: 'center' }} dangerouslySetInnerHTML={{ __html: roleHtml(role).replace(/width:\d+px;height:\d+px/, 'width:12px;height:12px').replace('border:6px', 'border:4px').replace('border:3px solid #fff', 'border:1.5px solid #fff') }} />{label}
+                <span style={{ width: 14, display: 'inline-flex', justifyContent: 'center' }} dangerouslySetInnerHTML={{ __html: roleHtml(role).replace(/width:\d+px;height:\d+px/, 'width:12px;height:12px').replace('border:4px solid', 'border:3px solid').replace('border:8px', 'border:4px').replace('border:3px solid #fff', 'border:1.5px solid #fff') }} />{label}
               </div>
             ))}
             {showLifecycle && <div style={{ borderTop: '1px solid #e3e7ec', marginTop: 2 }} />}

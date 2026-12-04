@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem, Pagination, Stack, Tab, Tabs,
+  Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem, Pagination, Stack,
   TextField, Tooltip, Typography,
 } from '@mui/material';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import CloseIcon from '@mui/icons-material/Close';
-import PageHeader from '../../components/PageHeader';
+import PageHeader, { BarTabs } from '../../components/PageHeader';
 import Loader from '../../components/Loader';
 import { getFileUrl, getServiceRequests, updateServiceRequest } from '../../helper';
 import { notifyError, notifySuccess } from '../../utils/feedbackBus';
@@ -218,9 +218,8 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
         moreActions={[{ label: 'Reload', icon: RefreshIcon, onClick: load }]}
       />
 
-      <Tabs value={tab} onChange={(e, v) => setTab(v)} sx={{ mb: 2 }} variant="scrollable" allowScrollButtonsMobile>
-        {TABS.map((t) => <Tab key={t.value} value={t.value} label={`${t.label} (${tabCount(t.value)})`} />)}
-      </Tabs>
+      {/* In the top bar, as on the other pages (client 2026-12-03). */}
+      <BarTabs value={tab} onChange={setTab} label="Request status" tabs={TABS.map((t) => [t.value, `${t.label} (${tabCount(t.value)})`])} />
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
       {loading && <Loader label="Loading requests…" />}
