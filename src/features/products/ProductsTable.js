@@ -153,7 +153,7 @@ export function ProductRow({ product, selected = false, onClick, onOwnerClick, i
             {product.name || 'Untitled product'}
           </Typography>
           {subtitle && <Typography variant="caption" color="text.secondary" component="span" sx={{ display: 'block' }} noWrap>{subtitle}</Typography>}
-          {!isAppUser && saves > 0 && <Typography variant="caption" component="span" sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: '#1b5b91' }}><FavoriteIcon sx={{ fontSize: 14, color: '#2a78bd' }} />{saves} {saves === 1 ? 'shopper saved' : 'shoppers saved'} this</Typography>}
+          {!isAppUser && saves > 0 && <Typography variant="caption" component="span" sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: '#1b5b91' }}><FavoriteIcon sx={{ fontSize: 14, color: '#2a78bd' }} />{saves} {saves === 1 ? 'consumer saved' : 'consumers saved'} this</Typography>}
           {showOwner && owner && (
             <Link
               component="span"

@@ -30,7 +30,7 @@ const AdminLoadingOverlay = () => (
   >
     <CircularProgress />
     <Typography variant="body2" color="text.secondary">
-      Loading users…
+      Loading consumers…
     </Typography>
   </Box>
 );
@@ -39,10 +39,10 @@ const NormalUsersTable = ({ users, loading, onEdit, onRemove }) => {
   const columns = [
     { field: 'name', headerName: 'Username', flex: 1, minWidth: 120 },
     { field: 'email', headerName: 'Email', flex: 1.5, minWidth: 180 },
-    { field: 'firstName', headerName: 'First Name', flex: 0.8, minWidth: 100 },
-    { field: 'lastName', headerName: 'Last Name', flex: 0.8, minWidth: 100 },
+    { field: 'firstName', headerName: 'First name', flex: 0.8, minWidth: 100 },
+    { field: 'lastName', headerName: 'Last name', flex: 0.8, minWidth: 100 },
     { field: 'country', headerName: 'Country', flex: 0.8, minWidth: 100 },
-    { field: 'phoneNumber', headerName: 'Phone Number', flex: 1, minWidth: 120 },
+    { field: 'phoneNumber', headerName: 'Phone number', flex: 1, minWidth: 120 },
     { field: 'role', headerName: 'Role', width: 80 },
     {
       field: 'actions',
@@ -145,7 +145,7 @@ const AdminUsersPage = () => {
       <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 2, flexWrap: 'wrap' }}>
         <TextField
           placeholder="Search by name, email, country or phone"
-          inputProps={{ 'aria-label': 'Search consumer accounts' }}
+          inputProps={{ 'aria-label': 'Search consumers' }}
           value={usernameFilter}
           onChange={(e) => setUsernameFilter(e.target.value)}
           sx={{ flex: '1 1 300px', maxWidth: 460, bgcolor: 'background.paper', borderRadius: 2 }}
@@ -158,14 +158,14 @@ const AdminUsersPage = () => {
         onEdit={(user) => setEditingUser(user)}
         onRemove={async (user) => {
           const sure = await confirmAction({
-            title: 'Remove this app user?',
-            message: `${user.name || user.email || 'This user'} will be removed. This cannot be undone.`,
-            confirmText: 'Remove user',
+            title: 'Remove this consumer?',
+            message: `${user.name || user.email || 'This consumer'} will be removed. This cannot be undone.`,
+            confirmText: 'Remove consumer',
             danger: true,
           });
           if (!sure) return;
           await removeUser(user._id);
-          notifySuccess('User removed.');
+          notifySuccess('Consumer removed.');
           reloadUsers();
         }}
       />

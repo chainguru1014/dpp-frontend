@@ -149,7 +149,7 @@ export const registerCompany = async (data) => {
         }
     } catch (err) {
         console.error('Registration error:', err);
-        const errorMessage = err.response?.data?.message || err.message || 'Registration failed';
+        const errorMessage = err.response?.data?.message || err.message || 'Registration could not be completed. Please try again.';
         notifyError(`Could not create the company: ${errorMessage}`);
         return null;
     }
@@ -205,7 +205,7 @@ export const googleLogin = async (idToken) => {
         return normalizeAuthResponse(res);
     } catch (err) {
         console.log(err);
-        notifyError(err.response?.data?.message || err.message || 'Google sign-in failed. Please try again.');
+        notifyError(err.response?.data?.message || err.message || 'Google sign-in could not be completed. Please try again.');
         return null;
     }
 }
@@ -219,7 +219,7 @@ export const appleLogin = async (identityToken, user) => {
         return normalizeAuthResponse(res);
     } catch (err) {
         console.log(err);
-        notifyError(err.response?.data?.message || err.message || 'Apple sign-in failed. Please try again.');
+        notifyError(err.response?.data?.message || err.message || 'Apple sign-in could not be completed. Please try again.');
         return null;
     }
 }
@@ -235,13 +235,13 @@ export const requestOtp = async (email, mode = 'signin') => {
     try {
         const endpoint = mode === 'signup' ? 'auth/signup/otp/request' : 'auth/otp/request';
         const res = await axios.post(`${Backend_URL}${endpoint}`, { email });
-        return { ok: true, message: res?.data?.message || 'Code sent — check your email.' };
+        return { ok: true, message: res?.data?.message || 'Code sent. Please check your email.' };
     } catch (err) {
         const message =
             err.response?.data?.message ||
-            (err.response?.status === 429 ? 'Please wait before requesting another code' : null) ||
+            (err.response?.status === 429 ? 'Please wait a moment before requesting another code.' : null) ||
             err.message ||
-            'Failed to send code';
+            'The code could not be sent. Please try again.';
         return { ok: false, message };
     }
 }
@@ -256,10 +256,10 @@ export const previewLogin = async (role) => {
     try {
         const res = await axios.post(`${Backend_URL}auth/preview-login`, { role });
         const normalized = normalizeAuthResponse(res);
-        if (!normalized) return { ok: false, message: res?.data?.message || 'Could not sign in.' };
+        if (!normalized) return { ok: false, message: res?.data?.message || 'Sign-in could not be completed. Please try again.' };
         return { ok: true, ...normalized };
     } catch (err) {
-        return { ok: false, message: err.response?.data?.message || err.message || 'Could not sign in.' };
+        return { ok: false, message: err.response?.data?.message || err.message || 'Sign-in could not be completed. Please try again.' };
     }
 }
 
@@ -269,10 +269,10 @@ export const verifyOtp = async (email, code) => {
         // A staff employee's email comes back with actorKind 'Employee' and is
         // signed in as that employee (see AuthContext.applyAuthResult).
         const normalized = normalizeAuthResponse(res);
-        if (!normalized) return { ok: false, message: res?.data?.message || 'Invalid or expired code' };
+        if (!normalized) return { ok: false, message: res?.data?.message || 'That code is incorrect or has expired.' };
         return { ok: true, ...normalized };
     } catch (err) {
-        const message = err.response?.data?.message || err.message || 'Invalid or expired code';
+        const message = err.response?.data?.message || err.message || 'That code is incorrect or has expired.';
         return { ok: false, message };
     }
 }
@@ -371,7 +371,7 @@ export const ownerTransfer = async (payload) => {
         const res = await axios.post(`${Backend_URL}transfer/owner-initiate`, payload);
         return res?.data || null;
     } catch (err) {
-        return { status: 'fail', message: err?.response?.data?.message || 'Transfer failed' };
+        return { status: 'fail', message: err?.response?.data?.message || 'The transfer could not be completed. Please try again.' };
     }
 }
 
@@ -628,7 +628,7 @@ export const deleteQrCode = async (product_id, qrcode_id) => {
         await axios.delete(`${Backend_URL}qrcode/product/${product_id}/${qrcode_id}`);
         return true;
     } catch (err) {
-        notifyError(err.response?.data?.message || 'Could not delete the QR code.');
+        notifyError(err.response?.data?.message || 'The QR code could not be deleted. Please try again.');
         return false;
     }
 }
@@ -638,7 +638,7 @@ export const deleteSecurityQrCode = async (product_id, security_qrcode_id) => {
         await axios.delete(`${Backend_URL}qrcode/security/${product_id}/${security_qrcode_id}`);
         return true;
     } catch (err) {
-        notifyError(err.response?.data?.message || 'Could not delete the Security QR code.');
+        notifyError(err.response?.data?.message || 'The Security QR code could not be deleted. Please try again.');
         return false;
     }
 }
@@ -654,7 +654,7 @@ export const registerProductIdentifier = async (product_id, company_id, source_t
         });
         return res.data.data;
     } catch (err) {
-        notifyError(err.response?.data?.message || 'Could not add this tag or barcode.');
+        notifyError(err.response?.data?.message || 'This tag or barcode could not be added. Please try again.');
         return null;
     }
 }
@@ -671,7 +671,7 @@ export const bulkRegisterProductIdentifiers = async (product_id, company_id, sou
         });
         return res.data.data;
     } catch (err) {
-        notifyError(err.response?.data?.message || 'Could not import the file.');
+        notifyError(err.response?.data?.message || 'The file could not be imported. Please try again.');
         return null;
     }
 }
@@ -691,7 +691,7 @@ export const deleteProductIdentifier = async (id) => {
         await axios.delete(`${Backend_URL}product-identifier/${id}`);
         return true;
     } catch (err) {
-        notifyError(err.response?.data?.message || 'Could not remove this tag or barcode.');
+        notifyError(err.response?.data?.message || 'This tag or barcode could not be removed. Please try again.');
         return false;
     }
 }
@@ -821,7 +821,7 @@ export const inviteEmployee = async (token, data) => {
         });
         return { ok: true, data: res.data?.data };
     } catch (err) {
-        return { ok: false, message: err.response?.data?.message || err.message || 'Failed to invite employee' };
+        return { ok: false, message: err.response?.data?.message || err.message || 'The invitation could not be sent. Please try again.' };
     }
 };
 
@@ -845,7 +845,7 @@ export const updateEmployee = async (token, id, data) => {
         });
         return { ok: true, data: res.data?.data };
     } catch (err) {
-        return { ok: false, message: err.response?.data?.message || err.message || 'Failed to update employee' };
+        return { ok: false, message: err.response?.data?.message || err.message || 'The employee’s details could not be saved. Please try again.' };
     }
 };
 
@@ -856,7 +856,7 @@ export const deleteEmployee = async (token, id) => {
         });
         return { ok: true };
     } catch (err) {
-        return { ok: false, message: err.response?.data?.message || err.message || 'Failed to remove employee' };
+        return { ok: false, message: err.response?.data?.message || err.message || 'The employee could not be removed. Please try again.' };
     }
 };
 
@@ -881,7 +881,7 @@ export const updateProcessSteps = async (token, processSteps, companyId) => {
         });
         return { ok: true, data: res.data?.data?.processSteps || [] };
     } catch (err) {
-        return { ok: false, message: err.response?.data?.message || err.message || 'Failed to save process steps' };
+        return { ok: false, message: err.response?.data?.message || err.message || 'The workflows could not be saved. Please try again.' };
     }
 };
 
@@ -907,7 +907,7 @@ export const addItemCategory = async (token, label, skuPrefix = '') => {
         });
         return { ok: true, ...res.data?.data };
     } catch (err) {
-        return { ok: false, message: err.response?.data?.message || err.message || 'Failed to add category' };
+        return { ok: false, message: err.response?.data?.message || err.message || 'The category could not be added. Please try again.' };
     }
 };
 
@@ -920,7 +920,7 @@ export const saveItemCategories = async (token, itemCategories) => {
         });
         return { ok: true, ...res.data?.data };
     } catch (err) {
-        return { ok: false, message: err.response?.data?.message || err.message || 'Failed to save categories' };
+        return { ok: false, message: err.response?.data?.message || err.message || 'The categories could not be saved. Please try again.' };
     }
 };
 
@@ -980,7 +980,7 @@ export const updateConsumerLocationSteps = async (token, processSteps) => {
         });
         return { ok: true, data: res.data?.data?.processSteps || [] };
     } catch (err) {
-        return { ok: false, message: err.response?.data?.message || err.message || 'Failed to save location steps' };
+        return { ok: false, message: err.response?.data?.message || err.message || 'The steps could not be saved. Please try again.' };
     }
 };
 
@@ -1097,7 +1097,7 @@ export const confirmTransfer = async (code, actor, method) => {
     const res = await axios.post(`${Backend_URL}transfer/${code}/confirm`, { actor, method });
     return res?.data || null;
   } catch (err) {
-    return { status: 'fail', message: err?.response?.data?.message || 'Failed to approve transfer' };
+    return { status: 'fail', message: err?.response?.data?.message || 'The transfer could not be approved. Please try again.' };
   }
 };
 
@@ -1106,7 +1106,7 @@ export const rejectTransfer = async (code, actor) => {
     const res = await axios.post(`${Backend_URL}transfer/${code}/reject`, { actor });
     return res?.data || null;
   } catch (err) {
-    return { status: 'fail', message: err?.response?.data?.message || 'Failed to decline transfer' };
+    return { status: 'fail', message: err?.response?.data?.message || 'The transfer could not be declined. Please try again.' };
   }
 };
 
@@ -1173,7 +1173,7 @@ export const createSystemNotification = async (payload) => {
     const res = await axios.post(`${Backend_URL}notification/system`, payload);
     return res?.data || null;
   } catch (err) {
-    return { status: 'fail', message: err?.response?.data?.message || 'Failed to create notification' };
+    return { status: 'fail', message: err?.response?.data?.message || 'The announcement could not be sent. Please try again.' };
   }
 };
 
@@ -1182,7 +1182,7 @@ export const updateSystemNotification = async (id, payload) => {
     const res = await axios.put(`${Backend_URL}notification/system/${id}`, payload);
     return res?.data || null;
   } catch (err) {
-    return { status: 'fail', message: err?.response?.data?.message || 'Failed to update notification' };
+    return { status: 'fail', message: err?.response?.data?.message || 'The announcement could not be saved. Please try again.' };
   }
 };
 
@@ -1195,7 +1195,7 @@ export const deleteSystemNotification = async (id) => {
     return false;
   }
 };
-// ----- DPP experience (the look of the shopper's product page, per company) -----
+// ----- DPP experience (the look of the consumer's product page, per company) -----
 // Returns the raw theme (or null on failure); callers normalize it.
 export const getDppTheme = async (token) => {
     try {
@@ -1216,7 +1216,7 @@ export const updateDppTheme = async (token, dppTheme) => {
         });
         return { ok: true, data: res.data?.data?.dppTheme || dppTheme };
     } catch (err) {
-        return { ok: false, message: err.response?.data?.message || err.message || 'Failed to save the design' };
+        return { ok: false, message: err.response?.data?.message || err.message || 'The design could not be saved. Please try again.' };
     }
 };
 
@@ -1230,7 +1230,7 @@ const traceGet = async (token, path, params) => {
         });
         return { ok: true, data: res.data?.data || null };
     } catch (err) {
-        return { ok: false, message: err.response?.data?.message || err.message || 'The search could not be completed' };
+        return { ok: false, message: err.response?.data?.message || err.message || 'The search could not be completed. Please try again.' };
     }
 };
 
@@ -1248,11 +1248,11 @@ export const getSecurityInsights = async (token, days = 90) => {
         });
         return { ok: true, data: res.data?.data || null };
     } catch (err) {
-        return { ok: false, message: err.response?.data?.message || err.message || 'The security overview could not be loaded' };
+        return { ok: false, message: err.response?.data?.message || err.message || 'The security overview could not be loaded. Please try again.' };
     }
 };
 
-// Marks a label as a suspected copy (shoppers who scan it are warned) or clears that.
+// Marks a label as a suspected copy (consumers who scan it are warned) or clears that.
 export const setItemBlocked = async (token, product_id, qrcode_id, blocked, note = '') => {
     try {
         await axios.post(`${Backend_URL}security/item-status`, { product_id, qrcode_id, blocked, note }, {
@@ -1260,7 +1260,7 @@ export const setItemBlocked = async (token, product_id, qrcode_id, blocked, note
         });
         return { ok: true };
     } catch (err) {
-        return { ok: false, message: err.response?.data?.message || err.message || 'The label could not be updated' };
+        return { ok: false, message: err.response?.data?.message || err.message || 'The label could not be updated. Please try again.' };
     }
 };
 
@@ -1278,7 +1278,7 @@ export const getServiceRequests = async (token, { status = '', kind = '' } = {})
     }
 };
 
-// Answers a request: a new status, a message to the shopper, or both.
+// Answers a request: a new status, a message to the consumer, or both.
 export const updateServiceRequest = async (token, id, { status, reply }) => {
     try {
         const res = await axios.put(`${Backend_URL}circular/requests/${id}`, { status: status || undefined, reply }, {
@@ -1299,7 +1299,7 @@ export const bulkImportProducts = async (token, rows) => {
         });
         return { ok: true, data: res.data?.data || { created: 0, updated: 0, errors: [] } };
     } catch (err) {
-        return { ok: false, message: err.response?.data?.message || err.message || 'The import could not be completed' };
+        return { ok: false, message: err.response?.data?.message || err.message || 'The import could not be completed. Please try again.' };
     }
 };
 
@@ -1311,7 +1311,7 @@ export const pairTagsWithItems = async (token, product_id, source_type, pairs) =
         });
         return { ok: true, data: res.data?.data || { paired: 0, unchanged: 0, errors: [] } };
     } catch (err) {
-        return { ok: false, message: err.response?.data?.message || err.message || 'The tags could not be paired' };
+        return { ok: false, message: err.response?.data?.message || err.message || 'The tags could not be paired. Please try again.' };
     }
 };
 
@@ -1337,7 +1337,7 @@ export const updateBrand = async (token, brand) => {
         });
         return { ok: true, data: res.data?.data?.brand || brand };
     } catch (err) {
-        return { ok: false, message: err.response?.data?.message || err.message || 'The brand details could not be saved' };
+        return { ok: false, message: err.response?.data?.message || err.message || 'The brand details could not be saved. Please try again.' };
     }
 };
 
@@ -1352,7 +1352,7 @@ const brandCall = async (token, method, path, data) => {
         });
         return { ok: true, data: res.data?.data };
     } catch (err) {
-        return { ok: false, message: err.response?.data?.message || err.message || 'The brand could not be saved' };
+        return { ok: false, message: err.response?.data?.message || err.message || 'The brand could not be saved. Please try again.' };
     }
 };
 
@@ -1375,7 +1375,7 @@ export const listShipmentManifests = async (token) => {
         });
         return { ok: true, data: res.data?.data || [] };
     } catch (err) {
-        return { ok: false, message: err.response?.data?.message || err.message || 'Could not load shipment manifests' };
+        return { ok: false, message: err.response?.data?.message || err.message || 'The shipment manifests could not be loaded. Please try again.' };
     }
 };
 
@@ -1386,7 +1386,7 @@ export const createShipmentManifest = async (token, { product_id, from_item, to_
         });
         return { ok: true, data: res.data?.data };
     } catch (err) {
-        return { ok: false, message: err.response?.data?.message || err.message || 'Could not create this shipment manifest' };
+        return { ok: false, message: err.response?.data?.message || err.message || 'This shipment manifest could not be created. Please try again.' };
     }
 };
 
@@ -1397,7 +1397,7 @@ export const getShipmentManifestHistory = async (token, id) => {
         });
         return { ok: true, data: res.data?.data || [] };
     } catch (err) {
-        return { ok: false, message: err.response?.data?.message || err.message || 'Could not load the inspection history' };
+        return { ok: false, message: err.response?.data?.message || err.message || 'The inspection history could not be loaded. Please try again.' };
     }
 };
 
@@ -1408,6 +1408,6 @@ export const deleteShipmentManifest = async (token, id) => {
         });
         return { ok: true };
     } catch (err) {
-        return { ok: false, message: err.response?.data?.message || err.message || 'Could not delete this shipment manifest' };
+        return { ok: false, message: err.response?.data?.message || err.message || 'This shipment manifest could not be deleted. Please try again.' };
     }
 };

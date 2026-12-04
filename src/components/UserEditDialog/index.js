@@ -17,7 +17,7 @@ const isValidEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e || '').tr
 
 // Shared edit form for an app user (App Users page) and a company (Companies
 // page). A company record has an `isVerified` property; a user record doesn't.
-// There is no Role switch any more: turning a shopper into an admin or a
+// There is no Role switch any more: turning a consumer into an admin or a
 // company from here was never a safe, meaningful action.
 const UserEditDialog = ({ user, onChange, onClose, onSave }) => {
   const isCompany = !!user && Object.prototype.hasOwnProperty.call(user, 'isVerified');
@@ -37,7 +37,7 @@ const UserEditDialog = ({ user, onChange, onClose, onSave }) => {
   return (
     <Dialog open={!!user} onClose={onClose} fullWidth maxWidth="sm">
       <DialogTitle>
-        {isCompany ? 'Edit company' : 'Edit app user'}
+        {isCompany ? 'Edit company' : 'Edit consumer'}
         <IconButton onClick={onClose} color="inherit" aria-label="Close"><CloseIcon /></IconButton>
       </DialogTitle>
       <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>

@@ -51,7 +51,7 @@ export default function ShipmentInspectionPage({ token, products }) {
   const handleDelete = async (manifest) => {
     const sure = await confirmAction({
       title: 'Delete this shipment manifest?',
-      message: `"${manifest.label || manifest.manifest_code}" and its inspection history will be removed. This can't be undone.`,
+      message: `"${manifest.label || manifest.manifest_code}" and its inspection history will be removed. This cannot be undone.`,
       confirmText: 'Delete',
       danger: true,
     });
@@ -155,7 +155,7 @@ function CreateManifestDialog({ open, onClose, products, token, onCreated }) {
 
   const handleSubmit = async () => {
     if (!productId || !fromItem || !toItem) {
-      notifyError('Pick a product and an item range.');
+      notifyError('Please choose a product and a range of items.');
       return;
     }
     setBusy(true);

@@ -211,7 +211,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
   return (
     <Box>
       <PageHeader
-        title={isAppUser ? 'My Scans' : 'Scan History'}
+        title={isAppUser ? 'My scans' : 'Scan history'}
         description={isAppUser
           ? 'Every product code you have scanned, newest first.'
           : 'Every time someone scanned one of your product codes, newest first.'}

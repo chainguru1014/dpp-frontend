@@ -240,7 +240,7 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
       const text = await file.text();
       const rows = parseIdentifierCsv(text);
       if (rows.length === 0) {
-        setCsvSummary({ inserted: 0, skipped: 0, errors: [{ message: 'No valid rows found in file' }] });
+        setCsvSummary({ inserted: 0, skipped: 0, errors: [{ message: 'No valid rows were found in the file.' }] });
         return;
       }
       const result = await bulkRegisterProductIdentifiers(productId, companyId, sourceType, rows);

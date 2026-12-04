@@ -21,9 +21,9 @@ import { formatPrice } from './rfidReader';
 const TABS = [
   { key: 'journey', label: 'Journey' },
   { key: 'materials', label: 'Materials' },
-  { key: 'origin', label: 'Origin & Impact' },
+  { key: 'origin', label: 'Origin & impact' },
   { key: 'care', label: 'Care' },
-  { key: 'reuse', label: 'Reuse & Recycle' },
+  { key: 'reuse', label: 'Reuse & recycle' },
   { key: 'compliance', label: 'Compliance' },
 ];
 

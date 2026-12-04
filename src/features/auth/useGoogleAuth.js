@@ -72,7 +72,7 @@ export const signInWithGoogle = () => {
       const error = p.get('error');
       if (error) {
         if (error === 'access_denied' || error === 'user_cancelled') finish(resolve, null);
-        else finish(reject, new Error(`Google sign-in failed (${error}).`));
+        else finish(reject, new Error(`Google sign-in could not be completed (${error}).`));
         return;
       }
       const idToken = p.get('id_token');

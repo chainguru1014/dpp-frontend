@@ -9,7 +9,7 @@ import { passportCompleteness } from '../../utils/passportCompleteness';
 
 const HIDDEN_KEY = 'dpp_setupStripHidden';
 const TRIED_KEY = 'dpp_setupTriedScan';
-// A passport this complete is ready to put in front of shoppers.
+// A passport this complete is ready to put in front of consumers.
 const PASSPORT_READY = 80;
 const stored = (key) => {
   try { return localStorage.getItem(key) === '1'; } catch (e) { return false; }
@@ -25,7 +25,7 @@ const printedCount = (p) => (p.printed_amount || 0)
   + Object.values(p.identifier_printed_amounts || {}).reduce((sum, n) => sum + (Number(n) || 0), 0);
 
 // "Try it": one of the brand's own codes on screen, to scan with a phone and
-// see the product page a shopper gets.
+// see the product page a consumer gets.
 function TryScanDialog({ open, onClose, product, onDone }) {
   const [image, setImage] = useState('');
   const [failed, setFailed] = useState(false);
@@ -58,11 +58,11 @@ function TryScanDialog({ open, onClose, product, onDone }) {
       </DialogTitle>
       <DialogContent sx={{ textAlign: 'center' }}>
         <Typography sx={{ mb: 2 }}>
-          Point your phone’s camera at this code. It is the first code of “{product?.name}” and opens the page your shoppers will see.
+          Point your phone’s camera at this code. It is the first code of “{product?.name}” and opens the page your consumers will see.
         </Typography>
         {image && <Box component="img" src={image} alt="A code of your product" sx={{ width: 240, height: 240, border: '1px solid', borderColor: 'divider', borderRadius: 2, p: 1 }} />}
         {!image && !failed && <LinearProgress sx={{ my: 4 }} />}
-        {failed && <Typography color="text.secondary">The code could not be shown. Open Generate Code to see your codes.</Typography>}
+        {failed && <Typography color="text.secondary">The code could not be shown. Please open Generate codes to see your codes.</Typography>}
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>Not now</Button>
@@ -107,7 +107,7 @@ export default function SetupStrip({
   const steps = [
     onSetUpBrand && {
       label: 'Set up your brand',
-      why: 'Your name, logo, website and a short description. Every product you add starts with them, and shoppers see them on each product page.',
+      why: 'Your name, logo, website and a short description. Every product you add starts with them, and consumers see them on each product page.',
       done: brandReady,
       action: onSetUpBrand,
       button: 'Set up your brand',
@@ -122,8 +122,8 @@ export default function SetupStrip({
     {
       label: 'Fill in its passport',
       why: best
-        ? `“${best.product.name || 'Your product'}” is ${best.percent}% complete. Materials, care, origin and repair are what shoppers (and the EU rules) expect; aim for ${PASSPORT_READY}% or more.`
-        : `Materials, care, origin and repair are what shoppers (and the EU rules) expect; aim for ${PASSPORT_READY}% or more.`,
+        ? `“${best.product.name || 'Your product'}” is ${best.percent}% complete. Materials, care, origin and repair are what consumers (and the EU rules) expect; aim for ${PASSPORT_READY}% or more.`
+        : `Materials, care, origin and repair are what consumers (and the EU rules) expect; aim for ${PASSPORT_READY}% or more.`,
       done: !!best && best.percent >= PASSPORT_READY,
       action: () => (best && onCompletePassport ? onCompletePassport(best.product) : onAddProduct()),
       button: 'Fill in the passport',
@@ -144,7 +144,7 @@ export default function SetupStrip({
     },
     {
       label: 'Test a code with your phone',
-      why: 'See the page exactly as a shopper does before the items leave your hands.',
+      why: 'See the page exactly as a consumer does before the items leave your hands.',
       done: scans > 0 || tried,
       action: () => (withCodes ? setTryOpen(true) : onGenerateCodes(codesProduct)),
       button: 'Try it',

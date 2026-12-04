@@ -139,7 +139,7 @@ function OrderList({ items, labelOf, onChange, disabled }) {
   );
 }
 
-// Design controls for the shopper's product page, in four short groups:
+// Design controls for the consumer's product page, in four short groups:
 // Colors, Style, Layout, Content. `theme` is always a complete, normalized
 // theme; every change is reported through `onChange` so the phone preview
 // beside it updates as the brand edits.

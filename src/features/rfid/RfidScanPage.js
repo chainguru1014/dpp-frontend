@@ -121,7 +121,7 @@ export default function RfidScanPage() {
       await connectAndStartImpinj();
       setStatus('reading');
     } catch (err) {
-      setError(err?.message || 'Could not connect to the reader.');
+      setError(err?.message || 'The reader could not be connected. Please try again.');
       setStatus('failed');
     } finally {
       setBusy(false);
@@ -157,7 +157,7 @@ export default function RfidScanPage() {
     <Box>
       <PageHeader
         icon={RfidIcon}
-        title="RFID Scan"
+        title="RFID scanning"
       />
 
       <Dialog open={webOnlyOpen} onClose={() => setWebOnlyOpen(false)} maxWidth="xs" fullWidth aria-labelledby="rfid-web-title">
@@ -174,7 +174,7 @@ export default function RfidScanPage() {
             <li><span>The Yometel DPP mobile app</span> on iPhone or Android, with a handheld reader: open Record work and choose RFID.</li>
           </Box>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
-            Everything you record there appears here right away, in Work Records and Product Journey.
+            Everything you record there appears here right away, in Work records and Product journey.
           </Typography>
         </DialogContent>
         <DialogActions>
@@ -326,7 +326,7 @@ function ReaderSettingsDialog({ open, onClose }) {
     setLoading(true);
     getImpinjReaderSettings()
       .then((current) => setForm({ ...IMPINJ_DEFAULT_READER_SETTINGS, ...current }))
-      .catch((err) => setError(err?.message || 'Could not load the reader settings.'))
+      .catch((err) => setError(err?.message || 'The reader settings could not be loaded. Please try again.'))
       .finally(() => setLoading(false));
   }, [open]);
 
@@ -337,7 +337,7 @@ function ReaderSettingsDialog({ open, onClose }) {
   const save = async () => {
     setError('');
     if (!String(form.ipAddress || '').trim()) {
-      setError('IP address is required.');
+      setError('Please enter the IP address.');
       return;
     }
     if (!Number.isInteger(form.port) || form.port < 1 || form.port > 65535) {
@@ -350,7 +350,7 @@ function ReaderSettingsDialog({ open, onClose }) {
       setForm({ ...IMPINJ_DEFAULT_READER_SETTINGS, ...applied });
       onClose();
     } catch (err) {
-      setError(err?.message || 'Could not save settings.');
+      setError(err?.message || 'The settings could not be saved. Please try again.');
     } finally {
       setSaving(false);
     }

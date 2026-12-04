@@ -311,7 +311,7 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
       employeeType: draft.employeeType,
     });
     if (!res.ok) {
-      setRowError(res.message || 'Failed to save changes.');
+      setRowError(res.message || 'The changes could not be saved. Please try again.');
       return;
     }
     setEditingId(null);
@@ -329,7 +329,7 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
     setRowError('');
     const res = await deleteEmployee(token, employee._id);
     if (!res.ok) {
-      setRowError(res.message || 'Failed to remove employee.');
+      setRowError(res.message || 'The employee could not be removed. Please try again.');
       return;
     }
     reload();

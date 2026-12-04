@@ -183,7 +183,7 @@ function Row({ icon: Icon, label, value, onClick, chevron, expanded, arrow }) {
   );
 }
 
-// The shopper's product page as a phone screen: Product Overview and Product
+// The consumer's product page as a phone screen: Product Overview and Product
 // Lifecycle, as in the app, drawn from `productInfo` in the brand's look
 // (`theme`: colours, font, button corners, which lifecycle tabs and in what
 // order). Fills its parent — the preview dialog below, or the studio's
@@ -1090,7 +1090,7 @@ export function DppOverviewView({ productInfo, theme, onClose, onBack, device = 
 
 // "Preview product page" dialog. `theme` is the look to draw with; when it
 // is not given, the design of the product's own brand is loaded, so the
-// preview always matches what that brand's shoppers see.
+// preview always matches what that brand's consumers see.
 export default function PreviewModal({ open, setOpen, productInfo, theme }) {
   const [loadedTheme, setLoadedTheme] = useState(null);
   const rawCompany = productInfo?.company_id;
@@ -1147,13 +1147,13 @@ export default function PreviewModal({ open, setOpen, productInfo, theme }) {
 }
 
 
-// The shopper's product as the app shows it now (13 Nov 2026): first the
+// The consumer's product as the app shows it now (13 Nov 2026): first the
 // Product summary (3 x 3 framed photos, Brand, Product Information), then
 // the Brand page (Brand) or the Product Overview (Product Information),
 // each with a back arrow to the summary. Used by every preview on the admin
 // site (preview dialog, product editor, Brand profile design tab).
 // The iPhone 16 at its real size (393 x 852 points plus the bezel), scaled
-// down to `width`: the product editor's "What shoppers see".
+// down to `width`: the product editor's "What consumers see".
 export function IPhonePreview({ productInfo, theme, width = 300 }) {
   const outerW = IPHONE_16.width + IPHONE_16.bezel * 2;
   const outerH = IPHONE_16.height + IPHONE_16.bezel * 2;

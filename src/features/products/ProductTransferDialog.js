@@ -83,11 +83,11 @@ export default function ProductTransferDialog({ open, onClose, product, actor, o
         onTransferred(
           res.recipientRegistered
             ? 'Ownership transferred to the registered user.'
-            : 'An invite email was sent to the new recipient and ownership was assigned to their email.'
+            : 'An invitation was sent to the recipient, and ownership was assigned to their email address.'
         );
       onClose();
     } else {
-      setError(res?.message || 'Transfer failed');
+      setError(res?.message || 'The transfer could not be completed. Please try again.');
       setConfirmNew(false);
     }
   };
@@ -96,7 +96,7 @@ export default function ProductTransferDialog({ open, onClose, product, actor, o
     setError('');
     const q = Number(quantity);
     if (!q || q < 1) {
-      setError('Enter a quantity of at least 1.');
+      setError('Please enter a quantity of 1 or more.');
       return;
     }
     if (available != null && available <= 0) {
@@ -107,12 +107,12 @@ export default function ProductTransferDialog({ open, onClose, product, actor, o
       setError(
         available != null
           ? `You only own ${available} unit(s) available to transfer.`
-          : `Quantity cannot exceed minted amount (${minted}).`
+          : `The quantity cannot be more than the number of units created (${minted}).`
       );
       return;
     }
     if (!isValidEmail(email)) {
-      setError('Enter a valid recipient email address.');
+      setError('Please enter a valid email address for the recipient.');
       return;
     }
     setLoading(true);
@@ -132,7 +132,7 @@ export default function ProductTransferDialog({ open, onClose, product, actor, o
         <DialogTitle>Transfer ownership — {product?.name || ''}<DialogClose onClick={loading ? undefined : onClose} /></DialogTitle>
         <DialogContent dividers>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Minted units: <span>{minted}</span>
+            Units created: <span>{minted}</span>
             {' · '}Available to transfer:{' '}
             <span>{availLoading ? '…' : (available != null ? available : minted)}</span>.
             Choose how many units to transfer, the transfer method and the recipient’s email.

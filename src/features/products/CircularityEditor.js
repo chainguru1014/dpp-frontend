@@ -15,7 +15,7 @@ export const SERVICE_ICONS = { repair: BuildIcon, resell: StorefrontIcon, rent: 
 const looksLikeUrl = (value) => !value || /^https?:\/\/\S+\.\S+/i.test(value.trim());
 const looksLikeEmail = (value) => !value || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 
-// One service: a switch, and (when on) what the shopper is told and how
+// One service: a switch, and (when on) what the consumer is told and how
 // they proceed.
 function ServiceCard({ kind, value, onChange }) {
   const meta = SERVICE_META[kind];
@@ -33,7 +33,7 @@ function ServiceCard({ kind, value, onChange }) {
         <Box sx={{ flex: '1 1 240px', minWidth: 0 }}>
           <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
             <Typography variant="subtitle1" component="h4">{meta.title}</Typography>
-            {value.enabled && ready && <Chip size="small" color="success" label="Shown to shoppers" />}
+            {value.enabled && ready && <Chip size="small" color="success" label="Shown to consumers" />}
             {value.enabled && !ready && <Chip size="small" color="warning" label="Needs a link, a contact or steps" />}
           </Stack>
           <Typography variant="body2" color="text.secondary">{meta.intro}</Typography>
@@ -50,7 +50,7 @@ function ServiceCard({ kind, value, onChange }) {
           <TextField
             label="In one or two sentences"
             placeholder={meta.summaryPlaceholder}
-            helperText="The first thing shoppers read about this service."
+            helperText="The first thing consumers read about this service."
             fullWidth multiline minRows={2}
             value={value.summary} onChange={set('summary')}
             inputProps={{ maxLength: 500 }}
@@ -73,7 +73,7 @@ function ServiceCard({ kind, value, onChange }) {
 
           <Box>
             <Typography variant="subtitle2" sx={{ mb: 0.25 }}>How it works</Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>The steps the shopper follows, in order. Two to four short steps work best.</Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>The steps the consumer follows, in order. Two to four short steps work best.</Typography>
             <Stack spacing={1}>
               {value.steps.map((step, i) => (
                 <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -107,7 +107,7 @@ function ServiceCard({ kind, value, onChange }) {
                 <TextField
                   label="Web page" placeholder="https://" fullWidth value={value.url} onChange={set('url')}
                   error={!looksLikeUrl(value.url)}
-                  helperText={!looksLikeUrl(value.url) ? 'A web address starts with https://' : 'Opens when the shopper presses “Open website”.'}
+                  helperText={!looksLikeUrl(value.url) ? 'A web address starts with https://' : 'Opens when the consumer presses “Open website”.'}
                 />
               </Grid>
               <Grid item xs={12} sm={6}>
@@ -126,10 +126,10 @@ function ServiceCard({ kind, value, onChange }) {
           <Box sx={{ p: 1.5, bgcolor: 'rgba(47,128,200,0.08)', borderRadius: 2 }}>
             <FormControlLabel
               control={<Switch checked={value.acceptRequests} onChange={(e) => onChange({ ...value, acceptRequests: e.target.checked })} />}
-              label={`Let shoppers send a request in the app (“${meta.button}”)`}
+              label={`Let consumers send a request in the app (“${meta.button}”)`}
             />
             <Typography variant="body2" color="text.secondary" sx={{ ml: 6 }}>
-              The shopper writes what they need; you get a notification and answer it on the Service Requests page. They see your answer and the status in the app.
+              The consumer writes what they need; you get a notification and answer it on the Service requests page. They see your answer and the status in the app.
             </Typography>
           </Box>
         </Stack>
@@ -146,11 +146,11 @@ export default function CircularityEditor({ value, onChange }) {
     <Box component="section">
       <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>Repair, resale, rental and recycling</Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-        What a shopper can do with this product after buying it. Switch on only what you really offer; each one appears in the app with its own steps and contact.
+        What a consumer can do with this product after buying it. Switch on only what you really offer; each one appears in the app with its own steps and contact.
       </Typography>
       {offered === 0 && (
         <Alert severity="info" sx={{ mb: 2 }}>
-          Nothing is offered yet. Repair and recycling information is what shoppers look for most, and what the EU product passport rules ask for.
+          Nothing is offered yet. Repair and recycling information is what consumers look for most, and what the EU product passport rules ask for.
         </Alert>
       )}
       <Stack spacing={1.5}>

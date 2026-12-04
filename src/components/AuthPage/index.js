@@ -152,7 +152,7 @@ const AuthPage = ({
       const idToken = await signInWithGoogle();
       if (idToken) await onGoogleCredential?.(idToken);
     } catch (err) {
-      notifyError(err?.message || 'Google sign-in did not work. Please try again or use your email.');
+      notifyError(err?.message || 'Google sign-in could not be completed. Please try again or use your email.');
     }
   };
 
@@ -161,7 +161,7 @@ const AuthPage = ({
       const { identityToken, user } = await appleSignIn();
       onAppleCredential?.(identityToken, user);
     } catch (err) {
-      notifyError(err?.message || 'Apple sign-in did not work. Please try again or use your email.');
+      notifyError(err?.message || 'Apple sign-in could not be completed. Please try again or use your email.');
     }
   };
 
@@ -216,7 +216,7 @@ const AuthPage = ({
     const res = await onVerifyOtp(otpEmail.trim(), code, authMode);
     setOtpBusy(false);
     if (!res?.ok) {
-      setOtpNotice(friendlyError(res?.message) || 'That code is not right or has expired. Please check it, or ask for a new code.');
+      setOtpNotice(friendlyError(res?.message) || 'That code is incorrect or has expired. Please check it, or request a new code.');
     }
   };
 
@@ -466,7 +466,7 @@ const AuthPage = ({
             {otpNotice && <Alert severity="error" role="alert">{otpNotice}</Alert>}
 
             <Typography variant="body2" color={AUTH_MUTED} sx={{ textShadow,  textAlign: 'center' }}>
-              No email? Check your spam folder, or ask for a new code.
+              No email? Please check your spam folder, or request a new code.
             </Typography>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
               <Button variant="outlined" onClick={handleResendCode} disabled={resendCooldown > 0 || otpBusy} sx={{ ...bigButtonSx, ...outlineButtonSx }}>

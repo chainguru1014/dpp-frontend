@@ -115,7 +115,7 @@ const SystemNotificationsPage = () => {
     if (Array.isArray(names) && names.length) {
       setForm((f) => ({ ...f, images: [...f.images, ...names] }));
     } else {
-      showToast('Image upload failed', 'error');
+      showToast('The picture could not be uploaded. Please try again.', 'error');
     }
     e.target.value = '';
   };
@@ -153,7 +153,7 @@ const SystemNotificationsPage = () => {
       showToast(isEditing ? 'Announcement saved.' : 'Announcement sent.');
       load();
     } else {
-      showToast(res?.message || 'Something went wrong', 'error');
+      showToast(res?.message || 'Something went wrong. Please try again.', 'error');
     }
   };
 
@@ -162,7 +162,7 @@ const SystemNotificationsPage = () => {
     if (res && res.status !== 'fail') {
       load();
     } else {
-      showToast('Failed to update status', 'error');
+      showToast('The announcement could not be updated. Please try again.', 'error');
     }
   };
 
@@ -179,7 +179,7 @@ const SystemNotificationsPage = () => {
       showToast('Announcement deleted.');
       load();
     } else {
-      showToast('Failed to delete notification', 'error');
+      showToast('The announcement could not be deleted. Please try again.', 'error');
     }
   };
 
@@ -188,7 +188,7 @@ const SystemNotificationsPage = () => {
       <PageHeader
         title="Announcements"
         icon={CampaignIcon}
-        description="Messages sent to every shopper in the app."
+        description="Messages sent to every consumer in the app."
         actions={(
           <Button variant="contained" startIcon={<AddIcon />} onClick={openCreate}>
             New announcement
@@ -204,7 +204,7 @@ const SystemNotificationsPage = () => {
                 <TableCell>Title</TableCell>
                 <TableCell>Message</TableCell>
                 <TableCell>Importance</TableCell>
-                <TableCell>Shown?</TableCell>
+                <TableCell>Visible</TableCell>
                 <TableCell align="center">Read by</TableCell>
                 <TableCell>Created</TableCell>
                 <TableCell align="right">Actions</TableCell>
@@ -249,9 +249,9 @@ const SystemNotificationsPage = () => {
                         {row.createdAt ? new Date(row.createdAt).toLocaleDateString() : ''}
                       </TableCell>
                       <TableCell align="right">
-                        <Tooltip title={row.is_active ? 'Hide from shoppers' : 'Show to shoppers'}>
+                        <Tooltip title={row.is_active ? 'Hide from consumers' : 'Show to consumers'}>
                           <Switch
-                            inputProps={{ 'aria-label': row.is_active ? 'Hide from shoppers' : 'Show to shoppers' }}
+                            inputProps={{ 'aria-label': row.is_active ? 'Hide from consumers' : 'Show to consumers' }}
                             checked={row.is_active !== false}
                             onChange={() => handleToggleActive(row)}
                           />
@@ -360,7 +360,7 @@ const SystemNotificationsPage = () => {
                 onChange={(e) => setForm((f) => ({ ...f, is_active: e.target.checked }))}
               />
             }
-            label="Show to shoppers now"
+            label="Show to consumers now"
           />
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>

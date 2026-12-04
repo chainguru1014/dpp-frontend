@@ -7,7 +7,7 @@ import axios from 'axios';
 import { Backend_URL, getFileUrl } from '../../helper';
 import PageHeader from '../../components/PageHeader';
 
-// A shopper's Favorites (design WEB_ConsumerFavorites): photo cards with a
+// A consumer's Favorites (design WEB_ConsumerFavorites): photo cards with a
 // heart to take a product out, a search box, and a way to recommendations.
 // onOpenProduct: a card opens the product's page here (client 2026-11-28).
 export default function FavoritesPage({ company, onOpenRecommendations, onOpenProduct }) {

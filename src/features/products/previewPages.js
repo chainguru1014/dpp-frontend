@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-// The shopper app's pages that the product Preview and the editor's phone
+// The consumer app's pages that the product Preview and the editor's phone
 // can show. The app itself sends the list when a /preview/... page loads
 // ({ type: 'dpp-preview-pages', version, pages }; app src/preview/previewPages.ts),
 // so the page buttons, their notes and the Details tabs follow the app as it
@@ -10,7 +10,7 @@ export const APP_URL = (process.env.REACT_APP_WEB_BASE_URL || 'https://dpp.innos
 
 const STORE_KEY = 'dppPreviewPages';
 const FALLBACK = [
-  { key: 'product', label: 'Product', note: 'The page shoppers see first after scanning.' },
+  { key: 'product', label: 'Product', note: 'The page consumers see first after scanning.' },
   { key: 'summary', label: 'Summary', note: 'Photos and videos, brand and name, and the buttons.' },
   { key: 'detail', label: 'Details', note: 'The product passport.', sections: [] },
 ];

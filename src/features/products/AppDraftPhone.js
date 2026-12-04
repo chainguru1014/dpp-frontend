@@ -3,8 +3,8 @@ import { Box } from '@mui/material';
 import { APP_URL, previewQuery, usePreviewPages } from './previewPages';
 import PreviewPageTabs from './PreviewPageTabs';
 
-// The real shopper app in a phone frame, showing the product being edited
-// (not saved yet) as shoppers will see it: the app opens /preview/draft and
+// The real consumer app in a phone frame, showing the product being edited
+// (not saved yet) as consumers will see it: the app opens /preview/draft and
 // this sends it the product on every change (window.postMessage).
 // `view` / `section`: the app page (and Details tab) shown; the buttons for
 // them come from the app itself (previewPages.js), so they follow its pages.
@@ -49,7 +49,7 @@ export default function AppDraftPhone({ product, width = 300, view: viewProp, on
             component="iframe"
             ref={frame}
             key={src}
-            title="Shopper app preview"
+            title="Consumer app preview"
             src={src}
             onLoad={send}
             sx={{ border: 0, width: 390, height: 844, transform: `scale(${scale})`, transformOrigin: '0 0', display: 'block' }}

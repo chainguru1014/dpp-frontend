@@ -58,8 +58,8 @@ import PersonIcon from '@mui/icons-material/Person';
 import BadgeIcon from '@mui/icons-material/Badge';
 import BusinessIcon from '@mui/icons-material/Business';
 import HistoryIcon from '@mui/icons-material/History';
-import AssessmentIcon from '@mui/icons-material/Assessment';
-import SpaIcon from '@mui/icons-material/Spa';
+import EnergySavingsLeafIcon from '@mui/icons-material/EnergySavingsLeaf';
+import FactCheckIcon from '@mui/icons-material/FactCheck';
 import BalanceIcon from '@mui/icons-material/Balance';
 import CampaignIcon from '@mui/icons-material/Campaign';
 import NotificationsIcon from '@mui/icons-material/Notifications';
@@ -167,7 +167,7 @@ import { normalizeCircularity, disposalFromCircularity } from '../utils/circular
 import { AuthProvider, useAuth } from '../features/auth/AuthContext';
 import { compactMediaQuery } from '../theme';
 import { confirmAction, notify, notifyError, notifySuccess } from '../utils/feedbackBus';
-// The passport shoppers see, in an iPhone: the studio's preview and the
+// The passport consumers see, in an iPhone: the studio's preview and the
 // Preview dialog.
 import AppDraftPhone from '../features/products/AppDraftPhone';
 import { CROP, cropFiles, cropImage } from '../components/ImageCrop';
@@ -206,7 +206,7 @@ const PRODUCT_FORM_STEPS = [
   'Warranty',
 ];
 // The product window is a three-part "DPP Studio": fill in the data, check
-// how the shopper's page looks, then create the codes that go on the item.
+// how the consumer's page looks, then create the codes that go on the item.
 // Per-step video lists (product.tabVideos), keyed by the app Lifecycle tab
 // each one shows on.
 const EMPTY_TAB_VIDEOS = { materials: [], care: [], dispose: [], traceability: [], warranty: [] };
@@ -216,7 +216,7 @@ const normalizeTabVideos = (raw) => Object.fromEntries(
 // The product window's two steps; codes are made on Generate Code, which
 // opens with the product selected once it is saved.
 const STUDIO_PHASES = [
-  { mode: 'edit', label: 'Data Input' },
+  { mode: 'edit', label: 'Data input' },
   { mode: 'experience', label: 'DPP UI Design' },
 ];
 // Default item categories — only used until the managed list (super admin,
@@ -244,7 +244,7 @@ const GLASS = {
 const NAV_LABELS = {
   dashboard: 'Dashboard', products: 'Products', generateCode: 'Generate codes', captureHistory: 'Work records',
   shipmentInspection: 'Shipments', rfidScan: 'RFID scanning', history: 'Scans and security', lca: 'Sustainability',
-  serviceRequests: 'Service requests', recommendations: 'Shopper app preview', notifications: 'Announcements',
+  serviceRequests: 'Service requests', recommendations: 'Consumer app preview', notifications: 'Announcements',
   companies: 'Companies', processSteps: 'Workflows', employeeAuditLog: 'Employees', users: 'Consumers', brand: 'Company profile',
 };
 const MOBILE_NAV_WIDTH = 260;
@@ -302,7 +302,7 @@ const InnerPage = () => {
   // A working employee: only what their job needs — Dashboard, Products
   // (read-only), Generate Code and their own Capture History (plus Profile
   // and their notification inbox). Transfers/Recommendations/Chat are for
-  // brands and shoppers and only cluttered their menu.
+  // brands and consumers and only cluttered their menu.
   const WORKING_EMPLOYEE_ALLOWED_PAGES = ['dashboard', 'rfidScan', 'products', 'profile', 'allNotifications', 'generateCode', 'captureHistory'];
   // A normal DPP (app) user: the common pages (Products read-only), plus
   // Scan History.
@@ -473,7 +473,7 @@ const InnerPage = () => {
   const [startAmount, setStartAmount] = useState(0);
   const [mintingProgress, setMintingProgress] = useState(0);
 
-  // Shopper Preview chose a product: Products shows it selected (once).
+  // Consumer Preview chose a product: Products shows it selected (once).
   const keepProductOnOpenRef = useRef(false);
   const productImageInputRefs = useRef([]);
   const productFileInputRefs = useRef([]);
@@ -620,14 +620,14 @@ const InnerPage = () => {
   const [selectedProduct, setSelectedProduct] = useState(() => loadStateFromStorage('selectedProduct', null));
   // Sustainability: the product chosen there, kept across Life cycle / ESG.
   const [sustainProductId, setSustainProductId] = useState('');
-  // Shoppers: the product opened from Favorites or Recommendations.
+  // Consumers: the product opened from Favorites or Recommendations.
   const [shopperView, setShopperView] = useState(null);
   useEffect(() => {
     if (activePage === 'productView' && !shopperView) setActivePage('favorites');
   }, [activePage, shopperView]);
   const [detailTab, setDetailTab] = useState(0);
   // Which product panel to show: 'edit' (product form), 'experience' (the
-  // shopper's page preview + passport readiness) or 'print' (QR generate/print).
+  // consumer's page preview + passport readiness) or 'print' (QR generate/print).
   const [productPanelMode, setProductPanelMode] = useState('edit');
 
   // Unsaved-changes guard for the product form: remember what the form held
@@ -764,7 +764,7 @@ const InnerPage = () => {
     setBarTitles((m) => (m[page] === title ? m : { ...m, [page]: title }));
   }), []);
   const navLabelOf = (page) => {
-    const extra = { profile: 'My profile', allNotifications: 'Notifications', newProduct: 'New product', editProduct: 'Edit product', itemSearch: 'Product Journey', security: 'Scans & Security', esg: 'Sustainability', chat: 'Shopper Preview', favorites: 'Favorites' };
+    const extra = { profile: 'My profile', allNotifications: 'Notifications', newProduct: 'New product', editProduct: 'Edit product', itemSearch: 'Product journey', security: 'Scans and security', esg: 'Sustainability', chat: 'Consumer app preview', favorites: 'Favorites' };
     return extra[page] || NAV_LABELS[page] || '';
   };
 
@@ -1996,7 +1996,7 @@ const InnerPage = () => {
   // persistAiConsentChoice) sets both, which clears this condition and falls
   // through to the dashboard below on the next render — the gate's own
   // button is what sends the user there.
-  // Only shoppers (app users) are asked: the AI Concierge personalises
+  // Only consumers (app users) are asked: the AI Concierge personalises
   // shopping from their scans, so the question means nothing to a company
   // admin or staff member.
   const aiConciergeAlreadyDecided = isAppUser ? !!company?.aiConciergeConsentAt : true;
@@ -2035,7 +2035,7 @@ const InnerPage = () => {
     return true;
   };
 
-  // Shoppers: the product opened from Favorites or Recommendations (the
+  // Consumers: the product opened from Favorites or Recommendations (the
   // page it came from: Change product goes back there).
   const openShopperProduct = async (p, from) => {
     const full = await getSelectedProductData(p._id).catch(() => null);
@@ -2055,7 +2055,7 @@ const InnerPage = () => {
       setBrandPageTarget((t) => (t && t.workflowsAt ? { ...t, workflowsAt: 0 } : t));
     }
     // Products opens on the list: choose a product first (client request),
-    // except right after a pick was chosen in Shopper Preview: then that
+    // except right after a pick was chosen in Consumer Preview: then that
     // product shows selected.
     // Products opens on the product last chosen on any page, else the list
     // (client 2026-11-30: a choice carries over between pages).
@@ -2116,13 +2116,13 @@ const InnerPage = () => {
   };
 
   // Menu: Dashboard, then sections, always open (no folding): Products,
-  // Shoppers, Insights, then Platform / Your company last (with Work Records). Working employees
-  // and shoppers get a plain list. Notifications live on the bell.
+  // Consumers, Insights, then Platform / Your company last (with Work Records). Working employees
+  // and consumers get a plain list. Notifications live on the bell.
   // Each entry: [page, label, Icon, visible, alsoActiveOn?].
   const flatMenu = isWorkingEmployee || isAppUser;
   // Menu (client 2026-12-02): plain names, each page in the group it
   // belongs to — products and their data; following products and the
-  // work on them; what shoppers see and ask; the organization itself.
+  // work on them; what consumers see and ask; the organization itself.
   const navGroups = flatMenu ? [
     {
       title: null,
@@ -2135,7 +2135,7 @@ const InnerPage = () => {
         ['dashboard', 'Dashboard', DashboardIcon, true],
         ['products', 'Products', Inventory2Icon, true],
         ['generateCode', 'Generate codes', QrCode2Icon, canSeeGenerateCode],
-        ['captureHistory', 'My work records', AssessmentIcon, canSeeCaptureHistory],
+        ['captureHistory', 'My work records', FactCheckIcon, canSeeCaptureHistory],
         ['rfidScan', 'RFID scanning', RfidIcon, canSeeRfidScan],
       ],
     },
@@ -2147,7 +2147,7 @@ const InnerPage = () => {
       items: [
         ['products', 'Products', Inventory2Icon, true],
         ['generateCode', 'Generate codes', QrCode2Icon, canSeeGenerateCode],
-        ['lca', 'Sustainability', SpaIcon, true, ['esg']],
+        ['lca', 'Sustainability', EnergySavingsLeafIcon, true, ['esg']],
       ],
     },
     {
@@ -2156,17 +2156,17 @@ const InnerPage = () => {
       items: [
         ['itemSearch', 'Product journey', TravelExploreIcon, canSeeItemSearch],
         ['history', 'Scans and security', GppMaybeIcon, true, ['security']],
-        ['captureHistory', 'Work records', AssessmentIcon, canSeeCaptureHistory],
+        ['captureHistory', 'Work records', FactCheckIcon, canSeeCaptureHistory],
         // Only in the desktop app (Windows, Mac or Linux): a web browser can't reach the reader.
         ['rfidScan', 'RFID scanning', RfidIcon, canSeeRfidScan],
       ],
     },
     {
       key: 'shoppers',
-      title: 'Shoppers',
+      title: 'Consumers',
       items: [
-        // What the company's shoppers get, as a preview, and what they ask for.
-        ['recommendations', 'Shopper app preview', AutoAwesomeIcon, true, ['chat']],
+        // What the company's consumers get, as a preview, and what they ask for.
+        ['recommendations', 'Consumer app preview', AutoAwesomeIcon, true, ['chat']],
         ['serviceRequests', 'Service requests', HandymanIcon, canSeeItemSearch],
       ],
     },
@@ -2439,8 +2439,8 @@ const InnerPage = () => {
           {activePage === 'profile' && <ProfilePage />}
 
           <PageHeaderContext.Provider value={sharedHeader}>
-          {/* Staff and super admin: Shopper Preview, one page (choices, typing,
-              voice and the assistant). Shoppers keep Recommendations and Chat. */}
+          {/* Staff and super admin: Consumer Preview, one page (choices, typing,
+              voice and the assistant). Consumers keep Recommendations and Chat. */}
           {(activePage === 'recommendations' || activePage === 'chat') && !isAppUser && (
             <ShopperPreviewPage
               company={company}
@@ -2453,7 +2453,7 @@ const InnerPage = () => {
               }}
             />
           )}
-          {/* Shoppers: the same Shopper Preview page (client 2026-11-28); a
+          {/* Consumers: the same Consumer Preview page (client 2026-11-28); a
               pick opens the product's page. */}
           {activePage === 'recommendations' && isAppUser && (
             <ShopperPreviewPage company={company} onViewProduct={(p) => openShopperProduct(p, 'recommendations')} />
@@ -2578,7 +2578,7 @@ const InnerPage = () => {
           {activePage === 'users' && isAdmin && (
             <Box>
               <PageHeader
-                title="Consumer Accounts"
+                title="Consumers"
                 description="People who use the Yometel DPP consumer app."
               />
               <Box>
@@ -2621,7 +2621,7 @@ const InnerPage = () => {
           {activePage === 'generateCode' && canSeeGenerateCode && (
             <Box>
               <PageHeader
-                title="Generate Code"
+                title="Generate codes"
                 description="Create codes for a product and download them to print."
               />
               {/* The product in one bar with "Change product" (design); the
@@ -2682,7 +2682,7 @@ const InnerPage = () => {
           {activePage === 'products' && (
             <Box>
               <PageHeader
-                title={isAppUser ? 'My Products' : 'Products'}
+                title={isAppUser ? 'My products' : 'Products'}
                 description={isAppUser
                   ? 'The products you own.'
                   : canEditProducts
@@ -2936,7 +2936,7 @@ const InnerPage = () => {
 
             <Box sx={{ display: 'flex', flex: '1 1 auto', minHeight: 0 }}>
             {/* Left: steps, form and the footer (Back / Next / Preview / Save);
-                right: the shopper preview from top to bottom. */}
+                right: the consumer preview from top to bottom. */}
             <Box sx={{ display: 'flex', flexDirection: 'column', flex: '1 1 auto', minWidth: 0, minHeight: 0 }}>
             <Box sx={{ display: 'flex', flex: '1 1 auto', minHeight: 0 }}>
             {productPanelMode === 'edit' && !quickAdd && wideEditor && (() => {
@@ -3021,7 +3021,7 @@ const InnerPage = () => {
 
                 {productPanelMode === 'experience' && (
                   <Grid container spacing={3}>
-                    {/* Passport readiness; What shoppers see is the full-height column on
+                    {/* Passport readiness; What consumers see is the full-height column on
                         the right (wide screens), or next to it here (narrow). */}
                     {!wideEditor && (
                     <Grid item xs={12} md={5} sx={{ order: { md: 2 } }}>
@@ -3101,7 +3101,7 @@ const InnerPage = () => {
                           fullWidth multiline minRows={3}
                           value={aboutProduct}
                           onChange={(e) => setAboutProduct(e.target.value)}
-                          helperText="Shown to shoppers under Details in the app."
+                          helperText="Shown to consumers under Details in the app."
                         />
                         </>
                         )}
@@ -3219,7 +3219,7 @@ const InnerPage = () => {
                               }
                             }}
                           >
-                            {isAdmin ? 'Open company ›' : 'Company Profile ›'}
+                            {isAdmin ? 'Open company ›' : 'Company profile ›'}
                           </Button>
                         )}
                       </Box>
@@ -3227,7 +3227,7 @@ const InnerPage = () => {
                     <Box component="section">
                       <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>Brand</Typography>
                       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                        Shown on the product page shoppers see after scanning.
+                        Shown on the product page consumers see after scanning.
                       </Typography>
                       <Stack spacing={2}>
                         <TextField label="Brand name" fullWidth required value={brandInfo.name}
@@ -3512,7 +3512,7 @@ const InnerPage = () => {
                       <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>Certifications</Typography>
                       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
                         For example GOTS or OEKO-TEX, with a short explanation. Add who issued it, its expiry date and the
-                        certificate file so shoppers can check it — you are warned here before it runs out.
+                        certificate file so consumers can check it — you are warned here before it runs out.
                       </Typography>
                       <Stack spacing={1.5}>
                         {certifications.map((c, i) => (
@@ -3594,7 +3594,7 @@ const InnerPage = () => {
                                 {uploadingKeys[`docFile${i}`] ? 'Uploading…' : d.fileUrl ? 'File added ✓' : 'Add file (PDF or image)'}
                                 <input type="file" accept=".pdf,application/pdf,image/*" hidden onChange={(e) => uploadRowIcon(e, (url) => setDoc({ fileUrl: url }), `docFile${i}`)} />
                               </Button>
-                              {missingFile && <Typography variant="body2" color="warning.main" sx={{ flexBasis: '100%' }}>Add the file — shoppers only see documents they can open.</Typography>}
+                              {missingFile && <Typography variant="body2" color="warning.main" sx={{ flexBasis: '100%' }}>Add the file — consumers only see documents they can open.</Typography>}
                             </Box>
                           );
                         })}
@@ -3696,8 +3696,8 @@ const InnerPage = () => {
                     <Accordion disableGutters variant="outlined" sx={{ borderRadius: 2, '&:before': { display: 'none' } }}>
                       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
                         <Box>
-                          <Typography variant="subtitle1">Simple impact figures</Typography>
-                          <Typography variant="body2" color="text.secondary">Older format, only shown when no impact figures are added above.</Typography>
+                          <Typography variant="subtitle1">Basic impact figures</Typography>
+                          <Typography variant="body2" color="text.secondary">Shown only when no impact figures are added above.</Typography>
                         </Box>
                       </AccordionSummary>
                       <AccordionDetails>
@@ -3879,7 +3879,7 @@ const InnerPage = () => {
                   {missing.length > 0 && (
                     <Alert severity={showFieldErrors ? 'warning' : 'info'} sx={{ py: 0.25 }}>
                       Still needed before you can save: {missing.join(', ')}.
-                      {(detailTab !== 0 || !inData) && ' They are all in Basics & photos, the first part of Data Input.'}
+                      {(detailTab !== 0 || !inData) && ' They are all in Basics & photos, the first part of Data input.'}
                     </Alert>
                   )}
                   <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -3904,7 +3904,7 @@ const InnerPage = () => {
                         </Button>
                       </>
                     ) : (
-                      <Button onClick={() => setProductPanelMode('edit')}>Back to Data Input</Button>
+                      <Button onClick={() => setProductPanelMode('edit')}>Back to Data input</Button>
                     )}
                     <Box sx={{ flexGrow: 1 }} />
                     {!quickAdd && (
@@ -3926,7 +3926,7 @@ const InnerPage = () => {
             })()}
             </Box>
             {(productPanelMode === 'edit' || productPanelMode === 'experience') && !quickAdd && wideEditor && (
-              <Box component="aside" aria-label="What shoppers see" sx={{ flex: '0 0 360px', borderLeft: 1, borderColor: 'divider', p: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1, overflowY: 'auto', bgcolor: '#f8fafc' }}>
+              <Box component="aside" aria-label="What consumers see" sx={{ flex: '0 0 360px', borderLeft: 1, borderColor: 'divider', p: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1, overflowY: 'auto', bgcolor: '#f8fafc' }}>
                 <Suspense fallback={<Box sx={{ height: 620, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><CircularProgress size={28} /></Box>}>
                   <AppDraftPhone product={{ ...formProduct, price: Number(price) || 0, currency }} width={300} />
                 </Suspense>
@@ -3940,7 +3940,7 @@ const InnerPage = () => {
       {/* "What next?" — right after a product is added. */}
       <Dialog open={!!addedProduct} onClose={() => setAddedProduct(null)} fullWidth maxWidth="sm">
         <DialogTitle>
-          “{addedProduct?.name}” is added. What next?
+          “{addedProduct?.name}” has been added. What would you like to do next?
           <IconButton onClick={() => setAddedProduct(null)} color="inherit" aria-label="Close"><CloseIcon /></IconButton>
         </DialogTitle>
         <DialogContent>

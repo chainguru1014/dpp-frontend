@@ -64,7 +64,7 @@ export const useAppleAuth = () => {
     const result = await window.AppleID.auth.signIn();
     const identityToken = result?.authorization?.id_token;
     if (!identityToken) {
-      throw new Error('Apple did not return an identity token');
+      throw new Error('Apple sign-in could not be completed. Please try again.');
     }
     const rawName = result?.user?.name;
     const user = rawName ? { firstName: rawName.firstName, lastName: rawName.lastName } : undefined;

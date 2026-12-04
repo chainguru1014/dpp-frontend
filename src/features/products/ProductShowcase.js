@@ -44,7 +44,7 @@ const hm = (d) => {
 const SHOW_TRANSFERS = false;
 
 // actionsLeft: the buttons in the left column under the facts, two a row
-// (shoppers, client 2026-11-28) instead of under the photos.
+// (consumers, client 2026-11-28) instead of under the photos.
 // One height for the four buttons under the photos (client 2026-12-03).
 const BTN_H = 44;
 
@@ -79,8 +79,8 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
   const buttons = [
     // Edit Product sits in the left column under the facts (client
     // 2026-12-03); under the photos: Preview, Generate codes, Analyze, Remove.
-    actionsLeft && onEdit && { label: 'Edit Product', icon: <EditIcon fontSize="small" />, onClick: onEdit, primary: true },
-    onPreview && { label: 'Preview Product', icon: <PhoneIphoneIcon fontSize="small" />, onClick: onPreview },
+    actionsLeft && onEdit && { label: 'Edit product', icon: <EditIcon fontSize="small" />, onClick: onEdit, primary: true },
+    onPreview && { label: 'Preview product', icon: <PhoneIphoneIcon fontSize="small" />, onClick: onPreview },
     onCodes && { label: 'Generate codes', icon: <QrCodeIcon fontSize="small" />, onClick: onCodes },
     onAnalyze && { label: 'Analyze product', icon: <InsightsIcon fontSize="small" />, onClick: onAnalyze },
     onSustainability && { label: 'Sustainability', icon: <SpaIcon fontSize="small" />, onClick: onSustainability },
@@ -155,7 +155,7 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
               // Outlined like the buttons under the photos (client 2026-12-04).
               <ButtonBase onClick={onEdit}
                 sx={{ mt: 'auto', width: '100%', height: BTN_H, borderRadius: `${BTN_H / 2}px`, gap: 0.75, fontSize: 15, border: '1px solid', borderColor: 'primary.main', color: 'primary.main', bgcolor: 'transparent', '&:hover': { bgcolor: '#eef5fd' } }}>
-                <EditIcon fontSize="small" />Edit Product
+                <EditIcon fontSize="small" />Edit product
               </ButtonBase>
             )}
           </Box>

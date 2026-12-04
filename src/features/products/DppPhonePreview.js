@@ -262,14 +262,14 @@ export function DppPassportView({ product, theme, live = false, itemId = '', blo
   );
 }
 
-// A phone-sized picture of the product page a shopper sees after scanning,
+// A phone-sized picture of the product page a consumer sees after scanning,
 // drawn from the product as it is right now (saved or still being typed) and
 // the brand's theme. Sections open and close like the real page.
 export default function DppPhonePreview({ product, theme, width = 300 }) {
   const t = normalizeDppTheme(theme);
   return (
     <Box
-      aria-label="Preview of the shopper’s product page"
+      aria-label="Preview of the consumer’s product page"
       sx={{
         width,
         maxWidth: '100%',

@@ -9,7 +9,7 @@ import yometelLogo from '../assets/dpp-logo.png';
 import { DppPassportView } from '../features/products/DppPhonePreview';
 import { normalizeDppTheme } from '../utils/dppTheme';
 
-// The web product page a scanned label opens when the shopper isn't using
+// The web product page a scanned label opens when the consumer isn't using
 // the app: the product's Digital Product Passport in the brand's own look —
 // the same passport view the admin panel's studio previews.
 const PublicProductPage = ({ qrcodeKey, productId, qrcodeId, gtin, serial }) => {

@@ -6,10 +6,10 @@ import { APP_URL, previewQuery, usePreviewPages } from './previewPages';
 import PreviewPageTabs, { previewNote } from './PreviewPageTabs';
 
 // The pages to show (Product, Summary, Details and its tabs) and their notes
-// come from the shopper app itself (previewPages.js): when the app's pages
+// come from the consumer app itself (previewPages.js): when the app's pages
 // change, this follows.
 
-// The real shopper app in a phone: a 390 x 844 page drawn at the frame's size.
+// The real consumer app in a phone: a 390 x 844 page drawn at the frame's size.
 // The app opens it from /preview/<product>[/<item>]?page=summary|detail and
 // then works exactly as on a phone (photo slider, gallery, tabs, back).
 function AppPhone({ productId, qrcodeId, view, section, width }) {
@@ -22,7 +22,7 @@ function AppPhone({ productId, qrcodeId, view, section, width }) {
         <Box
           component="iframe"
           key={src}
-          title="Shopper app preview"
+          title="Consumer app preview"
           src={src}
           sx={{ border: 0, width: 390, height: 844, transform: `scale(${scale})`, transformOrigin: '0 0', display: 'block' }}
         />
@@ -31,7 +31,7 @@ function AppPhone({ productId, qrcodeId, view, section, width }) {
   );
 }
 
-// Preview: the shopper app's own product summary and passport for this
+// Preview: the consumer app's own product summary and passport for this
 // product, in a phone, with Summary / Details to jump between them, Edit
 // product and Done. A product not saved yet has no app page: the drawn
 // passport (PassportPhone) shows instead.
@@ -61,8 +61,8 @@ export default function ProductPreviewDialog({ open, setOpen, onClose, productIn
           <Typography component="h2" sx={{ fontSize: 26, color: '#1c1c1e', pr: 6 }}>Preview</Typography>
           <Typography sx={{ fontSize: 15, color: '#5f6b78', mt: 1, lineHeight: 1.45 }}>
             {productId
-              ? <>This is what shoppers see when they scan {name}. {previewNote(pages, view, section)}</>
-              : <>This is the passport shoppers will see for {name}. Save the product to try it in the app.</>}
+              ? <>This is what consumers see when they scan {name}. {previewNote(pages, view, section)}</>
+              : <>This is the passport consumers will see for {name}. Save the product to try it in the app.</>}
           </Typography>
           {!!productId && (
             <Box sx={{ mt: 2.5 }}>

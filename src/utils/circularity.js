@@ -16,7 +16,7 @@ export const SERVICE_META = {
   repair: {
     title: 'Repair',
     shopperTitle: 'Repair',
-    intro: 'Help shoppers keep the product in use: who repairs it, what it costs and how long it takes.',
+    intro: 'Help consumers keep the product in use: who repairs it, what it costs and how long it takes.',
     summaryPlaceholder: 'e.g. We repair seams, zips and buttons on every jacket we sell.',
     cost: { label: 'Cost', placeholder: 'e.g. Free under warranty, otherwise from €15' },
     time: { label: 'How long it takes', placeholder: 'e.g. 7 to 10 working days' },
@@ -35,7 +35,7 @@ export const SERVICE_META = {
     shopperTitle: 'Resell or reuse',
     intro: 'Give the product a second owner: take-back for credit, your own resale shop, or donation.',
     summaryPlaceholder: 'e.g. Send it back in good condition and get a voucher for your next purchase.',
-    cost: { label: 'What the shopper gets', placeholder: 'e.g. A voucher worth 20% of the original price' },
+    cost: { label: 'What the consumer gets', placeholder: 'e.g. A voucher worth 20% of the original price' },
     time: { label: 'When they get it', placeholder: 'e.g. Within 5 days of us receiving the item' },
     note: { label: 'Condition we accept', placeholder: 'e.g. Clean, no holes or stains, all buttons present.' },
     partner: 'Resale partner or shop',
@@ -50,7 +50,7 @@ export const SERVICE_META = {
   rent: {
     title: 'Rent',
     shopperTitle: 'Rent',
-    intro: 'Let shoppers rent the product instead of buying it.',
+    intro: 'Let consumers rent the product instead of buying it.',
     summaryPlaceholder: 'e.g. Rent this jacket for an event or a season.',
     cost: { label: 'Price', placeholder: 'e.g. €29 for 4 days, €59 per month' },
     time: { label: 'Rental period', placeholder: 'e.g. 4 days to 3 months' },
@@ -107,7 +107,7 @@ const normalizeService = (raw, legacyUrl, { trim = true } = {}) => {
     cost: t(s.cost, 160),
     time: t(s.time, 160),
     note: t(s.note, 500),
-    // Shoppers can send a request for this service from the app.
+    // Consumers can send a request for this service from the app.
     acceptRequests: !!s.acceptRequests,
   };
 };
@@ -131,7 +131,7 @@ export const disposalFromCircularity = (circularity) => {
   return out;
 };
 
-// A service a shopper can actually act on: switched on, and with at least a
+// A service a consumer can actually act on: switched on, and with at least a
 // way to proceed (link, contact, steps, or requests in the app).
 export const serviceIsReady = (s) => !!s && s.enabled
   && !!(s.url || s.email || s.phone || s.acceptRequests || (s.steps && s.steps.length));
@@ -149,7 +149,7 @@ export const REQUEST_STATUS = {
   in_progress: { label: 'In progress', color: 'info' },
   completed: { label: 'Completed', color: 'success' },
   declined: { label: 'Declined', color: 'error' },
-  cancelled: { label: 'Cancelled by shopper', color: 'default' },
+  cancelled: { label: 'Cancelled by the consumer', color: 'default' },
 };
 // What a request may be moved to from each status (mirrors the backend).
 export const NEXT_STATUS = {

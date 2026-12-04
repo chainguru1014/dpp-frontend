@@ -5,22 +5,22 @@ import CloseIcon from '@mui/icons-material/Close';
 
 // What each page is for and how to use it, in two or three plain sentences.
 // Keyed by the page name used in pages/index.js. `role` entries override the
-// default text for a shopper ('appUser').
+// default text for a consumer ('appUser').
 const PAGE_HELP = {
   dashboard: {
     title: 'Dashboard',
-    text: 'The large cards are the things most people come here to do: click one to start. Below them are your main figures; "More analytics" opens the rest.',
+    text: 'The large cards are the things most people come here to do: click one to start. Below them are your main figures; “More analytics” opens the rest.',
     appUser: 'Your products and the codes you have scanned, at a glance.',
   },
   products: {
     title: 'Products',
-    text: 'Every product you have. Click one to see its details, then preview its page, edit it, or create its codes (editing needs a Supervisor or the company account). "New Product" adds one; the ⋯ button has Import and Export for working with many products in a spreadsheet.',
+    text: 'Every product you have. Click one to see its details, then preview its page, edit it, or create its codes (editing needs a Supervisor or the company account). “New product” adds one; the ⋯ button has Import and Export for working with many products in a spreadsheet.',
     appUser: 'The products you own. Click one to see its details and its ownership history.',
   },
   brand: {
     title: 'Company profile',
-    text: 'Your company on Yometel. “Brand” is what shoppers see on every product: the name, tagline, description, website, logo and cover photo; a change reaches every product page when you save. “Company account” shows your industry, Supervisor email and staff email domain (Yometel sets those). The buttons at the top open your Workflows (the steps your staff choose from in the app, for example “Receiving: Tokyo DC”) and your Employees.',
-    admin: 'One company. “Brand” is what its shoppers see on every product: the name, tagline, description, website, logo and cover photo. “Company account” is its industry, Supervisor email and staff email domain. The buttons at the top open its Products, Workflows and Employees; “Change company” goes back to all companies.',
+    text: 'Your company on Yometel. “Brand” is what consumers see on every product: the name, tagline, description, website, logo and cover photo; a change reaches every product page when you save. “Company account” shows your industry, Supervisor email and staff email domain (Yometel sets those). The buttons at the top open your Workflows (the steps your staff choose from in the app, for example “Receiving: Tokyo DC”) and your Employees.',
+    admin: 'One company. “Brand” is what its consumers see on every product: the name, tagline, description, website, logo and cover photo. “Company account” is its industry, Supervisor email and staff email domain. The buttons at the top open its Products, Workflows and Employees; “Change company” goes back to all companies.',
   },
   newProduct: {
     title: 'Product window',
@@ -31,15 +31,15 @@ const PAGE_HELP = {
     text: 'Choose a product, pick a code type, say how many you need and press Create. Then download the codes as a PDF to print. Each code is unique and opens that product’s page when scanned.',
   },
   itemSearch: {
-    title: 'Product Journey',
-    text: 'Click a product to see everything recorded for it: scans, work steps your employees recorded and changes of owner, with a map of where they happened. It also shows the lifecycle you entered for the product (materials, where it was made, shipping) on the same map. To look up one item, type the code from its code or tag and press "Find code".',
+    title: 'Product journey',
+    text: 'Click a product to see everything recorded for it: scans, work steps your employees recorded and changes of owner, with a map of where they happened. It also shows the lifecycle you entered for the product (materials, where it was made, shipping) on the same map. To look up one item, type its code or tag number and press “Find code”.',
   },
   security: {
-    title: 'Scans & Security: suspected copies',
-    text: 'Shows codes that behave like copies, for example one scanned in two distant places minutes apart. Location can be wrong (a VPN, for instance), so look at the code’s history first. "Mark as suspected copy" warns everyone who scans that code.',
+    title: 'Scans and security: suspected copies',
+    text: 'Shows codes that behave like copies, for example one scanned in two distant places minutes apart. Location can be wrong (a VPN, for instance), so look at the code’s history first. “Mark as suspected copy” warns everyone who scans that code.',
   },
   serviceRequests: {
-    title: 'Service Requests',
+    title: 'Service requests',
     text: 'Requests consumers sent from the app for repair, resale, rental or recycling. Press “Answer” to accept, decline or complete one and to write the consumer a message; they are notified each time. Consumers can only send a request for a service you switched on in the product (step 4, “Repair & disposal”).',
   },
   history: {
@@ -61,16 +61,16 @@ const PAGE_HELP = {
   },
   companies: {
     title: 'Companies',
-    text: 'Every company on Yometel, as cards. Each company has one brand: the name and look its shoppers see. “Add company” creates the company, its brand and its Supervisor account for the email you enter; the Supervisor then finishes the brand. Click a company to change its brand and account, and to open its workflows and employees.',
+    text: 'Every company on Yometel, as cards. Each company has one brand: the name and look its consumers see. “Add company” creates the company, its brand and its Supervisor account for the email you enter; the Supervisor then finishes the brand. Click a company to change its brand and account, and to open its workflows and employees.',
   },
   employeeAuditLog: {
     title: 'Employees',
-    text: 'The people who can sign in for your company. Add someone with their work email; they sign in to the mobile app with a code sent to that address. "Sign-in history" shows who signed in and when.',
-    admin: 'Choose a company to see the people who can sign in for it. Add someone with their work email; they sign in to the mobile app with a code sent to that address. "Sign-in history" shows who signed in and when. "Change company" shows another company.',
+    text: 'The people who can sign in for your company. Add someone with their work email; they sign in to the mobile app with a code sent to that address. “Sign-in history” shows who signed in and when.',
+    admin: 'Choose a company to see the people who can sign in for it. Add someone with their work email; they sign in to the mobile app with a code sent to that address. “Sign-in history” shows who signed in and when. “Change company” shows another company.',
   },
   processSteps: {
     title: 'Workflows',
-    text: 'The steps staff choose from when they open the app (Select workflow), for example “Receiving: Tokyo DC”. Each has a place and a step type; you can have 1 to 18, in the order shown. Open them with the Workflows button on the Company Profile page (the Yometel admin opens the company on Companies first).',
+    text: 'The steps staff choose from when they open the app (Select workflow), for example “Receiving: Tokyo DC”. Each has a place and a step type; you can have 1 to 18, in the order shown. Open them with the Workflows button on the Company profile page (the Yometel admin opens the company on Companies first).',
   },
   shipmentInspection: {
     title: 'Shipments',
@@ -86,20 +86,20 @@ const PAGE_HELP = {
   },
   notifications: {
     title: 'Announcements',
-    text: 'Messages sent to every shopper in the app, such as new features or service notices. Turn one off to hide it without deleting it.',
+    text: 'Messages sent to every consumer in the app, such as new features or service notices. Turn one off to hide it without deleting it.',
   },
   allNotifications: {
     title: 'Notifications',
     text: 'Messages for you, such as ownership transfer requests. New ones are marked NEW; click one to open it.',
   },
   recommendations: {
-    title: 'Shopper app preview',
-    text: 'What your shoppers get, on one page. Type or say what a shopper wants (“A warm coat under €700”), or tap the choices: the picks below update at once, each with its match and why. Questions (“What is it made of?”) are answered by the product assistant in the same place.',
+    title: 'Consumer app preview',
+    text: 'What your consumers get, on one page. Type or say what a consumer wants (“A warm coat under €700”), or tap the choices: the picks below update at once, each with its match and why. Questions (“What is it made of?”) are answered by the product assistant in the same place.',
     appUser: 'Products picked for you, based on what you scan and like.',
   },
   chat: {
-    title: 'Shopper app preview',
-    text: 'What your shoppers get, on one page. Type or say what a shopper wants, or tap the choices: the picks update at once. Questions are answered by the product assistant in the same place.',
+    title: 'Consumer app preview',
+    text: 'What your consumers get, on one page. Type or say what a consumer wants, or tap the choices: the picks update at once. Questions are answered by the product assistant in the same place.',
     appUser: 'Ask about a product: materials, care, where it was made, or where to buy. Answers come from an AI assistant.',
   },
   profile: {

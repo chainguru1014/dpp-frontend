@@ -35,7 +35,7 @@ export const METHOD_LABELS = {
   sell: 'Sell',
   distribute: 'Distribute',
   distribute_to_shop: 'Distribute to shop',
-  export_to_country: 'Export to other country',
+  export_to_country: 'Export to another country',
   export_to_store: 'Export to store',
   export_to_shop: 'Export to shop',
   gift: 'Gift',
@@ -154,7 +154,7 @@ export default function TracePage({ ownerKind = null, ownerId = null }) {
   return (
     <Box>
       <PageHeader
-        title="Ownership Transfers"
+        title="Ownership transfers"
         description="Every time a product changed owner: sold, given, exported or returned. Requests waiting for approval show as “Waiting for approval”."
         actions={(
           <Button

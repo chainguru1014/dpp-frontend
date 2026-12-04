@@ -98,7 +98,7 @@ export default function ProductImportDialog({ open, onClose, token, categoryOpti
               {parsed.products.length > 0 && (
                 <Alert severity={blocking.length || tooMany ? 'error' : 'info'} sx={{ mt: 1 }}>
                   {parsed.products.length} row{parsed.products.length === 1 ? '' : 's'} found: {newCount} new product{newCount === 1 ? '' : 's'}, {updateCount} update{updateCount === 1 ? '' : 's'}.
-                  {tooMany && ` Import at most ${MAX_ROWS} rows at a time — split the file.`}
+                  {tooMany && ` Import at most ${MAX_ROWS} rows at a time. Please split the file into smaller parts.`}
                   {blocking.length > 0 && ' Fix the problems below in your file, then choose it again.'}
                 </Alert>
               )}

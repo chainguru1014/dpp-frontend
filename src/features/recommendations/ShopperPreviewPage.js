@@ -13,8 +13,8 @@ import { notifyError } from '../../utils/feedbackBus';
 import PageHeader from '../../components/PageHeader';
 import ProductPreviewDialog from '../products/ProductPreviewDialog';
 
-// Shopper Preview (staff and super admin): what shoppers get, on one page.
-// The shopper says what they want in one box (typed, or recorded with the
+// Consumer Preview (staff and super admin): what consumers get, on one page.
+// The consumer says what they want in one box (typed, or recorded with the
 // microphone), or taps choices; the picks below update at once, each with a
 // match score and the reason, and questions get an answer from the product
 // assistant in the same place. The choices come from the real catalogue
@@ -128,10 +128,10 @@ const EXAMPLES = ['A warm coat under €700', 'Something casual in denim', 'What
 
 // onSelectProduct: a pick chosen here becomes the product selected on the
 // Products page (client 2026-11-26); selectedId marks it in the picks.
-// onViewProduct: shoppers — a pick opens the product's own page (as My
+// onViewProduct: consumers — a pick opens the product's own page (as My
 // Products) instead of the passport preview window.
 export default function ShopperPreviewPage({ company, onSelectProduct, selectedId, onViewProduct }) {
-  // Opened by a shopper (Recommendations): "you" instead of "the shopper".
+  // Opened by a consumer (Recommendations): "you" instead of "the consumer".
   const forShopper = !!onViewProduct;
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -140,7 +140,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
   const [messages, setMessages] = useState([]);
   const [asking, setAsking] = useState(false);
   const [viewing, setViewing] = useState(null);
-  // The picks open in a window once the shopper has said what they want (a
+  // The picks open in a window once the consumer has said what they want (a
   // wish recorded or sent, or choices confirmed with Show picks).
   const [shown, setShown] = useState(false);
   // The picks eight at a time (client 2026-12-03).
@@ -282,15 +282,15 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
   const step = (n) => (
     <Box sx={{ width: 30, height: 30, borderRadius: '50%', flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 15, backgroundImage: 'linear-gradient(135deg,#2a78bd,#1b4f72)' }}>{n}</Box>
   );
-  const who = forShopper ? 'you' : 'the shopper';
+  const who = forShopper ? 'you' : 'the consumer';
 
   return (
     <Box>
       <PageHeader
-        title={forShopper ? 'Recommendations' : 'Shopper app preview'}
+        title={forShopper ? 'Recommendations' : 'Consumer app preview'}
         description={forShopper
           ? 'Find products that suit you: describe what you are looking for, or choose your preferences.'
-          : 'See the products the AI suggests to a shopper: describe a wish or choose preferences, as shoppers do in the app.'}
+          : 'See the products the AI suggests to a consumer: describe a wish or choose preferences, as consumers do in the app.'}
       />
 
       {loading ? (
@@ -300,9 +300,9 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
           {/* How it works, in one calm line of three steps. */}
           <Box sx={{ ...card, px: { xs: 2, md: 2.25 }, py: { xs: 1.5, md: 1.5 }, mb: 1.5, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0,1fr))' }, gap: { xs: 1.5, md: 2.5 } }}>
             {[
-              [KeyboardIcon, 'Describe or choose', forShopper ? 'Say or type what you want, or tap your preferences.' : 'Say or type what the shopper wants, or tap their preferences.'],
+              [KeyboardIcon, 'Describe or choose', forShopper ? 'Say or type what you want, or tap your preferences.' : 'Say or type what the consumer wants, or tap their preferences.'],
               [AutoAwesomeIcon, 'See the best matches', 'Each product shows how well it matches and why.'],
-              [TouchAppIcon, 'Open a product', forShopper ? 'See its details, passport and sustainability.' : 'See its page exactly as the shopper sees it.'],
+              [TouchAppIcon, 'Open a product', forShopper ? 'See its details, passport and sustainability.' : 'See its page exactly as the consumer sees it.'],
             ].map(([Icon, title, text]) => (
               <Box key={title} sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start' }}>
                 <Box sx={{ width: 36, height: 36, borderRadius: '10px', bgcolor: '#e8f1fa', color: '#1b4f72', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><Icon fontSize="small" /></Box>
@@ -318,7 +318,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
           <Box sx={{ ...card, px: { xs: 2, md: 2.5 }, py: { xs: 1.75, md: 2 }, mb: 1.5 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 0.5 }}>
               {step(1)}
-              <Typography sx={{ fontSize: 19, color: '#16324a' }}>{forShopper ? 'Describe what you are looking for' : 'Describe what the shopper is looking for'}</Typography>
+              <Typography sx={{ fontSize: 19, color: '#16324a' }}>{forShopper ? 'Describe what you are looking for' : 'Describe what the consumer is looking for'}</Typography>
             </Box>
             <Typography variant="body2" color="text.secondary" sx={{ ml: 5.25, mb: 1.25 }}>
               Type it or press the microphone and speak. You can also ask a question about a product.
@@ -352,7 +352,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
                 placeholder={voice === 'recording' ? 'Listening… press stop when you are done.' : voice === 'transcribing' ? 'Turning your words into text…' : 'For example: “A warm wool coat under €700”'}
-                inputProps={{ 'aria-label': forShopper ? 'What you are looking for' : 'What the shopper is looking for' }}
+                inputProps={{ 'aria-label': forShopper ? 'What you are looking for' : 'What the consumer is looking for' }}
                 size="small"
                 sx={{ '& .MuiOutlinedInput-root': { borderRadius: '999px', bgcolor: '#f6f8fb', height: 44 } }}
               />
@@ -394,7 +394,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
           <Box sx={{ ...card, px: { xs: 2, md: 2.5 }, py: { xs: 1.75, md: 2 } }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 0.5 }}>
               {step(2)}
-              <Typography sx={{ fontSize: 19, color: '#16324a', flex: 1 }}>{forShopper ? 'Or choose your preferences' : 'Or choose the shopper’s preferences'}</Typography>
+              <Typography sx={{ fontSize: 19, color: '#16324a', flex: 1 }}>{forShopper ? 'Or choose your preferences' : 'Or choose the consumer’s preferences'}</Typography>
             </Box>
             <Typography variant="body2" color="text.secondary" sx={{ ml: 5.25, mb: 1.25 }}>
               Tap as many as you like. Nothing chosen shows the best products overall.
@@ -484,7 +484,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
           )}
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 1.5 }}>
-          <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>{forShopper ? 'Click a product to see its details.' : 'Click a product to see its page as the shopper sees it.'}</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>{forShopper ? 'Click a product to see its details.' : 'Click a product to see its page as the consumer sees it.'}</Typography>
           {results.length > PICKS_PAGE && (
             <Pagination count={Math.ceil(results.length / PICKS_PAGE)} page={Math.min(pickPage, Math.ceil(results.length / PICKS_PAGE))} onChange={(e, n) => setPickPage(n)} color="primary" shape="rounded" size="small" sx={{ mr: 1 }} />
           )}

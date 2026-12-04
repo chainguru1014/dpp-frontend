@@ -20,7 +20,7 @@ const DashboardPage = ({
   // Non-super accounts see analytics scoped to the products they own.
   const ownerKind = isAppUser ? 'User' : 'Company';
   const ownerId = company?._id || company?.id;
-  // Staff see their own name; companies and shoppers their account name.
+  // Staff see their own name; companies and consumers their account name.
   const greetingName = String(company?.displayName || company?.name || '').trim();
 
   // "More analytics" stays as the user left it.
@@ -65,7 +65,7 @@ const DashboardPage = ({
       />
 
       {/* The jobs people come here to do, as large cards (brands and staff;
-          a shopper has their two buttons above). Each role only gets the
+          a consumer has their two buttons above). Each role only gets the
           cards — and the choices inside them — it can actually use. */}
       {/* A new brand's first steps. Brands only — the super admin and
           read-only roles have nothing to set up. */}

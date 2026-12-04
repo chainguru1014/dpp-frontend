@@ -1,4 +1,4 @@
-// The design of the product page shoppers see after scanning (the "DPP
+// The design of the product page consumers see after scanning (the "DPP
 // experience"): colours, style, layout and a little brand content. A brand
 // sets it per company; anything it leaves out falls back to these defaults,
 // which are exactly the standard Yometel DPP app.

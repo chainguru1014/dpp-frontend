@@ -97,7 +97,7 @@ export default function NeedsAttention({
   }
   if (ownBrand && brandPercent < 100) {
     rows.push(<Row key="brand" icon={PaletteIcon} tone="info" title={`Your brand profile is ${brandPercent}% complete`}
-      sub="Shoppers see it on every product page" action="Finish" onClick={() => onNavigate('brand')} />);
+      sub="Consumers see it on every product page" action="Finish" onClick={() => onNavigate('brand')} />);
   }
 
   return (

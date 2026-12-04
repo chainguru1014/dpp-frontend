@@ -29,7 +29,7 @@ import { CROP, cropImage } from '../../components/ImageCrop';
 import { rememberCompany } from '../../utils/selectionMemory';
 
 // Companies page (super admin). Every company on Yometel has one brand
-// (what shoppers see: name, tagline, logo, cover). Open a company to change
+// (what consumers see: name, tagline, logo, cover). Open a company to change
 // its brand, its account, its workflows and its employees (Company page).
 
 // The built-in platform admin account lives in the Company collection too,
@@ -154,7 +154,7 @@ const AddBrandDialog = ({ open, onClose, onCreated }) => {
           </TextField>
         </FormPart>
 
-        <FormPart step={2} title="Who runs it" note="The Supervisor manages the company’s staff and finishes its brand.">
+        <FormPart step={2} title="Supervisor" note="The Supervisor manages the company’s staff and finishes its brand.">
           <TextField label="Supervisor email" type="email" required value={form.email} onChange={set('email')} fullWidth
             error={showErrors && !emailOk}
             helperText={showErrors && !emailOk ? 'Please enter a valid email address.' : 'They get an email to sign in.'} />
@@ -163,7 +163,7 @@ const AddBrandDialog = ({ open, onClose, onCreated }) => {
             helperText={`Staff with ${emailDomain ? `an @${emailDomain}` : 'the Supervisor’s'} email can always sign in. Add other domains here, separated by commas.`} />
         </FormPart>
 
-        <FormPart step={3} title="Brand (optional)" note="What shoppers see. The brand takes the company name; the Supervisor can change it and add the rest later.">
+        <FormPart step={3} title="Brand (optional)" note="What consumers see. The brand takes the company name; the Supervisor can change it and add the rest later.">
           <Stack direction="row" spacing={2} alignItems="center">
             <Button
               component="label"

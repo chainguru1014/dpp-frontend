@@ -91,7 +91,7 @@ export default function GoogleItemMap({ points = [], lifecycle = [], height = 36
   }, [signature]);
 
   if (failed) {
-    return <Alert severity="warning">Google Maps could not be loaded. Check the map key and your connection.</Alert>;
+    return <Alert severity="warning">Google Maps could not be loaded. Please check your internet connection and try again.</Alert>;
   }
   return <Box ref={ref} sx={{ height, width: '100%', borderRadius: 2, overflow: 'hidden', bgcolor: '#eef1f6' }} />;
 }

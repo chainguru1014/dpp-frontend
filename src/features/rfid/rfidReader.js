@@ -38,8 +38,8 @@ async function request(method, path, body) {
   } catch (err) {
     throw new Error(
       err?.name === 'AbortError'
-        ? 'Timed out reaching the Impinj reader service'
-        : err?.message || 'Could not reach the Impinj reader service'
+        ? 'The Impinj reader service did not respond in time. Please try again.'
+        : err?.message || 'The Impinj reader service could not be reached. Please try again.'
     );
   } finally {
     clearTimeout(timer);
@@ -88,9 +88,9 @@ export async function connectAndStartImpinj() {
     status = await getImpinjReaderStatus();
     if (!status.isConnected) status = await connectImpinjReader();
   }
-  if (!status.isConnected) throw new Error(status.lastError || 'Could not connect to the reader.');
+  if (!status.isConnected) throw new Error(status.lastError || 'The reader could not be connected. Please try again.');
   const started = await startImpinjReading();
-  if (!started.isStarted) throw new Error(started.lastError || 'Could not start reading.');
+  if (!started.isStarted) throw new Error(started.lastError || 'Reading could not be started. Please try again.');
   return started;
 }
 

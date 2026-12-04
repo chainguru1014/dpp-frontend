@@ -14,7 +14,7 @@ const MAX_ZOOM = 4;
 // Cut a cover photo before it is uploaded: the picture fills a frame of the
 // cover's shape; drag it to move, use the slider (or the mouse wheel) to zoom.
 // "Use this cover" hands back the cut picture as a JPEG File.
-export default function CoverCropDialog({ file, onCancel, onDone, aspect = COVER_ASPECT, title = 'Cut your cover photo' }) {
+export default function CoverCropDialog({ file, onCancel, onDone, aspect = COVER_ASPECT, title = 'Crop your cover photo' }) {
   const frameRef = useRef(null);
   const [src, setSrc] = useState('');
   const [natural, setNatural] = useState(null); // { w, h }

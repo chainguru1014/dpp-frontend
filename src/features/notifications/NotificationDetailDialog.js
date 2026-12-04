@@ -79,7 +79,7 @@ const NotificationDetailDialog = ({ open, notification, recipientKind, recipient
       onActionDone?.();
       setTimeout(() => onClose(), 800);
     } else {
-      setResultMsg(res?.message || 'Something went wrong');
+      setResultMsg(res?.message || 'Something went wrong. Please try again.');
     }
   };
 
@@ -220,7 +220,7 @@ const NotificationDetailDialog = ({ open, notification, recipientKind, recipient
               Decline
             </Button>
             <Button variant="contained" onClick={() => act('confirm')} disabled={submitting}>
-              {submitting ? 'Working…' : 'Approve transfer'}
+              {submitting ? 'Please wait…' : 'Approve transfer'}
             </Button>
           </DialogActions>
         </>

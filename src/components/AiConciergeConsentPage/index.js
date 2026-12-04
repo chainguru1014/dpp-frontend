@@ -12,7 +12,7 @@ import logo from '../../assets/yometel-logo-blue-clear.png';
 // AI Concierge", the four points, the agreement, I agree / I disagree and
 // Continue. Nothing is chosen at first, so Continue waits for a choice.
 //
-// `mode: 'gate'` shows once after a shopper account's first sign-in; 'review'
+// `mode: 'gate'` shows once after a consumer account's first sign-in; 'review'
 // is the Privacy preferences link (with Cancel).
 const NAVY = '#1d4f91';
 const SERIF = 'Georgia, "Times New Roman", serif';
@@ -70,7 +70,7 @@ const AiConciergeConsentPage = ({ mode, initialConsent, onSubmit, onClose, savin
           <Box component="img" src={logo} alt="Yometel" sx={{ height: 42, display: 'inline-block' }} />
           <Typography sx={{ mt: 1.25, letterSpacing: 3, fontSize: 14, color: NAVY }}>WELCOME</Typography>
           <Typography component="h1" sx={{ fontFamily: SERIF, fontSize: { xs: 28, sm: 36 }, color: NAVY, lineHeight: 1.2 }}>
-            {mode === 'review' ? 'Privacy Preferences' : 'Meet Your AI Concierge'}
+            {mode === 'review' ? 'Privacy preferences' : 'Meet Your AI Concierge'}
           </Typography>
         </Box>
         <Rule diamond />

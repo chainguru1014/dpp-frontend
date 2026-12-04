@@ -12,7 +12,7 @@ import { normalizeCircularity, serviceIsReady } from './circularity';
 const text = (v) => String(v ?? '').trim();
 const list = (v) => (Array.isArray(v) ? v : []);
 
-// A service counts once a shopper can act on it (link, contact, steps or requests).
+// A service counts once a consumer can act on it (link, contact, steps or requests).
 const serviceReady = (p, kind) => serviceIsReady(normalizeCircularity(p.circularity, p.disposal)[kind]);
 
 export const PASSPORT_CHECKS = [

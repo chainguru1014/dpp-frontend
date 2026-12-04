@@ -284,8 +284,8 @@ export default function BrandPage({
       <PageHeader
         title={isAdmin ? 'Company' : 'Company profile'}
         description={isAdmin
-          ? 'A company on Yometel: its brand (what shoppers see), its account details, workflows and team.'
-          : 'Your company on Yometel: your brand (what shoppers see), your account details, workflows and team.'}
+          ? 'A company on Yometel: its brand (what consumers see), its account details, workflows and team.'
+          : 'Your company on Yometel: your brand (what consumers see), your account details, workflows and team.'}
       />
 
       {isAdmin && !brand ? (
@@ -331,11 +331,11 @@ export default function BrandPage({
 
           {tab === 'profile' && (
             <Grid container spacing={2.5}>
-              {/* 1. The brand: everything shoppers see. */}
+              {/* 1. The brand: everything consumers see. */}
               <Grid item xs={12} lg={7}>
                 <Box sx={{ bgcolor: '#fff', borderRadius: 3, boxShadow: 1, p: { xs: 2, md: 3 }, height: '100%' }}>
                   <Typography component="h2" sx={{ fontSize: 20, fontWeight: 300, color: '#16324a' }}>Brand</Typography>
-                  <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>What shoppers see on every product of {isAdmin ? 'this company' : 'your company'}.</Typography>
+                  <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>What consumers see on every product of {isAdmin ? 'this company' : 'your company'}.</Typography>
                   {!canEdit && (
                     <Alert severity="info" sx={{ mb: 2.5 }}>Only a Supervisor or the company account can change these.</Alert>
                   )}
@@ -370,13 +370,13 @@ export default function BrandPage({
                     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, alignItems: 'start' }}>
                       <TextField label="Brand name" required fullWidth value={details.name} disabled={!canEdit} onChange={setField('name')}
                         error={showErrors && !details.name.trim()}
-                        helperText={showErrors && !details.name.trim() ? 'Please enter the brand name.' : 'The name shoppers see on your products.'} />
+                        helperText={showErrors && !details.name.trim() ? 'Please enter the brand name.' : 'The name consumers see on your products.'} />
                       <TextField label="Short tagline" fullWidth placeholder="e.g. Maison Européenne" value={details.tagline} disabled={!canEdit} onChange={setField('tagline')}
                         inputProps={{ maxLength: 120 }}
                         helperText="The line under the brand name when a product is scanned." />
                     </Box>
                     <TextField label="About the brand" fullWidth multiline minRows={3} value={details.detail} disabled={!canEdit} onChange={setField('detail')}
-                      helperText="A sentence or two. Shoppers see it on your products." />
+                      helperText="A sentence or two. Consumers see it on your products." />
                     <TextField label="Website" fullWidth placeholder="https://www.example.com" value={details.websiteUrl} disabled={!canEdit} onChange={setField('websiteUrl')} />
                   </Stack>
                 </Box>

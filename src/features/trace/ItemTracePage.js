@@ -270,7 +270,7 @@ export default function ItemTracePage({
   return (
     <Box>
       <PageHeader
-        title="Product Journey"
+        title="Product journey"
         description="Click a product to see where and when it was scanned, handled by your employees or changed owner."
         moreActions={result && result.type !== 'list' ? [{ label: 'Reload', icon: RefreshIcon, onClick: refresh }] : undefined}
       />

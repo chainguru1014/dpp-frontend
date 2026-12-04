@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Backend_URL } from '../../helper';
 
-// How many shoppers saved each product in Favorites ({ [productId]: n }),
+// How many consumers saved each product in Favorites ({ [productId]: n }),
 // fetched once per page load and shared by every product card.
 let cache = null;
 let pending = null;

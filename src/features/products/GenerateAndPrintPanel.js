@@ -26,7 +26,7 @@ const SECURITY_BASE_URL = process.env.REACT_APP_SECURITY_BASE_URL || process.env
 // which code type to pick.
 const TABS = [
   { key: 'qr', tab: 'QR', label: 'QR Code', icon: QrCode2Icon, short: 'The usual choice: one label per item', help: 'The usual choice. Each QR code is a unique label; scanning it with a phone opens this product\u2019s page.' },
-  { key: 'securityQr', tab: 'Security QR', label: 'Security QR Code', icon: VerifiedUserIcon, short: 'Shoppers can check it is genuine', help: 'A QR code with a hidden security key, so shoppers can check the product is genuine. Use it for valuable items.' },
+  { key: 'securityQr', tab: 'Security QR', label: 'Security QR Code', icon: VerifiedUserIcon, short: 'Consumers can check it is genuine', help: 'A QR code with a hidden security key, so consumers can check the product is genuine. Use it for valuable items.' },
   { key: 'gs1dl', tab: 'GS1 Link', label: 'GS1 Digital Link', icon: LanguageIcon, short: 'Your GTIN as a link', help: 'For products that already have a GS1 barcode number (GTIN). Enter your GS1 link to connect it to this product.' },
   { key: 'rfid', tab: 'RFID', label: 'RFID Tag', icon: SensorsIcon, short: 'Tags sewn in or attached', help: 'For RFID tags sewn into or attached to the product. Enter each tag\u2019s number (EPC) or import a list from a CSV file.' },
   { key: 'nfc', tab: 'NFC', label: 'NFC Tag', icon: NfcIcon, short: 'Phones read it by touch', help: 'For NFC tags that phones read by touching them. Enter each tag\u2019s ID.' },
@@ -358,7 +358,7 @@ const GenerateAndPrintPanel = ({
           <PrintDialog
             open={securityPrintOpen}
             setOpen={setSecurityPrintOpen}
-            title="Print Security QR Codes"
+            title="Print Security QR codes"
             subtitle={selectedProduct?.name}
             totalAmount={securityTotal}
             printedAmount={selectedProduct?.security_printed_amount || 0}

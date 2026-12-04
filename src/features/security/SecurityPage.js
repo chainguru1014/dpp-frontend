@@ -306,7 +306,7 @@ const Section = ({ title, description, children }) => (
 // Security: how often each label is scanned, where, and which labels behave
 // like copies. A genuine label is on one item; a copied one turns up in
 // places the item could not have reached in time. The brand decides what to
-// do with a flagged label — blocking it warns every shopper who scans it.
+// do with a flagged label — blocking it warns every consumer who scans it.
 export default function SecurityPage({ token, canBlock, onOpenItem }) {
   const [days, setDays] = useState(90);
   const [data, setData] = useState(() => insightsCache.get(90) || null);
@@ -362,7 +362,7 @@ export default function SecurityPage({ token, canBlock, onOpenItem }) {
       notifyError(res.message);
       return;
     }
-    notifySuccess(blocking ? 'Code marked. Shoppers who scan it now see a warning.' : 'Warning removed.');
+    notifySuccess(blocking ? 'Code marked. Consumers who scan it now see a warning.' : 'Warning removed.');
     load(days);
   };
 

@@ -222,7 +222,7 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
   return (
     <Box>
       <PageHeader
-        title="Service Requests"
+        title="Service requests"
         description="Repair, resale, rental and recycling requests consumers sent from the app."
         moreActions={[{ label: 'Reload', icon: RefreshIcon, onClick: load }]}
       />
@@ -239,13 +239,13 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
             <>
               <Typography variant="h6" component="p" sx={{ mb: 0.5 }}>No requests yet</Typography>
               <Typography color="text.secondary" sx={{ maxWidth: 560, mx: 'auto', mb: 2 }}>
-                Consumers can send a request once a product offers a service with “Let shoppers send a request in the app” switched on. Open a product, go to step 4 “Repair & disposal”, and switch it on for repair, resale, rental or recycling.
+                Consumers can send a request once a product offers a service with “Let consumers send a request in the app” switched on. Open a product, go to step 4 “Repair & disposal”, and switch it on for repair, resale, rental or recycling.
               </Typography>
               {onOpenProducts && <Button variant="contained" onClick={onOpenProducts}>Go to Products</Button>}
             </>
           ) : (
             <>
-              <Typography color="text.secondary">Nothing here{kind ? ` for ${SERVICE_META[kind].title.toLowerCase()}` : ''}.</Typography>
+              <Typography color="text.secondary">No requests{kind ? ` for ${SERVICE_META[kind].title.toLowerCase()}` : ''} yet.</Typography>
               {kind && <Button size="small" onClick={() => setKind('')} sx={{ mt: 1 }}>Show all services</Button>}
             </>
           )}
