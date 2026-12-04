@@ -352,12 +352,13 @@ export default function BrandPage({
                     </Box>
                     {canEdit && (
                       <Stack direction="row" spacing={1} sx={{ position: 'absolute', right: 12, bottom: 12 }}>
-                        {/* Styled like the other buttons (client 2026-12-04). */}
-                        <Button size="small" variant="outlined" component="label" disabled={uploading === 'logoUrl'}>
+                        {/* Styled like the other buttons (client 2026-12-04), the grey made
+                            solid so they read over the photo. */}
+                        <Button size="small" variant="outlined" component="label" disabled={uploading === 'logoUrl'} sx={{ bgcolor: '#ededee', '&:hover': { bgcolor: '#e4e4e6' } }}>
                           {uploading === 'logoUrl' ? 'Uploading…' : details.logoUrl ? 'Change logo' : 'Add a logo'}
                           <input type="file" accept="image/*" hidden onChange={(e) => uploadImage('logoUrl', e)} />
                         </Button>
-                        <Button size="small" variant="outlined" component="label" disabled={uploading === 'coverUrl'}>
+                        <Button size="small" variant="outlined" component="label" disabled={uploading === 'coverUrl'} sx={{ bgcolor: '#ededee', '&:hover': { bgcolor: '#e4e4e6' } }}>
                           {uploading === 'coverUrl' ? 'Uploading…' : details.coverUrl ? 'Change cover' : 'Add a cover photo'}
                           <input type="file" accept="image/*" hidden onChange={(e) => uploadImage('coverUrl', e)} />
                         </Button>
