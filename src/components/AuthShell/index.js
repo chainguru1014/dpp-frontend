@@ -277,7 +277,8 @@ const AuthShell = ({ children, cardSx, activeSlide: controlledActiveSlide }) => 
       }}
     >
       <Typography variant="h4" sx={{ fontFamily: taglineFontFamily, fontWeight: 300, fontSize: taglineFontSize, lineHeight: 1.2 }}>
-        Better traceability
+        {/* "Better" on its own line (client 2026-12-04). */}
+        Better<br />traceability
       </Typography>
       <Typography variant="h4" sx={{ fontFamily: taglineFontFamily, fontWeight: 300, fontSize: taglineFontSize, lineHeight: 1.2, fontStyle: 'italic', my: 0.3 }}>
         as
