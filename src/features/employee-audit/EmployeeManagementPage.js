@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Box, Button, CircularProgress, Tabs, Tab, Typography } from '@mui/material';
+import { Box, Button, CircularProgress, Typography } from '@mui/material';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import EmployeeRosterPage from './EmployeeRosterPage';
 import EmployeeAuditLogPage from './EmployeeAuditLogPage';
-import PageHeader from '../../components/PageHeader';
+import PageHeader, { BarTabs } from '../../components/PageHeader';
 import { BrandBar, BrandPickerGrid, companyOptionsFrom } from '../../components/BrandPicker';
 import { getAdminUserData, listBrands } from '../../helper';
 import { rememberCompany, rememberedCompanyId } from '../../utils/selectionMemory';
@@ -76,10 +76,8 @@ const EmployeeManagementPage = ({ token, isAdmin, companyId, chosenCompanyId = '
       ) : (
         <>
           {isAdmin && <BrandBar option={option} onChange={() => choose('')} />}
-          <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2 }}>
-            <Tab value="roster" label="Employee list" />
-            <Tab value="auditLog" label="Sign-in history" />
-          </Tabs>
+          {/* In the top bar, like the other pages' tabs (client 2026-12-04). */}
+          <BarTabs value={tab} onChange={setTab} label="Employees" tabs={[['roster', 'Employee list'], ['auditLog', 'Sign-in history']]} />
           {tab === 'roster' && (
             <EmployeeRosterPage
               key={chosen || 'own'}
