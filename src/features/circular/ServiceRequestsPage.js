@@ -202,19 +202,29 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
   const tabCount = (value) => (value === 'open' ? openCount : counts[value] || 0);
   const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
 
+  // The service picker sits in the list's header row, so the top bar keeps
+  // room for the status tabs and search (client 2026-12-03).
+  const servicePicker = (
+    <TextField
+      select
+      variant="standard"
+      value={kind}
+      onChange={(e) => setKind(e.target.value)}
+      inputProps={{ 'aria-label': 'Service' }}
+      InputProps={{ disableUnderline: true }}
+      SelectProps={{ displayEmpty: true }}
+      sx={{ '& .MuiSelect-select': { fontSize: 13, color: 'primary.main', py: 0, pr: '22px !important' }, '& .MuiSvgIcon-root': { color: 'primary.main' } }}
+    >
+      <MenuItem value="">All services</MenuItem>
+      {SERVICE_KINDS.map((k) => <MenuItem key={k} value={k}>{SERVICE_META[k].title}</MenuItem>)}
+    </TextField>
+  );
+
   return (
     <Box>
       <PageHeader
         title="Service Requests"
         description="Repair, resale, rental and recycling requests consumers sent from the app."
-        actions={(
-          <>
-            <TextField select size="small" value={kind} onChange={(e) => setKind(e.target.value)} inputProps={{ 'aria-label': 'Service' }} sx={{ minWidth: 150, bgcolor: 'background.paper' }} SelectProps={{ displayEmpty: true }}>
-              <MenuItem value="">All services</MenuItem>
-              {SERVICE_KINDS.map((k) => <MenuItem key={k} value={k}>{SERVICE_META[k].title}</MenuItem>)}
-            </TextField>
-          </>
-        )}
         moreActions={[{ label: 'Reload', icon: RefreshIcon, onClick: load }]}
       />
 
@@ -235,7 +245,10 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
               {onOpenProducts && <Button variant="contained" onClick={onOpenProducts}>Go to Products</Button>}
             </>
           ) : (
-            <Typography color="text.secondary">Nothing here{kind ? ` for ${SERVICE_META[kind].title.toLowerCase()}` : ''}.</Typography>
+            <>
+              <Typography color="text.secondary">Nothing here{kind ? ` for ${SERVICE_META[kind].title.toLowerCase()}` : ''}.</Typography>
+              {kind && <Button size="small" onClick={() => setKind('')} sx={{ mt: 1 }}>Show all services</Button>}
+            </>
           )}
         </Box>
       )}
@@ -244,9 +257,10 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
         <Box sx={{ bgcolor: '#fff', borderRadius: 3, boxShadow: '0 1px 3px rgba(16,42,67,0.06)', overflow: 'hidden' }}>
           {/* Column names (wide screens) */}
           <Box sx={{ display: { xs: 'none', md: 'grid' }, gridTemplateColumns: GRID, gap: 2, px: 2.5, py: 1.25, bgcolor: '#f7f9fb', borderBottom: '1px solid', borderColor: 'divider' }}>
-            {['', 'Product and request', 'Consumer', 'Received', 'Status', ''].map((h, i) => (
+            {['', 'Product and request', 'Consumer', 'Received', 'Status'].map((h, i) => (
               <Typography key={i} sx={{ fontSize: 13, color: 'text.secondary' }}>{h}</Typography>
             ))}
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>{servicePicker}</Box>
           </Box>
           {shown.map((row, i) => {
             const Icon = SERVICE_ICONS[row.kind];
