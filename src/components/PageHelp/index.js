@@ -81,7 +81,7 @@ const PAGE_HELP = {
     text: 'Read RFID tags with a reader connected to this computer. Each tag read shows the product it belongs to. Only in the desktop app.',
   },
   users: {
-    title: 'Consumer accounts',
+    title: 'Consumers',
     text: 'People who use the Yometel DPP consumer app. Search for someone to correct their details or remove their account.',
   },
   notifications: {
