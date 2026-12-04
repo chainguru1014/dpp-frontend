@@ -304,8 +304,9 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
               [AutoAwesomeIcon, 'See the best matches', 'Each product shows how well it matches and why.'],
               [TouchAppIcon, 'Open a product', forShopper ? 'See its details, passport and sustainability.' : 'See its page exactly as the consumer sees it.'],
             ].map(([Icon, title, text]) => (
-              <Box key={title} sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start' }}>
-                <Box sx={{ width: 36, height: 36, borderRadius: '10px', bgcolor: '#e8f1fa', color: '#1b4f72', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><Icon fontSize="small" /></Box>
+              // Round icons, centred against their two lines (client 2026-12-04).
+              <Box key={title} sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
+                <Box sx={{ width: 40, height: 40, borderRadius: '50%', bgcolor: '#e8f1fa', color: '#1b4f72', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><Icon fontSize="small" /></Box>
                 <Box>
                   <Typography sx={{ color: '#16324a', fontSize: 16 }}>{title}</Typography>
                   <Typography variant="body2" color="text.secondary">{text}</Typography>
