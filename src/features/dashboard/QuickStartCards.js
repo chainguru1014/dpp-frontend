@@ -154,6 +154,8 @@ export default function QuickStartCards({
   // One option: no need to ask. Several: ask.
   const openOrGo = (name, options) => () => (options.length === 1 ? options[0].onClick() : setDialog(name));
   const titleOf = (options, both) => (options.length > 1 ? both : options[0].title);
+  // Says what is managed (client 2026-12-04, was "Manage organization").
+  const orgTitle = onManageConsumers ? 'Companies and consumers' : platform ? 'Companies and teams' : 'Team and workflows';
 
   const cards = [
     productOptions.length > 0 && {
@@ -164,14 +166,15 @@ export default function QuickStartCards({
     },
     codeOptions.length > 0 && {
       icon: QrCode2Icon,
-      title: titleOf(codeOptions, 'Codes and analysis'),
-      text: 'Generate codes or follow a product’s journey',
+      // Clearer names (client 2026-12-04).
+      title: titleOf(codeOptions, 'Product codes and traceability'),
+      text: 'Create product codes and trace each product’s journey',
       onClick: openOrGo('codes', codeOptions),
     },
     organizationOptions.length > 0 && {
       icon: GroupsIcon,
-      title: 'Manage organization',
-      text: onManageConsumers ? 'Companies and consumers' : platform ? 'Companies, their employees and workflows' : 'Your employees and workflows',
+      title: orgTitle,
+      text: onManageConsumers ? 'Company accounts and the consumers who use the app' : platform ? 'Companies, their employees and workflows' : 'Your employees and their capture workflows',
       onClick: openOrGo('organization', organizationOptions),
     },
     onWorkRecords && {
@@ -190,8 +193,8 @@ export default function QuickStartCards({
         {cards.map((c) => <BigCard key={c.title} {...c} wrap />)}
       </Box>
       <ChoiceDialog open={dialog === 'products'} title="Add and manage products" subtitle="What would you like to do?" options={productOptions} onClose={close} />
-      <ChoiceDialog open={dialog === 'codes'} title="Codes and analysis" subtitle="What would you like to do?" options={codeOptions} onClose={close} />
-      <ChoiceDialog open={dialog === 'organization'} title="Manage organization" subtitle="What would you like to manage?" options={organizationOptions} onClose={close} />
+      <ChoiceDialog open={dialog === 'codes'} title="Product codes and traceability" subtitle="What would you like to do?" options={codeOptions} onClose={close} />
+      <ChoiceDialog open={dialog === 'organization'} title={orgTitle} subtitle="What would you like to manage?" options={organizationOptions} onClose={close} />
     </Box>
   );
 }
