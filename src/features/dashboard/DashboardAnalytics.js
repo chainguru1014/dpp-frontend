@@ -193,8 +193,9 @@ const LineChart = ({ data, noun = 'scans', tall = false }) => {
   const rightPad = 14;
   const topPad = 12;
   const plotWidth = tall ? 340 : 380;
-  // Kept low, so the three charts fit five countries (client 2026-12-03).
-  const plotHeight = tall ? 78 : 100;
+  // As tall as the six-country list beside it, so the three cards end
+  // level with no empty space (client 2026-12-04).
+  const plotHeight = tall ? 92 : 100;
   const bottomPad = 24;
   const width = leftPad + plotWidth + rightPad;
   const height = topPad + plotHeight + bottomPad;
@@ -304,8 +305,8 @@ const CountryRows = ({ items }) => {
   const max = Math.max(1, ...items.map((i) => i.count));
   return (
     <Stack spacing={0.75} sx={{ pt: 0.25 }}>
-      {/* The top five countries (client 2026-12-03). */}
-      {items.slice(0, 5).map((it) => (
+      {/* The top six countries (client 2026-12-04). */}
+      {items.slice(0, 6).map((it) => (
         <Box key={it.country} sx={{ display: 'grid', gridTemplateColumns: '152px 1fr 48px 46px', alignItems: 'center', gap: 1 }}>
           <Typography sx={{ fontSize: 13.5 }} noWrap>{it.country}</Typography>
           <Box sx={{ height: 12, borderRadius: 1, bgcolor: '#eef1f6', overflow: 'hidden' }}>
@@ -502,7 +503,18 @@ export default function DashboardAnalytics({
 
       {!isAppUser && (
         <Paper sx={{ px: 2, py: 1.5 }}>
-          <Typography variant="subtitle1" component="h2" sx={{ mb: 1 }}>Traceability overview</Typography>
+          {/* Count and page numbers on the title line, at the right (client 2026-12-04). */}
+          <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.5, mb: 1, minHeight: 32 }}>
+            <Typography variant="subtitle1" component="h2" sx={{ mr: 'auto' }}>Traceability overview</Typography>
+            {(a.traceabilityOverview || []).length > TRACE_PAGE && (
+              <>
+                <Typography variant="body2" color="text.secondary">
+                  Showing {(tracePage - 1) * TRACE_PAGE + 1}–{Math.min(tracePage * TRACE_PAGE, a.traceabilityOverview.length)} of {a.traceabilityOverview.length}
+                </Typography>
+                <Pagination count={Math.ceil(a.traceabilityOverview.length / TRACE_PAGE)} page={tracePage} onChange={(e, p) => setTracePage(p)} color="primary" shape="rounded" size="small" />
+              </>
+            )}
+          </Box>
           <Box sx={{ overflowX: 'auto' }}>
             <Table size="small" sx={{ '& th': { fontSize: 13, color: '#5f6b78', bgcolor: '#f6f8fb', whiteSpace: 'nowrap', py: 0.5, lineHeight: 1.3 }, '& td': { fontSize: 13.5, py: 0.9 } }}>
               <TableHead>
@@ -568,14 +580,6 @@ export default function DashboardAnalytics({
               </TableBody>
             </Table>
           </Box>
-          {(a.traceabilityOverview || []).length > TRACE_PAGE && (
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1, pt: 1 }}>
-              <Typography variant="body2" color="text.secondary">
-                Showing {(tracePage - 1) * TRACE_PAGE + 1}–{Math.min(tracePage * TRACE_PAGE, a.traceabilityOverview.length)} of {a.traceabilityOverview.length}
-              </Typography>
-              <Pagination count={Math.ceil(a.traceabilityOverview.length / TRACE_PAGE)} page={tracePage} onChange={(e, p) => setTracePage(p)} color="primary" shape="rounded" size="small" />
-            </Box>
-          )}
         </Paper>
       )}
     </Box>
