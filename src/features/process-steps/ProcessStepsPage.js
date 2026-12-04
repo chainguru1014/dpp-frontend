@@ -11,7 +11,7 @@ import { PROCESS_STEP_TYPES as TYPE_OPTIONS, processStepTypeLabel } from '../../
 import PageHeader from '../../components/PageHeader';
 import { BrandBar, BrandPickerGrid, companyOptionsFrom } from '../../components/BrandPicker';
 import { confirmAction, notifySuccess } from '../../utils/feedbackBus';
-import { rememberCompany, rememberedCompanyId } from '../../utils/selectionMemory';
+import { pageCompanyChoice, rememberPageCompany } from '../../utils/selectionMemory';
 
 const MIN_STEPS = 1;
 const MAX_STEPS = 18;
@@ -29,8 +29,10 @@ const emptyStep = () => ({ entity: '', type: 'general' });
 // embedded: shown inside the Brand profile page for one company (no page
 // title, no brand picker) — the Workflows menu item was removed 2026-11-25.
 const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId = '', embedded = false }) => {
-  const [companyId, setCompanyId] = useState(initialCompanyId || rememberedCompanyId());
+  // As the page was left last time (client 2026-12-04); embedded: its company.
+  const [companyId, setCompanyId] = useState(initialCompanyId || (embedded ? '' : pageCompanyChoice('workflows') || ''));
   const [picking, setPicking] = useState(false);
+  useEffect(() => { if (!embedded) rememberPageCompany('workflows', picking ? '' : companyId); }, [embedded, picking, companyId]);
   const [brandOptions, setBrandOptions] = useState([]);
   const [steps, setSteps] = useState([emptyStep()]);
   const [loading, setLoading] = useState(false);
@@ -82,7 +84,6 @@ const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId 
   }, [dirty]);
 
   const pickBrand = async (id) => {
-    if (id) rememberCompany(id);
     if (id !== companyId && dirty && !(await confirmAction({ title: 'Discard your changes?', message: 'This company’s workflows have changes that are not saved yet.', confirmText: 'Discard changes', cancelText: 'Keep editing', danger: true }))) return;
     setPicking(false);
     setCompanyId(id);

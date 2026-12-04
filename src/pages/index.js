@@ -173,7 +173,7 @@ import AppDraftPhone from '../features/products/AppDraftPhone';
 import { CROP, cropFiles, cropImage } from '../components/ImageCrop';
 import ProductShowcase from '../features/products/ProductShowcase';
 import ProductPreviewDialog from '../features/products/ProductPreviewDialog';
-import { rememberCompany, rememberedCompanyId, rememberedProductIn, rememberProduct } from '../utils/selectionMemory';
+import { pageCompanyChoice, pageProductIn, rememberPageCompany, rememberPageProduct } from '../utils/selectionMemory';
 
 // PrintModal pulls in the heavy PDF stack (@react-pdf/renderer) — lazy-loaded
 // so that weight only downloads when a user actually opens the print dialog.
@@ -680,7 +680,7 @@ const InnerPage = () => {
   // another page sends the user there.
   const [brandPageTarget, setBrandPageTarget] = useState(null);
   // Super admin: the company chosen on the Employees page.
-  const [employeesCompanyId, setEmployeesCompanyId] = useState('');
+  const [employeesCompanyId, setEmployeesCompanyId] = useState(() => pageCompanyChoice('employees') || '');
   // Super admin: the brand company a new product is added to.
   const [productCompanyId, setProductCompanyId] = useState('');
   // The product just added, while the "What next?" window is open.
@@ -789,8 +789,6 @@ const InnerPage = () => {
 
   useEffect(() => {
     saveStateToStorage('selectedProduct', selectedProduct);
-    // Every page that asks for a product starts with this one (client 2026-11-30).
-    if (selectedProduct?._id) rememberProduct(selectedProduct._id);
   }, [selectedProduct]);
 
   useEffect(() => {
@@ -1800,11 +1798,24 @@ const InnerPage = () => {
     }
     if (generateCodeDefaultedRef.current) return;
     generateCodeDefaultedRef.current = true;
-    // The product last chosen on any page, else Choose a product.
-    const carried = generateCodeProduct || rememberedProductIn(products);
+    // As this page was left last time (client 2026-12-04): its product, else
+    // Choose a product (also on a first visit).
+    const carried = pageProductIn('generateCode', products);
     if (carried) { selectGenerateCodeProduct(carried); setPickingCodeProduct(false); } else setPickingCodeProduct(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activePage, products]);
+
+  // Each page keeps its own choice (client 2026-12-04): the product it shows,
+  // or '' when it was left on Choose a product.
+  useEffect(() => {
+    if (productsLoading || !products.length) return;
+    if (activePage === 'generateCode') rememberPageProduct('generateCode', !pickingCodeProduct && generateCodeProduct ? generateCodeProduct._id : '');
+    if (activePage === 'products') rememberPageProduct('products', selectedProduct && products.some((p) => p._id === selectedProduct._id) ? selectedProduct._id : '');
+  }, [activePage, pickingCodeProduct, generateCodeProduct, selectedProduct, products, productsLoading]);
+  useEffect(() => {
+    if (activePage === 'employeeAuditLog') rememberPageCompany('employees', employeesCompanyId || '');
+    if (activePage === 'brand') rememberPageCompany('brand', brandPageTarget?.companyId || '');
+  }, [activePage, employeesCompanyId, brandPageTarget?.companyId]);
 
   const base64ToFile = (base64String, filename) => {
     const arr = base64String.split(',');
@@ -2059,12 +2070,13 @@ const InnerPage = () => {
     // product shows selected.
     // Products opens on the product last chosen on any page, else the list
     // (client 2026-11-30: a choice carries over between pages).
-    if (page === 'products' && !keepProductOnOpenRef.current) setSelectedProduct(rememberedProductIn(products));
+    // Since 2026-12-04 each page opens as it was left there (its own choice).
+    if (page === 'products' && !keepProductOnOpenRef.current) setSelectedProduct(pageProductIn('products', products));
     if (page === 'products') keepProductOnOpenRef.current = false;
     // Employees opens on the company cards (super admin): choose a company first.
     // Employees opens on the company last chosen on any page (super admin), else the cards.
-    if (page === 'employeeAuditLog') setEmployeesCompanyId(rememberedCompanyId());
-    if (page === 'brand') setBrandPageTarget((t) => (t?.companyId ? t : { ...(t || {}), companyId: rememberedCompanyId() }));
+    if (page === 'employeeAuditLog') setEmployeesCompanyId(pageCompanyChoice('employees') || '');
+    if (page === 'brand') setBrandPageTarget((t) => (t?.companyId ? t : { ...(t || {}), companyId: pageCompanyChoice('brand') || '' }));
     setActivePage(page);
     setMobileNavOpen(false);
   };
@@ -2537,7 +2549,7 @@ const InnerPage = () => {
               products={products}
               account={company}
               companyId={brandPageTarget?.companyId || ''}
-              onCompanyChange={(id) => { setBrandPageTarget((t) => ({ ...(t || {}), companyId: id })); if (id) rememberCompany(id); }}
+              onCompanyChange={(id) => { setBrandPageTarget((t) => ({ ...(t || {}), companyId: id })); }}
               onBack={isAdmin ? () => go('companies') : undefined}
               onOpenProducts={isAdmin ? () => go('products') : undefined}
               onOpenEmployees={canSeeStaffManagement ? (id) => { go('employeeAuditLog'); if (isAdmin && id) setEmployeesCompanyId(String(id)); } : undefined}
@@ -2598,7 +2610,7 @@ const InnerPage = () => {
           )}
 
           {activePage === 'employeeAuditLog' && canSeeStaffManagement && (
-            <EmployeeManagementPage token={token} isAdmin={isAdmin} companyId={company?._id} chosenCompanyId={employeesCompanyId} onChooseCompany={(id) => { setEmployeesCompanyId(id); if (id) rememberCompany(id); }} />
+            <EmployeeManagementPage token={token} isAdmin={isAdmin} companyId={company?._id} chosenCompanyId={employeesCompanyId} onChooseCompany={(id) => { setEmployeesCompanyId(id || ''); }} />
           )}
 
           {activePage === 'processSteps' && !isAppUser && (isAdmin || !isEmployeeActor || company?.employeeType === 'supervisor') && (

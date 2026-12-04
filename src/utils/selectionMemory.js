@@ -26,3 +26,29 @@ export const rememberedProductIn = (products = []) => {
   const id = read(KEY_PRODUCT);
   return (id && products.find((p) => String(p?._id) === id)) || null;
 };
+
+// ----- Each page's own choice (client 2026-12-04) -----
+// Every page that asks for a product or a company remembers how it was left:
+// the product / company chosen there, or '' when it was left on the chooser.
+// Coming back shows the page as it was left; a page never visited starts on
+// its chooser. Kept in the browser (localStorage), one entry per page.
+const pageKey = (kind, page) => `yometel.page.${kind}.${page}`;
+const readPage = (kind, page) => {
+  try { return window.localStorage.getItem(pageKey(kind, page)); } catch (e) { return null; }
+};
+const writePage = (kind, page, id) => {
+  try { window.localStorage.setItem(pageKey(kind, page), id ? String(id) : ''); } catch (e) { /* storage off */ }
+};
+
+/** null: never visited · '': left on the chooser · otherwise the product id. */
+export const pageProductChoice = (page) => readPage('product', page);
+export const rememberPageProduct = (page, id) => writePage('product', page, id);
+/** The page's remembered product from a list (null when none / not in the list). */
+export const pageProductIn = (page, products = []) => {
+  const id = readPage('product', page);
+  return (id && products.find((p) => String(p?._id) === id)) || null;
+};
+
+/** null: never visited · '': left on the chooser · otherwise the company id. */
+export const pageCompanyChoice = (page) => readPage('company', page);
+export const rememberPageCompany = (page, id) => writePage('company', page, id);

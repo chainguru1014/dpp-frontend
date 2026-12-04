@@ -42,7 +42,7 @@ import Loader from '../../components/Loader';
 import { getFileUrl } from '../../helper';
 import lcaImage from '../../assets/LCA.png';
 import esgImage from '../../assets/ESG.png';
-import { rememberedProductId, rememberProduct } from '../../utils/selectionMemory';
+import { pageProductChoice, rememberPageProduct } from '../../utils/selectionMemory';
 
 const LCA_LEARN_MORE_URL =
   'https://www.greenstory.io/blogs/how-leo-workwear-uses-verified-data-to-showcase-sustainability-with-green-story';
@@ -217,13 +217,14 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
     if (!rows.length) return;
     if (selectedId && !rows.some((r) => r.p._id === selectedId)) setSelectedId('');
     else if (!selectedId && !choosingRef.current) {
-      // The product last chosen on any page (client 2026-11-30), else the only one.
-      const carried = rememberedProductId();
+      // As this page was left last time (client 2026-12-04): its product, or
+      // the chooser (''); a first visit picks the only product, if just one.
+      const carried = pageProductChoice('sustainability');
       if (carried && rows.some((r) => String(r.p._id) === carried)) setSelectedId(carried);
-      else if (rows.length === 1) setSelectedId(rows[0].p._id);
+      else if (carried == null && rows.length === 1) setSelectedId(rows[0].p._id);
     }
   }, [rows, selectedId]);
-  useEffect(() => { if (selectedId) rememberProduct(selectedId); }, [selectedId]);
+  useEffect(() => { if (rows.length) rememberPageProduct('sustainability', selectedId || ''); }, [selectedId, rows.length]);
   const current = rows.find((r) => r.p._id === selectedId) || null;
 
   const withCo2 = rows.filter((r) => r.co2Total != null);

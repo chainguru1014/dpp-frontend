@@ -10,6 +10,8 @@ import BusinessIcon from '@mui/icons-material/Business';
 import BadgeIcon from '@mui/icons-material/Badge';
 import FormatListNumberedIcon from '@mui/icons-material/FormatListNumbered';
 import InsightsIcon from '@mui/icons-material/Insights';
+import PeopleIcon from '@mui/icons-material/People';
+import FactCheckIcon from '@mui/icons-material/FactCheck';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 
 // One large, plainly labelled card: an icon, what it does, one line of help.
@@ -120,6 +122,10 @@ export default function QuickStartCards({
   // The platform admin sees every company: the wording says so.
   platform = false, onManageCompanies,
   onAddProduct, onManageProducts, onGenerateCodes, onManageStaff, onManageWorkerSteps, onAnalyzeProduct,
+  // Super admin: Manage consumers in place of employees (client 2026-12-04).
+  onManageConsumers,
+  // Working employees: a Work records card of its own (client 2026-12-04).
+  onWorkRecords,
 }) {
   const [dialog, setDialog] = useState('');
   const close = () => setDialog('');
@@ -139,7 +145,9 @@ export default function QuickStartCards({
   ].filter(Boolean);
   const organizationOptions = [
     onManageCompanies && { icon: BusinessIcon, title: 'Manage companies', text: 'Add a company or update its details.', onClick: onManageCompanies },
-    onManageStaff && { icon: BadgeIcon, title: 'Manage employees', text: platform ? 'Choose a company to see its employees and their sign-ins.' : 'Add employees and see their sign-ins.', onClick: onManageStaff },
+    onManageConsumers
+      ? { icon: PeopleIcon, title: 'Manage consumers', text: 'See the people who use the app and their activity.', onClick: onManageConsumers }
+      : onManageStaff && { icon: BadgeIcon, title: 'Manage employees', text: platform ? 'Choose a company to see its employees and their sign-ins.' : 'Add employees and see their sign-ins.', onClick: onManageStaff },
     onManageWorkerSteps && { icon: FormatListNumberedIcon, title: 'Manage workflows', text: 'The steps your employees choose from in the app.', onClick: onManageWorkerSteps },
   ].filter(Boolean);
 
@@ -163,8 +171,14 @@ export default function QuickStartCards({
     organizationOptions.length > 0 && {
       icon: GroupsIcon,
       title: 'Manage organization',
-      text: platform ? 'Companies, their employees and workflows' : 'Your employees and workflows',
+      text: onManageConsumers ? 'Companies and consumers' : platform ? 'Companies, their employees and workflows' : 'Your employees and workflows',
       onClick: openOrGo('organization', organizationOptions),
+    },
+    onWorkRecords && {
+      icon: FactCheckIcon,
+      title: 'Work records',
+      text: 'Your captures, record by record',
+      onClick: onWorkRecords,
     },
   ].filter(Boolean);
 

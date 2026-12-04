@@ -97,6 +97,8 @@ const DashboardPage = ({
           onManageStaff={canSeeStaffManagement ? () => onNavigate('employeeAuditLog') : undefined}
           onManageWorkerSteps={canEditProcessSteps ? () => onNavigate('brand:workflows') : undefined}
           onAnalyzeProduct={onAnalyzeProduct}
+          onManageConsumers={isAdmin ? () => onNavigate('users') : undefined}
+          onWorkRecords={isWorkingEmployee ? onNavigateToCaptureHistory : undefined}
         />
       )}
 

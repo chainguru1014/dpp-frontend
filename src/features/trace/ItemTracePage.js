@@ -22,7 +22,7 @@ import CopyIconButton from '../../components/CopyIconButton';
 import { getTraceItem, getTraceProduct, searchTrace } from '../../helper';
 import { processStepTypeLabel } from '../../utils/processStepTypes';
 import { METHOD_LABELS } from './TracePage';
-import { rememberedProductId, rememberProduct } from '../../utils/selectionMemory';
+import { pageProductChoice, rememberPageProduct } from '../../utils/selectionMemory';
 
 // Google Maps when a key is configured (REACT_APP_GOOGLE_MAPS_KEY), otherwise OpenStreetMap.
 const USE_GOOGLE_MAPS = !!process.env.REACT_APP_GOOGLE_MAPS_KEY;
@@ -190,7 +190,7 @@ export default function ItemTracePage({
     load(() => searchTrace(token, value));
   };
 
-  const openProduct = (id) => { if (id) rememberProduct(id); return load(() => getTraceProduct(token, id)); };
+  const openProduct = (id) => load(() => getTraceProduct(token, id));
 
   // A code typed into the top bar arrives through `query`; a product picked
   // elsewhere (the dashboard's "Analyze products") through `productId`.
@@ -213,10 +213,10 @@ export default function ItemTracePage({
   useEffect(() => { if (startPicking && onPickingHandled) onPickingHandled(); }, [startPicking]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (autoOpened.current || productsLoading || query || productId || result || loading) return;
-    // The product last chosen on any page (client 2026-11-30), else the
-    // only one.
-    const carried = rememberedProductId();
-    const id = (carried && products.some((p) => String(p._id) === carried) && carried) || (products.length === 1 && products[0]._id);
+    // As this page was left last time (client 2026-12-04): its product, or
+    // the chooser (''); a first visit opens the only product, if just one.
+    const carried = pageProductChoice('productAnalysis');
+    const id = (carried && products.some((p) => String(p._id) === carried) && carried) || (carried == null && products.length === 1 && products[0]._id);
     if (!id) return;
     autoOpened.current = true;
     load(() => getTraceProduct(token, id), { scroll: false });
@@ -261,6 +261,12 @@ export default function ItemTracePage({
   const [actPage, setActPage] = useState(1);
   // The product list shows while choosing; afterwards the product bar.
   const [pickingProduct, setPickingProduct] = useState(false);
+  // This page's own choice (client 2026-12-04): the product shown, or ''
+  // when it was left on the products to choose from.
+  useEffect(() => {
+    if (productsLoading || !products.length || loading) return;
+    rememberPageProduct('productAnalysis', selectedId && !pickingProduct ? selectedId : '');
+  }, [selectedId, pickingProduct, productsLoading, products.length, loading]);
   // The lifecycle the brand entered for the product, in order.
   const lifecycle = (result && result.type !== 'list' && result.lifecycle) || [];
   const lifecyclePoints = lifecycle

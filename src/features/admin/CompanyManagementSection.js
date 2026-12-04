@@ -26,7 +26,6 @@ import {
 } from '../../helper';
 import { COMPANY_TYPES } from '../../constants/companyTypes';
 import { CROP, cropImage } from '../../components/ImageCrop';
-import { rememberCompany } from '../../utils/selectionMemory';
 
 // Companies page (super admin). Every company on Yometel has one brand
 // (what consumers see: name, tagline, logo, cover). Open a company to change
@@ -236,7 +235,6 @@ const CompanyManagementSection = ({ token, onOpenBrand }) => {
           selectedId=""
           emptyText="No companies yet. Press “Add company” to add the first one."
           onPick={(id) => {
-            rememberCompany(id);
             const o = options.find((x) => x.id === id);
             if (o && onOpenBrand) onOpenBrand(o.row);
           }}
