@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Box, Button } from '@mui/material';
-import Inventory2Icon from '@mui/icons-material/Inventory2';
 import HistoryIcon from '@mui/icons-material/History';
 import PageHeader from '../../components/PageHeader';
 import DashboardAnalytics from './DashboardAnalytics';
@@ -49,7 +48,7 @@ const DashboardPage = ({
   const actions = isAppUser ? (
     <>
       {onNavigateToFavorites && <Button variant="contained" startIcon={<FavoriteIcon />} onClick={onNavigateToFavorites}>Favorites</Button>}
-      <Button variant="outlined" startIcon={<Inventory2Icon />} onClick={onNavigateToProducts}>My products</Button>
+      {/* No My products button (client 2026-12-04). */}
       <Button variant="outlined" startIcon={<HistoryIcon />} onClick={onNavigateToScanHistory}>My scans</Button>
     </>
   ) : null; // No "New product" here: "Add and manage products" below has it (client 2026-12-02).
