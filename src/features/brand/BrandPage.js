@@ -323,7 +323,7 @@ export default function BrandPage({
                   <Button variant="outlined" startIcon={<GroupsIcon />} onClick={() => onOpenEmployees(brand.company_id)}>Employees</Button>
                 )}
                 {isAdmin && (
-                  <Button color="error" startIcon={<DeleteOutlineIcon />} onClick={removeThisCompany}>Remove</Button>
+                  <Button variant="outlined" startIcon={<DeleteOutlineIcon />} onClick={removeThisCompany}>Remove</Button>
                 )}
               </>
             )}
@@ -352,11 +352,12 @@ export default function BrandPage({
                     </Box>
                     {canEdit && (
                       <Stack direction="row" spacing={1} sx={{ position: 'absolute', right: 12, bottom: 12 }}>
-                        <Button size="small" variant="contained" component="label" disabled={uploading === 'logoUrl'}>
+                        {/* Styled like the other buttons (client 2026-12-04). */}
+                        <Button size="small" variant="outlined" component="label" disabled={uploading === 'logoUrl'}>
                           {uploading === 'logoUrl' ? 'Uploading…' : details.logoUrl ? 'Change logo' : 'Add a logo'}
                           <input type="file" accept="image/*" hidden onChange={(e) => uploadImage('logoUrl', e)} />
                         </Button>
-                        <Button size="small" variant="contained" component="label" disabled={uploading === 'coverUrl'}>
+                        <Button size="small" variant="outlined" component="label" disabled={uploading === 'coverUrl'}>
                           {uploading === 'coverUrl' ? 'Uploading…' : details.coverUrl ? 'Change cover' : 'Add a cover photo'}
                           <input type="file" accept="image/*" hidden onChange={(e) => uploadImage('coverUrl', e)} />
                         </Button>

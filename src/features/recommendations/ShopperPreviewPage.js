@@ -433,7 +433,8 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
 
       {/* The picks, in a window. A chosen chip can be removed here; the picks
           change at once. */}
-      <Dialog open={shown} onClose={() => setShown(false)} maxWidth="md" fullWidth>
+      {/* One fixed size, however many products a page shows (client 2026-12-04). */}
+      <Dialog open={shown} onClose={() => setShown(false)} maxWidth="md" fullWidth PaperProps={{ sx: { height: 'min(90vh, 780px)' } }}>
         <DialogTitle sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
           <Box sx={{ flex: 1 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>

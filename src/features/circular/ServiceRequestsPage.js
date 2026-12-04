@@ -67,7 +67,8 @@ function RequestDialog({ request, canWrite, onClose, onSaved, token }) {
   };
 
   return (
-    <Dialog open onClose={busy ? undefined : onClose} fullWidth maxWidth="sm">
+    // Wide enough for every action on one line (client 2026-12-04).
+    <Dialog open onClose={busy ? undefined : onClose} fullWidth maxWidth={false} PaperProps={{ sx: { width: '100%', maxWidth: 780 } }}>
       <DialogTitle>
         {meta.title} request {request.ref}
         <IconButton onClick={onClose} color="inherit" aria-label="Close" disabled={busy}><CloseIcon /></IconButton>
@@ -104,8 +105,8 @@ function RequestDialog({ request, canWrite, onClose, onSaved, token }) {
             <Label>Consumer</Label>
             <Typography>{request.contact?.name || 'No name given'}</Typography>
             <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap>
-              {request.contact?.email && <Typography variant="body2"><a href={`mailto:${request.contact.email}`}>{request.contact.email}</a></Typography>}
-              {request.contact?.phone && <Typography variant="body2"><a href={`tel:${request.contact.phone}`}>{request.contact.phone}</a></Typography>}
+              {request.contact?.email && <Typography variant="body2"><Box component="a" href={`mailto:${request.contact.email}`} sx={{ color: 'primary.main', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>{request.contact.email}</Box></Typography>}
+              {request.contact?.phone && <Typography variant="body2"><Box component="a" href={`tel:${request.contact.phone}`} sx={{ color: 'primary.main', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>{request.contact.phone}</Box></Typography>}
             </Stack>
           </Box>
 
@@ -143,7 +144,7 @@ function RequestDialog({ request, canWrite, onClose, onSaved, token }) {
         </Stack>
       </DialogContent>
       {canWrite && (
-        <DialogActions sx={{ px: 3, py: 2, flexWrap: 'wrap', gap: 1 }}>
+        <DialogActions sx={{ px: 3, py: 2, flexWrap: 'nowrap', gap: 1, '& .MuiButton-root': { whiteSpace: 'nowrap', flexShrink: 0 }, '& > :not(style) ~ :not(style)': { ml: 0 } }}>
           {moves.includes('declined') && (
             <Button color="error" disabled={busy} onClick={() => save('declined')} sx={{ mr: 'auto' }}>Decline</Button>
           )}
