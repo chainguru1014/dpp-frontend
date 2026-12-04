@@ -142,12 +142,14 @@ const Donut = ({ segments, labels = CATEGORY_LABELS }) => {
   const fs = twoCol ? 12.5 : 13;
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: twoCol ? 1.5 : 2.5, pt: 0.25 }}>
-      <Box sx={{ flex: twoCol ? '0 0 88px' : '0 0 34%', maxWidth: twoCol ? 88 : 124 }}>
+      {/* A bigger pie on wider cards (client 2026-12-03). */}
+      <Box sx={{ flex: twoCol ? '0 0 clamp(88px, 28%, 132px)' : '0 0 clamp(100px, 32%, 140px)' }}>
         <svg width="100%" viewBox="0 0 220 220" role="img" aria-label="Scans by item category" style={{ display: 'block' }}>
           {slices.map((sl) => <path key={sl.key} d={sl.d} fill={sl.color} stroke="#fff" strokeWidth="1.5" />)}
         </svg>
       </Box>
-      <Box sx={{ display: 'flex', gap: twoCol ? 3 : 0, minWidth: 0, flex: '0 1 auto' }}>
+      {/* The list against the card's right edge (client 2026-12-03). */}
+      <Box sx={{ display: 'flex', gap: twoCol ? 3 : 0, minWidth: 0, flex: '0 1 auto', ml: 'auto' }}>
         {cols.map((col, ci) => (
           <Box key={ci} sx={{ display: 'grid', gridTemplateColumns: '11px minmax(0, auto) auto', columnGap: 0.75, rowGap: 0.6, alignItems: 'center', alignContent: 'start', minWidth: 0 }}>
             {col.map((sl) => (
@@ -451,7 +453,7 @@ export default function DashboardAnalytics({
   // line on wide screens (client request 2026-11-25).
   const filterBar = (
     <Collapse in={filtersOpen} unmountOnExit>
-    <Paper sx={{ px: 2, py: 1.5, mb: 2, display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: { xs: 'wrap', lg: 'nowrap' } }}>
+    <Paper sx={{ px: 2, py: 1.5, mb: 1.5, display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: { xs: 'wrap', lg: 'nowrap' } }}>
       <TextField size="small" type="date" label="From" InputLabelProps={{ shrink: true }} value={filters.date_from} onChange={set('date_from')} sx={{ width: 150, flexShrink: 0 }} />
       <Typography color="text.secondary">to</Typography>
       <TextField size="small" type="date" label="To" InputLabelProps={{ shrink: true }} value={filters.date_to} onChange={set('date_to')} sx={{ width: 150, flexShrink: 0 }} />
@@ -469,7 +471,7 @@ export default function DashboardAnalytics({
 
   return (
     <Box>
-      <Grid container spacing={2} sx={{ mb: 2 }}>
+      <Grid container spacing={2} sx={{ mb: 1.5 }}>
         {sixStats.map((c) => (
           <Grid item key={c.key} xs={12} sm={6} md={4} lg={12 / sixStats.length}>
             <Stat {...c} />
@@ -477,7 +479,7 @@ export default function DashboardAnalytics({
         ))}
       </Grid>
 
-      <Grid container spacing={2} sx={{ mb: 2 }}>
+      <Grid container spacing={2} sx={{ mb: 1.5 }}>
         <Grid item xs={12} md={4}>
           <Section title={isAppUser ? 'My scans by category' : 'Scans by category'}>
             <Donut segments={(a.categoryBreakdown || []).filter((x) => x.count > 0)} labels={categoryLabels} />

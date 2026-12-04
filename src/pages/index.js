@@ -2276,6 +2276,9 @@ const InnerPage = () => {
             p: { xs: 2, md: 4, xl: 5 },
             [compactMediaQuery]: { p: 2.5 },
             pt: '0 !important',
+            // Little room under the page, so pages that fit the window do
+            // not scroll (client 2026-12-03).
+            pb: { xs: '16px !important', md: '20px !important' },
             bgcolor: '#eef1f5',
             overflow: 'auto',
           }}
