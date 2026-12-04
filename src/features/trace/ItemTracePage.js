@@ -451,7 +451,7 @@ export default function ItemTracePage({
                   onOpenItem={(itemId) => { setActivityOpen(false); openItem(result.product._id, itemId); }}
                   emptyText={filtered ? 'No activity matches these filters.' : undefined}
                 />
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1, mt: 1 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, mt: 1 }}>
                   <Typography variant="body2" color="text.secondary">
                     {events.length ? `Showing ${(actPage - 1) * ACT_PAGE + 1}–${Math.min(actPage * ACT_PAGE, events.length)} of ${events.length}` : ''}
                   </Typography>

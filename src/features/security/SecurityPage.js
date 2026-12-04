@@ -267,7 +267,7 @@ function SuspectDialog({ row, token, canBlock, busy, onToggle, onClose, onOpenIt
           <>
             <Timeline events={log.slice((logPage - 1) * LOG_PAGE, logPage * LOG_PAGE)} emptyText="Nothing recorded for this code yet." />
             {log.length > LOG_PAGE && (
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5 }}>
                 <Typography variant="body2" color="text.secondary">Showing {(logPage - 1) * LOG_PAGE + 1}–{Math.min(logPage * LOG_PAGE, log.length)} of {log.length}</Typography>
                 <Pagination count={pages} page={logPage} onChange={(e, p) => setLogPage(p)} color="primary" shape="rounded" size="small" />
               </Box>
@@ -408,7 +408,7 @@ export default function SecurityPage({ token, canBlock, onOpenItem }) {
                   ))}
                 </Stack>
                 {data.suspects.length > SUSPECT_PAGE && (
-                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1, mt: 2 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, mt: 2 }}>
                     <Typography variant="body2" color="text.secondary">
                       Showing {(page - 1) * SUSPECT_PAGE + 1}–{Math.min(page * SUSPECT_PAGE, data.suspects.length)} of {data.suspects.length} codes
                     </Typography>
