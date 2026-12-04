@@ -152,10 +152,11 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
             {/* Edit Product at the foot of the left column, level with the
                 buttons under the photos. */}
             {!actionsLeft && onEdit && (
-              <Button variant="contained" fullWidth startIcon={<EditIcon fontSize="small" />} onClick={onEdit}
-                sx={{ mt: 'auto', py: 0, height: BTN_H, minHeight: BTN_H, fontSize: 15 }}>
-                Edit Product
-              </Button>
+              // Outlined like the buttons under the photos (client 2026-12-04).
+              <ButtonBase onClick={onEdit}
+                sx={{ mt: 'auto', width: '100%', height: BTN_H, borderRadius: `${BTN_H / 2}px`, gap: 0.75, fontSize: 15, border: '1px solid', borderColor: 'primary.main', color: 'primary.main', bgcolor: 'transparent', '&:hover': { bgcolor: '#eef5fd' } }}>
+                <EditIcon fontSize="small" />Edit Product
+              </ButtonBase>
             )}
           </Box>
 
@@ -198,7 +199,7 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
                     sx={{
                       width: '100%', height: BTN_H, borderRadius: `${BTN_H / 2}px`, gap: 0.75, fontSize: 15,
                       // Remove in red (client 2026-12-03).
-                      border: '1px solid', borderColor: b.danger ? '#e5484d' : 'primary.main', color: b.danger ? '#c62828' : 'primary.main', bgcolor: b.danger ? '#fdf1f1' : 'transparent', '&:hover': { bgcolor: b.danger ? '#fbe3e3' : '#eef5fd' },
+                      border: '1px solid', borderColor: b.danger ? '#e5484d' : 'primary.main', color: b.danger ? '#c62828' : 'primary.main', bgcolor: 'transparent', '&:hover': { bgcolor: b.danger ? '#fdf1f1' : '#eef5fd' },
                     }}
                   >
                     {b.icon}{b.label}
