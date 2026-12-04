@@ -462,7 +462,8 @@ export default function DashboardAnalytics({
       {sel('Destination country', 'destination_country', a.filterOptions?.destinationCountries || [], 'All', undefined, 175)}
       {sel('City', 'city', a.filterOptions?.cities || [], 'All')}
       <Stack direction="row" alignItems="center" spacing={1} sx={{ flexShrink: 0 }}>
-        <Button variant="contained" onClick={() => setAppliedFilters(filters)} sx={{ minWidth: 88 }}>Apply</Button>
+        {/* Text only, like Clear filters (client 2026-12-04). */}
+        <Button variant="text" onClick={() => setAppliedFilters(filters)} sx={{ minWidth: 64 }}>Apply</Button>
         <Button onClick={() => { setFilters(EMPTY_FILTERS); setAppliedFilters(EMPTY_FILTERS); }}>Clear filters</Button>
       </Stack>
     </Paper>
@@ -536,11 +537,12 @@ export default function DashboardAnalytics({
                       sx={onOpenProduct && row.productId ? { cursor: 'pointer', '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: -2 } } : undefined}
                     >
                       <TableCell sx={{ maxWidth: 220 }}>
-                        <Typography noWrap title={row.productName} sx={{ fontSize: 13.5, color: onOpenProduct ? 'primary.main' : 'inherit' }}>{row.productName || '—'}</Typography>
+                        <Typography noWrap title={row.productName} sx={{ fontSize: 13.5, color: 'inherit' }}>{row.productName || '—'}</Typography>
                       </TableCell>
                       <TableCell>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                          <CategoryIcon sx={{ fontSize: 22, color: 'primary.main' }} />
+                          {/* In the table's text colour, as the other columns (client 2026-12-04). */}
+                          <CategoryIcon sx={{ fontSize: 22, color: 'inherit' }} />
                           {categoryLabels[row.itemCategory] || row.itemCategory}
                         </Box>
                       </TableCell>

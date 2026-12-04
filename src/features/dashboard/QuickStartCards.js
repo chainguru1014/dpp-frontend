@@ -50,10 +50,9 @@ function BigCard({ icon: Icon, title, text, onClick, wrap = false }) {
           <Typography variant="h6" component="span" noWrap={!wrap} sx={{ display: 'block', lineHeight: 1.25, fontSize: 17 }}>{title}</Typography>
           <Typography variant="body2" color="text.secondary" component="span" noWrap={!wrap} sx={{ display: 'block', fontSize: 13.5 }}>{text}</Typography>
         </Box>
-        {/* A round › in the theme colour: plainly something to click
-            (client 2026-12-02). */}
-        <Box className="qs-go" sx={{ width: 36, height: 36, flexShrink: 0, borderRadius: '50%', bgcolor: 'primary.main', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'transform 120ms' }}>
-          <ChevronRightIcon sx={{ fontSize: 26 }} />
+        {/* The › alone, no round background (client 2026-12-04). */}
+        <Box className="qs-go" sx={{ width: 36, height: 36, flexShrink: 0, color: 'primary.main', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'transform 120ms' }}>
+          <ChevronRightIcon sx={{ fontSize: 30 }} />
         </Box>
       </Box>
     </ButtonBase>
