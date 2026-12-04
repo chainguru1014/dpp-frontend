@@ -97,10 +97,10 @@ export function SecurityFigures({ totals, data, view = 'security' }) {
         </Section>
       )}
       <Box sx={grid}>
-        <Kpi icon={GppMaybeIcon} value={totals.highRisk.toLocaleString()} label={totals.highRisk === 1 ? 'Likely copy' : 'Likely copies'} color={totals.highRisk ? 'error.main' : 'success.main'} />
-        <Kpi icon={GppMaybeIcon} value={totals.mediumRisk.toLocaleString()} label="Worth a look" color={totals.mediumRisk ? 'warning.main' : 'success.main'} />
+        <Kpi icon={GppMaybeIcon} value={totals.highRisk.toLocaleString()} label={totals.highRisk === 1 ? 'Likely copy' : 'Likely copies'} color="primary.main" />
+        <Kpi icon={GppMaybeIcon} value={totals.mediumRisk.toLocaleString()} label="Worth a look" color="primary.main" />
         <Kpi icon={BlockIcon} value={totals.blocked.toLocaleString()} label={`Marked as ${totals.blocked === 1 ? 'a copy' : 'copies'}`} color="text.secondary" />
-        <Kpi icon={VerifiedUserIcon} value={totals.securityVerified.toLocaleString()} label="Security QR passed" sub={totals.securityFailed ? `${totals.securityFailed} failed` : undefined} color={totals.securityFailed ? 'error.main' : 'success.main'} />
+        <Kpi icon={VerifiedUserIcon} value={totals.securityVerified.toLocaleString()} label="Security QR passed" sub={totals.securityFailed ? `${totals.securityFailed} failed` : undefined} color="primary.main" />
       </Box>
     </Box>
   );
@@ -153,11 +153,13 @@ const SUSPECT_PAGE = 4;
 // The activity in a code's detail window, a page at a time.
 const LOG_PAGE = 5;
 
-// How sure: a coloured bar down the left edge and a small tinted label.
+// How sure, as a small label in dark blue, gray or white only (client
+// 2026-12-03: no red, orange or green): likely copy = solid dark blue,
+// worth a look = dark blue outline, none = gray.
 const TONE = {
-  high: { bar: '#e5484d', bg: '#fdecec', fg: '#b4232a' },
-  medium: { bar: '#f5a524', bg: '#fff4e0', fg: '#9a5b00' },
-  none: { bar: '#c5ccd6', bg: '#eef1f5', fg: '#5f6b78' },
+  high: { bg: '#1b4f72', fg: '#ffffff', border: '#1b4f72' },
+  medium: { bg: '#ffffff', fg: '#1b4f72', border: '#1b4f72' },
+  none: { bg: '#eef1f5', fg: '#5f6b78', border: '#eef1f5' },
 };
 
 const Fact = ({ icon: Icon, children }) => (
@@ -171,9 +173,9 @@ const Level = ({ row }) => {
   const tone = TONE[row.level] || TONE.none;
   return (
     <>
-      <Box component="span" sx={{ px: 1, py: 0.25, borderRadius: 10, fontSize: 12, bgcolor: tone.bg, color: tone.fg, whiteSpace: 'nowrap' }}>{level.label}</Box>
+      <Box component="span" sx={{ px: 1, py: 0.25, borderRadius: 10, fontSize: 12, bgcolor: tone.bg, color: tone.fg, border: `1px solid ${tone.border}`, whiteSpace: 'nowrap' }}>{level.label}</Box>
       {row.blocked && (
-        <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, px: 1, py: 0.25, borderRadius: 10, fontSize: 12, bgcolor: '#fdecec', color: '#b4232a', whiteSpace: 'nowrap' }}>
+        <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, px: 1, py: 0.25, borderRadius: 10, fontSize: 12, bgcolor: '#1c2430', color: '#ffffff', border: '1px solid #1c2430', whiteSpace: 'nowrap' }}>
           <BlockIcon sx={{ fontSize: 14 }} />Marked as copy
         </Box>
       )}
@@ -184,7 +186,6 @@ const Level = ({ row }) => {
 // One code to check, kept simple (client 2026-12-03): the picture, the
 // product and how sure we are, one line of facts, and See details.
 function SuspectRow({ row, onDetails }) {
-  const tone = TONE[row.level] || TONE.none;
   const facts = [
     `Code #${row.qrcodeId}`,
     `${row.scans.toLocaleString()} ${row.scans === 1 ? 'scan' : 'scans'}`,
@@ -192,7 +193,7 @@ function SuspectRow({ row, onDetails }) {
     row.lastScan ? `last ${formatWhen(row.lastScan)}` : '',
   ].filter(Boolean).join(' · ');
   return (
-    <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', bgcolor: '#fff', border: '1px solid', borderColor: '#e3e8ee', borderLeft: '4px solid', borderLeftColor: row.blocked ? 'error.main' : tone.bar, borderRadius: 2.5, px: 1.75, py: 1 }}>
+    <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', bgcolor: '#fff', border: '1px solid', borderColor: '#e3e8ee', borderRadius: 2.5, px: 1.75, py: 1 }}>
       <Box
         component="img"
         alt=""
@@ -394,7 +395,7 @@ export default function SecurityPage({ token, canBlock, onOpenItem }) {
             description="Codes that behave like copies. Open one to see why, and what happened to it."
           >
             {data.suspects.length === 0 ? (
-              <Alert severity="success">No code shows warning signs in this period.</Alert>
+              <Typography sx={{ px: 2, py: 1.25, borderRadius: 2, bgcolor: '#f4f6f9', color: '#5f6b78' }}>No code shows warning signs in this period.</Typography>
             ) : (
               <>
                 <Stack spacing={1}>

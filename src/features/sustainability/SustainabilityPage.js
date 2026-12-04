@@ -21,6 +21,7 @@ import {
   Typography,
 } from '@mui/material';
 import EcoIcon from '@mui/icons-material/Spa';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import BalanceIcon from '@mui/icons-material/Balance';
 import Co2Icon from '@mui/icons-material/Co2';
 import PublicIcon from '@mui/icons-material/Public';
@@ -434,8 +435,14 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
               )}
               {/* What is still missing, under the figures. */}
               {current.missing.length > 0 && (
-                <Box sx={{ mt: 2, px: 2, py: 1.25, borderRadius: 2, bgcolor: '#fff8e6', border: '1px solid #f3dfa8' }}>
-                  <Typography variant="body2"><span>Not added yet:</span> {current.missing.join(', ')}.</Typography>
+                // Only dark blue, gray, black and white (client 2026-12-03):
+                // a quiet gray line, each missing item as an outlined tag.
+                <Box sx={{ mt: 2, px: 2, py: 1, borderRadius: 2, bgcolor: '#f4f6f9', border: '1px solid #e3e8ee', display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: 'wrap' }}>
+                  <InfoOutlinedIcon sx={{ fontSize: 20, color: '#5f6b78' }} />
+                  <Typography variant="body2" sx={{ color: '#5f6b78' }}>Not added yet</Typography>
+                  {current.missing.map((m) => (
+                    <Box key={m} component="span" sx={{ px: 1.25, py: 0.25, borderRadius: 10, border: '1px solid #c9d1db', bgcolor: '#fff', fontSize: 13, color: '#1c2430' }}>{m}</Box>
+                  ))}
                 </Box>
               )}
             </Paper>

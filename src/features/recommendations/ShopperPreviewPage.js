@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Avatar, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, TextField, Tooltip, Typography } from '@mui/material';
+import { Avatar, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Pagination, TextField, Tooltip, Typography } from '@mui/material';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import MicIcon from '@mui/icons-material/Mic';
 import StopIcon from '@mui/icons-material/Stop';
@@ -20,6 +20,7 @@ import ProductPreviewDialog from '../products/ProductPreviewDialog';
 // assistant in the same place. The choices come from the real catalogue
 // (its categories, colours, materials and prices), so they always fit it.
 
+const PICKS_PAGE = 8;
 const cap = (s) => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1);
 const textOf = (p) => [p.name, p.model, p.detail, p.productType, p.color, p.itemCategory,
   ...(p.materialSize?.materials || []).map((m) => m.material), p.detailFacts?.material].filter(Boolean).join(' ').toLowerCase();
@@ -142,6 +143,8 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
   // The picks open in a window once the shopper has said what they want (a
   // wish recorded or sent, or choices confirmed with Show picks).
   const [shown, setShown] = useState(false);
+  // The picks eight at a time (client 2026-12-03).
+  const [pickPage, setPickPage] = useState(1);
   const inputRef = useRef(null);
   const threadRef = useRef(null);
 
@@ -181,6 +184,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
     .map((p) => ({ p, ...scoreProduct(p, prefs) }))
     .sort((a, b) => b.score - a.score)
     .slice(0, 9), [products, prefs]);
+  useEffect(() => { setPickPage(1); }, [results]);
   const chosen = [
     ...groups.flatMap((g) => g.options.filter(([k]) => prefs[g.key].includes(k)).map(([k, label]) => ({ group: g.key, k, label }))),
     ...prefs.words.map((w) => ({ group: 'words', k: w, label: `“${w}”` })),
@@ -454,7 +458,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
             <Typography color="text.secondary">No products yet. Add products on the Products page first.</Typography>
           ) : (
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0,1fr))', sm: 'repeat(3, minmax(0,1fr))', md: 'repeat(4, minmax(0,1fr))' }, gap: 1 }}>
-              {results.map(({ p, score, why }, i) => {
+              {results.slice((pickPage - 1) * PICKS_PAGE, pickPage * PICKS_PAGE).map(({ p, score, why }, i) => {
                 const img = (p.images && p.images[0]) || p.image;
                 return (
                   <Box key={p._id || i} component="button" type="button" onClick={() => { if (onViewProduct) { onViewProduct(p); return; } setViewing(p); if (onSelectProduct) onSelectProduct(p); }} aria-label={`View ${p.name || 'product'}`} aria-pressed={!!selectedId && String(p._id) === String(selectedId)}
@@ -480,6 +484,9 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 1.5 }}>
           <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>{forShopper ? 'Click a product to see its details.' : 'Click a product to see its page as the shopper sees it.'}</Typography>
+          {results.length > PICKS_PAGE && (
+            <Pagination count={Math.ceil(results.length / PICKS_PAGE)} page={Math.min(pickPage, Math.ceil(results.length / PICKS_PAGE))} onChange={(e, n) => setPickPage(n)} color="primary" shape="rounded" size="small" sx={{ mr: 1 }} />
+          )}
           <Button variant="outlined" onClick={() => setShown(false)}>Change preferences</Button>
         </DialogActions>
       </Dialog>

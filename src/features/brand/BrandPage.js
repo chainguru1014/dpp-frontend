@@ -2,12 +2,12 @@ import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import {
   Alert, Box, Button, CircularProgress, Dialog, DialogContent, DialogTitle, Grid, IconButton, MenuItem, Stack, TextField, Typography,
 } from '@mui/material';
-import AccountTreeIcon from '@mui/icons-material/AccountTree';
+import AccountTreeIcon from '@mui/icons-material/AccountTreeOutlined';
 import CloseIcon from '@mui/icons-material/Close';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import SaveIcon from '@mui/icons-material/Save';
-import Inventory2Icon from '@mui/icons-material/Inventory2';
-import GroupsIcon from '@mui/icons-material/Groups';
+import Inventory2Icon from '@mui/icons-material/Inventory2Outlined';
+import GroupsIcon from '@mui/icons-material/GroupsOutlined';
 import { BrandBar, BrandPickerGrid, companyInfo, companyOptionsFrom } from '../../components/BrandPicker';
 import CoverCropDialog from '../../components/CoverCropDialog';
 import { CROP, cropImage } from '../../components/ImageCrop';
