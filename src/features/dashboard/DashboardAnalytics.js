@@ -134,23 +134,29 @@ const Donut = ({ segments, labels = CATEGORY_LABELS }) => {
       : `M ${C} ${C} L ${x0} ${y0} A ${R} ${R} 0 ${large} 1 ${x1} ${y1} Z`;
     return { key: s.category, d, color: PIE_COLORS[i % PIE_COLORS.length], pct: frac * 100, name: nameOf(s) };
   });
+  // Many categories: the list in two columns and the pie a little smaller
+  // (client 2026-12-03).
+  const twoCol = slices.length > 4;
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, pt: 0.5 }}>
-      <Box sx={{ flex: '0 0 40%', maxWidth: 150 }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: twoCol ? 1.5 : 2, pt: 0.25 }}>
+      <Box sx={{ flex: twoCol ? '0 0 30%' : '0 0 34%', maxWidth: twoCol ? 112 : 124 }}>
         <svg width="100%" viewBox="0 0 220 220" role="img" aria-label="Scans by item category" style={{ display: 'block' }}>
           {slices.map((sl) => <path key={sl.key} d={sl.d} fill={sl.color} stroke="#fff" strokeWidth="1.5" />)}
         </svg>
       </Box>
       {/* The list on the right, its names next to their shares (client 2026-12-02). */}
-      <Stack spacing={0.6} sx={{ flex: '0 1 210px', minWidth: 0, ml: 'auto' }}>
+      <Box sx={twoCol
+        ? { flex: 1, minWidth: 0, display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 1.75, rowGap: 0.6 }
+        : { flex: '0 1 210px', minWidth: 0, ml: 'auto', display: 'grid', rowGap: 0.6 }}
+      >
         {slices.map((sl) => (
-          <Box key={sl.key} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Box sx={{ width: 12, height: 12, borderRadius: '3px', bgcolor: sl.color, flexShrink: 0 }} />
-            <Typography noWrap sx={{ fontSize: 13, color: '#2d3748', flex: 1, minWidth: 0 }} title={sl.name}>{sl.name}</Typography>
-            <Typography sx={{ fontSize: 13, color: 'text.secondary', flexShrink: 0 }}>{`${sl.pct.toFixed(1)}%`}</Typography>
+          <Box key={sl.key} sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 }}>
+            <Box sx={{ width: 11, height: 11, borderRadius: '3px', bgcolor: sl.color, flexShrink: 0 }} />
+            <Typography noWrap sx={{ fontSize: twoCol ? 12.5 : 13, color: '#2d3748', flex: 1, minWidth: 0 }} title={sl.name}>{sl.name}</Typography>
+            <Typography sx={{ fontSize: twoCol ? 12.5 : 13, color: 'text.secondary', flexShrink: 0 }}>{`${sl.pct.toFixed(sl.pct >= 10 ? 0 : 1)}%`}</Typography>
           </Box>
         ))}
-      </Stack>
+      </Box>
     </Box>
   );
 };
@@ -183,7 +189,7 @@ const LineChart = ({ data, noun = 'scans', tall = false }) => {
   const topPad = 12;
   const plotWidth = tall ? 340 : 380;
   // Kept low, so the three charts fit five countries (client 2026-12-03).
-  const plotHeight = tall ? 104 : 100;
+  const plotHeight = tall ? 78 : 100;
   const bottomPad = 24;
   const width = leftPad + plotWidth + rightPad;
   const height = topPad + plotHeight + bottomPad;
@@ -292,7 +298,7 @@ const CountryRows = ({ items }) => {
   const total = items.reduce((t, x) => t + x.count, 0) || 1;
   const max = Math.max(1, ...items.map((i) => i.count));
   return (
-    <Stack spacing={0.9} sx={{ pt: 0.5 }}>
+    <Stack spacing={0.75} sx={{ pt: 0.25 }}>
       {/* The top five countries (client 2026-12-03). */}
       {items.slice(0, 5).map((it) => (
         <Box key={it.country} sx={{ display: 'grid', gridTemplateColumns: '152px 1fr 48px 46px', alignItems: 'center', gap: 1 }}>
