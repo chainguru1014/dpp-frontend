@@ -492,7 +492,7 @@ export default function DashboardAnalytics({
 
   const set = (k) => (e) => setFilters((f) => ({ ...f, [k]: e.target.value }));
   const sel = (label, k, options, all, render = (x) => x, minWidth = 120) => (
-    <TextField select size="small" label={label} value={filters[k]} onChange={set(k)} sx={{ minWidth: compact ? Math.round(minWidth * 0.82) : minWidth, flex: 1 }}>
+    <TextField select size="small" label={label} value={filters[k]} onChange={set(k)} sx={{ minWidth: compact ? Math.round(minWidth * 0.82) : minWidth, flex: k === 'destination_country' ? 1.45 : 1 }}>
       <MenuItem value="">{all}</MenuItem>
       {options.map((o) => <MenuItem key={o} value={o}>{render(o)}</MenuItem>)}
     </TextField>
