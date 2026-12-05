@@ -212,7 +212,8 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
       <Grid container spacing={2} sx={{ mb: 3 }} alignItems="stretch">
         {!selfOnly && (
         <Grid item xs={12} md={6}>
-          <Paper variant="outlined" sx={{ p: small ? 1.5 : 2, height: '100%', maxHeight: { md: small ? 176 : 260 }, overflowY: 'auto' }}>
+          {/* Small laptops: one slim line per person, the top four, no scroll bar (client 2026-12-05). */}
+          <Paper variant="outlined" sx={{ p: small ? 1.5 : 2, height: '100%', ...(small ? { overflow: 'hidden' } : { maxHeight: { md: 260 }, overflowY: 'auto' }) }}>
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
               <Typography variant="h6" component="h2">Work records per person</Typography>
               {workerFilter !== 'all' && (
@@ -221,6 +222,39 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
             </Box>
             {byWorker.length === 0 ? (
               <Typography color="text.secondary">No employees yet. Add them on the Employees page.</Typography>
+            ) : small ? (
+              <>
+                {byWorker.slice(0, 4).map((w) => {
+                  const on = workerFilter === w.id;
+                  return (
+                    <ButtonBase
+                      key={w.id}
+                      onClick={() => { setWorkerFilter(on ? 'all' : w.id); setTablePage(0); }}
+                      aria-pressed={on}
+                      sx={{
+                        display: 'grid', gridTemplateColumns: 'minmax(0, 1.1fr) minmax(0, 1fr) 40px', alignItems: 'center', columnGap: 1.5, width: '100%', textAlign: 'left',
+                        px: 1, py: 0.6, mb: 0.25, borderRadius: 2,
+                        bgcolor: on ? '#eaf2fc' : 'transparent', outline: on ? '1.5px solid #2f80c8' : 'none',
+                        '&:hover': { bgcolor: on ? '#eaf2fc' : '#f5f8fc' },
+                      }}
+                    >
+                      <Typography noWrap title={w.companyName && isAdmin ? `${w.label} · ${w.companyName}` : w.label} sx={{ fontSize: 15, minWidth: 0 }}>
+                        {w.label}
+                        {isAdmin && w.companyName && <Box component="span" sx={{ color: 'text.secondary', fontSize: 13 }}>{` · ${w.companyName}`}</Box>}
+                      </Typography>
+                      <Box sx={{ bgcolor: '#eef2f8', borderRadius: 1, height: 10, overflow: 'hidden' }}>
+                        <Box sx={{ width: `${(w.total / maxTotal) * 100}%`, bgcolor: '#2f80c8', height: '100%' }} />
+                      </Box>
+                      <Typography sx={{ textAlign: 'right', fontWeight: 300, fontSize: 15 }}>{w.total}</Typography>
+                    </ButtonBase>
+                  );
+                })}
+                {byWorker.length > 4 && (
+                  <Typography variant="body2" color="text.secondary" sx={{ px: 1, pt: 0.25 }}>
+                    {`and ${byWorker.length - 4} more — choose them under Everyone below.`}
+                  </Typography>
+                )}
+              </>
             ) : (
               byWorker.map((w) => {
                 const on = workerFilter === w.id;

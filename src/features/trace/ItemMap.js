@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
+import useSmallLaptop from '../../hooks/useSmallLaptop';
 import 'leaflet/dist/leaflet.css';
 
 export const LIFECYCLE_COLOR = '#1b4f72';
@@ -98,14 +99,31 @@ function Controls({ onReset }) {
 
 function Legend({ showLifecycle = true }) {
   const [open, setOpen] = useState(true);
+  // Small laptops: wider and shorter — the markers in two columns, the notes
+  // in two short lines — so the legend covers less of the map (client 2026-12-05).
+  const small = useSmallLaptop();
+  const marker = (key, icon, label) => (
+    <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}>{icon}{label}</div>
+  );
+  const lifeIcons = showLifecycle ? JOURNEY_KEY.map(([role, label]) => marker(role, <span style={{ width: 22, display: 'inline-flex', justifyContent: 'center' }} dangerouslySetInnerHTML={{ __html: roleHtml(role).replace(/width:\d+px;height:\d+px/, 'width:18px;height:18px').replace('border:8px', 'border:6px').replace('border:3px solid #fff', 'border:2px solid #fff') }} />, label)) : [];
+  const kindIcons = Object.entries(MAP_KINDS).map(([, k]) => marker(k.label, <span style={{ width: 22, display: 'inline-flex', justifyContent: 'center' }}><span style={{ width: 16, height: 16, borderRadius: 8, boxSizing: 'border-box', background: `${k.color}55`, border: `2px solid ${k.color}`, display: 'inline-block' }} /></span>, k.label));
   return (
     <div className="leaflet-bottom leaflet-left dpp-map-ctl" style={{ pointerEvents: 'auto' }}>
       <style>{'.dpp-life-label{background:rgba(255,255,255,.95);border:0;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.25);padding:2px 8px;font:12px -apple-system,Segoe UI,Roboto,sans-serif;color:#1c2430;white-space:nowrap}.dpp-life-label:before{display:none}'}</style>
-      <div style={{ margin: 10, background: 'rgba(255,255,255,0.95)', border: '1px solid #d5dbe3', borderRadius: 8, padding: open ? '8px 10px' : '4px 8px', font: '12px -apple-system,Segoe UI,Roboto,sans-serif', color: '#333', maxWidth: 260 }}>
+      <div style={{ margin: 10, background: 'rgba(255,255,255,0.95)', border: '1px solid #d5dbe3', borderRadius: 8, padding: open ? '8px 10px' : '4px 8px', font: '12px -apple-system,Segoe UI,Roboto,sans-serif', color: '#333', maxWidth: small ? 420 : 260 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, cursor: 'pointer' }} onClick={() => setOpen((v) => !v)} role="button" aria-expanded={open}>
           <span>Legend</span><span>{open ? '×' : '+'}</span>
         </div>
-        {open && (
+        {open && small && (
+          <div style={{ marginTop: 6 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'auto auto', columnGap: 18, rowGap: 4 }}>
+              {[...lifeIcons, ...kindIcons]}
+            </div>
+            <div style={{ borderTop: '1px solid #e3e7ec', marginTop: 5, paddingTop: 4 }}>• = phone’s GPS · IP = internet address</div>
+            <div>Number = how many records at that place</div>
+          </div>
+        )}
+        {open && !small && (
           <div style={{ marginTop: 6, display: 'grid', gap: 4 }}>
             {showLifecycle && JOURNEY_KEY.map(([role, label]) => (
               <div key={role} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

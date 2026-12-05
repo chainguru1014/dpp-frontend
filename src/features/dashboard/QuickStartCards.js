@@ -29,6 +29,8 @@ function BigCard({ icon: Icon, title, text, onClick, wrap = false }) {
         gap: 0.75,
         px: 2,
         py: 1.25,
+        // Small laptops: the title alone, a shorter card (client 2026-12-05).
+        '@media (max-width:1366px)': { py: 0.75 },
         minHeight: 0,
         width: '100%',
         bgcolor: '#fff',
@@ -51,10 +53,10 @@ function BigCard({ icon: Icon, title, text, onClick, wrap = false }) {
         </Box>
         <Box sx={{ minWidth: 0, flex: 1, '@media (max-width:1366px)': { ml: '10px' } }}>
           <Typography variant="h6" component="span" noWrap={!wrap} sx={{ display: 'block', lineHeight: 1.25, fontSize: 17, '@media (max-width:1366px)': { fontSize: 16 } }}>{title}</Typography>
-          <Typography variant="body2" color="text.secondary" component="span" noWrap={!wrap} sx={{ display: 'block', fontSize: 13.5, '@media (max-width:1366px)': { fontSize: 12.5 } }}>{text}</Typography>
+          <Typography variant="body2" color="text.secondary" component="span" noWrap={!wrap} sx={{ display: 'block', fontSize: 13.5, '@media (max-width:1366px)': { display: 'none' } }}>{text}</Typography>
         </Box>
         {/* The › alone, no round background (client 2026-12-04). */}
-        <Box className="qs-go" sx={{ width: 36, height: 36, flexShrink: 0, color: 'primary.main', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'transform 120ms' }}>
+        <Box className="qs-go" sx={{ width: 36, height: 36, '@media (max-width:1366px)': { width: 30, height: 30 }, flexShrink: 0, color: 'primary.main', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'transform 120ms' }}>
           <ChevronRightIcon sx={{ fontSize: 30 }} />
         </Box>
       </Box>

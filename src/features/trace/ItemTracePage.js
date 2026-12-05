@@ -363,7 +363,8 @@ export default function ItemTracePage({
             {/* Under the product: its journey as a list (a third) and the
                 map (two thirds), both as tall as the window leaves, so the
                 page needs no scrolling (client 2026-12-03). */}
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) minmax(0, 2fr)' }, gap: 2, alignItems: 'stretch' }}>
+            {/* Small laptops: the lifecycle a little wider, the map a little narrower (client 2026-12-05). */}
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) minmax(0, 2fr)' }, '@media (min-width:1200px) and (max-width:1366px)': { gridTemplateColumns: 'minmax(0, 1.3fr) minmax(0, 1.7fr)' }, gap: 2, alignItems: 'stretch' }}>
               <Box sx={{ ...PANEL_SX, display: 'flex', flexDirection: 'column', minHeight: 0, maxHeight: { lg: MAP_PANEL_H } }}>
                 <Typography variant="h6" component="h3">Product lifecycle</Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
