@@ -748,6 +748,8 @@ const InnerPage = () => {
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   // The product editor shows its step list and live preview beside the form.
   const wideEditor = useMediaQuery('(min-width:1280px)');
+  // Small laptops (the CEO's 1280 x 720, up to 1366 wide): shorter top-bar buttons.
+  const compactBar = useMediaQuery('(max-width:1366px)');
   // The product editor as a page (wide screens, the full form).
   // Not tied to activePage: when the menu leaves the editor, the dialog must
   // close as the same in-page element. Switching it to a portal with a
@@ -2322,7 +2324,7 @@ const InnerPage = () => {
                 <ChevronLeftIcon sx={{ fontSize: 28 }} />
               </IconButton>
             )}
-            <Typography component="h1" sx={{ fontSize: { xs: 24, md: 30 }, lineHeight: 1.2, color: '#1c1c1e', whiteSpace: 'nowrap', flexShrink: 0, overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: { xs: '50vw', md: 'none' } }}>
+            <Typography component="h1" sx={{ fontSize: { xs: 24, md: 30 }, '@media (min-width:900px) and (max-width:1366px)': { fontSize: 25 }, lineHeight: 1.2, color: '#1c1c1e', whiteSpace: 'nowrap', flexShrink: 0, overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: { xs: '50vw', md: 'none' } }}>
               {barTitles[activePage] || (activePage === 'newProduct' && isEditing ? 'Edit product' : navLabelOf(activePage))}
             </Typography>
             {/* The page's tabs and its buttons come up here (PageHeader
@@ -2342,7 +2344,9 @@ const InnerPage = () => {
                 setHeaderSearch('');
                 go('itemSearch');
               }}
-              sx={{ display: { xs: 'none', md: 'block' }, width: { md: 190, xl: 240 }, flexShrink: 1 }}
+              // Shrinks first (down to its icon) so the bell and the account
+              // button always keep their full size (client 2026-12-05).
+              sx={{ display: { xs: 'none', md: 'block' }, width: { md: 190, xl: 240 }, flexShrink: 1, minWidth: 44 }}
             >
               <TextField
                 size="small"
@@ -2356,7 +2360,7 @@ const InnerPage = () => {
               />
             </Box>
           )}
-          <Box sx={{ ...GLASS, borderRadius: '21px', display: 'flex', alignItems: 'center', '& .MuiIconButton-root': { color: '#1c1c1e', p: 1 } }}>
+          <Box sx={{ ...GLASS, borderRadius: '21px', display: 'flex', alignItems: 'center', flexShrink: 0, '& .MuiIconButton-root': { color: '#1c1c1e', p: 1 } }}>
             <NotificationBell onShowAll={() => setActivePage('allNotifications')} />
           </Box>
           <Button
@@ -2365,7 +2369,7 @@ const InnerPage = () => {
             aria-haspopup="menu"
             onClick={(e) => setProfileMenuAnchor(e.currentTarget)}
             endIcon={<ExpandMoreIcon />}
-            sx={{ ...GLASS, color: '#1c1c1e', textTransform: 'none', minHeight: 42, borderRadius: '21px', pl: 0.5, pr: 1.5, gap: 0.5, '&:hover': { bgcolor: 'rgba(255,255,255,0.9)' } }}
+            sx={{ ...GLASS, color: '#1c1c1e', textTransform: 'none', minHeight: 42, borderRadius: '21px', pl: 0.5, pr: 1.5, gap: 0.5, flexShrink: 0, minWidth: 'max-content', '&:hover': { bgcolor: 'rgba(255,255,255,0.9)' } }}
           >
             <Avatar src={getFileUrl(company.avatar)} sx={{ width: 34, height: 34, backgroundImage: 'linear-gradient(135deg,#2a78bd,#1b4f72)', color: '#ffffff', fontWeight: 300 }}>
               {!company.avatar && (company.displayName || company.name)?.[0]?.toUpperCase()}
@@ -2722,7 +2726,7 @@ const InnerPage = () => {
                         New product
                       </Button>
                     )}
-                    {canEditProducts && (
+                    {canEditProducts && !compactBar && (
                       <ButtonGroup variant="outlined" aria-label="Spreadsheet" sx={{ height: 40, alignSelf: 'center', bgcolor: 'background.paper', borderRadius: '999px', '& .MuiButton-root': { height: 40 } }}>
                         <Button startIcon={<UploadFileIcon />} title="Add or change many products from a spreadsheet" onClick={() => setOpenProductImport(true)}>Import</Button>
                         <Button
@@ -2744,6 +2748,31 @@ const InnerPage = () => {
                           Categories
                         </Button>
                       </Tooltip>
+                    )}
+                    {/* Small laptops: Import and Export as icons, left of Reload (client 2026-12-05). */}
+                    {canEditProducts && compactBar && (
+                      <>
+                        <Tooltip title="Import: add or change many products from a spreadsheet">
+                          <IconButton aria-label="Import products from a spreadsheet" onClick={() => setOpenProductImport(true)} sx={{ border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', width: 44, height: 44 }}>
+                            <UploadFileIcon />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title="Export: download the list as a spreadsheet">
+                          <span>
+                            <IconButton
+                              aria-label="Export the list as a spreadsheet"
+                              disabled={!filteredProducts.length}
+                              onClick={() => downloadCsv(
+                                `yometel-products-${new Date().toISOString().slice(0, 10)}.csv`,
+                                productsToCsvRows(filteredProducts, itemCategoryOptions),
+                              )}
+                              sx={{ border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', width: 44, height: 44 }}
+                            >
+                              <DownloadIcon />
+                            </IconButton>
+                          </span>
+                        </Tooltip>
+                      </>
                     )}
                     <Tooltip title="Reload the list">
                       <IconButton aria-label="Reload the list" onClick={loadProductsForCurrentCompany} sx={{ border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', width: 44, height: 44 }}>

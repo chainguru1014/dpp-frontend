@@ -501,7 +501,10 @@ export default function DashboardAnalytics({
   // line on wide screens (client request 2026-11-25).
   const filterBar = (
     <Collapse in={filtersOpen} unmountOnExit>
-    <Paper sx={{ px: 2, py: 1.5, mb: 1.5, display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: { xs: 'wrap', lg: 'nowrap' }, '& .MuiInputBase-input, & .MuiSelect-select': { fontSize: 14 } }}>
+    <Paper sx={{ px: 2, py: 1.5, mb: 1.5, display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: { xs: 'wrap', lg: 'nowrap' }, '& .MuiInputBase-input, & .MuiSelect-select': { fontSize: 14 },
+      // The labels inside the boxes (Category, Made in…) a little smaller too,
+      // still centred in the box (client 2026-12-05).
+      '& .MuiInputLabel-root:not(.MuiInputLabel-shrink)': { fontSize: 14, transform: 'translate(14px, 10px) scale(1)' } }}>
       {/* Slightly smaller type in the boxes, so the line ends inside the card. */}
       <TextField size="small" type="date" label="From" InputLabelProps={{ shrink: true }} value={filters.date_from} onChange={set('date_from')} sx={{ width: compact ? 138 : 150, flexShrink: 0 }} />
       <Typography color="text.secondary">to</Typography>

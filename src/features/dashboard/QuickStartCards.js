@@ -45,11 +45,12 @@ function BigCard({ icon: Icon, title, text, onClick, wrap = false }) {
     >
       {/* The icon on the left; the title and the help line on its right. */}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, width: '100%', minWidth: 0 }}>
-        <Box sx={{ width: 44, height: 44, flexShrink: 0, borderRadius: 2.5, bgcolor: 'rgba(47,128,200,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        {/* Small laptops (1366 wide and less): no icon, a smaller title (client 2026-12-05). */}
+        <Box sx={{ width: 44, height: 44, flexShrink: 0, borderRadius: 2.5, bgcolor: 'rgba(47,128,200,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', '@media (max-width:1366px)': { display: 'none' } }}>
           <Icon sx={{ fontSize: 26, color: 'primary.main' }} />
         </Box>
         <Box sx={{ minWidth: 0, flex: 1 }}>
-          <Typography variant="h6" component="span" noWrap={!wrap} sx={{ display: 'block', lineHeight: 1.25, fontSize: 17 }}>{title}</Typography>
+          <Typography variant="h6" component="span" noWrap={!wrap} sx={{ display: 'block', lineHeight: 1.25, fontSize: 17, '@media (max-width:1366px)': { fontSize: 15.5 } }}>{title}</Typography>
           <Typography variant="body2" color="text.secondary" component="span" noWrap={!wrap} sx={{ display: 'block', fontSize: 13.5 }}>{text}</Typography>
         </Box>
         {/* The › alone, no round background (client 2026-12-04). */}

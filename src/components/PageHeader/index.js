@@ -116,7 +116,7 @@ const PageHeader = ({ title: ownTitle, description, actions, moreActions, icon, 
       <Tabs
         value={shared.active}
         onChange={(e, v) => shared.onChange(v)}
-        sx={{ mb: wide ? 0 : 3, ml: wide ? 2 : 0, minHeight: 0, display: 'inline-flex', bgcolor: 'rgba(120,120,128,0.14)', borderRadius: '20px', p: '3px', '& .MuiTabs-indicator': { display: 'none' }, '& .MuiTab-root': { minHeight: 34, borderRadius: '17px', px: 2.5, py: 0.5, color: '#1c1c1e' }, '& .MuiTab-root.Mui-selected': { bgcolor: '#ffffff', color: '#1c1c1e', boxShadow: '0 3px 10px rgba(0,0,0,0.12)' } }}
+        sx={{ mb: wide ? 0 : 3, ml: wide ? 2 : 0, minHeight: 0, display: 'inline-flex', bgcolor: 'rgba(120,120,128,0.14)', borderRadius: '20px', p: '3px', '& .MuiTabs-indicator': { display: 'none' }, '& .MuiTab-root': { minHeight: 34, borderRadius: '17px', px: 2.5, py: 0.5, color: '#1c1c1e', '@media (max-width:1366px)': { px: 1.5, minWidth: 0 } }, '& .MuiTab-root.Mui-selected': { bgcolor: '#ffffff', color: '#1c1c1e', boxShadow: '0 3px 10px rgba(0,0,0,0.12)' } }}
       >
         {tabs.map(([page, label]) => <Tab key={page} value={page} label={label} />)}
       </Tabs>, 'tabs'
