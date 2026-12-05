@@ -289,6 +289,24 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
     <Box sx={{ width: 30, height: 30, borderRadius: '50%', flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 15, backgroundImage: 'linear-gradient(135deg,#2a78bd,#1b4f72)' }}>{n}</Box>
   );
   const who = forShopper ? 'you' : 'the consumer';
+  // One group of choices (Category, Color…).
+  const renderGroup = (g) => (
+    <Box key={g.key}>
+      <Typography sx={{ fontSize: small ? 12 : 13, color: '#5f6b78', textTransform: 'uppercase', letterSpacing: '0.04em', mb: small ? 0.35 : 0.5 }}>{g.label}</Typography>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: small ? 0.5 : 0.6 }}>
+        {g.options.map(([k, label]) => {
+          const on = prefs[g.key].includes(k);
+          return <Button key={k} onClick={() => toggle(g.key, k)} aria-pressed={on} sx={pill(on)}>{label}</Button>;
+        })}
+      </Box>
+    </Box>
+  );
+  // Small laptops: each group goes to the shorter of two columns.
+  const balanced = groups.reduce((cols, g) => {
+    const size = (c) => c.reduce((t, x) => t + x.options.length + 3, 0);
+    (size(cols[0]) <= size(cols[1]) ? cols[0] : cols[1]).push(g);
+    return cols;
+  }, [[], []]);
 
   return (
     <Box>
@@ -405,26 +423,28 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
               {step(2)}
               <Typography sx={{ fontSize: small ? 17 : 19, color: '#16324a', flex: 1 }}>{forShopper ? 'Or choose your preferences' : 'Or choose the consumer’s preferences'}</Typography>
             </Box>
-            <Typography variant="body2" color="text.secondary" sx={{ ml: 5.25, mb: small ? 0.75 : 1.25 }}>
+            <Typography variant="body2" color="text.secondary" sx={{ ml: 5.25, mb: small ? 0.75 : 1.25, ...(small ? { fontSize: 13 } : {}) }}>
               Tap as many as you like. Nothing chosen shows the best products overall.
             </Typography>
             {groups.length === 0 ? (
               <Typography color="text.secondary">No products yet. Add products on the Products page first.</Typography>
             ) : (
               <>
-                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0,1fr))' }, columnGap: small ? 2 : 4, rowGap: small ? 0.75 : 1.25 }}>
-                  {groups.map((g) => (
-                    <Box key={g.key}>
-                      <Typography sx={{ fontSize: small ? 12 : 13, color: '#5f6b78', textTransform: 'uppercase', letterSpacing: '0.04em', mb: small ? 0.35 : 0.5 }}>{g.label}</Typography>
-                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: small ? 0.5 : 0.6 }}>
-                        {g.options.map(([k, label]) => {
-                          const on = prefs[g.key].includes(k);
-                          return <Button key={k} onClick={() => toggle(g.key, k)} aria-pressed={on} sx={pill(on)}>{label}</Button>;
-                        })}
+                {small ? (
+                  // Small laptops: two stacked columns, balanced by size, so no
+                  // short group gets a row of its own (client 2026-12-05).
+                  <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', columnGap: 2, alignItems: 'start' }}>
+                    {balanced.map((col, ci) => (
+                      <Box key={ci} sx={{ display: 'flex', flexDirection: 'column', gap: 0.75, minWidth: 0 }}>
+                        {col.map(renderGroup)}
                       </Box>
-                    </Box>
-                  ))}
+                    ))}
+                  </Box>
+                ) : (
+                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0,1fr))' }, columnGap: 4, rowGap: 1.25 }}>
+                  {groups.map(renderGroup)}
                 </Box>
+                )}
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', mt: small ? 1 : 1.5, pt: small ? 1 : 1.5, borderTop: '1px solid #eef0f3' }}>
                   <Typography color="text.secondary" sx={{ flex: '1 1 240px' }}>
                     {chosen.length ? `Chosen: ${chosen.map((c) => c.label).join(', ')}` : 'Nothing chosen yet.'}
