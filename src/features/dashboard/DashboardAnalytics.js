@@ -151,7 +151,7 @@ const Donut = ({ segments, labels = CATEGORY_LABELS, compact = false }) => {
   const body = (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: twoCol ? 1.5 : 2.5, pt: 0.25, ...(compact ? { position: 'absolute', inset: 0 } : {}) }}>
       {/* A bigger pie on wider cards (client 2026-12-03). */}
-      <Box sx={compact ? { height: '100%', maxHeight: 118, aspectRatio: '1 / 1', flex: '0 0 auto' } : { flex: twoCol ? '0 0 clamp(88px, 28%, 132px)' : '0 0 clamp(100px, 32%, 140px)' }}>
+      <Box sx={compact ? { height: '100%', maxHeight: 96, aspectRatio: '1 / 1', flex: '0 0 auto' } : { flex: twoCol ? '0 0 clamp(88px, 28%, 132px)' : '0 0 clamp(100px, 32%, 140px)' }}>
         <svg width="100%" height={compact ? '100%' : undefined} viewBox="0 0 220 220" role="img" aria-label="Scans by item category" style={{ display: 'block' }}>
           {slices.map((sl) => <path key={sl.key} d={sl.d} fill={sl.color} stroke="#fff" strokeWidth="1.5" />)}
         </svg>
