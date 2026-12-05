@@ -274,7 +274,9 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
   };
 
   const pill = (on) => ({
-    borderRadius: '999px', minHeight: small ? 28 : 34, height: small ? 28 : 34, py: 0, px: small ? 1.1 : 1.5, fontSize: small ? '0.82rem' : '0.92rem', whiteSpace: 'nowrap',
+    borderRadius: '999px', minHeight: 34, height: 34, py: 0, px: 1.5, fontSize: '0.92rem', whiteSpace: 'nowrap',
+    // Small laptops: smaller choices; '&&' beats the theme's laptop button size.
+    ...(small ? { '&&': { minHeight: 28, height: 28, py: 0, px: 1.1, fontSize: '0.82rem' } } : {}),
     bgcolor: on ? 'transparent' : 'rgba(120,120,128,0.12)',
     backgroundImage: on ? 'linear-gradient(135deg,#2a78bd,#1b4f72)' : 'none',
     color: on ? '#fff' : '#1c1c1e',
@@ -371,7 +373,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
               <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center', mt: small ? 1.25 : 1, ml: { md: voiceSupported && !small ? 7.25 : 0 } }}>
                 <Typography variant="body2" color="text.secondary">Examples:</Typography>
                 {EXAMPLES.map((ex) => (
-                  <Button key={ex} size="small" onClick={() => send(ex)} sx={{ ...pill(false), minHeight: 30, height: 30, fontSize: '0.88rem' }}>{ex}</Button>
+                  <Button key={ex} size="small" onClick={() => send(ex)} sx={{ ...pill(false), '&&': { minHeight: small ? 28 : 30, height: small ? 28 : 30, py: 0, px: small ? 1.1 : 1.5, fontSize: small ? '0.82rem' : '0.88rem' } }}>{ex}</Button>
                 ))}
               </Box>
             ) : (
