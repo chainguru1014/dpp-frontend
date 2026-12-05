@@ -49,8 +49,8 @@ function BigCard({ icon: Icon, title, text, onClick, wrap = false }) {
         <Box sx={{ width: 44, height: 44, flexShrink: 0, borderRadius: 2.5, bgcolor: 'rgba(47,128,200,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', '@media (max-width:1366px)': { display: 'none' } }}>
           <Icon sx={{ fontSize: 26, color: 'primary.main' }} />
         </Box>
-        <Box sx={{ minWidth: 0, flex: 1 }}>
-          <Typography variant="h6" component="span" noWrap={!wrap} sx={{ display: 'block', lineHeight: 1.25, fontSize: 17, '@media (max-width:1366px)': { fontSize: 15.5 } }}>{title}</Typography>
+        <Box sx={{ minWidth: 0, flex: 1, '@media (max-width:1366px)': { ml: '10px' } }}>
+          <Typography variant="h6" component="span" noWrap={!wrap} sx={{ display: 'block', lineHeight: 1.25, fontSize: 17, '@media (max-width:1366px)': { fontSize: 16 } }}>{title}</Typography>
           <Typography variant="body2" color="text.secondary" component="span" noWrap={!wrap} sx={{ display: 'block', fontSize: 13.5 }}>{text}</Typography>
         </Box>
         {/* The › alone, no round background (client 2026-12-04). */}

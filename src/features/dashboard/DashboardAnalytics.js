@@ -146,11 +146,13 @@ const Donut = ({ segments, labels = CATEGORY_LABELS, compact = false }) => {
   const twoCol = slices.length >= 6;
   const cols = twoCol ? [slices.slice(0, 5), slices.slice(5)] : [slices];
   const fs = twoCol ? 12.5 : 13;
-  return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: twoCol ? 1.5 : 2.5, pt: 0.25 }}>
+  // Small laptops: the card is as tall as Scans by destination country; the
+  // pie fits the height it is given rather than setting it (client 2026-12-05).
+  const body = (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: twoCol ? 1.5 : 2.5, pt: 0.25, ...(compact ? { position: 'absolute', inset: 0 } : {}) }}>
       {/* A bigger pie on wider cards (client 2026-12-03). */}
-      <Box sx={{ flex: twoCol ? '0 0 clamp(88px, 28%, 132px)' : '0 0 clamp(100px, 32%, 140px)' }}>
-        <svg width="100%" viewBox="0 0 220 220" role="img" aria-label="Scans by item category" style={{ display: 'block' }}>
+      <Box sx={compact ? { height: '100%', maxHeight: 118, aspectRatio: '1 / 1', flex: '0 0 auto' } : { flex: twoCol ? '0 0 clamp(88px, 28%, 132px)' : '0 0 clamp(100px, 32%, 140px)' }}>
+        <svg width="100%" height={compact ? '100%' : undefined} viewBox="0 0 220 220" role="img" aria-label="Scans by item category" style={{ display: 'block' }}>
           {slices.map((sl) => <path key={sl.key} d={sl.d} fill={sl.color} stroke="#fff" strokeWidth="1.5" />)}
         </svg>
       </Box>
@@ -170,6 +172,7 @@ const Donut = ({ segments, labels = CATEGORY_LABELS, compact = false }) => {
       </Box>
     </Box>
   );
+  return compact ? <Box sx={{ flex: 1, minHeight: 0, position: 'relative' }}>{body}</Box> : body;
 };
 
 // Rounds a chart max up to a "nice" number (1/2/5 x 10^n) so the gridlines
@@ -210,11 +213,11 @@ const useBoxSize = () => {
 // Area chart with Y gridlines and weekly X labels. Drawn at the size of its
 // box (the card's whole height, as tall as the cards beside it; client
 // 2026-12-05), so the text never stretches and no space is left below.
-const LineChart = ({ data, noun = 'scans' }) => {
+const LineChart = ({ data, noun = 'scans', compact = false }) => {
   const [boxRef, box] = useBoxSize();
   const empty = !data.length || !data.some((d) => d.count > 0);
   return (
-    <Box ref={boxRef} sx={{ flex: 1, minHeight: 120, width: '100%', position: 'relative' }}>
+    <Box ref={boxRef} sx={{ flex: 1, minHeight: compact ? 0 : 120, width: '100%', position: 'relative' }}>
       {empty
         ? <EmptyChart text={`No ${noun} in the last 30 days.`} />
         : box.width > 0 && box.height > 0 && <LineChartSvg data={data} noun={noun} width={box.width} height={box.height} />}
@@ -311,7 +314,7 @@ const Stat = ({ icon: Icon, label, value, delta, sub, onClick, compact = false }
     <CardContent sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 1.5, '&:last-child': { pb: 1.5 } }}>
       {!compact && <Icon sx={{ fontSize: 34, color: 'primary.main', flexShrink: 0 }} />}
       <Box sx={{ minWidth: 0 }}>
-        <Typography sx={{ fontSize: 13.5, color: 'text.secondary', lineHeight: 1.2 }} noWrap>{label}</Typography>
+        <Typography sx={{ fontSize: compact ? 15 : 13.5, color: 'text.secondary', lineHeight: 1.25 }} noWrap>{label}</Typography>
         <Typography sx={{ fontSize: 24, fontWeight: 300, color: '#1c2430', lineHeight: 1.25 }} noWrap>{typeof value === 'number' ? value.toLocaleString() : value}</Typography>
         {compact ? null : delta != null ? (
           <Typography sx={{ fontSize: 12.5, color: delta >= 0 ? 'primary.main' : 'error.main' }} noWrap>{delta === 0 ? 'No change (30 days)' : `${delta > 0 ? '+' : ''}${delta}% (30 days)`}</Typography>
@@ -337,7 +340,8 @@ const CountryRows = ({ items, compact = false }) => {
   return (
     <Stack spacing={0.75} sx={{ pt: 0.25 }}>
       {/* The top six countries (client 2026-12-04). */}
-      {items.slice(0, 6).map((it) => (
+      {/* Small laptops: the top five (client 2026-12-05). */}
+      {items.slice(0, compact ? 5 : 6).map((it) => (
         // Small laptops: smaller type and a narrower name, so the bar keeps its room.
         <Box key={it.country} sx={{ display: 'grid', gridTemplateColumns: compact ? 'minmax(0, 1fr) minmax(48px, 0.8fr) 34px 40px' : '152px 1fr 48px 46px', alignItems: 'center', gap: compact ? 0.75 : 1 }}>
           <Typography sx={{ fontSize: fs }} noWrap title={it.country}>{it.country}</Typography>
@@ -409,6 +413,8 @@ export default function DashboardAnalytics({
     const id = setTimeout(() => setAppliedFilters(filters), 350);
     return () => clearTimeout(id);
   }, [filters]);
+  // No filter card on small laptops: no hidden filters either.
+  useEffect(() => { if (compact) setFilters(EMPTY_FILTERS); }, [compact]);
   // While new figures load, the old ones stay (dimmed), so the filter
   // being changed stays on screen.
   const [refreshing, setRefreshing] = useState(false);
@@ -543,7 +549,7 @@ export default function DashboardAnalytics({
         </Grid>
         <Grid item xs={12} md={4}>
           <Section title="Scans in the last 30 days">
-            <LineChart data={a.scansByDay || []} />
+            <LineChart data={a.scansByDay || []} compact={compact} />
           </Section>
         </Grid>
         <Grid item xs={12} md={4}>
@@ -553,7 +559,8 @@ export default function DashboardAnalytics({
         </Grid>
       </Grid>
 
-      {filterBar}
+      {/* Small laptops: no filter card (client 2026-12-05). */}
+      {!compact && filterBar}
 
       {!isAppUser && (
         <Paper sx={{ px: 2, py: 1.5 }} className="dash-figures">
