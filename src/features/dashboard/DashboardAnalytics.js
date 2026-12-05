@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
-  Box, Card, CardActionArea, CardContent, Typography, Grid, Stack, TextField, MenuItem, Button, Table,
-  TableHead, TableRow, TableCell, TableBody, Paper, Collapse, Pagination,
+  Box, Card, CardActionArea, CardContent, Typography, Grid, Stack, TextField, MenuItem, Table,
+  TableHead, TableRow, TableCell, TableBody, Paper, Collapse, Pagination, IconButton, Tooltip, useMediaQuery,
 } from '@mui/material';
+import FilterAltOffOutlinedIcon from '@mui/icons-material/FilterAltOffOutlined';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
@@ -89,9 +90,10 @@ const Kpi = ({ onClick, ...props }) => (
 
 const TRACE_PAGE = 4;
 
+// The content fills the card, so a chart can take the card's whole height.
 const Section = ({ title, children, sx }) => (
   <Card sx={{ height: '100%', ...sx }}>
-    <CardContent sx={{ py: 1.25, '&:last-child': { pb: 1.25 } }}>
+    <CardContent sx={{ py: 1.25, '&:last-child': { pb: 1.25 }, height: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column' }}>
       <Typography variant="subtitle1" component="h2" sx={{ mb: 0.75 }}>
         {title}
       </Typography>
@@ -99,6 +101,10 @@ const Section = ({ title, children, sx }) => (
     </CardContent>
   </Card>
 );
+
+// Small laptops (the CEO's 1280 x 720, up to 1366 wide): shorter figure
+// cards, no shares in the category list, smaller country rows (client 2026-12-05).
+const COMPACT_QUERY = '(max-width:1366px)';
 
 const EmptyChart = ({ text = 'No scans yet.' }) => (
   <Typography color="text.secondary" sx={{ py: 3, textAlign: 'center' }}>{text}</Typography>
@@ -110,7 +116,7 @@ const EmptyChart = ({ text = 'No scans yet.' }) => (
 // share a colour.
 const PIE_COLORS = ['#1b4f72', '#2f80c8', '#5aa9e6', '#9cc9ef', '#24527a', '#4f7cac', '#7f9db9', '#c6dcef', '#3b6e8f', '#a7b8c9'];
 const PIE_MAX = 9;
-const Donut = ({ segments, labels = CATEGORY_LABELS }) => {
+const Donut = ({ segments, labels = CATEGORY_LABELS, compact = false }) => {
   const sorted = [...segments].filter((s) => s.count > 0).sort((a, b) => b.count - a.count);
   const total = sorted.reduce((t, x) => t + x.count, 0);
   if (!total) return <EmptyChart />;
@@ -151,12 +157,12 @@ const Donut = ({ segments, labels = CATEGORY_LABELS }) => {
       {/* The list against the card's right edge (client 2026-12-03). */}
       <Box sx={{ display: 'flex', gap: twoCol ? 3 : 0, minWidth: 0, flex: '0 1 auto', ml: 'auto' }}>
         {cols.map((col, ci) => (
-          <Box key={ci} sx={{ display: 'grid', gridTemplateColumns: '11px minmax(0, auto) auto', columnGap: 0.75, rowGap: 0.6, alignItems: 'center', alignContent: 'start', minWidth: 0 }}>
+          <Box key={ci} sx={{ display: 'grid', gridTemplateColumns: compact ? '11px minmax(0, auto)' : '11px minmax(0, auto) auto', columnGap: 0.75, rowGap: 0.6, alignItems: 'center', alignContent: 'start', minWidth: 0 }}>
             {col.map((sl) => (
               <React.Fragment key={sl.key}>
                 <Box sx={{ width: 11, height: 11, borderRadius: '3px', bgcolor: sl.color }} />
                 <Typography noWrap sx={{ fontSize: fs, color: '#2d3748', minWidth: 0 }} title={sl.name}>{sl.name}</Typography>
-                <Typography sx={{ fontSize: fs, color: 'text.secondary', textAlign: 'right', pl: 0.5 }}>{`${sl.pct.toFixed(sl.pct >= 10 ? 0 : 1)}%`}</Typography>
+                {!compact && <Typography sx={{ fontSize: fs, color: 'text.secondary', textAlign: 'right', pl: 0.5 }}>{`${sl.pct.toFixed(sl.pct >= 10 ? 0 : 1)}%`}</Typography>}
               </React.Fragment>
             ))}
           </Box>
@@ -184,21 +190,45 @@ const formatDay = (iso) => {
   return Number.isNaN(d.getTime()) ? String(iso).slice(5) : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 };
 
-// Area chart with Y gridlines and weekly X labels. Drawn in a fixed
-// coordinate space that scales proportionally (no stretched text), with room
-// at the top and sides so the outermost labels are never clipped.
-const LineChart = ({ data, noun = 'scans', tall = false }) => {
-  if (!data.length || !data.some((d) => d.count > 0)) return <EmptyChart text={`No ${noun} in the last 30 days.`} />;
+// The size of a box on screen, kept up to date as the window changes.
+const useBoxSize = () => {
+  const ref = useRef(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const update = () => setSize({ width: el.clientWidth, height: el.clientHeight });
+    update();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, size];
+};
+
+// Area chart with Y gridlines and weekly X labels. Drawn at the size of its
+// box (the card's whole height, as tall as the cards beside it; client
+// 2026-12-05), so the text never stretches and no space is left below.
+const LineChart = ({ data, noun = 'scans' }) => {
+  const [boxRef, box] = useBoxSize();
+  const empty = !data.length || !data.some((d) => d.count > 0);
+  return (
+    <Box ref={boxRef} sx={{ flex: 1, minHeight: 120, width: '100%', position: 'relative' }}>
+      {empty
+        ? <EmptyChart text={`No ${noun} in the last 30 days.`} />
+        : box.width > 0 && box.height > 0 && <LineChartSvg data={data} noun={noun} width={box.width} height={box.height} />}
+    </Box>
+  );
+};
+
+const LineChartSvg = ({ data, noun, width, height }) => {
   const leftPad = 34;
   const rightPad = 14;
   const topPad = 12;
-  const plotWidth = tall ? 340 : 380;
-  // As tall as the six-country list beside it, so the three cards end
-  // level with no empty space (client 2026-12-04).
-  const plotHeight = tall ? 92 : 100;
   const bottomPad = 24;
-  const width = leftPad + plotWidth + rightPad;
-  const height = topPad + plotHeight + bottomPad;
+  const plotWidth = Math.max(40, width - leftPad - rightPad);
+  const plotHeight = Math.max(30, height - topPad - bottomPad);
 
   const rawMax = Math.max(1, ...data.map((d) => d.count));
   const step = niceStep(rawMax);
@@ -222,8 +252,8 @@ const LineChart = ({ data, noun = 'scans', tall = false }) => {
   }
 
   return (
-    <Box sx={{ width: '100%' }}>
-      <svg width="100%" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${noun} per day for the last 30 days`} style={{ display: 'block' }}>
+    <Box sx={{ position: 'absolute', inset: 0 }}>
+      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${noun} per day for the last 30 days`} style={{ display: 'block' }}>
         {ticks.map((tick) => (
           <g key={tick}>
             <line x1={leftPad} x2={leftPad + plotWidth} y1={yAt(tick)} y2={yAt(tick)} stroke="#e3e8ef" strokeWidth="1" />
@@ -276,14 +306,14 @@ const CountryBars = ({ items }) => {
 };
 
 // A figure card (client dashboard): line icon, label, the number, the change.
-const Stat = ({ icon: Icon, label, value, delta, sub, onClick }) => {
+const Stat = ({ icon: Icon, label, value, delta, sub, onClick, compact = false }) => {
   const body = (
     <CardContent sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 1.5, '&:last-child': { pb: 1.5 } }}>
-      <Icon sx={{ fontSize: 34, color: 'primary.main', flexShrink: 0 }} />
+      {!compact && <Icon sx={{ fontSize: 34, color: 'primary.main', flexShrink: 0 }} />}
       <Box sx={{ minWidth: 0 }}>
         <Typography sx={{ fontSize: 13.5, color: 'text.secondary', lineHeight: 1.2 }} noWrap>{label}</Typography>
         <Typography sx={{ fontSize: 24, fontWeight: 300, color: '#1c2430', lineHeight: 1.25 }} noWrap>{typeof value === 'number' ? value.toLocaleString() : value}</Typography>
-        {delta != null ? (
+        {compact ? null : delta != null ? (
           <Typography sx={{ fontSize: 12.5, color: delta >= 0 ? 'primary.main' : 'error.main' }} noWrap>{delta === 0 ? 'No change (30 days)' : `${delta > 0 ? '+' : ''}${delta}% (30 days)`}</Typography>
         ) : sub ? (
           <Typography sx={{ fontSize: 12.5, color: 'text.secondary' }} noWrap>{sub}</Typography>
@@ -299,21 +329,23 @@ const Stat = ({ icon: Icon, label, value, delta, sub, onClick }) => {
 };
 
 // Scans by country: name, bar, number and share on one line each.
-const CountryRows = ({ items }) => {
+const CountryRows = ({ items, compact = false }) => {
   if (!items || !items.length) return <EmptyChart />;
   const total = items.reduce((t, x) => t + x.count, 0) || 1;
   const max = Math.max(1, ...items.map((i) => i.count));
+  const fs = compact ? 12 : 13.5;
   return (
     <Stack spacing={0.75} sx={{ pt: 0.25 }}>
       {/* The top six countries (client 2026-12-04). */}
       {items.slice(0, 6).map((it) => (
-        <Box key={it.country} sx={{ display: 'grid', gridTemplateColumns: '152px 1fr 48px 46px', alignItems: 'center', gap: 1 }}>
-          <Typography sx={{ fontSize: 13.5 }} noWrap>{it.country}</Typography>
+        // Small laptops: smaller type and a narrower name, so the bar keeps its room.
+        <Box key={it.country} sx={{ display: 'grid', gridTemplateColumns: compact ? 'minmax(0, 1fr) minmax(48px, 0.8fr) 34px 40px' : '152px 1fr 48px 46px', alignItems: 'center', gap: compact ? 0.75 : 1 }}>
+          <Typography sx={{ fontSize: fs }} noWrap title={it.country}>{it.country}</Typography>
           <Box sx={{ height: 12, borderRadius: 1, bgcolor: '#eef1f6', overflow: 'hidden' }}>
             <Box sx={{ height: '100%', width: `${(it.count / max) * 100}%`, bgcolor: 'primary.main', opacity: 0.55 + 0.45 * (it.count / max), borderRadius: 1 }} />
           </Box>
-          <Typography sx={{ fontSize: 13.5, textAlign: 'right' }}>{it.count.toLocaleString()}</Typography>
-          <Typography sx={{ fontSize: 13.5, textAlign: 'right', color: 'text.secondary' }}>{`${((it.count / total) * 100).toFixed(1)}%`}</Typography>
+          <Typography sx={{ fontSize: fs, textAlign: 'right' }}>{it.count.toLocaleString()}</Typography>
+          <Typography sx={{ fontSize: fs, textAlign: 'right', color: 'text.secondary' }}>{`${((it.count / total) * 100).toFixed(1)}%`}</Typography>
         </Box>
       ))}
     </Stack>
@@ -368,16 +400,31 @@ export default function DashboardAnalytics({
   onOpenProduct,
 }) {
   const [a, setA] = useState(null);
+  const compact = useMediaQuery(COMPACT_QUERY);
+  // No Apply button: the figures follow the filters as they change, a moment
+  // after the last change (client 2026-12-05).
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [appliedFilters, setAppliedFilters] = useState(EMPTY_FILTERS);
+  useEffect(() => {
+    const id = setTimeout(() => setAppliedFilters(filters), 350);
+    return () => clearTimeout(id);
+  }, [filters]);
+  // While new figures load, the old ones stay (dimmed), so the filter
+  // being changed stays on screen.
+  const [refreshing, setRefreshing] = useState(false);
+  const requestRef = useRef(0);
+  useEffect(() => { setA(null); }, [ownerKind, ownerId]);
   // Traceability overview, three rows a page (client 2026-12-03).
   const [tracePage, setTracePage] = useState(1);
   useEffect(() => { setTracePage(1); }, [appliedFilters]);
 
   useEffect(() => {
-    setA(null);
+    const request = ++requestRef.current;
+    setRefreshing(true);
     const cleaned = Object.fromEntries(Object.entries(appliedFilters).filter(([, v]) => v));
     getAnalytics(ownerKind, ownerId, cleaned).then((data) => {
+      if (request !== requestRef.current) return; // a newer change won
+      setRefreshing(false);
       setA(data);
       if (onTotalsLoaded && !Object.keys(cleaned).length) onTotalsLoaded(data?.totals || {});
     });
@@ -445,7 +492,7 @@ export default function DashboardAnalytics({
 
   const set = (k) => (e) => setFilters((f) => ({ ...f, [k]: e.target.value }));
   const sel = (label, k, options, all, render = (x) => x, minWidth = 120) => (
-    <TextField select size="small" label={label} value={filters[k]} onChange={set(k)} sx={{ minWidth, flex: 1 }}>
+    <TextField select size="small" label={label} value={filters[k]} onChange={set(k)} sx={{ minWidth: compact ? Math.round(minWidth * 0.82) : minWidth, flex: 1 }}>
       <MenuItem value="">{all}</MenuItem>
       {options.map((o) => <MenuItem key={o} value={o}>{render(o)}</MenuItem>)}
     </TextField>
@@ -454,47 +501,51 @@ export default function DashboardAnalytics({
   // line on wide screens (client request 2026-11-25).
   const filterBar = (
     <Collapse in={filtersOpen} unmountOnExit>
-    <Paper sx={{ px: 2, py: 1.5, mb: 1.5, display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: { xs: 'wrap', lg: 'nowrap' } }}>
-      <TextField size="small" type="date" label="From" InputLabelProps={{ shrink: true }} value={filters.date_from} onChange={set('date_from')} sx={{ width: 150, flexShrink: 0 }} />
+    // Slightly smaller type in the boxes, so the line ends inside the card.
+    <Paper sx={{ px: 2, py: 1.5, mb: 1.5, display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: { xs: 'wrap', lg: 'nowrap' }, '& .MuiInputBase-input, & .MuiSelect-select': { fontSize: 14 }, '& .MuiInputLabel-root:not(.MuiInputLabel-shrink)': { fontSize: 14 } }}>
+      <TextField size="small" type="date" label="From" InputLabelProps={{ shrink: true }} value={filters.date_from} onChange={set('date_from')} sx={{ width: compact ? 138 : 150, flexShrink: 0 }} />
       <Typography color="text.secondary">to</Typography>
-      <TextField size="small" type="date" label="To" InputLabelProps={{ shrink: true }} value={filters.date_to} onChange={set('date_to')} sx={{ width: 150, flexShrink: 0 }} />
+      <TextField size="small" type="date" label="To" InputLabelProps={{ shrink: true }} value={filters.date_to} onChange={set('date_to')} sx={{ width: compact ? 138 : 150, flexShrink: 0 }} />
       {sel('Category', 'item_category', a.filterOptions?.itemCategories || [], 'All', (k) => categoryLabels[k] || k)}
       {sel('Made in', 'origin_country', a.filterOptions?.originCountries || [], 'All')}
       {sel('Destination country', 'destination_country', a.filterOptions?.destinationCountries || [], 'All', undefined, 175)}
       {sel('City', 'city', a.filterOptions?.cities || [], 'All')}
-      <Stack direction="row" alignItems="center" spacing={1} sx={{ flexShrink: 0 }}>
-        {/* Text only, like Clear filters (client 2026-12-04). */}
-        <Button variant="text" onClick={() => setAppliedFilters(filters)} sx={{ minWidth: 64 }}>Apply</Button>
-        <Button onClick={() => { setFilters(EMPTY_FILTERS); setAppliedFilters(EMPTY_FILTERS); }}>Clear filters</Button>
-      </Stack>
+      {/* Clear filters: an icon at the end of the line (client 2026-12-05). */}
+      <Tooltip title="Clear filters">
+        <span style={{ flexShrink: 0 }}>
+          <IconButton aria-label="Clear filters" onClick={() => setFilters(EMPTY_FILTERS)} disabled={!activeFilterCount(filters)} sx={{ color: 'primary.main' }}>
+            <FilterAltOffOutlinedIcon />
+          </IconButton>
+        </span>
+      </Tooltip>
     </Paper>
     </Collapse>
   );
 
   return (
-    <Box>
-      <Grid container spacing={2} sx={{ mb: 1.5 }}>
+    <Box sx={{ '& .dash-figures': { opacity: refreshing ? 0.55 : 1, transition: 'opacity 150ms' } }} aria-busy={refreshing}>
+      <Grid container spacing={2} sx={{ mb: 1.5 }} className="dash-figures">
         {sixStats.map((c) => (
           <Grid item key={c.key} xs={12} sm={6} md={4} lg={12 / sixStats.length}>
-            <Stat {...c} />
+            <Stat {...c} compact={compact} />
           </Grid>
         ))}
       </Grid>
 
-      <Grid container spacing={2} sx={{ mb: 1.5 }}>
+      <Grid container spacing={2} sx={{ mb: 1.5 }} className="dash-figures">
         <Grid item xs={12} md={4}>
           <Section title={isAppUser ? 'My scans by category' : 'Scans by category'}>
-            <Donut segments={(a.categoryBreakdown || []).filter((x) => x.count > 0)} labels={categoryLabels} />
+            <Donut segments={(a.categoryBreakdown || []).filter((x) => x.count > 0)} labels={categoryLabels} compact={compact} />
           </Section>
         </Grid>
         <Grid item xs={12} md={4}>
           <Section title="Scans in the last 30 days">
-            <LineChart data={a.scansByDay || []} tall />
+            <LineChart data={a.scansByDay || []} />
           </Section>
         </Grid>
         <Grid item xs={12} md={4}>
           <Section title="Scans by destination country">
-            <CountryRows items={a.countryBreakdown || []} />
+            <CountryRows items={a.countryBreakdown || []} compact={compact} />
           </Section>
         </Grid>
       </Grid>
@@ -502,7 +553,7 @@ export default function DashboardAnalytics({
       {filterBar}
 
       {!isAppUser && (
-        <Paper sx={{ px: 2, py: 1.5 }}>
+        <Paper sx={{ px: 2, py: 1.5 }} className="dash-figures">
           {/* Count and page numbers on the title line, at the right (client 2026-12-04). */}
           <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.5, mb: 1, minHeight: 32 }}>
             <Typography variant="subtitle1" component="h2" sx={{ mr: 'auto' }}>Traceability overview</Typography>
@@ -524,10 +575,13 @@ export default function DashboardAnalytics({
                   <TableCell rowSpan={2}>SKU / style no.</TableCell>
                   <TableCell rowSpan={2} sx={{ minWidth: 190 }}>Made in</TableCell>
                   <TableCell rowSpan={2} align="center">Items scanned</TableCell>
+                  {/* Small laptops: Stores with scans right after Items scanned,
+                      not far right past the countries (client 2026-12-05). */}
+                  {compact && <TableCell rowSpan={2} align="center">Stores with scans</TableCell>}
                   {traceabilityColumns.length > 0 && (
                     <TableCell align="center" colSpan={traceabilityColumns.length}>Scans by destination country</TableCell>
                   )}
-                  <TableCell rowSpan={2} align="center">Stores with scans</TableCell>
+                  {!compact && <TableCell rowSpan={2} align="center">Stores with scans</TableCell>}
                 </TableRow>
                 <TableRow>
                   {traceabilityColumns.map((c) => <TableCell key={c} align="center" title={c}>{countryCode(c)}</TableCell>)}
@@ -561,10 +615,11 @@ export default function DashboardAnalytics({
                       <TableCell>{row.skuStyleNumber || '—'}</TableCell>
                       <TableCell sx={{ whiteSpace: 'nowrap' }}>{row.originCountry || '—'}</TableCell>
                       <TableCell align="center" sx={{ fontWeight: 300 }}>{Number(row.totalScanned || 0).toLocaleString()}</TableCell>
+                      {compact && <TableCell align="center">{row.stores ?? '—'}</TableCell>}
                       {traceabilityColumns.map((c) => (
                         <TableCell key={c} align="center">{Number(row.destinationBreakdown?.[c] || 0).toLocaleString()}</TableCell>
                       ))}
-                      <TableCell align="center">{row.stores ?? '—'}</TableCell>
+                      {!compact && <TableCell align="center">{row.stores ?? '—'}</TableCell>}
                     </TableRow>
                   );
                 })}
