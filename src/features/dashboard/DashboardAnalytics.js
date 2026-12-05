@@ -88,7 +88,8 @@ const Kpi = ({ onClick, ...props }) => (
   </Card>
 );
 
-const TRACE_PAGE = 4;
+// Rows per page: 4, small laptops 3 (client 2026-12-05).
+const TRACE_PAGE_WIDE = 4;
 
 // The content fills the card, so a chart can take the card's whole height.
 const Section = ({ title, children, sx }) => (
@@ -405,6 +406,7 @@ export default function DashboardAnalytics({
 }) {
   const [a, setA] = useState(null);
   const compact = useMediaQuery(COMPACT_QUERY);
+  const TRACE_PAGE = compact ? 3 : TRACE_PAGE_WIDE;
   // No Apply button: the figures follow the filters as they change, a moment
   // after the last change (client 2026-12-05).
   const [filters, setFilters] = useState(EMPTY_FILTERS);

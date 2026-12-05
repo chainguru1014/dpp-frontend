@@ -51,7 +51,7 @@ function BigCard({ icon: Icon, title, text, onClick, wrap = false }) {
         </Box>
         <Box sx={{ minWidth: 0, flex: 1, '@media (max-width:1366px)': { ml: '10px' } }}>
           <Typography variant="h6" component="span" noWrap={!wrap} sx={{ display: 'block', lineHeight: 1.25, fontSize: 17, '@media (max-width:1366px)': { fontSize: 16 } }}>{title}</Typography>
-          <Typography variant="body2" color="text.secondary" component="span" noWrap={!wrap} sx={{ display: 'block', fontSize: 13.5 }}>{text}</Typography>
+          <Typography variant="body2" color="text.secondary" component="span" noWrap={!wrap} sx={{ display: 'block', fontSize: 13.5, '@media (max-width:1366px)': { fontSize: 12.5 } }}>{text}</Typography>
         </Box>
         {/* The › alone, no round background (client 2026-12-04). */}
         <Box className="qs-go" sx={{ width: 36, height: 36, flexShrink: 0, color: 'primary.main', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'transform 120ms' }}>

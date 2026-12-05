@@ -12,6 +12,7 @@ import { Backend_URL, getFileUrl, getProductsByUser } from '../../helper';
 import { notifyError } from '../../utils/feedbackBus';
 import PageHeader from '../../components/PageHeader';
 import ProductPreviewDialog from '../products/ProductPreviewDialog';
+import useSmallLaptop from '../../hooks/useSmallLaptop';
 
 // Consumer Preview (staff and super admin): what consumers get, on one page.
 // The consumer says what they want in one box (typed, or recorded with the
@@ -133,6 +134,9 @@ const EXAMPLES = ['A warm coat under €700', 'Something casual in denim', 'What
 export default function ShopperPreviewPage({ company, onSelectProduct, selectedId, onViewProduct }) {
   // Opened by a consumer (Recommendations): "you" instead of "the consumer".
   const forShopper = !!onViewProduct;
+  // Small laptops: the whole page on one screen, no scrolling — the two steps
+  // side by side, smaller choices (client 2026-12-05).
+  const small = useSmallLaptop();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [prefs, setPrefs] = useState(EMPTY);
@@ -270,7 +274,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
   };
 
   const pill = (on) => ({
-    borderRadius: '999px', minHeight: 34, height: 34, py: 0, px: 1.5, fontSize: '0.92rem', whiteSpace: 'nowrap',
+    borderRadius: '999px', minHeight: small ? 28 : 34, height: small ? 28 : 34, py: 0, px: small ? 1.1 : 1.5, fontSize: small ? '0.82rem' : '0.92rem', whiteSpace: 'nowrap',
     bgcolor: on ? 'transparent' : 'rgba(120,120,128,0.12)',
     backgroundImage: on ? 'linear-gradient(135deg,#2a78bd,#1b4f72)' : 'none',
     color: on ? '#fff' : '#1c1c1e',
@@ -298,7 +302,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
       ) : (
         <>
           {/* How it works, in one calm line of three steps. */}
-          <Box sx={{ ...card, px: { xs: 2, md: 2.25 }, py: { xs: 1.5, md: 1.5 }, mb: 1.5, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0,1fr))' }, gap: { xs: 1.5, md: 2.5 } }}>
+          <Box sx={{ ...card, px: { xs: 2, md: 2.25 }, py: small ? 1 : 1.5, mb: small ? 1.25 : 1.5, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0,1fr))' }, gap: { xs: 1.5, md: 2.5 } }}>
             {[
               [KeyboardIcon, 'Describe or choose', forShopper ? 'Say or type what you want, or tap your preferences.' : 'Say or type what the consumer wants, or tap their preferences.'],
               [AutoAwesomeIcon, 'See the best matches', 'Each product shows how well it matches and why.'],
@@ -306,22 +310,24 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
             ].map(([Icon, title, text]) => (
               // Round icons, centred against their two lines (client 2026-12-04).
               <Box key={title} sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
-                <Box sx={{ width: 40, height: 40, borderRadius: '50%', bgcolor: '#e8f1fa', color: '#1b4f72', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><Icon fontSize="small" /></Box>
+                <Box sx={{ width: small ? 32 : 40, height: small ? 32 : 40, borderRadius: '50%', bgcolor: '#e8f1fa', color: '#1b4f72', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><Icon fontSize="small" /></Box>
                 <Box>
-                  <Typography sx={{ color: '#16324a', fontSize: 16 }}>{title}</Typography>
-                  <Typography variant="body2" color="text.secondary">{text}</Typography>
+                  <Typography sx={{ color: '#16324a', fontSize: small ? 14.5 : 16 }}>{title}</Typography>
+                  <Typography variant="body2" color="text.secondary" sx={small ? { fontSize: 13, lineHeight: 1.35 } : undefined}>{text}</Typography>
                 </Box>
               </Box>
             ))}
           </Box>
 
+          {/* Small laptops: the two steps side by side. */}
+          <Box sx={small ? { display: 'grid', gridTemplateColumns: 'minmax(0, 5fr) minmax(0, 7fr)', gap: 1.5, alignItems: 'stretch' } : undefined}>
           {/* 1. Describe it: one box, typed or said; questions answered too. */}
-          <Box sx={{ ...card, px: { xs: 2, md: 2.5 }, py: { xs: 1.75, md: 2 }, mb: 1.5 }}>
+          <Box sx={{ ...card, px: { xs: 2, md: small ? 2 : 2.5 }, py: { xs: 1.75, md: small ? 1.5 : 2 }, mb: small ? 0 : 1.5 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 0.5 }}>
               {step(1)}
-              <Typography sx={{ fontSize: 19, color: '#16324a' }}>{forShopper ? 'Describe what you are looking for' : 'Describe what the consumer is looking for'}</Typography>
+              <Typography sx={{ fontSize: small ? 17 : 19, color: '#16324a' }}>{forShopper ? 'Describe what you are looking for' : 'Describe what the consumer is looking for'}</Typography>
             </Box>
-            <Typography variant="body2" color="text.secondary" sx={{ ml: 5.25, mb: 1.25 }}>
+            <Typography variant="body2" color="text.secondary" sx={{ ml: 5.25, mb: small ? 1 : 1.25 }}>
               Type it or press the microphone and speak. You can also ask a question about a product.
             </Typography>
             <Box sx={{ display: 'flex', gap: 1.25, alignItems: 'center' }}>
@@ -362,7 +368,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
               </Button>
             </Box>
             {messages.length === 0 ? (
-              <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center', mt: 1, ml: { md: voiceSupported ? 7.25 : 0 } }}>
+              <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center', mt: small ? 1.25 : 1, ml: { md: voiceSupported && !small ? 7.25 : 0 } }}>
                 <Typography variant="body2" color="text.secondary">Examples:</Typography>
                 {EXAMPLES.map((ex) => (
                   <Button key={ex} size="small" onClick={() => send(ex)} sx={{ ...pill(false), minHeight: 30, height: 30, fontSize: '0.88rem' }}>{ex}</Button>
@@ -370,7 +376,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
               </Box>
             ) : (
               // The conversation so far, right under the box.
-              <Box ref={threadRef} aria-live="polite" sx={{ mt: 2, maxHeight: 240, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 1, pr: 0.5 }}>
+              <Box ref={threadRef} aria-live="polite" sx={{ mt: 2, maxHeight: small ? 200 : 240, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 1, pr: 0.5 }}>
                 {messages.map((m, i) => {
                   const mine = m.role === 'user';
                   return (
@@ -392,23 +398,23 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
           </Box>
 
           {/* 2. Or choose preferences: groups side by side, then one button. */}
-          <Box sx={{ ...card, px: { xs: 2, md: 2.5 }, py: { xs: 1.75, md: 2 } }}>
+          <Box sx={{ ...card, px: { xs: 2, md: small ? 2 : 2.5 }, py: { xs: 1.75, md: small ? 1.5 : 2 } }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 0.5 }}>
               {step(2)}
-              <Typography sx={{ fontSize: 19, color: '#16324a', flex: 1 }}>{forShopper ? 'Or choose your preferences' : 'Or choose the consumer’s preferences'}</Typography>
+              <Typography sx={{ fontSize: small ? 17 : 19, color: '#16324a', flex: 1 }}>{forShopper ? 'Or choose your preferences' : 'Or choose the consumer’s preferences'}</Typography>
             </Box>
-            <Typography variant="body2" color="text.secondary" sx={{ ml: 5.25, mb: 1.25 }}>
+            <Typography variant="body2" color="text.secondary" sx={{ ml: 5.25, mb: small ? 0.75 : 1.25 }}>
               Tap as many as you like. Nothing chosen shows the best products overall.
             </Typography>
             {groups.length === 0 ? (
               <Typography color="text.secondary">No products yet. Add products on the Products page first.</Typography>
             ) : (
               <>
-                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0,1fr))' }, columnGap: 4, rowGap: 1.25 }}>
+                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0,1fr))' }, columnGap: small ? 2 : 4, rowGap: small ? 0.75 : 1.25 }}>
                   {groups.map((g) => (
                     <Box key={g.key}>
-                      <Typography sx={{ fontSize: 13, color: '#5f6b78', textTransform: 'uppercase', letterSpacing: '0.04em', mb: 0.5 }}>{g.label}</Typography>
-                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.6 }}>
+                      <Typography sx={{ fontSize: small ? 12 : 13, color: '#5f6b78', textTransform: 'uppercase', letterSpacing: '0.04em', mb: small ? 0.35 : 0.5 }}>{g.label}</Typography>
+                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: small ? 0.5 : 0.6 }}>
                         {g.options.map(([k, label]) => {
                           const on = prefs[g.key].includes(k);
                           return <Button key={k} onClick={() => toggle(g.key, k)} aria-pressed={on} sx={pill(on)}>{label}</Button>;
@@ -417,17 +423,18 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
                     </Box>
                   ))}
                 </Box>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', mt: 1.5, pt: 1.5, borderTop: '1px solid #eef0f3' }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', mt: small ? 1 : 1.5, pt: small ? 1 : 1.5, borderTop: '1px solid #eef0f3' }}>
                   <Typography color="text.secondary" sx={{ flex: '1 1 240px' }}>
                     {chosen.length ? `Chosen: ${chosen.map((c) => c.label).join(', ')}` : 'Nothing chosen yet.'}
                   </Typography>
                   {chosen.length > 0 && <Button onClick={() => setPrefs(EMPTY)}>Clear all</Button>}
-                  <Button variant="contained" startIcon={<AutoAwesomeIcon />} onClick={() => setShown(true)} sx={{ height: 44, px: 3, borderRadius: '999px' }}>
+                  <Button variant="contained" startIcon={<AutoAwesomeIcon />} onClick={() => setShown(true)} sx={{ height: small ? 40 : 44, px: 3, borderRadius: '999px' }}>
                     {chosen.length ? 'Show matching products' : 'Show the best products'}
                   </Button>
                 </Box>
               </>
             )}
+          </Box>
           </Box>
         </>
       )}

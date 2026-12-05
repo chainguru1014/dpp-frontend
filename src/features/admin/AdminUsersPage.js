@@ -13,6 +13,7 @@ import TopPager from '../../components/TopPager';
 import { Delete, Edit, Refresh } from '@mui/icons-material';
 import UserEditDialog from '../../components/UserEditDialog';
 import { getAdminUserData, removeUser, updateUserProfile } from '../../helper';
+import useSmallLaptop from '../../hooks/useSmallLaptop';
 import { confirmAction, notifySuccess } from '../../utils/feedbackBus';
 
 const AdminLoadingOverlay = () => (
@@ -37,6 +38,8 @@ const AdminLoadingOverlay = () => (
 );
 
 const NormalUsersTable = ({ users, loading, onEdit, onRemove }) => {
+  // Rows per page: 10, small laptops 8 (client 2026-12-05).
+  const pageSize = useSmallLaptop() ? 8 : 10;
   const [page, setPage] = useState(1);
   // A new search starts on page 1.
   useEffect(() => { setPage(1); }, [users.length]);
@@ -73,13 +76,13 @@ const NormalUsersTable = ({ users, loading, onEdit, onRemove }) => {
   return (
     <>
     {/* Pages on top right, like every table (client 2026-12-04). */}
-    <TopPager page={page} pageSize={10} total={users.length} onChange={setPage} noun={users.length === 1 ? 'consumer' : 'consumers'} />
+    <TopPager page={page} pageSize={pageSize} total={users.length} onChange={setPage} noun={users.length === 1 ? 'consumer' : 'consumers'} />
     <DataGrid
       loading={loading}
       slots={{ loadingOverlay: AdminLoadingOverlay }}
       columns={columns}
       rows={users}
-      paginationModel={{ page: page - 1, pageSize: 10 }}
+      paginationModel={{ page: page - 1, pageSize }}
       onPaginationModelChange={(m) => setPage(m.page + 1)}
       hideFooter
       autoHeight

@@ -21,6 +21,7 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { DataGrid } from '@mui/x-data-grid';
 import TopPager from '../../components/TopPager';
 import { TABLE_CARD_SX } from '../../components/tableStyle';
+import useSmallLaptop from '../../hooks/useSmallLaptop';
 import { getScanHistory, getProductsByUser, getOwnedProducts } from '../../helper';
 
 const fmtShort = (d) => {
@@ -44,7 +45,12 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
   const [rows, setRows] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 4 });
+  // Rows per page: 4, small laptops 2 (client 2026-12-05).
+  const small = useSmallLaptop();
+  const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: small ? 2 : 4 });
+  useEffect(() => {
+    setPaginationModel((m) => (m.pageSize === (small ? 2 : 4) ? m : { page: 0, pageSize: small ? 2 : 4 }));
+  }, [small]);
   const [filters, setFilters] = useState({
     from: '',
     to: '',

@@ -28,6 +28,7 @@ import ViewWeekIcon from '@mui/icons-material/ViewWeek';
 import LinkIcon from '@mui/icons-material/Link';
 import { parseIdentifierCsv } from '../../utils/parseIdentifierCsv';
 import PrintDialog from '../printModal/PrintDialog';
+import useSmallLaptop from '../../hooks/useSmallLaptop';
 import { confirmAction } from '../../utils/feedbackBus';
 
 const SOURCE_TYPES = [
@@ -38,7 +39,8 @@ const SOURCE_TYPES = [
 ];
 
 // Five a page, as the QR codes (client 2026-12-03).
-const PAGE_SIZE = 5;
+// Codes per page: 5, small laptops 3 (client 2026-12-05).
+const PAGE_SIZE_WIDE = 5;
 // The field for a code the brand already has, per type.
 const EXISTING_LABEL = {
   barcode: 'Existing barcode',
@@ -103,6 +105,7 @@ const DEFAULT_VALUE_WIDTH = 240;
 // and the list below only shows identifiers of that type, instead of a
 // mixed list with a type dropdown.
 const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, product, onProductChange, enableCsvImport = false }) => {
+  const PAGE_SIZE = useSmallLaptop() ? 3 : PAGE_SIZE_WIDE;
   const [identifiers, setIdentifiers] = useState([]);
   const [sourceType, setSourceType] = useState(lockedSourceType || 'barcode');
   const [rawValue, setRawValue] = useState('');

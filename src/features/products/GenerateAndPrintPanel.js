@@ -19,6 +19,7 @@ import RegisterIdentifierPanel from '../../components/RegisterIdentifierPanel';
 import PrintDialog from '../../components/printModal/PrintDialog';
 import { printSecurityQRCodes } from '../../helper';
 import PairTagsDialog from './PairTagsDialog';
+import useSmallLaptop from '../../hooks/useSmallLaptop';
 
 const SECURITY_BASE_URL = process.env.REACT_APP_SECURITY_BASE_URL || process.env.REACT_APP_WEB_BASE_URL || 'https://dpp.innosynch.com';
 
@@ -83,7 +84,9 @@ const GenerateAndPrintPanel = ({
   // not bare strings keyed by array position, so a deleted item just stops
   // appearing instead of leaving a positional gap.
   // Five a page, so the table fits without scrolling (client 2026-12-03).
-  const PAGE_SIZE = 5;
+  // Codes per page: 5, small laptops 3 (client 2026-12-05).
+  const small = useSmallLaptop();
+  const PAGE_SIZE = small ? 3 : 5;
   const BACKEND_SIZE = 100;
   const total = Number(totalAmount) || 0;
   const [displayPage, setDisplayPage] = useState(1);

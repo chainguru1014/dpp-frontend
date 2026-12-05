@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Box, InputAdornment, TextField, Typography } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import ProductsTable from '../features/products/ProductsTable';
+import useSmallLaptop from '../hooks/useSmallLaptop';
 
 // Choosing a product works the same on every page (Products, Generate Code,
 // Product Journey, Sustainability): "Choose a product", a search box, and
@@ -36,6 +37,8 @@ export default function ProductChooser({
 }) {
   // Supervisors and staff see only their own company's products: no company
   // headings and no "company" in the search hint (client 2026-11-28).
+  // Small laptops: three products a page per company (client 2026-12-05).
+  const small = useSmallLaptop();
   const hint = placeholder || (showOwner ? 'Search by product or company' : 'Search by product name or model');
   const [ownQuery, setOwnQuery] = useState('');
   const controlled = query !== undefined;
@@ -74,7 +77,7 @@ export default function ProductChooser({
         selectedId={selectedId}
         isAppUser={isAppUser}
         showOwner={showOwner}
-        columns={4}
+        columns={small ? 3 : 4}
         dense
         groupByBrand={showOwner}
         emptyText={q.trim() ? 'No products match your search.' : emptyText}

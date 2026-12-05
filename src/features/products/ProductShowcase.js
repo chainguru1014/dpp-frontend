@@ -17,6 +17,7 @@ import InsightsIcon from '@mui/icons-material/Insights';
 import { getFileUrl, getProductTransfers, getYoutubeVideoId, isVideoFileUrl } from '../../helper';
 import MediaLightbox from '../../components/MediaLightbox';
 import { METHOD_LABELS, StatusChip } from '../trace/TracePage';
+import useSmallLaptop from '../../hooks/useSmallLaptop';
 
 // Products page, a product chosen (client design 2026-11-24):
 //  - a card: the brand, the product's name and line, its key facts with
@@ -49,6 +50,11 @@ const SHOW_TRANSFERS = false;
 const BTN_H = 44;
 
 export default function ProductShowcase({ product, onEdit, onPreview, onCodes, onAnalyze, onRemove, onChange, onSustainability, actionsLeft = false }) {
+  // Small laptops (client 2026-12-05): the text 2/5 and three photos 3/5 of
+  // the card, the photos as tall as the text; Edit and Preview side by side
+  // under the text, the other buttons one under each photo.
+  const small = useSmallLaptop() && !actionsLeft;
+  const PER_ROW = small ? 3 : 4;
   // Photos, then videos (as in the app); each tile says which it is with an
   // icon at its bottom right (client 2026-11-26).
   const images = useMemo(() => {
@@ -71,7 +77,7 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
   // A photo or video clicked: shown on the whole screen (close with X).
   const [viewAt, setViewAt] = useState(-1);
   const slides = useMemo(() => images.map((m) => m.slide), [images]);
-  const shown = [0, 1, 2, 3].map((k) => (images.length ? images[(start + k) % images.length] : null)).slice(0, Math.min(4, Math.max(1, images.length)));
+  const shown = [0, 1, 2, 3].slice(0, PER_ROW).map((k) => (images.length ? images[(start + k) % images.length] : null)).slice(0, Math.min(PER_ROW, Math.max(1, images.length)));
   const step = (d) => setStart((s) => (images.length ? (s + d + images.length) % images.length : 0));
 
   const brand = product?.brandInfo || {};
@@ -86,6 +92,8 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
     onSustainability && { label: 'Sustainability', icon: <SpaIcon fontSize="small" />, onClick: onSustainability },
     onRemove && { label: 'Remove', icon: <DeleteOutlineIcon fontSize="small" />, onClick: onRemove, danger: true },
   ].filter(Boolean);
+  // Small laptops: Preview sits beside Edit, under the text.
+  const underPhotos = small ? buttons.filter((b) => b.label !== 'Preview product') : buttons;
 
   // Ownership history
   const [rows, setRows] = useState(null);
@@ -115,7 +123,7 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
   return (
     <Box>
       <Paper sx={{ p: 2.5, mb: 2, borderRadius: '20px' }}>
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(260px, 340px) 1fr' }, gap: 2.5, alignItems: 'stretch' }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: small ? 'minmax(0, 2fr) minmax(0, 3fr)' : 'minmax(260px, 340px) 1fr' }, gap: 2.5, alignItems: 'stretch' }}>
           <Box sx={{ display: 'flex', flexDirection: 'column' }}>
             <Stack direction="row" spacing={1.25} alignItems="center" sx={{ mb: 2 }}>
               {brand.logoUrl && <Box component="img" src={getFileUrl(brand.logoUrl)} alt="" sx={{ width: 40, height: 40, objectFit: 'contain' }} />}
@@ -151,7 +159,17 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
             {onChange && <Button variant="contained" fullWidth startIcon={<SwapHorizIcon />} onClick={onChange} sx={{ mt: 2.5, height: 44, maxWidth: 300 }}>Change product</Button>}
             {/* Edit Product at the foot of the left column, level with the
                 buttons under the photos. */}
-            {!actionsLeft && onEdit && (
+            {small && (onEdit || onPreview) && (
+              <Box sx={{ mt: 'auto', pt: 2, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1.5 }}>
+                {[onEdit && { label: 'Edit product', icon: <EditIcon fontSize="small" />, onClick: onEdit }, onPreview && { label: 'Preview product', icon: <PhoneIphoneIcon fontSize="small" />, onClick: onPreview }].filter(Boolean).map((b) => (
+                  <ButtonBase key={b.label} onClick={b.onClick}
+                    sx={{ width: '100%', height: BTN_H, borderRadius: `${BTN_H / 2}px`, gap: 0.75, fontSize: 14.5, border: '1px solid', borderColor: 'primary.main', color: 'primary.main', bgcolor: 'transparent', '&:hover': { bgcolor: '#eef5fd' } }}>
+                    {b.icon}{b.label}
+                  </ButtonBase>
+                ))}
+              </Box>
+            )}
+            {!actionsLeft && !small && onEdit && (
               // Outlined like the buttons under the photos (client 2026-12-04).
               <ButtonBase onClick={onEdit}
                 sx={{ mt: 'auto', width: '100%', height: BTN_H, borderRadius: `${BTN_H / 2}px`, gap: 0.75, fontSize: 15, border: '1px solid', borderColor: 'primary.main', color: 'primary.main', bgcolor: 'transparent', '&:hover': { bgcolor: '#eef5fd' } }}>
@@ -162,16 +180,20 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
 
           {/* Four photos; < > move along one at a time (round the end). Each
               button sits under its photo. */}
-          <Box sx={{ position: 'relative' }}>
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 1.5 }}>
+          <Box sx={{ position: 'relative', ...(small ? { display: 'flex', flexDirection: 'column' } : {}) }}>
+            {/* Small laptops: the photos fill the height the text gives them. */}
+            <Box sx={small ? { flex: 1, minHeight: 140, position: 'relative' } : undefined}>
+            <Box sx={small
+              ? { position: 'absolute', inset: 0, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 1.5 }
+              : { display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 1.5 }}>
               {shown.map((img, k) => (
-                <Box key={`${start}-${k}`}>
+                <Box key={`${start}-${k}`} sx={small ? { minHeight: 0 } : undefined}>
                   <Box
                     component={img ? 'button' : 'div'}
                     type={img ? 'button' : undefined}
                     onClick={img ? () => setViewAt((start + k) % images.length) : undefined}
                     aria-label={img ? `Show ${img.kind === 'video' ? 'video' : 'photo'} ${((start + k) % images.length) + 1} full screen` : undefined}
-                    sx={{ position: 'relative', width: '100%', p: 0, font: 'inherit', cursor: img ? 'zoom-in' : 'default', aspectRatio: '3 / 4.4', borderRadius: 2, overflow: 'hidden', border: '1px solid', borderColor: 'divider', bgcolor: '#eef1f4', display: 'block' }}>
+                    sx={{ position: 'relative', width: '100%', p: 0, font: 'inherit', cursor: img ? 'zoom-in' : 'default', ...(small ? { height: '100%' } : { aspectRatio: '3 / 4.4' }), borderRadius: 2, overflow: 'hidden', border: '1px solid', borderColor: 'divider', bgcolor: '#eef1f4', display: 'block' }}>
                     {img && img.src && <Box component="img" src={img.src} alt={`${product?.name || ''} ${k + 1}`} sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
                     {img && !img.src && img.file && <Box component="video" src={img.file} muted preload="metadata" playsInline sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', bgcolor: '#000' }} />}
                     {/* Only videos carry a badge (client 2026-12-03): a photo needs none. */}
@@ -185,11 +207,12 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
                 </Box>
               ))}
             </Box>
+            </Box>
             {/* The buttons in their own row under the photos (client
                 2026-11-30: with fewer than four photos some disappeared). */}
-            {!actionsLeft && buttons.length > 0 && (
-              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 1.5, mt: 1 }}>
-                {buttons.map((b) => (b.primary ? (
+            {!actionsLeft && underPhotos.length > 0 && (
+              <Box sx={{ display: 'grid', gridTemplateColumns: small ? `repeat(${underPhotos.length}, minmax(0, 1fr))` : { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 1.5, mt: small ? 1.5 : 1 }}>
+                {underPhotos.map((b) => (b.primary ? (
                   // The New product button's gradient.
                   <Button key={b.label} variant="contained" fullWidth startIcon={b.icon} onClick={b.onClick} sx={{ height: BTN_H, minHeight: BTN_H, py: 0, fontSize: 15 }}>{b.label}</Button>
                 ) : (
@@ -207,10 +230,10 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
                 )))}
               </Box>
             )}
-            {images.length > 4 && (
+            {images.length > PER_ROW && (
               <>
-                <IconButton aria-label="Previous photo" onClick={() => step(-1)} sx={{ position: 'absolute', left: -14, top: '38%', bgcolor: '#fff', boxShadow: 2, '&:hover': { bgcolor: '#fff' } }}><ChevronLeftIcon /></IconButton>
-                <IconButton aria-label="Next photo" onClick={() => step(1)} sx={{ position: 'absolute', right: -14, top: '38%', bgcolor: '#fff', boxShadow: 2, '&:hover': { bgcolor: '#fff' } }}><ChevronRightIcon /></IconButton>
+                <IconButton aria-label="Previous photo" onClick={() => step(-1)} sx={{ position: 'absolute', left: -14, top: small ? '42%' : '38%', bgcolor: '#fff', boxShadow: 2, '&:hover': { bgcolor: '#fff' } }}><ChevronLeftIcon /></IconButton>
+                <IconButton aria-label="Next photo" onClick={() => step(1)} sx={{ position: 'absolute', right: -14, top: small ? '42%' : '38%', bgcolor: '#fff', boxShadow: 2, '&:hover': { bgcolor: '#fff' } }}><ChevronRightIcon /></IconButton>
               </>
             )}
           </Box>

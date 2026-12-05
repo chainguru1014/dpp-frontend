@@ -346,7 +346,9 @@ export default function BrandPage({
                   )}
                   {/* Cover photo, with the logo on it (as on the product pages). */}
                   <Box sx={{
-                    position: 'relative', borderRadius: 3, overflow: 'hidden', mb: 2, aspectRatio: '5 / 0.95', minHeight: 110, // lower (client 2026-12-03)
+                    // A set height that grows a little with the window: a fixed shape with a
+                    // minimum height made it wider than the card on small laptops (client 2026-12-05).
+                    position: 'relative', borderRadius: 3, overflow: 'hidden', mb: 2, width: '100%', height: 'clamp(110px, 11vw, 160px)', // lower (client 2026-12-03)
                     background: details.coverUrl
                       ? `url(${getFileUrl(details.coverUrl)}) center/cover no-repeat`
                       : 'linear-gradient(120deg, #2b3a4d 0%, #4a6a8a 60%, #9fb8d6 100%)',

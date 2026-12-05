@@ -22,6 +22,7 @@ import {
 import { getAdminUserData, getCaptures, listBrands, listEmployees } from '../../helper';
 import { BrandBar, BrandPickerGrid, companyOptionsFrom } from '../../components/BrandPicker';
 import PageHeader from '../../components/PageHeader';
+import useSmallLaptop from '../../hooks/useSmallLaptop';
 import { processStepTypeLabel } from '../../utils/processStepTypes';
 import { pageCompanyChoice, rememberPageCompany } from '../../utils/selectionMemory';
 
@@ -62,7 +63,9 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [tablePage, setTablePage] = useState(0);
-  const rowsPerPage = 4; // four a page (client 2026-12-03)
+  // Small laptops: two a page and shorter cards above (client 2026-12-05).
+  const small = useSmallLaptop();
+  const rowsPerPage = small ? 2 : 4; // four a page (client 2026-12-03)
 
   useEffect(() => {
     setLoading(true);
@@ -166,8 +169,8 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
   const pageDocs = rangedDocs.slice(tablePage * rowsPerPage, tablePage * rowsPerPage + rowsPerPage);
 
   const Stat = ({ label, value }) => (
-    <Paper variant="outlined" sx={{ p: 2, textAlign: 'center', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-      <Typography sx={{ fontSize: '1.8rem', fontWeight: 300, color: 'primary.main', lineHeight: 1.2 }}>{value}</Typography>
+    <Paper variant="outlined" sx={{ p: small ? 1 : 2, textAlign: 'center', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+      <Typography sx={{ fontSize: small ? '1.45rem' : '1.8rem', fontWeight: 300, color: 'primary.main', lineHeight: 1.2 }}>{value}</Typography>
       <Typography color="text.secondary">{label}</Typography>
     </Paper>
   );
@@ -209,7 +212,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
       <Grid container spacing={2} sx={{ mb: 3 }} alignItems="stretch">
         {!selfOnly && (
         <Grid item xs={12} md={6}>
-          <Paper variant="outlined" sx={{ p: 2, height: '100%', maxHeight: { md: 260 }, overflowY: 'auto' }}>
+          <Paper variant="outlined" sx={{ p: small ? 1.5 : 2, height: '100%', maxHeight: { md: small ? 176 : 260 }, overflowY: 'auto' }}>
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
               <Typography variant="h6" component="h2">Work records per person</Typography>
               {workerFilter !== 'all' && (

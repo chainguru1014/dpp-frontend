@@ -12,10 +12,12 @@ import { notifyError, notifySuccess } from '../../utils/feedbackBus';
 import { NEXT_STATUS, REQUEST_STATUS, SERVICE_KINDS, SERVICE_META } from '../../utils/circularity';
 import { SERVICE_ICONS } from '../products/CircularityEditor';
 import { TABLE_CARD_SX, TABLE_HEAD_SX } from '../../components/tableStyle';
+import useSmallLaptop from '../../hooks/useSmallLaptop';
 import TopPager from '../../components/TopPager';
 
 // Ten a page (client 2026-12-03), rows kept low so a page fits without scrolling.
-const PAGE_SIZE = 10;
+// Requests per page: 10, small laptops 6 (client 2026-12-05).
+const PAGE_SIZE_WIDE = 10;
 
 const TABS = [
   { value: 'open', label: 'To do' },
@@ -169,6 +171,7 @@ function RequestDialog({ request, canWrite, onClose, onSaved, token }) {
 // the request's first line, consumer + reference, date, status, one action;
 // new requests carry an amber marker on the left.
 export default function ServiceRequestsPage({ token, showCompany = false, onOpenProducts }) {
+  const PAGE_SIZE = useSmallLaptop() ? 6 : PAGE_SIZE_WIDE;
   const [tab, setTab] = useState('open');
   const [kind, setKind] = useState('');
   const [loading, setLoading] = useState(true);

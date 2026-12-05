@@ -15,6 +15,7 @@ import PageHeader from '../../components/PageHeader';
 import Loader from '../../components/Loader';
 import { getFileUrl, getSecurityInsights, getTraceItem, setItemBlocked } from '../../helper';
 import { Timeline } from '../trace/ItemTracePage';
+import useSmallLaptop from '../../hooks/useSmallLaptop';
 import { confirmAction, notifyError, notifySuccess } from '../../utils/feedbackBus';
 
 const PERIODS = [
@@ -60,6 +61,8 @@ function Kpi({ icon, label, value, sub, color = 'primary.main' }) {
 //    copies, Security QR checks; then how many times each code was scanned
 //    (a long tail is the copy signal).
 export function SecurityFigures({ totals, data, view = 'security' }) {
+  // Small laptops: the top four countries (client 2026-12-05).
+  const TOP = useSmallLaptop() ? 4 : 6;
   if (!totals) return null;
   // The chart on the left, the four figures as a 2 x 2 block on its right,
   // as on Work records (client 2026-12-03).
@@ -71,8 +74,8 @@ export function SecurityFigures({ totals, data, view = 'security' }) {
       <Box sx={wrap}>
         {data && (
           // The six countries with the most scans (client 2026-12-03).
-          <Section title="Scans by country" description={countries.length > 6 ? `The top 6 of ${countries.length} countries.` : undefined}>
-            <Bars rows={[...countries].sort((a, b) => b.count - a.count).slice(0, 6).map((c) => ({ label: c.country, value: c.count }))} unit="scans" unitOne="scan" color="#1b4f72" emptyText="No located scans in this period." />
+          <Section title="Scans by country" description={countries.length > TOP ? `The top ${TOP} of ${countries.length} countries.` : undefined}>
+            <Bars rows={[...countries].sort((a, b) => b.count - a.count).slice(0, TOP).map((c) => ({ label: c.country, value: c.count }))} unit="scans" unitOne="scan" color="#1b4f72" emptyText="No located scans in this period." />
           </Section>
         )}
         <Box sx={grid}>
@@ -149,7 +152,8 @@ function Bars({ rows, unit, unitOne = unit, color = '#2f80c8', emptyText }) {
 }
 
 // Codes to check, four a page, so the page needs no scrolling (client 2026-12-03).
-const SUSPECT_PAGE = 4;
+// Codes to check per page: 4, small laptops 2 (client 2026-12-05).
+const SUSPECT_PAGE_WIDE = 4;
 // The activity in a code's detail window, a page at a time.
 const LOG_PAGE = 5;
 
@@ -314,6 +318,7 @@ const Section = ({ title, description, action, children }) => (
 // places the item could not have reached in time. The brand decides what to
 // do with a flagged label — blocking it warns every consumer who scans it.
 export default function SecurityPage({ token, canBlock, onOpenItem }) {
+  const SUSPECT_PAGE = useSmallLaptop() ? 2 : SUSPECT_PAGE_WIDE;
   const [days, setDays] = useState(90);
   const [data, setData] = useState(() => insightsCache.get(90) || null);
   // Loading only shows when there is nothing to show yet (first visit).

@@ -4,6 +4,7 @@ import SearchIcon from '@mui/icons-material/Search';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import { BrandMark, profilePercent } from '../features/admin/CompanyManagementSection';
 import { companyTypeLabel as typeLabel } from '../constants/companyTypes';
+import useSmallLaptop from '../hooks/useSmallLaptop';
 import { getFileUrl } from '../helper';
 
 // The industry's name, or nothing when it is not set.
@@ -123,18 +124,25 @@ export function BrandPickerGrid({ options = [], selectedId, onPick, title = 'Cho
 // The chosen company in one bar, the same on every page: logo, name, the
 // card's lines, the page's own buttons (`right`) and Change company.
 export function BrandBar({ option, onChange, right }) {
+  // Small laptops: everything on one line, the buttons a little smaller and
+  // the name shortened with … if needed (client 2026-12-05).
+  const small = useSmallLaptop();
   if (!option) return null;
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', p: 1.75, mb: 2.5, bgcolor: '#fff', border: '1px solid #dfe5ec', borderRadius: 4, boxShadow: '0 8px 24px rgba(31,51,97,0.08)' }}>
-      <BrandMark brand={option.brand} name={option.name} size={52} />
-      <Box sx={{ flex: '1 1 220px', minWidth: 0 }}>
+    <Box sx={{
+      display: 'flex', alignItems: 'center', gap: small ? 1.25 : 2, flexWrap: small ? 'nowrap' : 'wrap', p: 1.75, mb: 2.5, bgcolor: '#fff', border: '1px solid #dfe5ec', borderRadius: 4, boxShadow: '0 8px 24px rgba(31,51,97,0.08)',
+      ...(small ? { '& .MuiButton-root': { px: 1.25, height: 38, minHeight: 38, fontSize: 14, whiteSpace: 'nowrap', flexShrink: 0, '& .MuiButton-startIcon': { mr: 0.5 } } } : {}),
+    }}
+    >
+      <BrandMark brand={option.brand} name={option.name} size={small ? 44 : 52} />
+      <Box sx={{ flex: small ? '1 1 0' : '1 1 220px', minWidth: 0 }}>
         <Typography noWrap sx={{ fontWeight: 300, fontSize: 18, color: '#16324a' }}>{option.name}</Typography>
         <Typography noWrap color="text.secondary">
           {[option.brand?.tagline, option.companyType ? companyTypeLabel(option.companyType) : ''].filter(Boolean).join(' · ') || 'Company'}
         </Typography>
         {option.info && <Typography noWrap variant="body2" sx={{ color: '#5b6b7c' }}>{option.info}</Typography>}
       </Box>
-      {right && <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>{right}</Box>}
+      {right && <Box sx={{ display: 'flex', gap: 1, flexWrap: small ? 'nowrap' : 'wrap', alignItems: 'center', flexShrink: 0 }}>{right}</Box>}
       {onChange && <Button variant="outlined" startIcon={<SwapHorizIcon />} onClick={onChange}>Change company</Button>}
     </Box>
   );

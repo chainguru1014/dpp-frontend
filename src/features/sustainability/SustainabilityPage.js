@@ -9,6 +9,7 @@ import {
   CardContent,
   Chip,
   Grid,
+  IconButton,
   LinearProgress,
   Link,
   Paper,
@@ -18,8 +19,10 @@ import {
   TableCell,
   TableHead,
   TableRow,
+  Tooltip,
   Typography,
 } from '@mui/material';
+import useSmallLaptop from '../../hooks/useSmallLaptop';
 import EcoIcon from '@mui/icons-material/Spa';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import BalanceIcon from '@mui/icons-material/Balance';
@@ -202,6 +205,7 @@ const VIEWS = {
 // selectedProductId / onSelectProduct: the chosen product kept by the page
 // around it, so switching Life cycle <-> ESG keeps it (client 2026-11-28).
 export default function SustainabilityPage({ view = 'lca', products = [], loading = false, canEdit = false, isAppUser = false, showOwner = false, onEditProduct, selectedProductId, onSelectProduct }) {
+  const small = useSmallLaptop();
   const isLca = view !== 'esg';
   const v = VIEWS[isLca ? 'lca' : 'esg'];
   const rows = useMemo(() => products.map(summarise), [products]);
@@ -278,11 +282,19 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
             <ProductBar
               product={current.p}
               onChange={rows.length > 1 ? () => { choosingRef.current = true; setSelectedId(''); } : undefined}
-              right={canEdit && onEditProduct && current.missing.length > 0 ? (
+              // Small laptops: an edit icon, so Change product stays on the
+              // card's line at the right (client 2026-12-05).
+              right={canEdit && onEditProduct && current.missing.length > 0 ? (small ? (
+                <Tooltip title="Add missing information">
+                  <IconButton aria-label="Add missing information" onClick={() => onEditProduct(current.p)} sx={{ border: '1px solid', borderColor: 'divider', width: 42, height: 42, color: 'primary.main' }}>
+                    <EditIcon />
+                  </IconButton>
+                </Tooltip>
+              ) : (
                 <Button variant="outlined" startIcon={<EditIcon />} onClick={() => onEditProduct(current.p)}>
                   Add missing information
                 </Button>
-              ) : null}
+              )) : null}
             />
           )}
           {/* The product first, then the figures for all products
