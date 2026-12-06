@@ -414,7 +414,7 @@ export default function ProductsTable({
         const gPage = perGroup ? Math.min(groupPages[group.brand] || 1, gPages) : 1;
         const g = perGroup ? { ...group, total: group.items.length, items: group.items.slice((gPage - 1) * GP, gPage * GP) } : group;
         return (
-        <Box key={g.brand || 'all'} sx={{ mb: groupByBrand ? (small ? 1.5 : 2.5) : 0 }}>
+        <Box key={g.brand || 'all'} sx={{ mb: groupByBrand ? (small ? 1.25 : 2.5) : 0, ...(small ? { '&:last-of-type': { mb: 0 } } : {}) }}>
           {groupByBrand && (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: small ? 0.75 : 1.25 }}>
               <Box sx={{ width: small ? 30 : 36, height: small ? 30 : 36, flex: 'none', borderRadius: '50%', bgcolor: '#fff', border: '1px solid #dfe5ec', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
