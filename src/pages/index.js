@@ -2094,6 +2094,12 @@ const InnerPage = () => {
     padding: '8px 10px 16px',
     overflowX: 'hidden',
     overflowY: 'auto',
+    // No scroll bar on the menu (client 2026-12-06): it still scrolls with
+    // the wheel / touch on a very short window. Small laptops: less room
+    // under the last item.
+    scrollbarWidth: 'none',
+    '&::-webkit-scrollbar': { display: 'none' },
+    '@media (max-width:1366px)': { paddingBottom: '6px' },
   };
   const sideLogo = (
     <Box sx={{ px: 1.5, pt: 1.5, pb: 1, display: 'flex', alignItems: 'center' }}>
