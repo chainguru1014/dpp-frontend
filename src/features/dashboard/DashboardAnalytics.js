@@ -147,11 +147,13 @@ const Donut = ({ segments, labels = CATEGORY_LABELS, compact = false, tall = fal
   // the share sits right after the name, the columns well apart.
   const twoCol = slices.length >= 6;
   const cols = twoCol ? [slices.slice(0, 5), slices.slice(5)] : [slices];
-  const fs = twoCol ? 12.5 : 13;
+  // Small laptops: whole names, never cut with … (client 2026-12-06): smaller
+  // type and swatches, closer columns.
+  const fs = compact ? (twoCol ? 11 : 12) : twoCol ? 12.5 : 13;
   // Small laptops: the card is as tall as Scans by destination country; the
   // pie fits the height it is given rather than setting it (client 2026-12-05).
   const body = (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: twoCol ? 1.5 : 2.5, pt: 0.25, ...(compact ? { position: 'absolute', inset: 0 } : {}) }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: compact ? 1 : twoCol ? 1.5 : 2.5, pt: 0.25, ...(compact ? { position: 'absolute', inset: 0 } : {}) }}>
       {/* A bigger pie on wider cards (client 2026-12-03). */}
       <Box sx={compact ? { height: '100%', maxHeight: tall ? 150 : 96, aspectRatio: '1 / 1', flex: '0 0 auto' } : { flex: twoCol ? '0 0 clamp(88px, 28%, 132px)' : '0 0 clamp(100px, 32%, 140px)' }}>
         <svg width="100%" height={compact ? '100%' : undefined} viewBox="0 0 220 220" role="img" aria-label="Scans by item category" style={{ display: 'block' }}>
@@ -159,13 +161,13 @@ const Donut = ({ segments, labels = CATEGORY_LABELS, compact = false, tall = fal
         </svg>
       </Box>
       {/* The list against the card's right edge (client 2026-12-03). */}
-      <Box sx={{ display: 'flex', gap: twoCol ? 3 : 0, minWidth: 0, flex: '0 1 auto', ml: 'auto' }}>
+      <Box sx={{ display: 'flex', gap: twoCol ? (compact ? 1.25 : 3) : 0, minWidth: 0, flex: '0 1 auto', ml: 'auto' }}>
         {cols.map((col, ci) => (
-          <Box key={ci} sx={{ display: 'grid', gridTemplateColumns: compact ? '11px minmax(0, auto)' : '11px minmax(0, auto) auto', columnGap: 0.75, rowGap: 0.6, alignItems: 'center', alignContent: 'start', minWidth: 0 }}>
+          <Box key={ci} sx={{ display: 'grid', gridTemplateColumns: compact ? '9px auto' : '11px minmax(0, auto) auto', columnGap: compact ? 0.5 : 0.75, rowGap: 0.6, alignItems: 'center', alignContent: 'start', minWidth: 0 }}>
             {col.map((sl) => (
               <React.Fragment key={sl.key}>
-                <Box sx={{ width: 11, height: 11, borderRadius: '3px', bgcolor: sl.color }} />
-                <Typography noWrap sx={{ fontSize: fs, color: '#2d3748', minWidth: 0 }} title={sl.name}>{sl.name}</Typography>
+                <Box sx={{ width: compact ? 9 : 11, height: compact ? 9 : 11, borderRadius: '3px', bgcolor: sl.color }} />
+                <Typography noWrap={!compact} sx={{ fontSize: fs, color: '#2d3748', minWidth: 0, ...(compact ? { whiteSpace: 'nowrap' } : {}) }} title={sl.name}>{sl.name}</Typography>
                 {!compact && <Typography sx={{ fontSize: fs, color: 'text.secondary', textAlign: 'right', pl: 0.5 }}>{`${sl.pct.toFixed(sl.pct >= 10 ? 0 : 1)}%`}</Typography>}
               </React.Fragment>
             ))}
