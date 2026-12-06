@@ -52,8 +52,8 @@ function BigCard({ icon: Icon, title, text, onClick, wrap = false }) {
           <Icon sx={{ fontSize: 26, color: 'primary.main' }} />
         </Box>
         <Box sx={{ minWidth: 0, flex: 1, '@media (max-width:1366px)': { ml: '10px' } }}>
-          {/* Weight 400, always one line (client 2026-12-06). */}
-          <Typography variant="h6" component="span" noWrap title={title} sx={{ display: 'block', lineHeight: 1.25, fontSize: 17, fontWeight: 400, '@media (max-width:1366px)': { fontSize: 16 } }}>{title}</Typography>
+          {/* Light weight 300, always one line (client 2026-12-06). */}
+          <Typography variant="h6" component="span" noWrap title={title} sx={{ display: 'block', lineHeight: 1.25, fontSize: 17, fontWeight: 300, '@media (max-width:1366px)': { fontSize: 16 } }}>{title}</Typography>
           <Typography variant="body2" color="text.secondary" component="span" noWrap={!wrap} sx={{ display: 'block', fontSize: 13.5, '@media (max-width:1366px)': { display: 'none' } }}>{text}</Typography>
         </Box>
         {/* The › alone, no round background (client 2026-12-04). */}
