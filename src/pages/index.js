@@ -2170,9 +2170,7 @@ const InnerPage = () => {
       items: [
         ['itemSearch', 'Product analysis', TravelExploreIcon, canSeeItemSearch],
         ['history', 'Scans and security', GppMaybeIcon, true, ['security']],
-        // Small laptops, super admin: Work records and Employees open from the
-        // Company page's buttons, so the menu fits (client 2026-12-06).
-        ['captureHistory', 'Work records', FactCheckIcon, canSeeCaptureHistory && !(compactBar && isAdmin)],
+        ['captureHistory', 'Work records', FactCheckIcon, canSeeCaptureHistory],
         // Only in the desktop app (Windows, Mac or Linux): a web browser can't reach the reader.
         ['rfidScan', 'RFID scanning', RfidIcon, canSeeRfidScan],
       ],
@@ -2191,6 +2189,8 @@ const InnerPage = () => {
       title: 'Administration',
       items: [
         ['companies', 'Companies', StorefrontIcon, !isEmployeeActor, ['brand']],
+        // Small laptops, super admin: Employees opens from the Company page's
+        // buttons, so the menu fits; Work records stays (client 2026-12-06).
         ['employeeAuditLog', 'Employees', BadgeIcon, canSeeStaffManagement && !compactBar],
         ['users', 'Consumers', PersonIcon, !isEmployeeActor],
         ['notifications', 'Announcements', CampaignIcon, true],
