@@ -413,7 +413,8 @@ export default function BrandPage({
                 <Box sx={{ bgcolor: '#fff', borderRadius: 3, boxShadow: 1, p: { xs: 2, md: small ? 2 : 3 }, flex: 1 }}>
                   <Typography component="h2" sx={{ fontSize: 20, fontWeight: 300, color: '#16324a' }}>Company account</Typography>
                   <Typography variant="body2" color="text.secondary" sx={{ mb: small ? 1.5 : 2.5 }}>Who runs the account and who can sign in as staff.</Typography>
-                  {!isAdmin && (
+                  {/* Hidden on small laptops (client 2026-12-06). */}
+                  {!isAdmin && !small && (
                     <Alert severity="info" sx={{ mb: 2.5 }}>Yometel sets these. Ask your Yometel contact to change them.</Alert>
                   )}
                   <Stack spacing={small ? 1.5 : 2.25}>

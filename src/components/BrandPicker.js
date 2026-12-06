@@ -123,7 +123,8 @@ export function BrandPickerGrid({ options = [], selectedId, onPick, title = 'Cho
 
 // The chosen company in one bar, the same on every page: logo, name, the
 // card's lines, the page's own buttons (`right`) and Change company.
-// `half`: on wider screens the bar takes half the width (client 2026-12-06).
+// `half`: on wider screens the bar takes half the width; on small laptops
+// every bar takes two thirds (client 2026-12-06).
 export function BrandBar({ option, onChange, right, half = false }) {
   // Small laptops: everything on one line, the buttons a little smaller and
   // the name shortened with … if needed (client 2026-12-05).
@@ -132,7 +133,7 @@ export function BrandBar({ option, onChange, right, half = false }) {
   return (
     <Box sx={{
       display: 'flex', alignItems: 'center', gap: small ? 1.25 : 2, flexWrap: small ? 'nowrap' : 'wrap', p: 1.75, mb: 2.5,
-      ...(half && !small ? { width: { lg: '50%' } } : {}), bgcolor: '#fff', border: '1px solid #dfe5ec', borderRadius: 4, boxShadow: '0 8px 24px rgba(31,51,97,0.08)',
+      ...(half && !small ? { width: { lg: '50%' } } : {}), ...(small ? { width: '66.67%' } : {}), bgcolor: '#fff', border: '1px solid #dfe5ec', borderRadius: 4, boxShadow: '0 8px 24px rgba(31,51,97,0.08)',
       ...(small ? { '& .MuiButton-root': { px: 1.25, height: 34, minHeight: 34, fontSize: 14, whiteSpace: 'nowrap', flexShrink: 0, justifyContent: 'flex-start', '& .MuiButton-startIcon': { mr: 0.5 } } } : {}),
     }}
     >

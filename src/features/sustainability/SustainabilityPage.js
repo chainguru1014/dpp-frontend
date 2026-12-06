@@ -177,9 +177,8 @@ const Stage = ({ icon: Icon, step, title, children, empty, arrow, canEdit = fals
         </Box>
       </Box>
       {arrow && (
-        <Box aria-hidden sx={{ display: { xs: 'none', lg: 'flex' }, position: 'absolute', right: -17, top: small ? 12 : 15, zIndex: 1, width: 18, height: 18, borderRadius: '50%', bgcolor: '#fff', border: '1px solid #dfe5ec', alignItems: 'center', justifyContent: 'center', color: '#5f6b78' }}>
-          <ChevronRightIcon sx={{ fontSize: 14 }} />
-        </Box>
+        // Just the arrow, a little bigger, no round (client 2026-12-06).
+        <ChevronRightIcon aria-hidden sx={{ display: { xs: 'none', lg: 'block' }, position: 'absolute', right: -20, top: small ? 7 : 11, zIndex: 1, fontSize: 24, color: '#5f6b78' }} />
       )}
     </Box>
   );
