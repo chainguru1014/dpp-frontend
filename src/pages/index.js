@@ -2228,6 +2228,11 @@ const InnerPage = () => {
       '@media (max-width:1366px)': { pt: 1.5, '& .MuiListItemButton-root': { minHeight: 34, py: 0.25 }, '& .MuiListSubheader-root': { lineHeight: '22px', mt: 0.5 } },
       // Short windows (the Supervisor's menu is the longest: 13 items).
       '@media (max-width:1366px) and (max-height:700px)': { pt: 0.75, '& .MuiListItemButton-root': { minHeight: 31, py: 0 }, '& .MuiListSubheader-root': { lineHeight: '20px', mt: 0.25 } },
+      // A browser window on a 1280 x 720 screen (about 600-640 px tall after
+      // the tabs and address bar): tighter again, still no scroll bar for the
+      // longest menu (super admin, 13 items) (client 2026-12-06).
+      '@media (max-width:1366px) and (max-height:660px)': { pt: 0.25, '& .MuiListItemButton-root': { minHeight: 28, py: 0 }, '& .MuiListSubheader-root': { lineHeight: '18px', mt: 0.25 } },
+      '@media (max-width:1366px) and (max-height:580px)': { pt: 0, '& .MuiListItemButton-root': { minHeight: 26 }, '& .MuiListSubheader-root': { lineHeight: '16px', mt: 0 } },
     }}>
       {navGroups.map((group) => {
         const visible = group.items.filter((item) => item[3]);
