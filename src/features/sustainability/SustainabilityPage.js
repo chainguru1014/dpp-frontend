@@ -147,85 +147,56 @@ const Completeness = ({ value, dense }) => (
   </Box>
 );
 
-// One stage / pillar (client 2026-12-03, a better look): a soft card, the
-// icon in a tinted round with the step over the name, then each fact as a
-// small gray label over its value. `arrow`: a › to the next stage (wide
-// screens), so the life cycle reads left to right.
-// Small laptops: tighter, and the name never broken mid-word (client 2026-12-05).
+// One stage / pillar (client 2026-12-06, "clear and beautiful", every
+// screen size): a white card with a soft header strip (the step number in a
+// dark blue round, the name, the step's icon), then one fact a row, label
+// left, value right. `arrow`: a small round › centred in the gap to the next
+// stage, so the life cycle reads left to right. Small laptops: a little
+// tighter and smaller.
 const Stage = ({ icon: Icon, step, title, children, empty, arrow, canEdit = false }) => {
   const small = useSmallLaptop();
-  // Small laptops (client 2026-12-06, "clear and beautiful"): a white card
-  // with a soft header strip (the step number in a dark blue round, the
-  // name, the step's icon), then one fact a row, label left, value right.
-  if (small) {
-    return (
-      <Box sx={{ position: 'relative', height: '100%' }}>
-        <Box sx={{ height: '100%', borderRadius: '14px', bgcolor: '#fff', border: '1px solid #e3e8ef', boxShadow: '0 1px 3px rgba(22,50,74,0.05)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 1.5, py: 1, bgcolor: '#f4f7fb', borderBottom: '1px solid #e8edf3' }}>
-            {step ? (
-              <Box sx={{ width: 22, height: 22, borderRadius: '50%', bgcolor: '#1b4f72', color: '#fff', fontSize: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }} aria-label={`Step ${step}`}>{step}</Box>
-            ) : (
-              <Icon sx={{ color: '#1b4f72', fontSize: 20, flexShrink: 0 }} />
-            )}
-            <Typography component="h3" noWrap title={title} sx={{ flex: 1, minWidth: 0, fontSize: 15, lineHeight: 1.3, color: '#16324a' }}>{title}</Typography>
-            {!!step && <Icon aria-hidden sx={{ color: '#8a97aa', fontSize: 18, flexShrink: 0 }} />}
-          </Box>
-          <Box sx={{ px: 1.5, py: 1.25, flex: 1, minHeight: 0 }}>
-            {empty ? (
-              <>
-                <Typography sx={{ fontSize: 13.5, color: '#5f6b78', lineHeight: 1.4 }}>Not added yet.</Typography>
-                {canEdit && <Typography sx={{ fontSize: 12.5, color: '#8a97aa', lineHeight: 1.4, mt: 0.25 }}>You can add it with Edit product.</Typography>}
-              </>
-            ) : children}
-          </Box>
-        </Box>
-        {arrow && (
-          <Box aria-hidden sx={{ display: { xs: 'none', lg: 'flex' }, position: 'absolute', right: -14, top: 10, zIndex: 1, width: 20, height: 20, borderRadius: '50%', bgcolor: '#fff', border: '1px solid #dfe5ec', alignItems: 'center', justifyContent: 'center', color: '#5f6b78' }}>
-            <ChevronRightIcon sx={{ fontSize: 16 }} />
-          </Box>
-        )}
-      </Box>
-    );
-  }
   return (
-  <Box sx={{ position: 'relative', height: '100%' }}>
-    <Box sx={{ p: 2, height: '100%', borderRadius: 3, bgcolor: '#f6f8fb', border: '1px solid #e6ebf1' }}>
-      <Stack direction="row" spacing={1.25} alignItems="center" sx={{ mb: 1.5 }}>
-        <Box sx={{ width: 40, height: 40, borderRadius: '50%', bgcolor: '#e3eefa', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-          <Icon sx={{ color: 'primary.main', fontSize: 22 }} />
+    <Box sx={{ position: 'relative', height: '100%' }}>
+      <Box sx={{ height: '100%', borderRadius: '14px', bgcolor: '#fff', border: '1px solid #e3e8ef', boxShadow: '0 1px 3px rgba(22,50,74,0.05)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: small ? 1.5 : 2, py: small ? 1 : 1.25, bgcolor: '#f4f7fb', borderBottom: '1px solid #e8edf3' }}>
+          {step ? (
+            <Box sx={{ width: small ? 22 : 26, height: small ? 22 : 26, borderRadius: '50%', bgcolor: '#1b4f72', color: '#fff', fontSize: small ? 12 : 13, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }} aria-label={`Step ${step}`}>{step}</Box>
+          ) : (
+            <Icon sx={{ color: '#1b4f72', fontSize: small ? 20 : 22, flexShrink: 0 }} />
+          )}
+          <Typography component="h3" noWrap title={title} sx={{ flex: 1, minWidth: 0, fontSize: small ? 15 : 16, lineHeight: 1.3, color: '#16324a' }}>{title}</Typography>
+          {!!step && <Icon aria-hidden sx={{ color: '#8a97aa', fontSize: small ? 18 : 20, flexShrink: 0 }} />}
         </Box>
-        <Box sx={{ minWidth: 0 }}>
-          {!!step && <Typography sx={{ fontSize: 11.5, letterSpacing: 0.6, color: 'text.secondary', textTransform: 'uppercase', lineHeight: 1.2 }}>Step {step}</Typography>}
-          <Typography component="h3" sx={{ fontSize: 16, lineHeight: 1.3, color: '#16324a', overflowWrap: 'anywhere' }}>{title}</Typography>
+        <Box sx={{ px: small ? 1.5 : 2, py: small ? 1.25 : 1.5, flex: 1, minHeight: 0 }}>
+          {empty ? (
+            <>
+              <Typography sx={{ fontSize: small ? 13.5 : 14.5, color: '#5f6b78', lineHeight: 1.4 }}>Not added yet.</Typography>
+              {canEdit && <Typography sx={{ fontSize: small ? 12.5 : 13.5, color: '#8a97aa', lineHeight: 1.4, mt: 0.25 }}>You can add it with Edit product.</Typography>}
+            </>
+          ) : children}
         </Box>
-      </Stack>
-      {empty ? <Typography variant="body2" color="text.secondary">Not added yet</Typography> : children}
-    </Box>
-    {arrow && (
-      <Box aria-hidden sx={{ display: { xs: 'none', lg: 'flex' }, position: 'absolute', right: -15, top: 28, zIndex: 1, width: 20, height: 20, borderRadius: '50%', bgcolor: '#fff', border: '1px solid #dfe5ec', alignItems: 'center', justifyContent: 'center', color: 'text.secondary' }}>
-        <ChevronRightIcon sx={{ fontSize: 16 }} />
       </Box>
-    )}
-  </Box>
+      {arrow && (
+        <Box aria-hidden sx={{ display: { xs: 'none', lg: 'flex' }, position: 'absolute', right: -17, top: small ? 12 : 15, zIndex: 1, width: 18, height: 18, borderRadius: '50%', bgcolor: '#fff', border: '1px solid #dfe5ec', alignItems: 'center', justifyContent: 'center', color: '#5f6b78' }}>
+          <ChevronRightIcon sx={{ fontSize: 14 }} />
+        </Box>
+      )}
+    </Box>
   );
 };
 
-const Line = ({ label, value }) => {
+// One fact: the label in gray on the left, the value on the right (two lines
+// at most; the whole value on mouse-over).
+const Line = ({ label, value, sub }) => {
   const small = useSmallLaptop();
   if (!value) return null;
-  // Small laptops: one row, the label in gray on the left, the value on the right.
-  if (small) {
-    return (
-      <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 1, py: 0.4, borderBottom: '1px dashed #edf1f5', '&:last-child': { borderBottom: 0 } }}>
-        <Typography sx={{ fontSize: 12.5, lineHeight: 1.35, color: '#5f6b78', flexShrink: 0 }}>{label}</Typography>
-        <Typography title={String(value)} sx={{ fontSize: 13.5, lineHeight: 1.35, color: '#1c2430', textAlign: 'right', minWidth: 0, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{value}</Typography>
-      </Box>
-    );
-  }
   return (
-    <Box sx={{ mb: 1, '&:last-child': { mb: 0 } }}>
-      <Typography sx={{ fontSize: 12, lineHeight: 1.3, color: 'text.secondary' }}>{label}</Typography>
-      <Typography sx={{ fontSize: 14.5, lineHeight: 1.35, color: '#1c2430', overflowWrap: 'anywhere' }}>{value}</Typography>
+    <Box sx={{ py: small ? 0.4 : 0.6, borderBottom: '1px dashed #edf1f5', '&:last-child': { borderBottom: 0 } }}>
+      <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 1 }}>
+        <Typography sx={{ fontSize: small ? 12.5 : 13.5, lineHeight: 1.35, color: '#5f6b78', flexShrink: 0 }}>{label}</Typography>
+        <Typography title={String(value)} sx={{ fontSize: small ? 13.5 : 14.5, lineHeight: 1.35, color: '#1c2430', textAlign: 'right', minWidth: 0, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{value}</Typography>
+      </Box>
+      {!!sub && <Typography noWrap title={sub} sx={{ fontSize: 12.5, lineHeight: 1.35, color: '#8a97aa', mt: 0.1 }}>{sub}</Typography>}
     </Box>
   );
 };
@@ -393,39 +364,22 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
               <>
               <Typography variant="h6" component="h2">Life cycle (LCA)</Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: small ? 1.25 : 2 }}>From its materials to its second life, step by step.</Typography>
-              <Grid container spacing={small ? 1.5 : 2}>
+              <Grid container spacing={2}>
                 <Grid item xs={12} sm={6} lg={2.4}>
                   <Stage canEdit={canEdit && !!onEditProduct} icon={GrassIcon} step={1} title="Materials" arrow empty={!current.materials.length && !current.origins.length}>
-                    {/* Each material: its share on the right, where it comes from under it. */}
-                    {/* Small laptops: one line each, the top four (where it comes
-                        from on mouse-over) (client 2026-12-05). */}
-                    {small && current.materials.slice(0, 4).map((m, i) => {
+                    {/* Each material a row: its share on the right; where it comes
+                        from under it on wide screens, on mouse-over on small
+                        laptops (top four there) (client 2026-12-06). */}
+                    {current.materials.slice(0, small ? 4 : 8).map((m, i) => {
                       const o = current.origins.find((x) => x.material && m.material && x.material.toLowerCase() === m.material.toLowerCase());
                       const from = [o?.companyName, m.origin || o?.country].filter(Boolean).join(' · ');
                       return (
-                        <Box key={i} title={from ? `${m.material} — ${from}` : m.material} sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 1, py: 0.4, borderBottom: '1px dashed #edf1f5', '&:last-of-type': { borderBottom: 0 } }}>
-                          <Typography noWrap sx={{ fontSize: 13.5, lineHeight: 1.35, color: '#1c2430', minWidth: 0 }}>{m.material}</Typography>
-                          {!!m.percent && <Typography sx={{ fontSize: 13.5, lineHeight: 1.35, color: 'primary.main', flexShrink: 0 }}>{m.percent}%</Typography>}
-                        </Box>
+                        <Line key={i} label={m.material} value={m.percent ? `${m.percent}%` : '—'} sub={small ? '' : from} />
                       );
                     })}
-                    {small && current.materials.length > 4 && (
-                      <Typography sx={{ fontSize: 12.5, color: '#5f6b78', mt: 0.5 }}>{`and ${current.materials.length - 4} more`}</Typography>
+                    {current.materials.length > (small ? 4 : 8) && (
+                      <Typography sx={{ fontSize: 12.5, color: '#5f6b78', mt: 0.5 }}>{`and ${current.materials.length - (small ? 4 : 8)} more`}</Typography>
                     )}
-                    {!small && current.materials.map((m, i) => {
-                      const o = current.origins.find((x) => x.material && m.material && x.material.toLowerCase() === m.material.toLowerCase());
-                      return (
-                        <Box key={i} sx={{ mb: 1, '&:last-child': { mb: 0 } }}>
-                          <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
-                            <Typography sx={{ fontSize: 14.5, lineHeight: 1.4, color: '#1c2430' }}>{m.material}</Typography>
-                            {!!m.percent && <Typography sx={{ fontSize: 14.5, lineHeight: 1.4, color: 'primary.main' }}>{m.percent}%</Typography>}
-                          </Box>
-                          <Typography sx={{ fontSize: 12.5, lineHeight: 1.35, color: 'text.secondary' }}>
-                            {[o?.companyName, m.origin || o?.country].filter(Boolean).join(' · ')}
-                          </Typography>
-                        </Box>
-                      );
-                    })}
                     {!current.materials.length && current.origins.map((o, i) => (
                       <Line key={`o${i}`} label={o.material || 'Supplier'} value={[o.companyName, o.country].filter(Boolean).join(' · ')} />
                     ))}
@@ -440,7 +394,7 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
                 </Grid>
                 <Grid item xs={12} sm={6} lg={2.4}>
                   <Stage canEdit={canEdit && !!onEditProduct} icon={LocalShippingIcon} step={3} title="Transport" arrow empty={!current.route.origin && !current.route.destination && !current.esg.shippingLog && current.co2Transport == null}>
-                    {small && (current.route.origin || current.route.destination) ? (
+                    {(current.route.origin || current.route.destination) ? (
                       <>
                         <Line label="From" value={current.route.origin} />
                         <Line label="To" value={current.route.destination} />
@@ -485,7 +439,7 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
               <>
               <Typography variant="h6" component="h2">ESG</Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: small ? 1.25 : 2 }}>Environmental, social and governance information for this product.</Typography>
-              <Grid container spacing={small ? 1.5 : 2}>
+              <Grid container spacing={2}>
                 <Grid item xs={12} md={4}>
                   <Stage canEdit={canEdit && !!onEditProduct} icon={EcoIcon} title="Environmental" empty={current.co2Total == null && !current.impactItems.length && !current.impact.waterSaved && !current.impact.energySaved && !current.impact.co2Avoided}>
                     <Line label="Carbon footprint" value={current.co2Total != null ? formatKg(current.co2Total) : ''} />
@@ -503,27 +457,15 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
                 </Grid>
                 <Grid item xs={12} md={4}>
                   <Stage canEdit={canEdit && !!onEditProduct} icon={GroupsIcon} title="Social" empty={!current.certs.length && !current.origins.length}>
-                    {small && current.certs.slice(0, 3).map((c, i) => (
+                    {current.certs.slice(0, 3).map((c, i) => (
                       <Line key={`c${i}`} label="Certificate" value={c.title} />
                     ))}
-                    {!small && current.certs.length > 0 && (
-                      <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ mb: 1 }}>
-                        {current.certs.map((c, i) => (
-                          <Chip
-                            key={i}
-                            label={c.title}
-                            icon={c.icon ? <Box component="img" src={getFileUrl(c.icon)} alt="" sx={{ width: 18, height: 18, borderRadius: '50%' }} /> : <VerifiedIcon />}
-                            sx={{ bgcolor: '#fff', border: '1px solid #dfe5ec', color: '#1c2430', '& .MuiChip-icon': { color: 'primary.main' } }}
-                          />
-                        ))}
-                      </Stack>
-                    )}
-                    <Line label={small ? 'Suppliers' : 'Known suppliers'} value={current.origins.length ? `${current.origins.length} named in the supply chain` : ''} />
+                    <Line label="Suppliers" value={current.origins.length ? `${current.origins.length} named in the supply chain` : ''} />
                   </Stage>
                 </Grid>
                 <Grid item xs={12} md={4}>
                   <Stage canEdit={canEdit && !!onEditProduct} icon={GavelIcon} title="Governance">
-                    <Line label={small ? 'Codes issued' : 'Traceable codes issued'} value={String(current.p.total_minted_amount || 0)} />
+                    <Line label="Codes issued" value={String(current.p.total_minted_amount || 0)} />
                     <Line label="Style / SKU" value={current.p.skuStyleNumber} />
                     <Line label="Brand" value={current.p.brandInfo?.name} />
                     <Line label="Passport complete" value={`${current.completeness}%`} />
