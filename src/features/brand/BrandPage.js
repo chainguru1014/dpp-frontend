@@ -317,6 +317,7 @@ export default function BrandPage({
               info: companyInfo(brandProducts.length, details),
             }}
             onChange={isAdmin && onBack ? onBack : undefined}
+            full={isAdmin}
             right={(
               <>
                 {isAdmin && onOpenProducts && (

@@ -124,8 +124,9 @@ export function BrandPickerGrid({ options = [], selectedId, onPick, title = 'Cho
 // The chosen company in one bar, the same on every page: logo, name, the
 // card's lines, the page's own buttons (`right`) and Change company.
 // `half`: on wider screens the bar takes half the width; on small laptops
-// every bar takes two thirds (client 2026-12-06).
-export function BrandBar({ option, onChange, right, half = false }) {
+// every bar takes two thirds, `full` ones (super admin's Company page,
+// six buttons) the whole width (client 2026-12-06).
+export function BrandBar({ option, onChange, right, half = false, full = false }) {
   // Small laptops: everything on one line, the buttons a little smaller and
   // the name shortened with … if needed (client 2026-12-05).
   const small = useSmallLaptop();
@@ -133,8 +134,10 @@ export function BrandBar({ option, onChange, right, half = false }) {
   return (
     <Box sx={{
       display: 'flex', alignItems: 'center', gap: small ? 1.25 : 2, flexWrap: small ? 'nowrap' : 'wrap', p: 1.75, mb: 2.5,
-      ...(half && !small ? { width: { lg: '50%' } } : {}), ...(small ? { width: '66.67%' } : {}), bgcolor: '#fff', border: '1px solid #dfe5ec', borderRadius: 4, boxShadow: '0 8px 24px rgba(31,51,97,0.08)',
-      ...(small ? { '& .MuiButton-root': { px: 1.25, height: 34, minHeight: 34, fontSize: 14, whiteSpace: 'nowrap', flexShrink: 0, justifyContent: 'flex-start', '& .MuiButton-startIcon': { mr: 0.5 } } } : {}),
+      ...(half && !small ? { width: { lg: '50%' } } : {}), ...(small ? { width: full ? '100%' : '66.67%' } : {}), bgcolor: '#fff', border: '1px solid #dfe5ec', borderRadius: 4, boxShadow: '0 8px 24px rgba(31,51,97,0.08)',
+      // The button sizes here (a nested && selector did not apply, 2026-12-06):
+      // with the page's own buttons a little bigger; Change company alone bigger still.
+      ...(small ? { '& .MuiButton-root': { px: right ? 1.75 : 2.5, height: right ? 38 : 42, minHeight: right ? 38 : 42, fontSize: right ? 15 : 15.5, whiteSpace: 'nowrap', flexShrink: 0, justifyContent: 'flex-start', '& .MuiButton-startIcon': { mr: 0.75 } } } : {}),
     }}
     >
       <BrandMark brand={option.brand} name={option.name} size={small ? 44 : 52} />
@@ -149,7 +152,7 @@ export function BrandBar({ option, onChange, right, half = false }) {
         // Small laptops: the buttons in rows of three (client 2026-12-06).
         (right || onChange) && (
           // Only Change company: a little bigger, a little in from the edge.
-          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, auto)', gap: 0.75, alignItems: 'center', flexShrink: 0, mr: 1, '&& .MuiButton-root': { '&&': right ? { height: 34, minHeight: 34 } : { height: 40, minHeight: 40, px: 2, fontSize: 15 } } }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: full ? 'repeat(3, minmax(170px, auto))' : 'repeat(3, auto)', gap: 1, alignItems: 'center', flexShrink: 0, mr: 1 }}>
             {right}
             {onChange && <Button variant="outlined" startIcon={<SwapHorizIcon />} onClick={onChange}>Change company</Button>}
           </Box>
