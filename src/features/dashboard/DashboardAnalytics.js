@@ -117,7 +117,8 @@ const EmptyChart = ({ text = 'No scans yet.' }) => (
 // share a colour.
 const PIE_COLORS = ['#1b4f72', '#2f80c8', '#5aa9e6', '#9cc9ef', '#24527a', '#4f7cac', '#7f9db9', '#c6dcef', '#3b6e8f', '#a7b8c9'];
 const PIE_MAX = 9;
-const Donut = ({ segments, labels = CATEGORY_LABELS, compact = false }) => {
+// `tall`: the card is taller (app users' 8-country card): a bigger pie.
+const Donut = ({ segments, labels = CATEGORY_LABELS, compact = false, tall = false }) => {
   const sorted = [...segments].filter((s) => s.count > 0).sort((a, b) => b.count - a.count);
   const total = sorted.reduce((t, x) => t + x.count, 0);
   if (!total) return <EmptyChart />;
@@ -152,7 +153,7 @@ const Donut = ({ segments, labels = CATEGORY_LABELS, compact = false }) => {
   const body = (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: twoCol ? 1.5 : 2.5, pt: 0.25, ...(compact ? { position: 'absolute', inset: 0 } : {}) }}>
       {/* A bigger pie on wider cards (client 2026-12-03). */}
-      <Box sx={compact ? { height: '100%', maxHeight: 96, aspectRatio: '1 / 1', flex: '0 0 auto' } : { flex: twoCol ? '0 0 clamp(88px, 28%, 132px)' : '0 0 clamp(100px, 32%, 140px)' }}>
+      <Box sx={compact ? { height: '100%', maxHeight: tall ? 150 : 96, aspectRatio: '1 / 1', flex: '0 0 auto' } : { flex: twoCol ? '0 0 clamp(88px, 28%, 132px)' : '0 0 clamp(100px, 32%, 140px)' }}>
         <svg width="100%" height={compact ? '100%' : undefined} viewBox="0 0 220 220" role="img" aria-label="Scans by item category" style={{ display: 'block' }}>
           {slices.map((sl) => <path key={sl.key} d={sl.d} fill={sl.color} stroke="#fff" strokeWidth="1.5" />)}
         </svg>
@@ -173,7 +174,8 @@ const Donut = ({ segments, labels = CATEGORY_LABELS, compact = false }) => {
       </Box>
     </Box>
   );
-  return compact ? <Box sx={{ flex: 1, minHeight: 0, position: 'relative' }}>{body}</Box> : body;
+  if (compact) return <Box sx={{ flex: 1, minHeight: 0, position: 'relative' }}>{body}</Box>;
+  return tall ? <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>{body}</Box> : body;
 };
 
 // Rounds a chart max up to a "nice" number (1/2/5 x 10^n) so the gridlines
@@ -333,7 +335,7 @@ const Stat = ({ icon: Icon, label, value, delta, sub, onClick, compact = false }
 };
 
 // Scans by country: name, bar, number and share on one line each.
-const CountryRows = ({ items, compact = false }) => {
+const CountryRows = ({ items, compact = false, limit }) => {
   if (!items || !items.length) return <EmptyChart />;
   const total = items.reduce((t, x) => t + x.count, 0) || 1;
   const max = Math.max(1, ...items.map((i) => i.count));
@@ -342,7 +344,8 @@ const CountryRows = ({ items, compact = false }) => {
     <Stack spacing={0.75} sx={{ pt: 0.25 }}>
       {/* The top six countries (client 2026-12-04). */}
       {/* Small laptops: the top five (client 2026-12-05). */}
-      {items.slice(0, compact ? 5 : 6).map((it) => (
+      {/* App users: the top eight (client 2026-12-06). */}
+      {items.slice(0, limit || (compact ? 5 : 6)).map((it) => (
         // Small laptops: smaller type and a narrower name, so the bar keeps its room.
         <Box key={it.country} sx={{ display: 'grid', gridTemplateColumns: compact ? 'minmax(0, 1fr) minmax(48px, 0.8fr) 34px 40px' : '152px 1fr 48px 46px', alignItems: 'center', gap: compact ? 0.75 : 1 }}>
           <Typography sx={{ fontSize: fs }} noWrap title={it.country}>{it.country}</Typography>
@@ -548,7 +551,7 @@ export default function DashboardAnalytics({
       <Grid container spacing={2} sx={{ mb: 1.5 }} className="dash-figures">
         <Grid item xs={12} md={4}>
           <Section title={isAppUser ? 'My scans by category' : 'Scans by category'}>
-            <Donut segments={(a.categoryBreakdown || []).filter((x) => x.count > 0)} labels={categoryLabels} compact={compact} />
+            <Donut segments={(a.categoryBreakdown || []).filter((x) => x.count > 0)} labels={categoryLabels} compact={compact} tall={isAppUser} />
           </Section>
         </Grid>
         <Grid item xs={12} md={4}>
@@ -558,7 +561,8 @@ export default function DashboardAnalytics({
         </Grid>
         <Grid item xs={12} md={4}>
           <Section title="Scans by destination country">
-            <CountryRows items={a.countryBreakdown || []} compact={compact} />
+            {/* The three cards are as tall as this one (the row stretches them). */}
+            <CountryRows items={a.countryBreakdown || []} compact={compact} limit={isAppUser ? 8 : undefined} />
           </Section>
         </Grid>
       </Grid>
