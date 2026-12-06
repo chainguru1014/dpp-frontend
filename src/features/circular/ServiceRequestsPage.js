@@ -23,7 +23,7 @@ const TABS = [
   { value: 'open', label: 'To do' },
   { value: 'completed', label: 'Completed' },
   { value: 'declined', label: 'Declined' },
-  { value: 'cancelled', label: 'Cancelled' },
+  { value: 'cancelled', label: 'Canceled' },
 ];
 const OPEN = ['new', 'accepted', 'in_progress'];
 // List columns: photo, product and request, consumer, received, status, action.

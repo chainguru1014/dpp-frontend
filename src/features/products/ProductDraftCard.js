@@ -4,7 +4,6 @@ import PhotoCameraIcon from '@mui/icons-material/PhotoCamera';
 import PlayCircleFilledIcon from '@mui/icons-material/PlayCircleFilled';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import HistoryIcon from '@mui/icons-material/History';
-import PrintIcon from '@mui/icons-material/Print';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import SpaIcon from '@mui/icons-material/Spa';
@@ -201,7 +200,7 @@ export default function ProductDraftCard({ product, onPreview, onTransferHistory
       </Stack>
 
       <Stack direction="row" spacing={1.25} justifyContent="flex-end" flexWrap="wrap" useFlexGap sx={{ mt: 2.5 }}>
-        {onPrintCode && <Button variant="outlined" color="primary" startIcon={<PrintIcon />} onClick={onPrintCode}>Generate Code</Button>}
+        {onPrintCode && <Button variant="outlined" color="primary" startIcon={<QrCode2Icon />} onClick={onPrintCode}>Generate codes</Button>}
         <Button variant="outlined" color="primary" startIcon={<VisibilityIcon />} onClick={onPreview}>Preview product page</Button>
         {/* Omitted for read-only roles (no handler passed). */}
         {onEdit && <Button variant="outlined" color="primary" startIcon={<EditIcon />} onClick={onEdit}>Edit product</Button>}

@@ -398,9 +398,9 @@ function ReaderSettingsDialog({ open, onClose }) {
                 The reader allows one connection at a time. When another device is connected, Connect uses this login to make the reader drop it.
               </Typography>
               <Stack direction="row" spacing={2}>
-                <TextField label="Admin user" value={form.adminUsername || ''} onChange={set('adminUsername')} sx={{ width: 180 }} autoComplete="off" />
+                <TextField label="Reader user name" value={form.adminUsername || ''} onChange={set('adminUsername')} sx={{ width: 180 }} autoComplete="off" />
                 <TextField
-                  label="Admin password"
+                  label="Reader password"
                   type="password"
                   value={form.adminPassword || ''}
                   onChange={set('adminPassword')}

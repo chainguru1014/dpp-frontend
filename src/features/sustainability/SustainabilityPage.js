@@ -33,7 +33,7 @@ import RecyclingIcon from '@mui/icons-material/Recycling';
 import Inventory2Icon from '@mui/icons-material/Inventory2';
 import FactoryIcon from '@mui/icons-material/Factory';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
-import CheckroomIcon from '@mui/icons-material/Checkroom';
+import VolunteerActivismIcon from '@mui/icons-material/VolunteerActivismOutlined';
 import GrassIcon from '@mui/icons-material/Grass';
 import GroupsIcon from '@mui/icons-material/Groups';
 import GavelIcon from '@mui/icons-material/Gavel';
@@ -408,7 +408,7 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
                   </Stage>
                 </Grid>
                 <Grid item xs={12} sm={6} lg={2.4}>
-                  <Stage canEdit={canEdit && !!onEditProduct} icon={CheckroomIcon} step={4} title="Use" arrow empty={!current.careCount && !current.p.warrantyStatus && !current.p.warrantyValidYears}>
+                  <Stage canEdit={canEdit && !!onEditProduct} icon={VolunteerActivismIcon} step={4} title="Use" arrow empty={!current.careCount && !current.p.warrantyStatus && !current.p.warrantyValidYears}>
                     <Line label="Care" value={current.careCount ? [
                       (current.p.maintenance?.iconIds || []).length ? `${(current.p.maintenance?.iconIds || []).length} care symbols` : '',
                       (current.p.maintenance?.tips || []).length ? `${(current.p.maintenance?.tips || []).length} care tips` : '',

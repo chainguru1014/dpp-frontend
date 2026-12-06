@@ -90,7 +90,7 @@ export const PASSPORT_CHECKS = [
   },
   {
     group: 'Origin & traceability',
-    label: 'Carbon footprint (production or transport CO2)',
+    label: 'Carbon footprint (production or transport CO₂)',
     step: 4,
     test: (p) => {
       const t = p.traceabilityEsg || {};
@@ -111,7 +111,7 @@ export const PASSPORT_CHECKS = [
   },
   {
     group: 'Compliance',
-    label: 'Every material marked "required" is covered by a valid certificate',
+    label: 'Every material marked “required” is covered by a valid certificate',
     step: 1,
     test: (p) => uncoveredRequiredMaterials(p).length === 0,
   },

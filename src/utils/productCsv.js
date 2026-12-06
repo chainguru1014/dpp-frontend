@@ -91,7 +91,7 @@ export const csvRowsToProducts = (rows, categoryOptions) => {
   const columns = headers.map((h) => PRODUCT_COLUMNS.find((c) => c.header === h) || null);
   const unknownColumns = headers.filter((h, i) => h && !columns[i]);
   if (!headers.includes('name')) {
-    return { products: [], problems: [{ row: 1, message: 'The first row must hold the column names, including "name". Download the template to see the layout.' }], unknownColumns };
+    return { products: [], problems: [{ row: 1, message: 'The first row must hold the column names, including “name”. Download the template to see the layout.' }], unknownColumns };
   }
 
   const knownCategories = (categoryOptions || []).map((c) => c.value);
@@ -108,7 +108,7 @@ export const csvRowsToProducts = (rows, categoryOptions) => {
       problems.push({ row: rowNumber, message: 'The product name is missing.' });
     }
     if (product.itemCategory && knownCategories.length && !knownCategories.includes(product.itemCategory)) {
-      problems.push({ row: rowNumber, message: `"${product.itemCategory}" is not one of your item categories.` });
+      problems.push({ row: rowNumber, message: `“${product.itemCategory}” is not one of your item categories.` });
     }
     const materials = product.materialSize?.materials || [];
     const total = materials.reduce((sum, m) => sum + (Number(m.percent) || 0), 0);

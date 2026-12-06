@@ -149,7 +149,7 @@ export const REQUEST_STATUS = {
   in_progress: { label: 'In progress', color: 'info' },
   completed: { label: 'Completed', color: 'success' },
   declined: { label: 'Declined', color: 'error' },
-  cancelled: { label: 'Cancelled by the consumer', color: 'default' },
+  cancelled: { label: 'Canceled by the consumer', color: 'default' },
 };
 // What a request may be moved to from each status (mirrors the backend).
 export const NEXT_STATUS = {

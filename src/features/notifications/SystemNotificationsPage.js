@@ -170,7 +170,7 @@ const SystemNotificationsPage = () => {
   const handleDelete = async (row) => {
     const sure = await confirmAction({
       title: 'Delete this announcement?',
-      message: `"${row.title}" will be removed for everyone. This cannot be undone.`,
+      message: `“${row.title}” will be removed for everyone. This cannot be undone.`,
       confirmText: 'Delete',
       danger: true,
     });

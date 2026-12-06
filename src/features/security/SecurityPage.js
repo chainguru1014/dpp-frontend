@@ -355,13 +355,13 @@ export default function SecurityPage({ token, canBlock, onOpenItem }) {
     const sure = await confirmAction(blocking
       ? {
           title: 'Mark this code as a suspected copy?',
-          message: `Everyone who scans code #${row.qrcodeId} of "${row.productName}" will see a warning that it may be a copy. The genuine item carries the same code, so its owner sees the warning too. You can undo this at any time.`,
+          message: `Everyone who scans code #${row.qrcodeId} of “${row.productName}” will see a warning that it may be a copy. The genuine item carries the same code, so its owner sees the warning too. You can undo this at any time.`,
           confirmText: 'Mark as suspected copy',
           danger: true,
         }
       : {
           title: 'Remove the warning?',
-          message: `Code #${row.qrcodeId} of "${row.productName}" will show as authenticated again.`,
+          message: `Code #${row.qrcodeId} of “${row.productName}” will show as authenticated again.`,
           confirmText: 'Remove warning',
         });
     if (!sure) return;

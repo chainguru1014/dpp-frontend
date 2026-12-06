@@ -1142,9 +1142,9 @@ const InnerPage = () => {
       body.append('file', file);
       const url = await uploadFile(body);
       if (url) apply(url);
-      else notifyError('The icon could not be uploaded.');
+      else notifyError('The icon could not be uploaded. Please try another image.');
     } catch (e) {
-      notifyError('The icon could not be uploaded.');
+      notifyError('The icon could not be uploaded. Please try another image.');
     } finally {
       if (key) setUploadingKey(key, false);
       event.target.value = '';
@@ -1499,7 +1499,7 @@ const InnerPage = () => {
     if (!target) return;
     const sure = await confirmAction({
       title: 'Remove product?',
-      message: `"${target.name || 'This product'}" and its product page will be removed. This cannot be undone.`,
+      message: `“${target.name || 'This product'}” and its product page will be removed. This cannot be undone.`,
       confirmText: 'Remove product',
       danger: true,
     });
@@ -1534,7 +1534,7 @@ const InnerPage = () => {
     if (n <= 100) return true;
     return confirmAction({
       title: `Create ${n} ${what}?`,
-      message: `This creates ${n} new ${what} for "${selectedProduct?.name || 'this product'}".`,
+      message: `This creates ${n} new ${what} for “${selectedProduct?.name || 'this product'}”.`,
       confirmText: `Create ${n}`,
     });
   };
@@ -2189,9 +2189,7 @@ const InnerPage = () => {
       title: 'Administration',
       items: [
         ['companies', 'Companies', StorefrontIcon, !isEmployeeActor, ['brand']],
-        // Small laptops, super admin: Employees opens from the Company page's
-        // buttons, so the menu fits; Work records stays (client 2026-12-06).
-        ['employeeAuditLog', 'Employees', BadgeIcon, canSeeStaffManagement && !compactBar],
+        ['employeeAuditLog', 'Employees', BadgeIcon, canSeeStaffManagement],
         ['users', 'Consumers', PersonIcon, !isEmployeeActor],
         ['notifications', 'Announcements', CampaignIcon, true],
       ],
@@ -2404,19 +2402,22 @@ const InnerPage = () => {
           <Box sx={{ ...GLASS, borderRadius: '21px', display: 'flex', alignItems: 'center', flexShrink: 0, '& .MuiIconButton-root': { color: '#1c1c1e', p: 1 } }}>
             <NotificationBell onShowAll={() => setActivePage('allNotifications')} />
           </Box>
+          {/* The account button (client 2026-12-06, "more beautiful"): the
+              picture in a soft round; wide screens add the name and a small
+              arrow. The menu opens with who is signed in and their role. */}
           <Button
             color="inherit"
             aria-label="Account menu"
             aria-haspopup="menu"
             onClick={(e) => setProfileMenuAnchor(e.currentTarget)}
-            endIcon={<ExpandMoreIcon />}
-            sx={{ ...GLASS, color: '#1c1c1e', textTransform: 'none', minHeight: 42, borderRadius: '21px', pl: 0.5, pr: 1.5, gap: 0.5, flexShrink: 0, minWidth: 'max-content', '&:hover': { bgcolor: 'rgba(255,255,255,0.9)' } }}
+            sx={{ ...GLASS, color: '#1c1c1e', textTransform: 'none', minWidth: 0, height: 42, borderRadius: '21px', p: '4px', pr: { xs: '4px', xl: 1.25 }, gap: 1, flexShrink: 0, '&:hover': { bgcolor: 'rgba(255,255,255,0.95)', boxShadow: '0 4px 14px rgba(31,51,97,0.12)' } }}
           >
-            <Avatar src={getFileUrl(company.avatar)} sx={{ width: 34, height: 34, backgroundImage: 'linear-gradient(135deg,#2a78bd,#1b4f72)', color: '#ffffff', fontWeight: 300 }}>
+            <Avatar src={getFileUrl(company.avatar)} sx={{ width: 34, height: 34, backgroundImage: 'linear-gradient(135deg,#2a78bd,#1b4f72)', color: '#ffffff', fontWeight: 300, fontSize: 16, border: '2px solid #fff', boxShadow: '0 1px 3px rgba(22,50,74,0.18)' }}>
               {!company.avatar && (company.displayName || company.name)?.[0]?.toUpperCase()}
             </Avatar>
-            <Box component="span" sx={{ display: { xs: 'none', xl: 'inline' }, ml: 1, fontWeight: 300, whiteSpace: 'nowrap' }}>
+            <Box component="span" sx={{ display: { xs: 'none', xl: 'inline-flex' }, alignItems: 'center', gap: 0.5, fontWeight: 300, whiteSpace: 'nowrap' }}>
               {company.displayName || company.name}
+              <ExpandMoreIcon sx={{ fontSize: 18, color: '#5f6b78' }} />
             </Box>
           </Button>
           <Menu
@@ -2425,7 +2426,21 @@ const InnerPage = () => {
             onClose={() => setProfileMenuAnchor(null)}
             anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
             transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+            PaperProps={{ sx: { mt: 1, minWidth: 250, borderRadius: '14px', border: '1px solid #e3e8ef', boxShadow: '0 12px 32px rgba(31,51,97,0.14)' } }}
           >
+            <Box sx={{ px: 2, pt: 1, pb: 1.5, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+              <Avatar src={getFileUrl(company.avatar)} sx={{ width: 40, height: 40, backgroundImage: 'linear-gradient(135deg,#2a78bd,#1b4f72)', color: '#fff', fontWeight: 300 }}>
+                {!company.avatar && (company.displayName || company.name)?.[0]?.toUpperCase()}
+              </Avatar>
+              <Box sx={{ minWidth: 0 }}>
+                <Typography noWrap sx={{ fontSize: 15, color: '#16324a' }}>{company.displayName || company.name}</Typography>
+                <Typography noWrap sx={{ fontSize: 12.5, color: '#5f6b78' }}>
+                  {isAdmin ? 'Super admin' : isSupervisor ? 'Supervisor' : isWorkingEmployee ? 'Working employee' : isAppUser ? 'App user' : 'Company account'}
+                  {company.email ? ` · ${company.email}` : ''}
+                </Typography>
+              </Box>
+            </Box>
+            <Divider sx={{ my: 0.5 }} />
             <MenuItem
               onClick={() => {
                 setActivePage('profile');
@@ -3740,7 +3755,7 @@ const InnerPage = () => {
                             </Button>
                             <TextField label="Value" placeholder="e.g. 12.4 kg" sx={{ width: 150 }} value={it.value || ''}
                               onChange={(e) => { const next = [...sustainabilityImpact.items]; next[i] = { ...next[i], value: e.target.value }; setSustainabilityImpact((prev) => ({ ...prev, items: next })); }} />
-                            <TextField label="Label" placeholder="e.g. CO2e avoided" sx={{ flex: '1 1 160px' }} value={it.label || ''}
+                            <TextField label="Label" placeholder="e.g. CO₂e avoided" sx={{ flex: '1 1 160px' }} value={it.label || ''}
                               onChange={(e) => { const next = [...sustainabilityImpact.items]; next[i] = { ...next[i], label: e.target.value }; setSustainabilityImpact((prev) => ({ ...prev, items: next })); }} />
                             <TextField label="Explanation" sx={{ flex: '2 1 220px' }} value={it.description || ''}
                               onChange={(e) => { const next = [...sustainabilityImpact.items]; next[i] = { ...next[i], description: e.target.value }; setSustainabilityImpact((prev) => ({ ...prev, items: next })); }} />
@@ -3767,7 +3782,7 @@ const InnerPage = () => {
                       <AccordionDetails>
                         <Grid container spacing={2}>
                           <Grid item xs={12} sm={4}>
-                            <TextField label="CO2 avoided" fullWidth value={sustainabilityImpact.co2Avoided}
+                            <TextField label="CO₂ avoided" fullWidth value={sustainabilityImpact.co2Avoided}
                               onChange={(e) => setSustainabilityImpact((prev) => ({ ...prev, co2Avoided: e.target.value }))} />
                           </Grid>
                           <Grid item xs={12} sm={4}>
@@ -3877,15 +3892,15 @@ const InnerPage = () => {
                             onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, shippingLog: e.target.value }))} />
                         </Grid>
                         <Grid item xs={12} sm={4}>
-                          <TextField label="CO2 from production" placeholder="e.g. 25 kg" fullWidth value={traceabilityEsg.co2Production}
+                          <TextField label="CO₂ from production" placeholder="e.g. 25 kg" fullWidth value={traceabilityEsg.co2Production}
                             onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, co2Production: e.target.value }))} />
                         </Grid>
                         <Grid item xs={12} sm={4}>
-                          <TextField label="CO2 from transport" placeholder="e.g. 200 kg" fullWidth value={traceabilityEsg.co2Transportation}
+                          <TextField label="CO₂ from transport" placeholder="e.g. 200 kg" fullWidth value={traceabilityEsg.co2Transportation}
                             onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, co2Transportation: e.target.value }))} />
                         </Grid>
                         <Grid item xs={12} sm={4}>
-                          <TextField label="Shipping route emissions" placeholder="e.g. 18.6 kg CO2e" fullWidth value={traceabilityEsg.route.emissions}
+                          <TextField label="Shipping route emissions" placeholder="e.g. 18.6 kg CO₂e" fullWidth value={traceabilityEsg.route.emissions}
                             onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, route: { ...prev.route, emissions: e.target.value } }))} />
                         </Grid>
                       </Grid>
@@ -4205,7 +4220,7 @@ const Page = () => {
 const DOCUMENT_KINDS = [
   { value: 'care-guide', label: 'Care and repair guide (app: Lifecycle)' },
   { value: 'safety', label: 'Product safety information (app: Impact)' },
-  { value: 'composition', label: 'Fibre composition statement (app: Materials)' },
+  { value: 'composition', label: 'Fiber composition statement (app: Materials)' },
   { value: 'conformity', label: 'Declaration of conformity (app: Impact)' },
   { value: 'test-report', label: 'Test report (app: Impact)' },
   { value: 'warranty', label: 'Warranty (app: Lifecycle)' },

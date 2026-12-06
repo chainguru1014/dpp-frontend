@@ -280,7 +280,7 @@ function SelectWorkflowPhone({ steps, width = 300 }) {
   const rowH = Math.max(40, Math.min(60, Math.floor((listH - gap * (n - 1)) / n)));
   const font = Math.max(14, Math.min(18, Math.round(rowH * 0.34)));
   return (
-    <Box sx={{ width, height: Math.round(outerH * scale), position: 'relative', flexShrink: 0 }} aria-label="Preview of the app's Select workflow page">
+    <Box sx={{ width, height: Math.round(outerH * scale), position: 'relative', flexShrink: 0 }} aria-label="Preview of the app’s Select workflow page">
       <Box sx={{ position: 'absolute', top: 0, left: 0, width: outerW, height: outerH, transform: `scale(${scale})`, transformOrigin: 'top left', p: `${PHONE.bezel}px`, bgcolor: '#1d1d1f', borderRadius: `${PHONE.radius + PHONE.bezel}px`, boxShadow: '0 18px 44px rgba(0,0,0,0.28), inset 0 0 0 2px #3a3a3c' }}>
         <Box sx={{ width: PHONE.w, height: PHONE.h, borderRadius: `${PHONE.radius}px`, overflow: 'hidden', position: 'relative', bgcolor: '#f4f7fc', fontFamily: '-apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif' }}>
           <Box sx={{ position: 'absolute', top: 11, left: '50%', ml: '-63px', width: 126, height: 37, borderRadius: '20px', bgcolor: '#000' }} />

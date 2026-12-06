@@ -220,7 +220,7 @@ export default function BrandPage({
       domains = signIn.allowedEmailDomains.split(',').map((d) => d.trim().toLowerCase().replace(/^@/, '')).filter(Boolean);
       const bad = domains.find((d) => !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d));
       if (bad) {
-        notifyError(`"${bad}" is not a domain. Enter only the part after the @, for example hm.com.`);
+        notifyError(`“${bad}” is not a domain. Enter only the part after the @, for example hm.com.`);
         return;
       }
       if (signIn.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(signIn.email.trim())) {
@@ -245,7 +245,7 @@ export default function BrandPage({
           companyType: signIn.companyType || undefined,
         });
         if (!ok) {
-          notifyError('The sign-in details could not be saved.');
+          notifyError('The sign-in details could not be saved. Please try again.');
           return;
         }
         setCompanies((list) => list.map((c) => (c._id === companyRecord._id ? { ...c, email: signIn.email.trim(), allowedEmailDomains: domains, companyType: signIn.companyType } : c)));

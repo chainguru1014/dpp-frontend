@@ -17,7 +17,7 @@ import PageHeader from '../../components/PageHeader';
  */
 const GREETING = {
   role: 'assistant',
-  text: 'Hi! I’m your product assistant. Ask me anything about our products — authenticity, materials, care, sustainability, or where to buy.',
+  text: 'Hello, I’m your product assistant. Ask me anything about our products — authenticity, materials, care, sustainability, or where to buy.',
 };
 
 export default function ChatPage({ company, isAppUser = false }) {
@@ -141,7 +141,7 @@ export default function ChatPage({ company, isAppUser = false }) {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 64px - 48px)', minHeight: 360 }}>
       <PageHeader
-        title={isAppUser ? 'Chat' : 'Shopper preview: Chat'}
+        title={isAppUser ? 'Chat' : 'Consumer preview: Chat'}
         icon={AutoAwesomeIcon}
         description={isAppUser
           ? 'Ask about products: materials, care, where they were made, or where to buy. Answers come from an AI assistant.'

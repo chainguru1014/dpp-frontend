@@ -16,7 +16,7 @@ const emptyStep = () => ({ entity: '' });
 
 // Manages the numbered location tiles shown on the shopper mobile app's Home
 // screen (name only) — the platform-wide equivalent of ProcessStepsPage.js,
-// managed by the super admin (Settings > Shopper app steps in the menu).
+// managed by the super admin (Settings > Consumer app steps in the menu).
 const ConsumerLocationStepsPage = ({ token }) => {
   const [steps, setSteps] = useState([emptyStep()]);
   const [loading, setLoading] = useState(false);
@@ -91,14 +91,14 @@ const ConsumerLocationStepsPage = ({ token }) => {
     }
     savedRef.current = JSON.stringify(cleaned);
     setSteps(cleaned);
-    notifySuccess('Shopper app steps saved.');
+    notifySuccess('Consumer app steps saved.');
   };
 
   return (
     <Box sx={{ pb: 10 }}>
       <PageHeader
-        title="Shopper app steps"
-        description={`The numbered place tiles on the shopper app’s Home screen, for every shopper and every brand. You can have 1 to ${MAX_STEPS}.`}
+        title="Consumer app steps"
+        description={`The numbered place tiles on the consumer app’s Home screen, for every consumer and every brand. You can have 1 to ${MAX_STEPS}.`}
         actions={(
           <Button variant="outlined" startIcon={<AddIcon />} onClick={handleAdd} disabled={steps.length >= MAX_STEPS}>
             Add step

@@ -52,7 +52,7 @@ export default function ShipmentInspectionPage({ token, products }) {
   const handleDelete = async (manifest) => {
     const sure = await confirmAction({
       title: 'Delete this shipment manifest?',
-      message: `"${manifest.label || manifest.manifest_code}" and its inspection history will be removed. This cannot be undone.`,
+      message: `“${manifest.label || manifest.manifest_code}” and its inspection history will be removed. This cannot be undone.`,
       confirmText: 'Delete',
       danger: true,
     });

@@ -26,11 +26,11 @@ const SECURITY_BASE_URL = process.env.REACT_APP_SECURITY_BASE_URL || process.env
 // `help` is one plain sentence under the tabs so a first-time user knows
 // which code type to pick.
 const TABS = [
-  { key: 'qr', tab: 'QR', label: 'QR Code', icon: QrCode2Icon, short: 'The usual choice: one label per item', help: 'The usual choice. Each QR code is a unique label; scanning it with a phone opens this product\u2019s page.' },
-  { key: 'securityQr', tab: 'Security QR', label: 'Security QR Code', icon: VerifiedUserIcon, short: 'Consumers can check it is genuine', help: 'A QR code with a hidden security key, so consumers can check the product is genuine. Use it for valuable items.' },
+  { key: 'qr', tab: 'QR', label: 'QR code', icon: QrCode2Icon, short: 'The usual choice: one label per item', help: 'The usual choice. Each QR code is a unique label; scanning it with a phone opens this product\u2019s page.' },
+  { key: 'securityQr', tab: 'Security QR', label: 'Security QR code', icon: VerifiedUserIcon, short: 'Consumers can check it is genuine', help: 'A QR code with a hidden security key, so consumers can check the product is genuine. Use it for valuable items.' },
   { key: 'gs1dl', tab: 'GS1 Link', label: 'GS1 Digital Link', icon: LanguageIcon, short: 'Your GTIN as a link', help: 'Your product\u2019s GS1 number (GTIN) as a link that phones can open. Create new links, or import the links you already use from a CSV file.' },
-  { key: 'rfid', tab: 'RFID', label: 'RFID Tag', icon: SensorsIcon, short: 'Tags sewn in or attached', help: 'For RFID tags sewn into or attached to the product. Create tag numbers to write onto tags, or import a list of tag numbers (EPC) from a CSV file.' },
-  { key: 'nfc', tab: 'NFC', label: 'NFC Tag', icon: NfcIcon, short: 'Phones read it by touch', help: 'For NFC tags that phones read by touching them. Import the tag IDs from a CSV file.' },
+  { key: 'rfid', tab: 'RFID', label: 'RFID tag', icon: SensorsIcon, short: 'Tags sewn in or attached', help: 'For RFID tags sewn into or attached to the product. Create tag numbers to write onto tags, or import a list of tag numbers (EPC) from a CSV file.' },
+  { key: 'nfc', tab: 'NFC', label: 'NFC tag', icon: NfcIcon, short: 'Phones read it by touch', help: 'For NFC tags that phones read by touching them. Import the tag IDs from a CSV file.' },
   { key: 'barcode', tab: 'Barcode', label: 'Barcode', icon: ViewWeekIcon, short: 'An existing EAN-13 barcode', help: 'EAN-13 barcodes for this product. Create new barcodes, or import the 13-digit numbers already printed on your packaging from a CSV file.' },
 ];
 

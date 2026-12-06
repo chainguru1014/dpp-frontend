@@ -144,13 +144,13 @@ export const registerCompany = async (data) => {
             // Return the company document from response
             return res.data.data.doc || res.data.data;
         } else {
-            notifyError(`Could not create the company: ${res.data.message || 'unknown error'}`);
+            notifyError(`The company could not be created${res.data.message ? ` (${res.data.message})` : ''}. Please try again.`);
             return null;
         }
     } catch (err) {
         console.error('Registration error:', err);
         const errorMessage = err.response?.data?.message || err.message || 'Registration could not be completed. Please try again.';
-        notifyError(`Could not create the company: ${errorMessage}`);
+        notifyError(`The company could not be created${errorMessage ? ` (${errorMessage})` : ''}. Please try again.`);
         return null;
     }
 }
@@ -397,7 +397,7 @@ export const addProduct = async (data) => {
         return res.data?.data?.doc || true;
     } catch(err) {
         console.log(err);
-        notifyError(`Could not add the product: ${err.response?.data?.message || err.message}`);
+        notifyError(`The product could not be added (${err.response?.data?.message || err.message}). Please try again.`);
         return false;
     }
 }
@@ -409,7 +409,7 @@ export const updateProduct = async (data) => {
         return true;
     } catch(err) {
         console.log(err);
-        notifyError(`Could not save the product: ${err.response?.data?.message || err.message}`);
+        notifyError(`The product could not be saved (${err.response?.data?.message || err.message}). Please try again.`);
         return false;
     }
 }
@@ -421,7 +421,7 @@ export const removeProduct = async (id) => {
         return true;
     } catch(err) {
         console.log(err);
-        notifyError(`Could not remove the product: ${err.response?.data?.message || err.message}`);
+        notifyError(`The product could not be removed (${err.response?.data?.message || err.message}). Please try again.`);
         return false;
     }
 }

@@ -27,7 +27,7 @@ import WaterDropIcon from '@mui/icons-material/WaterDrop';
 import ShieldIcon from '@mui/icons-material/Shield';
 import PrecisionManufacturingIcon from '@mui/icons-material/PrecisionManufacturing';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
-import CheckroomIcon from '@mui/icons-material/Checkroom';
+import VolunteerActivismIcon from '@mui/icons-material/VolunteerActivismOutlined';
 import RecyclingIcon from '@mui/icons-material/Recycling';
 import GridViewIcon from '@mui/icons-material/GridView';
 import BuildIcon from '@mui/icons-material/Build';
@@ -88,15 +88,15 @@ export const JOURNEY_STAGES = [
   { key: 'materials', label: 'Materials', Icon: SpaIcon },
   { key: 'manufacturing', label: 'Manufacturing', Icon: PrecisionManufacturingIcon },
   { key: 'transportation', label: 'Transportation', Icon: LocalShippingIcon },
-  { key: 'use', label: 'Use Phase', Icon: CheckroomIcon },
-  { key: 'endOfLife', label: 'Reuse & Recycling', Icon: RecyclingIcon },
+  { key: 'use', label: 'Use', Icon: VolunteerActivismIcon },
+  { key: 'endOfLife', label: 'Reuse & recycling', Icon: RecyclingIcon },
 ];
 
 const LIFECYCLE_TABS = [
   { key: 'journey', label: 'Journey' },
-  { key: 'dispose', label: 'Reuse & Recycle' },
+  { key: 'dispose', label: 'Reuse & recycle' },
   { key: 'materials', label: 'Materials' },
-  { key: 'traceability', label: 'Origin & Impact' },
+  { key: 'traceability', label: 'Origin & impact' },
   { key: 'care', label: 'Care' },
   { key: 'compliance', label: 'Compliance' },
 ];
@@ -369,9 +369,9 @@ export function DppOverviewView({ productInfo, theme, onClose, onBack, device = 
   const impactItems = (Array.isArray(impactRaw.items) && impactRaw.items.length
     ? impactRaw.items
     : [
-        impactRaw.co2Avoided && { value: impactRaw.co2Avoided, label: 'CO2 Avoided', Icon: EcoIcon },
-        impactRaw.waterSaved && { value: impactRaw.waterSaved, label: 'Water Saved', Icon: WaterDropIcon },
-        impactRaw.energySaved && { value: impactRaw.energySaved, label: 'Energy Saved', Icon: BoltIcon },
+        impactRaw.co2Avoided && { value: impactRaw.co2Avoided, label: 'CO₂ avoided', Icon: EcoIcon },
+        impactRaw.waterSaved && { value: impactRaw.waterSaved, label: 'Water saved', Icon: WaterDropIcon },
+        impactRaw.energySaved && { value: impactRaw.energySaved, label: 'Energy saved', Icon: BoltIcon },
       ].filter(Boolean));
 
   // Repair / resell / rent / recycle: only what the brand offers.
@@ -525,7 +525,7 @@ export function DppOverviewView({ productInfo, theme, onClose, onBack, device = 
   const overviewBlocks = {
     highlights: () => highlightRows.length > 0 && (
       <Box sx={card}>
-        <Typography sx={{ ...cardTitle, mb: 0.75 }}>Key Highlights</Typography>
+        <Typography sx={{ ...cardTitle, mb: 0.75 }}>Key highlights</Typography>
         {highlightRows.map((row, i) => (
           <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 0.4 }}>
             <row.Icon sx={{ fontSize: 15, color: C.primary }} />
@@ -534,12 +534,12 @@ export function DppOverviewView({ productInfo, theme, onClose, onBack, device = 
         ))}
       </Box>
     ),
-    // The Lifecycle Preview strip is gone from the app; the Key Highlights
+    // The Lifecycle Preview strip is gone from the app; the Key highlights
     // Lifecycle button and the bottom bar open the Lifecycle page.
     lifecycle: () => null,
     about: () => !!info.aboutProduct && (
       <Box sx={card}>
-        <Typography sx={cardTitle}>About This Product</Typography>
+        <Typography sx={cardTitle}>About this product</Typography>
         <Typography sx={{ fontSize: 12, color: C.text, lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{info.aboutProduct}</Typography>
       </Box>
     ),
@@ -622,9 +622,9 @@ export function DppOverviewView({ productInfo, theme, onClose, onBack, device = 
   // Transportation has no section of its own: its shipping details.
   const renderTransportDetail = () => (
     <Box sx={{ mx: 2, mt: 1, bgcolor: C.bg, borderRadius: 1.5, p: 1 }}>
-      <Row label="Shipping Log" value={esg.shippingLog} />
+      <Row label="Shipping log" value={esg.shippingLog} />
       <Row label="Distance" value={esg.distance} />
-      <Row label="Est. Emissions" value={formatUnitSpacing(routeInfo.emissions || esg.co2Transportation)} />
+      <Row label="Estimated emissions" value={formatUnitSpacing(routeInfo.emissions || esg.co2Transportation)} />
       {!esg.shippingLog && !esg.distance && !routeInfo.emissions && !esg.co2Transportation && (
         <Typography sx={{ fontSize: 11, color: C.muted }}>No data yet.</Typography>
       )}
@@ -677,8 +677,8 @@ export function DppOverviewView({ productInfo, theme, onClose, onBack, device = 
       <Box sx={{ ...card, mt: 2.5, display: 'flex', gap: 1, alignItems: 'flex-start' }}>
         <InfoOutlinedIcon sx={{ fontSize: 18, color: C.primary, mt: 0.25 }} />
         <Box>
-          <Typography sx={{ fontSize: 12, fontWeight: 300, color: C.text }}>Understanding the Product Lifecycle</Typography>
-          <Typography sx={{ fontSize: 11, color: C.muted, mt: 0.25 }}>This page summarizes your product's full lifecycle journey. Tap any step to explore details.</Typography>
+          <Typography sx={{ fontSize: 12, fontWeight: 300, color: C.text }}>Understanding the product lifecycle</Typography>
+          <Typography sx={{ fontSize: 11, color: C.muted, mt: 0.25 }}>This page summarizes your product’s full lifecycle journey. Tap any step to explore details.</Typography>
         </Box>
       </Box>
     </Box>
@@ -687,7 +687,7 @@ export function DppOverviewView({ productInfo, theme, onClose, onBack, device = 
   const renderCare = () => (
     <Box sx={{ pt: 1.5 }}>
       <Box sx={card}>
-        <Typography sx={cardTitle}>Care Symbols</Typography>
+        <Typography sx={cardTitle}>Care symbols</Typography>
         {careIcons.length > 0 ? (
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
             {careIcons.map((id, i) => (
@@ -702,7 +702,7 @@ export function DppOverviewView({ productInfo, theme, onClose, onBack, device = 
         ) : <Typography sx={{ fontSize: 11, color: C.muted }}>No data yet.</Typography>}
       </Box>
       <Box sx={card}>
-        <Typography sx={cardTitle}>Care Tips</Typography>
+        <Typography sx={cardTitle}>Care tips</Typography>
         {careTips.length > 0 ? careTips.map((tip, i) => (
           <Box key={i} sx={{ display: 'flex', gap: 1, alignItems: 'flex-start', py: 0.5 }}>
             <CheckCircleIcon sx={{ fontSize: 14, color: C.primary, mt: 0.25 }} />
@@ -716,7 +716,7 @@ export function DppOverviewView({ productInfo, theme, onClose, onBack, device = 
       <Box sx={{ ...card, display: 'flex', gap: 1, alignItems: 'flex-start' }}>
         <EcoIcon sx={{ fontSize: 18, color: '#1b4f72', mt: 0.25 }} />
         <Box>
-          <Typography sx={{ fontSize: 12, fontWeight: 300, color: C.text }}>Sustainability & Help</Typography>
+          <Typography sx={{ fontSize: 12, fontWeight: 300, color: C.text }}>Sustainability & help</Typography>
           <Typography sx={{ fontSize: 11, color: C.muted, mt: 0.25 }}>Proper care extends the life of your product and reduces environmental impact.</Typography>
         </Box>
       </Box>
@@ -741,7 +741,7 @@ export function DppOverviewView({ productInfo, theme, onClose, onBack, device = 
 
         {materialOrigins.length > 0 && (
           <>
-            <Typography sx={{ ...cardTitle, mt: 1.5 }}>Material Origins</Typography>
+            <Typography sx={{ ...cardTitle, mt: 1.5 }}>Material origins</Typography>
             {materialOrigins.map((o, i) => {
               const key = `materials-${i}`;
               const isOpen = openOrigin === key;
@@ -793,7 +793,7 @@ export function DppOverviewView({ productInfo, theme, onClose, onBack, device = 
       <Box sx={{ ...card, display: 'flex', gap: 1, alignItems: 'flex-start' }}>
         <EcoIcon sx={{ fontSize: 18, color: '#1b4f72', mt: 0.25 }} />
         <Box>
-          <Typography sx={{ fontSize: 12, fontWeight: 300, color: C.text }}>Responsible Sourcing</Typography>
+          <Typography sx={{ fontSize: 12, fontWeight: 300, color: C.text }}>Responsible sourcing</Typography>
           <Typography sx={{ fontSize: 11, color: C.muted, mt: 0.25 }}>Materials are sourced with care for people and the environment.</Typography>
         </Box>
       </Box>
@@ -803,7 +803,7 @@ export function DppOverviewView({ productInfo, theme, onClose, onBack, device = 
   const renderReuseRecycle = () => (
     <Box sx={{ pt: 1.5 }}>
       <Box sx={card}>
-        <Typography sx={cardTitle}>Extend the Life</Typography>
+        <Typography sx={cardTitle}>Extend its life</Typography>
         {services.length === 0 && (
           <Typography sx={{ fontSize: 11, color: C.muted }}>The brand has not added repair, resale, rental or recycling information yet.</Typography>
         )}
@@ -864,7 +864,7 @@ export function DppOverviewView({ productInfo, theme, onClose, onBack, device = 
       <Box sx={{ ...card, display: 'flex', gap: 1, alignItems: 'flex-start' }}>
         <HelpOutlineIcon sx={{ fontSize: 18, color: C.primary, mt: 0.25 }} />
         <Box>
-          <Typography sx={{ fontSize: 12, fontWeight: 300, color: C.text }}>Need Help?</Typography>
+          <Typography sx={{ fontSize: 12, fontWeight: 300, color: C.text }}>Need help?</Typography>
           <Typography sx={{ fontSize: 11, color: C.muted, mt: 0.25 }}>Learn how to extend the life or responsibly dispose of your product.</Typography>
         </Box>
       </Box>
@@ -886,22 +886,22 @@ export function DppOverviewView({ productInfo, theme, onClose, onBack, device = 
           />
           <Box role="button" onClick={() => setOpenOrigin(shippingOpen ? null : shippingKey)} sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 1, cursor: 'pointer' }}>
             <LocalShippingIcon sx={{ fontSize: 18, color: C.primary }} />
-            <Typography sx={{ fontSize: 12, color: C.text, flex: 1 }}>Shipping Route</Typography>
+            <Typography sx={{ fontSize: 12, color: C.text, flex: 1 }}>Shipping route</Typography>
             {shippingOpen ? <ExpandLessIcon sx={{ fontSize: 18, color: C.muted }} /> : <ExpandMoreIcon sx={{ fontSize: 18, color: C.muted }} />}
           </Box>
           {shippingOpen && (
             <Box sx={{ bgcolor: C.surface, border: `1px solid ${C.border}`, borderRadius: 1.5, p: 1, mb: 1 }}>
-              <Row label="Shipping Log" value={esg.shippingLog || ''} />
+              <Row label="Shipping log" value={esg.shippingLog || ''} />
               <Row label="Distance" value={esg.distance || ''} />
-              <Row label="Est. Emissions" value={formatUnitSpacing(routeInfo.emissions || esg.co2Transportation || '')} />
+              <Row label="Estimated emissions" value={formatUnitSpacing(routeInfo.emissions || esg.co2Transportation || '')} />
             </Box>
           )}
         </Box>
 
         <Box sx={card}>
-          <Typography sx={cardTitle}>Environmental Impact</Typography>
-          <Row icon={CloudIcon} label="CO2 (Production)" value={formatUnitSpacing(esg.co2Production || '')} />
-          <Row icon={LocalShippingIcon} label="CO2 (Transport)" value={formatUnitSpacing(esg.co2Transportation || '')} />
+          <Typography sx={cardTitle}>Environmental impact</Typography>
+          <Row icon={CloudIcon} label="CO₂ (production)" value={formatUnitSpacing(esg.co2Production || '')} />
+          <Row icon={LocalShippingIcon} label="CO₂ (transport)" value={formatUnitSpacing(esg.co2Transportation || '')} />
           {impactItems.map((it, i) => (
             <Row key={i} icon={it.Icon} label={it.label} value={formatUnitSpacing(it.value || '')} />
           ))}
@@ -910,8 +910,8 @@ export function DppOverviewView({ productInfo, theme, onClose, onBack, device = 
         <Box sx={{ ...card, display: 'flex', gap: 1, alignItems: 'flex-start' }}>
           <VerifiedIcon sx={{ fontSize: 18, color: C.primary, mt: 0.25 }} />
           <Box>
-            <Typography sx={{ fontSize: 12, fontWeight: 300, color: C.text }}>Verified Data</Typography>
-            <Typography sx={{ fontSize: 11, color: C.muted, mt: 0.25 }}>This product's traceability data is verified using the digital passport.</Typography>
+            <Typography sx={{ fontSize: 12, fontWeight: 300, color: C.text }}>Verified data</Typography>
+            <Typography sx={{ fontSize: 11, color: C.muted, mt: 0.25 }}>This product’s traceability data is verified using the digital passport.</Typography>
           </Box>
         </Box>
       </Box>
@@ -951,7 +951,7 @@ export function DppOverviewView({ productInfo, theme, onClose, onBack, device = 
         </Box>
       )}
       <Box sx={card}>
-        <Row icon={PlaceIcon} label="Country of Origin" value={originCountry} />
+        <Row icon={PlaceIcon} label="Country of origin" value={originCountry} />
         <Row icon={ShieldIcon} label="Warranty" value={info.warrantyStatus} />
         <Row label="Valid for" value={Number(info.warrantyValidYears) ? `${info.warrantyValidYears} years` : ''} />
       </Box>

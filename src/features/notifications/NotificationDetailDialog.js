@@ -171,7 +171,7 @@ const NotificationDetailDialog = ({ open, notification, recipientKind, recipient
                   {resultMsg}
                 </Typography>
               ) : !isPending ? (
-                <Chip label={`This request is already ${({ confirmed: 'approved', rejected: 'declined', cancelled: 'cancelled' })[status] || status}`} color="default" sx={{ width: '100%' }} />
+                <Chip label={`This request is already ${({ confirmed: 'approved', rejected: 'declined', cancelled: 'canceled' })[status] || status}`} color="default" sx={{ width: '100%' }} />
               ) : null}
             </>
           )}

@@ -33,8 +33,8 @@ import { confirmAction } from '../../utils/feedbackBus';
 
 const SOURCE_TYPES = [
   { value: 'barcode', label: 'Barcode / GTIN' },
-  { value: 'nfc', label: 'NFC Tag' },
-  { value: 'rfid', label: 'RFID Tag' },
+  { value: 'nfc', label: 'NFC tag' },
+  { value: 'rfid', label: 'RFID tag' },
   { value: 'gs1dl', label: 'GS1 Digital Link' },
 ];
 

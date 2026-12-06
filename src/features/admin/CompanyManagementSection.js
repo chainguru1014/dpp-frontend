@@ -110,7 +110,7 @@ const AddBrandDialog = ({ open, onClose, onCreated }) => {
       .filter(Boolean);
     const badDomain = domains.find((d) => !/^[a-z0-9-]+(.[a-z0-9-]+)+$/.test(d));
     if (badDomain) {
-      notify(`"${badDomain}" is not a domain. Enter only the part after the @, for example hm.com.`, 'warning');
+      notify(`“${badDomain}” is not a domain. Enter only the part after the @, for example hm.com.`, 'warning');
       return;
     }
     setSaving(true);

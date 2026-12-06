@@ -492,7 +492,7 @@ export default function DashboardAnalytics({
       { key: 'scans', icon: QrCodeScannerIcon, label: 'Total scans', value: t.scans ?? 0, delta: t.deltas?.scans },
       // SKUs before items, neither clickable (client 2026-11-30).
       { key: 'skus', icon: SellIcon, label: 'Products (SKUs)', value: t.uniqueSkus ?? 0, delta: t.deltas?.uniqueSkus },
-      { key: 'items', icon: CheckroomIcon, label: 'Items scanned', value: t.uniqueItems ?? 0, delta: t.deltas?.uniqueItems },
+      { key: 'items', icon: QrCodeScannerIcon, label: 'Items scanned', value: t.uniqueItems ?? 0, delta: t.deltas?.uniqueItems },
       // No 30-day-old store count to compare with yet: a short line instead
       // (the same green note as Countries / Data Integrity).
       { key: 'stores', icon: StorefrontIcon, label: 'Stores', value: t.retailStores ?? 0, delta: t.deltas?.retailStores, sub: t.deltas?.retailStores == null ? 'With scans' : undefined },
