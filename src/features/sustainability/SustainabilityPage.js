@@ -117,19 +117,23 @@ const summarise = (p) => {
   };
 };
 
-const Kpi = ({ icon: Icon, value, label }) => (
-  <Card sx={{ height: '100%' }}>
-    <CardContent sx={{ py: 1.25, '&:last-child': { pb: 1.25 }, display: 'flex', alignItems: 'center', gap: 1.25 }}>
-      <Box sx={{ width: 44, height: 44, borderRadius: 2, bgcolor: '#eef5fd', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-        <Icon sx={{ color: '#1b4f72' }} />
-      </Box>
-      <Box sx={{ minWidth: 0 }}>
-        <Typography sx={{ fontWeight: 300, fontSize: '1.35rem', color: 'primary.main', lineHeight: 1.2 }}>{value}</Typography>
-        <Typography color="text.secondary" sx={{ fontSize: '0.95rem', lineHeight: 1.3 }}>{label}</Typography>
-      </Box>
-    </CardContent>
-  </Card>
-);
+// Small laptops (client 2026-12-05): shorter figure cards, one-line labels.
+const Kpi = ({ icon: Icon, value, label }) => {
+  const small = useSmallLaptop();
+  return (
+    <Card sx={{ height: '100%' }}>
+      <CardContent sx={{ py: small ? 0.75 : 1.25, '&:last-child': { pb: small ? 0.75 : 1.25 }, display: 'flex', alignItems: 'center', gap: 1.25 }}>
+        <Box sx={{ width: small ? 36 : 44, height: small ? 36 : 44, borderRadius: 2, bgcolor: '#eef5fd', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <Icon sx={{ color: '#1b4f72', fontSize: small ? 20 : 24 }} />
+        </Box>
+        <Box sx={{ minWidth: 0 }}>
+          <Typography sx={{ fontWeight: 300, fontSize: small ? '1.15rem' : '1.35rem', color: 'primary.main', lineHeight: 1.2 }}>{value}</Typography>
+          <Typography color="text.secondary" noWrap={small} title={small ? label : undefined} sx={{ fontSize: small ? '0.85rem' : '0.95rem', lineHeight: 1.3 }}>{label}</Typography>
+        </Box>
+      </CardContent>
+    </Card>
+  );
+};
 
 const Completeness = ({ value, dense }) => (
   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: dense ? 120 : 200 }}>
@@ -147,16 +151,19 @@ const Completeness = ({ value, dense }) => (
 // icon in a tinted round with the step over the name, then each fact as a
 // small gray label over its value. `arrow`: a › to the next stage (wide
 // screens), so the life cycle reads left to right.
-const Stage = ({ icon: Icon, step, title, children, empty, arrow }) => (
+// Small laptops: tighter, and the name never broken mid-word (client 2026-12-05).
+const Stage = ({ icon: Icon, step, title, children, empty, arrow }) => {
+  const small = useSmallLaptop();
+  return (
   <Box sx={{ position: 'relative', height: '100%' }}>
-    <Box sx={{ p: 2, height: '100%', borderRadius: 3, bgcolor: '#f6f8fb', border: '1px solid #e6ebf1' }}>
-      <Stack direction="row" spacing={1.25} alignItems="center" sx={{ mb: 1.5 }}>
-        <Box sx={{ width: 40, height: 40, borderRadius: '50%', bgcolor: '#e3eefa', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-          <Icon sx={{ color: 'primary.main', fontSize: 22 }} />
+    <Box sx={{ p: small ? 1.25 : 2, height: '100%', borderRadius: 3, bgcolor: '#f6f8fb', border: '1px solid #e6ebf1' }}>
+      <Stack direction="row" spacing={small ? 1 : 1.25} alignItems="center" sx={{ mb: small ? 1 : 1.5 }}>
+        <Box sx={{ width: small ? 32 : 40, height: small ? 32 : 40, borderRadius: '50%', bgcolor: '#e3eefa', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <Icon sx={{ color: 'primary.main', fontSize: small ? 18 : 22 }} />
         </Box>
         <Box sx={{ minWidth: 0 }}>
-          {!!step && <Typography sx={{ fontSize: 11.5, letterSpacing: 0.6, color: 'text.secondary', textTransform: 'uppercase', lineHeight: 1.2 }}>Step {step}</Typography>}
-          <Typography component="h3" sx={{ fontSize: 16, lineHeight: 1.3, color: '#16324a', overflowWrap: 'anywhere' }}>{title}</Typography>
+          {!!step && <Typography sx={{ fontSize: small ? 10.5 : 11.5, letterSpacing: 0.6, color: 'text.secondary', textTransform: 'uppercase', lineHeight: 1.2 }}>Step {step}</Typography>}
+          <Typography component="h3" noWrap={small} title={small ? title : undefined} sx={{ fontSize: small ? 15 : 16, lineHeight: 1.3, color: '#16324a', overflowWrap: small ? 'normal' : 'anywhere' }}>{title}</Typography>
         </Box>
       </Stack>
       {empty ? <Typography variant="body2" color="text.secondary">Not added yet</Typography> : children}
@@ -167,14 +174,18 @@ const Stage = ({ icon: Icon, step, title, children, empty, arrow }) => (
       </Box>
     )}
   </Box>
-);
+  );
+};
 
-const Line = ({ label, value }) => (value ? (
-  <Box sx={{ mb: 1, '&:last-child': { mb: 0 } }}>
-    <Typography sx={{ fontSize: 12, lineHeight: 1.3, color: 'text.secondary' }}>{label}</Typography>
-    <Typography sx={{ fontSize: 14.5, lineHeight: 1.4, color: '#1c2430', overflowWrap: 'anywhere' }}>{value}</Typography>
-  </Box>
-) : null);
+const Line = ({ label, value }) => {
+  const small = useSmallLaptop();
+  return value ? (
+    <Box sx={{ mb: small ? 0.6 : 1, '&:last-child': { mb: 0 } }}>
+      <Typography sx={{ fontSize: small ? 11.5 : 12, lineHeight: 1.3, color: 'text.secondary' }}>{label}</Typography>
+      <Typography sx={{ fontSize: small ? 13.5 : 14.5, lineHeight: 1.35, color: '#1c2430', overflowWrap: 'anywhere' }}>{value}</Typography>
+    </Box>
+  ) : null;
+};
 
 // What differs between the two pages this component draws.
 const VIEWS = {
@@ -299,7 +310,7 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
           )}
           {/* The product first, then the figures for all products
               (client 2026-12-03). */}
-          <Grid container spacing={2} sx={{ mb: 2 }}>
+          <Grid container spacing={small ? 1.5 : 2} sx={{ mb: small ? 1.5 : 2 }}>
             {/* Life cycle: the footprint and where it comes from, where
                 products are made, and their second life. ESG: one figure
                 per pillar (no figure repeated from Life cycle). */}
@@ -332,18 +343,33 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
           )}
           {current && (
             <>
-            <Paper sx={{ p: 2.5, mb: 2 }}>
+            <Paper sx={{ p: small ? 2 : 2.5, mb: 2 }}>
 
               {/* LCA: the five life-cycle stages */}
               {isLca && (
               <>
               <Typography variant="h6" component="h2">Life cycle (LCA)</Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>From its materials to its second life, step by step.</Typography>
-              <Grid container spacing={2}>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: small ? 1.25 : 2 }}>From its materials to its second life, step by step.</Typography>
+              <Grid container spacing={small ? 1.5 : 2}>
                 <Grid item xs={12} sm={6} lg={2.4}>
                   <Stage icon={GrassIcon} step={1} title="Materials" arrow empty={!current.materials.length && !current.origins.length}>
                     {/* Each material: its share on the right, where it comes from under it. */}
-                    {current.materials.map((m, i) => {
+                    {/* Small laptops: one line each, the top four (where it comes
+                        from on mouse-over) (client 2026-12-05). */}
+                    {small && current.materials.slice(0, 4).map((m, i) => {
+                      const o = current.origins.find((x) => x.material && m.material && x.material.toLowerCase() === m.material.toLowerCase());
+                      const from = [o?.companyName, m.origin || o?.country].filter(Boolean).join(' · ');
+                      return (
+                        <Box key={i} title={from ? `${m.material} — ${from}` : m.material} sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, mb: 0.6, '&:last-child': { mb: 0 } }}>
+                          <Typography noWrap sx={{ fontSize: 13.5, lineHeight: 1.35, color: '#1c2430', minWidth: 0 }}>{m.material}</Typography>
+                          {!!m.percent && <Typography sx={{ fontSize: 13.5, lineHeight: 1.35, color: 'primary.main', flexShrink: 0 }}>{m.percent}%</Typography>}
+                        </Box>
+                      );
+                    })}
+                    {small && current.materials.length > 4 && (
+                      <Typography sx={{ fontSize: 12.5, color: 'text.secondary', mt: 0.5 }}>{`+${current.materials.length - 4} more`}</Typography>
+                    )}
+                    {!small && current.materials.map((m, i) => {
                       const o = current.origins.find((x) => x.material && m.material && x.material.toLowerCase() === m.material.toLowerCase());
                       return (
                         <Box key={i} sx={{ mb: 1, '&:last-child': { mb: 0 } }}>
@@ -405,8 +431,8 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
               {!isLca && (
               <>
               <Typography variant="h6" component="h2">ESG</Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Environmental, social and governance information for this product.</Typography>
-              <Grid container spacing={2}>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: small ? 1.25 : 2 }}>Environmental, social and governance information for this product.</Typography>
+              <Grid container spacing={small ? 1.5 : 2}>
                 <Grid item xs={12} md={4}>
                   <Stage icon={EcoIcon} title="Environmental" empty={current.co2Total == null && !current.impactItems.length && !current.impact.waterSaved && !current.impact.energySaved && !current.impact.co2Avoided}>
                     <Line label="Carbon footprint" value={current.co2Total != null ? formatKg(current.co2Total) : ''} />
@@ -454,7 +480,7 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
               {current.missing.length > 0 && (
                 // Only dark blue, gray, black and white (client 2026-12-03):
                 // a quiet gray line, each missing item as an outlined tag.
-                <Box sx={{ mt: 2, px: 2, py: 1, borderRadius: 2, bgcolor: '#f4f6f9', border: '1px solid #e3e8ee', display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: 'wrap' }}>
+                <Box sx={{ mt: small ? 1.25 : 2, px: 2, py: small ? 0.6 : 1, borderRadius: 2, bgcolor: '#f4f6f9', border: '1px solid #e3e8ee', display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: 'wrap' }}>
                   <InfoOutlinedIcon sx={{ fontSize: 20, color: '#5f6b78' }} />
                   <Typography variant="body2" sx={{ color: '#5f6b78' }}>Not added yet</Typography>
                   {current.missing.map((m) => (
