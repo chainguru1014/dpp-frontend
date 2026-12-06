@@ -253,7 +253,9 @@ function LifecycleLayer({ steps }) {
       const placed = [];
       // Every circle, arrow and activity bubble, and the map's own buttons and legend.
       container.querySelectorAll('.leaflet-marker-icon').forEach((e) => placed.push(shrink((e.firstChild || e).getBoundingClientRect(), 1)));
-      container.querySelectorAll('.leaflet-control, .dpp-map-ctl > div').forEach((c) => placed.push(c.getBoundingClientRect()));
+      // The map's buttons and legend: a name never goes over them (client 2026-12-06).
+      const hard = [];
+      container.querySelectorAll('.leaflet-control, .dpp-map-ctl > div').forEach((c) => hard.push(c.getBoundingClientRect()));
       const lines = segs.map(([a, b]) => {
         const pa = map.latLngToContainerPoint(a);
         const pb = map.latLngToContainerPoint(b);
@@ -263,6 +265,8 @@ function LifecycleLayer({ steps }) {
         const tt = m.getTooltip();
         if (!tt) return;
         let ok = false;
+        let best = null;
+        let bestScore = Infinity;
         for (let i = 0; i < DIRS.length && !ok; i += 1) {
           tt.options.direction = DIRS[i][0];
           tt.options.offset = DIRS[i][1];
@@ -272,13 +276,18 @@ function LifecycleLayer({ steps }) {
           if (el) {
             const r = el.getBoundingClientRect();
             const inside = r.left >= box.left + 2 && r.right <= box.right - 2 && r.top >= box.top + 2 && r.bottom <= box.bottom - 2;
-            if (inside && !placed.some((q) => hit(r, q)) && !lines.some(([a, b]) => segHit(r, a, b))) { placed.push(r); ok = true; }
+            if (inside && !hard.some((q) => hit(r, q))) {
+              const score = placed.filter((q) => hit(r, q)).length + lines.filter(([a, b]) => segHit(r, a, b)).length;
+              if (score === 0) { placed.push(r); ok = true; } else if (score < bestScore) { bestScore = score; best = DIRS[i]; }
+            }
           }
         }
         if (!ok) {
-          // No clear spot: to the right anyway (a name is never left out).
-          tt.options.direction = 'right';
-          tt.options.offset = [12, 0];
+          // No clear spot: where it covers the least, never over the buttons
+          // or legend (a name is never left out).
+          const d = best || DIRS[0];
+          tt.options.direction = d[0];
+          tt.options.offset = d[1];
           m.closeTooltip();
           m.openTooltip();
           const el = tt.getElement();
