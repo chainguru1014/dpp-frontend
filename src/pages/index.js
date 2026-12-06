@@ -2224,7 +2224,12 @@ const InnerPage = () => {
   const navList = (
     // Small laptops: slightly lower rows and headings, so the menu fits
     // without a scroll bar (client 2026-12-06).
-    <List component="nav" aria-label="Main menu" sx={{ pt: 0.5, '@media (max-width:1366px)': { pt: 0, '& .MuiListItemButton-root': { minHeight: 37, py: 0.5 }, '& .MuiListSubheader-root': { lineHeight: '24px', mt: 0.75 } } }}>
+    <List component="nav" aria-label="Main menu" sx={{
+      pt: 0.5,
+      '@media (max-width:1366px)': { pt: 0, '& .MuiListItemButton-root': { minHeight: 34, py: 0.25 }, '& .MuiListSubheader-root': { lineHeight: '22px', mt: 0.5 } },
+      // Short windows (the Supervisor's menu is the longest: 13 items).
+      '@media (max-width:1366px) and (max-height:700px)': { '& .MuiListItemButton-root': { minHeight: 31, py: 0 }, '& .MuiListSubheader-root': { lineHeight: '20px', mt: 0.25 } },
+    }}>
       {navGroups.map((group) => {
         const visible = group.items.filter((item) => item[3]);
         if (!visible.length) return null;
