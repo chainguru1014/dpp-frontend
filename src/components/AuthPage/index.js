@@ -323,7 +323,7 @@ const AuthPage = ({
       ['admin', 'Admin', 'Everything on the platform'],
       ['supervisor', 'Company Supervisor', 'Manage your company, staff and products'],
       ['employee', 'Company Employee', 'Your daily capture work'],
-      ['consumer', 'Consumer', 'Products you own and follow'],
+      // Consumer hidden here (client 2026-12-06); consumers use the app.
     ];
     const choose = async (role) => {
       if (previewBusy) return;
@@ -331,7 +331,7 @@ const AuthPage = ({
       setPreviewError('');
       const res = await onPreviewLogin(role);
       if (!res?.ok) {
-        setPreviewError(res?.message || 'Could not sign in. Please try again.');
+        setPreviewError(res?.message || 'You could not be signed in. Please try again.');
         setPreviewBusy('');
       }
     };
