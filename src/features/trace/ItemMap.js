@@ -40,13 +40,12 @@ export const JOURNEY_KEY = [['mat', 'Materials'], ['made', 'Made'], ['dest', 'De
 // Places closer than this are one bubble (about a city).
 const key = (lat, lng) => `${lat.toFixed(1)},${lng.toFixed(1)}`;
 
-// One bubble: the count inside (• = GPS position, IP = from the internet
-// address), its size growing with the count, a ring in its colour.
+// One bubble: the count inside (1, 2, 3 ...; no dot or IP mark, client
+// 2026-12-06), its size growing with the count, a ring in its colour.
 const bubbleIcon = (count, color, viaIp, problem) => {
   // Smaller than the journey's circles, noticed after them (client 2026-12-03).
   const size = Math.round(Math.min(44, 18 + Math.sqrt(count) * 5));
-  const mark = viaIp ? 'IP' : '•';
-  const text = count > 1 ? `${count >= 1000 ? `${Math.round(count / 100) / 10}k` : count}${viaIp ? ' IP' : ''}` : mark;
+  const text = count >= 1000 ? `${Math.round(count / 100) / 10}k` : String(count);
   return L.divIcon({
     className: '',
     iconSize: [size, size],
@@ -108,7 +107,8 @@ function Legend({ showLifecycle = true }) {
   const lifeIcons = showLifecycle ? JOURNEY_KEY.map(([role, label]) => marker(role, <span style={{ width: small ? 16 : 22, display: 'inline-flex', justifyContent: 'center' }} dangerouslySetInnerHTML={{ __html: roleHtml(role).replace(/width:\d+px;height:\d+px/, small ? 'width:13px;height:13px' : 'width:18px;height:18px').replace('border:8px', 'border:6px').replace('border:3px solid #fff', 'border:2px solid #fff') }} />, label)) : [];
   const kindIcons = Object.entries(MAP_KINDS).map(([, k]) => marker(k.label, <span style={{ width: small ? 16 : 22, display: 'inline-flex', justifyContent: 'center' }}><span style={{ width: small ? 12 : 16, height: small ? 12 : 16, borderRadius: 8, boxSizing: 'border-box', background: `${k.color}55`, border: `2px solid ${k.color}`, display: 'inline-block' }} /></span>, k.label));
   return (
-    <div className="leaflet-bottom leaflet-left dpp-map-ctl" style={{ pointerEvents: 'auto' }}>
+    // Top right (client 2026-12-06).
+    <div className="leaflet-top leaflet-right dpp-map-ctl" style={{ pointerEvents: 'auto' }}>
       <style>{'.dpp-life-label{background:rgba(255,255,255,.95);border:0;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.25);padding:2px 8px;font:12px -apple-system,Segoe UI,Roboto,sans-serif;color:#1c2430;white-space:nowrap}.dpp-life-label:before{display:none}'}</style>
       {/* Small laptops: smaller type and markers, a smaller card (client 2026-12-06). */}
       <div style={{ margin: small ? 8 : 10, background: 'rgba(255,255,255,0.95)', border: '1px solid #d5dbe3', borderRadius: 8, padding: open ? (small ? '5px 8px' : '8px 10px') : '4px 8px', font: `${small ? 10.5 : 12}px -apple-system,Segoe UI,Roboto,sans-serif`, lineHeight: small ? 1.35 : undefined, color: '#333', maxWidth: small ? 330 : 260 }}>
@@ -120,8 +120,7 @@ function Legend({ showLifecycle = true }) {
             <div style={{ display: 'grid', gridTemplateColumns: 'auto auto', columnGap: 12, rowGap: 2 }}>
               {[...lifeIcons, ...kindIcons]}
             </div>
-            <div style={{ borderTop: '1px solid #e3e7ec', marginTop: 4, paddingTop: 3 }}>• = phone’s GPS · IP = internet address</div>
-            <div>Number = how many records at that place</div>
+            <div style={{ borderTop: '1px solid #e3e7ec', marginTop: 4, paddingTop: 3, fontSize: 9.5, whiteSpace: 'nowrap' }}>Number = how many records at that place</div>
           </div>
         )}
         {open && !small && (
@@ -137,9 +136,7 @@ function Legend({ showLifecycle = true }) {
                 <span style={{ width: 22, display: 'inline-flex', justifyContent: 'center' }}><span style={{ width: 16, height: 16, borderRadius: 8, boxSizing: 'border-box', background: `${k.color}55`, border: `2px solid ${k.color}`, display: 'inline-block' }} /></span>{k.label}
               </div>
             ))}
-            <div style={{ borderTop: '1px solid #e3e7ec', marginTop: 4, paddingTop: 4 }}>• = position from the phone’s GPS</div>
-            <div>IP = position from the internet address</div>
-            <div>Number = how many records at that place</div>
+            <div style={{ borderTop: '1px solid #e3e7ec', marginTop: 4, paddingTop: 4, fontSize: 11, whiteSpace: 'nowrap' }}>Number = how many records at that place</div>
           </div>
         )}
       </div>
@@ -231,16 +228,37 @@ function LifecycleLayer({ steps }) {
       return m;
     });
 
-    const DIRS = [['right', [12, 0]], ['left', [-12, 0]], ['top', [0, -14]], ['bottom', [0, 14]], ['right', [12, -18]], ['right', [12, 18]], ['left', [-12, -18]], ['left', [-12, 18]], ['top', [0, -34]], ['bottom', [0, 34]]];
+    const DIRS = [['right', [12, 0]], ['left', [-12, 0]], ['top', [0, -14]], ['bottom', [0, 14]], ['right', [12, -18]], ['right', [12, 18]], ['left', [-12, -18]], ['left', [-12, 18]], ['top', [0, -34]], ['bottom', [0, 34]],
+      ['right', [12, -34]], ['right', [12, 34]], ['left', [-12, -34]], ['left', [-12, 34]], ['top', [0, -54]], ['bottom', [0, 54]]];
+    // The lines between places, kept to test names against (client 2026-12-06:
+    // a name never covers a line, an arrow or a circle).
+    const segs = [];
+    if (rest.length && mats.length) mats.forEach((m) => segs.push([[m.lat, m.lng], [rest[0].lat, rest[0].lng]]));
+    for (let i = 1; i < chain.length; i += 1) segs.push([[chain[i - 1].lat, chain[i - 1].lng], [chain[i].lat, chain[i].lng]]);
+    const segHit = (r, a, b) => {
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      const n = Math.max(1, Math.ceil(len / 3));
+      for (let i = 0; i <= n; i += 1) {
+        const x = a.x + ((b.x - a.x) * i) / n;
+        const y = a.y + ((b.y - a.y) * i) / n;
+        if (x >= r.left - 2 && x <= r.right + 2 && y >= r.top - 2 && y <= r.bottom + 2) return true;
+      }
+      return false;
+    };
     const hit = (a, b) => !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
     const shrink = (r, d) => ({ left: r.left + d, right: r.right - d, top: r.top + d, bottom: r.bottom - d });
     const layout = () => {
       const container = map.getContainer();
       const box = container.getBoundingClientRect();
       const placed = [];
-      // The lifecycle circles, and the map's own buttons and legend.
-      markers.forEach((m) => { const e = m.getElement(); if (e) placed.push(shrink((e.firstChild || e).getBoundingClientRect(), 2)); });
+      // Every circle, arrow and activity bubble, and the map's own buttons and legend.
+      container.querySelectorAll('.leaflet-marker-icon').forEach((e) => placed.push(shrink((e.firstChild || e).getBoundingClientRect(), 1)));
       container.querySelectorAll('.leaflet-control, .dpp-map-ctl > div').forEach((c) => placed.push(c.getBoundingClientRect()));
+      const lines = segs.map(([a, b]) => {
+        const pa = map.latLngToContainerPoint(a);
+        const pb = map.latLngToContainerPoint(b);
+        return [{ x: pa.x + box.left, y: pa.y + box.top }, { x: pb.x + box.left, y: pb.y + box.top }];
+      });
       markers.forEach((m) => {
         const tt = m.getTooltip();
         if (!tt) return;
@@ -254,7 +272,7 @@ function LifecycleLayer({ steps }) {
           if (el) {
             const r = el.getBoundingClientRect();
             const inside = r.left >= box.left + 2 && r.right <= box.right - 2 && r.top >= box.top + 2 && r.bottom <= box.bottom - 2;
-            if (inside && !placed.some((q) => hit(r, q))) { placed.push(r); ok = true; }
+            if (inside && !placed.some((q) => hit(r, q)) && !lines.some(([a, b]) => segHit(r, a, b))) { placed.push(r); ok = true; }
           }
         }
         if (!ok) {
@@ -283,8 +301,8 @@ function LifecycleLayer({ steps }) {
 }
 
 // Where a product's story happened (OpenStreetMap). Recorded activity is
-// grouped by place into bubbles (count inside, coloured by what happened,
-// • for GPS or IP for an internet-address position); the lifecycle the
+// grouped by place into bubbles (count inside, coloured by what happened);
+// the lifecycle the
 // brand entered is a numbered line of navy dots. Each point:
 // { lat, lng, label, kind?, viaIp?, place }.
 export default function ItemMap({ points = [], lifecycle = [], height = 360 }) {
