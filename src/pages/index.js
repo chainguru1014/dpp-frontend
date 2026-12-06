@@ -3935,7 +3935,8 @@ const InnerPage = () => {
               const lastStep = PRODUCT_FORM_STEPS.length - 1;
               return (
                 <DialogActions sx={{ flexDirection: 'column', alignItems: 'stretch', px: 3, py: 2, gap: 1.25, borderTop: 1, borderColor: 'divider' }}>
-                  {missing.length > 0 && (
+                  {/* Small laptops: only after a save was tried (client 2026-12-06). */}
+                  {missing.length > 0 && (!compactBar || showFieldErrors) && (
                     <Alert severity={showFieldErrors ? 'warning' : 'info'} sx={{ py: 0.25 }}>
                       Still needed before you can save: {missing.join(', ')}.
                       {(detailTab !== 0 || !inData) && ' They are all in Basics & photos, the first part of Data input.'}

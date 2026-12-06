@@ -51,10 +51,10 @@ const EXISTING_LABEL = {
 const MAX_GENERATE = 500;
 // The empty state per type (client 2026-12-04): its icon, title and next step.
 const EMPTY = {
-  barcode: { icon: ViewWeekIcon, title: 'No barcodes yet', text: 'Press Create to make new barcodes, or enter a barcode already printed on the packaging and press Add.' },
-  gs1dl: { icon: LinkIcon, title: 'No GS1 Digital Links yet', text: 'Press Create to make new links, or enter a link you already use and press Add.' },
-  rfid: { icon: SensorsIcon, title: 'No RFID tags yet', text: 'Press Create to make tag numbers to write onto tags, or enter a tag number (EPC) and press Add.' },
-  nfc: { icon: NfcIcon, title: 'No NFC tags yet', text: 'Enter the ID of a tag for this product and press Add. Phones read it by touching the tag.' },
+  barcode: { icon: ViewWeekIcon, title: 'No barcodes yet', text: 'Press Create to make new barcodes, or use Import CSV for barcodes already printed on your packaging.' },
+  gs1dl: { icon: LinkIcon, title: 'No GS1 Digital Links yet', text: 'Press Create to make new links, or use Import CSV for links you already use.' },
+  rfid: { icon: SensorsIcon, title: 'No RFID tags yet', text: 'Press Create to make tag numbers to write onto tags, or use Import CSV for a list of tag numbers (EPC).' },
+  nfc: { icon: NfcIcon, title: 'No NFC tags yet', text: 'Use Import CSV to add the IDs of this product\u2019s tags. Phones read a tag by touching it.' },
 };
 const PLURAL = { barcode: 'barcodes', nfc: 'NFC tags', rfid: 'RFID tags', gs1dl: 'GS1 Digital Links' };
 // What Create makes, per type, in the button ("Create 10 barcodes"), as on
@@ -321,7 +321,9 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
           - GS1 Digital Link / Barcode: Create N new codes (like QR codes);
           - a code you already have: its number, a note, Add;
           - at the right: Download to print, Import CSV (RFID). */}
-      <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.25, mb: 2 }}>
+      {/* One line (client 2026-12-06); the type tabs no longer show a field
+          to type in a code you already have — use Import CSV instead. */}
+      <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: lockedSourceType ? 'nowrap' : 'wrap', gap: 1.25, mb: 2 }}>
         {canGenerate && (
           <>
             <TextField
@@ -342,7 +344,7 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
             >
               {generating ? 'Creating…' : `Create ${Number(genAmount) > 0 ? Number(genAmount) : ''} ${(CREATE_NOUN[lockedSourceType] || ['code', 'codes'])[Number(genAmount) === 1 ? 0 : 1]}`}
             </Button>
-            <Divider orientation="vertical" flexItem sx={{ mx: 0.5 }} />
+            {!lockedSourceType && <Divider orientation="vertical" flexItem sx={{ mx: 0.5 }} />}
           </>
         )}
         {!lockedSourceType && (
@@ -358,6 +360,7 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
             ))}
           </TextField>
         )}
+        {!lockedSourceType && (<>
         <TextField
           label={lockedSourceType ? (EXISTING_LABEL[lockedSourceType] || 'Code you have') : 'Barcode / GTIN / tag number'}
           value={rawValue}
@@ -380,6 +383,7 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
         >
           Add
         </Button>
+        </>)}
         <Box sx={{ flexGrow: 1 }} />
         <Button
           variant="outlined"

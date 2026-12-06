@@ -162,7 +162,10 @@ export default function DppThemeEditor({ theme, onChange, onSave, onReset, savin
           : 'How your brand’s product page looks. Only a Supervisor or the company account can change it.'}
       </Typography>
 
-      <Tabs value={group} onChange={(e, v) => setGroup(v)} variant="scrollable" allowScrollButtonsMobile sx={{ mb: 2.5,  }}>
+      <Tabs value={group} onChange={(e, v) => setGroup(v)} variant="scrollable" allowScrollButtonsMobile
+        // A scroll arrow that can't be used takes no room (it left a gap at the
+        // start or end of the tabs; client 2026-12-06).
+        sx={{ mb: 2.5, '& .MuiTabs-scrollButtons.Mui-disabled': { width: 0, minWidth: 0, p: 0, overflow: 'hidden' } }}>
         <Tab value="colours" label="Colors" />
         <Tab value="style" label="Style" />
         <Tab value="layout" label="Layout" />
