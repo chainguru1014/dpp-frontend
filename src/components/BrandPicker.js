@@ -131,7 +131,7 @@ export function BrandBar({ option, onChange, right }) {
   return (
     <Box sx={{
       display: 'flex', alignItems: 'center', gap: small ? 1.25 : 2, flexWrap: small ? 'nowrap' : 'wrap', p: 1.75, mb: 2.5, bgcolor: '#fff', border: '1px solid #dfe5ec', borderRadius: 4, boxShadow: '0 8px 24px rgba(31,51,97,0.08)',
-      ...(small ? { '& .MuiButton-root': { px: 1.25, height: 38, minHeight: 38, fontSize: 14, whiteSpace: 'nowrap', flexShrink: 0, '& .MuiButton-startIcon': { mr: 0.5 } } } : {}),
+      ...(small ? { '& .MuiButton-root': { px: 1.25, height: 34, minHeight: 34, fontSize: 14, whiteSpace: 'nowrap', flexShrink: 0, justifyContent: 'flex-start', '& .MuiButton-startIcon': { mr: 0.5 } } } : {}),
     }}
     >
       <BrandMark brand={option.brand} name={option.name} size={small ? 44 : 52} />
@@ -142,8 +142,20 @@ export function BrandBar({ option, onChange, right }) {
         </Typography>
         {option.info && <Typography noWrap variant="body2" sx={{ color: '#5b6b7c' }}>{option.info}</Typography>}
       </Box>
-      {right && <Box sx={{ display: 'flex', gap: 1, flexWrap: small ? 'nowrap' : 'wrap', alignItems: 'center', flexShrink: 0 }}>{right}</Box>}
-      {onChange && <Button variant="outlined" startIcon={<SwapHorizIcon />} onClick={onChange}>Change company</Button>}
+      {small ? (
+        // Small laptops: the buttons in rows of three (client 2026-12-06).
+        (right || onChange) && (
+          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, auto)', gap: 0.75, alignItems: 'center', flexShrink: 0, '&& .MuiButton-root': { '&&': { height: 34, minHeight: 34 } } }}>
+            {right}
+            {onChange && <Button variant="outlined" startIcon={<SwapHorizIcon />} onClick={onChange}>Change company</Button>}
+          </Box>
+        )
+      ) : (
+        <>
+          {right && <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center', flexShrink: 0 }}>{right}</Box>}
+          {onChange && <Button variant="outlined" startIcon={<SwapHorizIcon />} onClick={onChange}>Change company</Button>}
+        </>
+      )}
     </Box>
   );
 }

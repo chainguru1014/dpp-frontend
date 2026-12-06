@@ -2241,6 +2241,38 @@ const InnerPage = () => {
     </List>
   );
 
+  // Data input / DPP UI Design / Codes and the passport bar. On the editor
+  // page it sits in the title row, right of the product name (client 2026-12-06).
+  const studioRail = (
+    <>
+      <Tabs
+        value={productPanelMode}
+        onChange={(e, mode) => {
+          setProductPanelMode(mode);
+        }}
+        variant="scrollable"
+        allowScrollButtonsMobile
+        aria-label="Product passport steps"
+        sx={{ my: 1.25, flex: '0 1 auto', minWidth: 0 }}
+      >
+        {STUDIO_PHASES.map(({ mode, label }) => (
+          <Tab
+            key={mode}
+            value={mode}
+            // Codes belong to a saved product.
+            disabled={mode === 'print' && !isEditing}
+            label={mode === 'print' && !isEditing ? `${label} (save first)` : label}
+            sx={{ fontWeight: 300, textTransform: 'none', fontSize: '1rem' }}
+          />
+        ))}
+      </Tabs>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 1 }}>
+        <Typography variant="body2" color="text.secondary">Passport</Typography>
+        <PassportScore product={formProduct} />
+      </Box>
+    </>
+  );
+
   return (
     <Box sx={{ height: '100vh', display: 'flex', flexDirection: 'column' }}>
 
@@ -2902,9 +2934,9 @@ const InnerPage = () => {
             } : {})}
           >
             <DialogTitle
-              id="product-dialog-title"
+              component="div"
               sx={editorAsPage
-                ? { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, backgroundImage: 'none', bgcolor: '#fff', color: '#16324a', fontSize: 26, fontWeight: 300, px: 3, pt: 2, pb: 1.5, borderBottom: '1px solid #e8edf3' }
+                ? { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, backgroundImage: 'none', bgcolor: '#fff', color: '#16324a', fontSize: 26, fontWeight: 300, px: 3, py: 0.75, borderBottom: '1px solid #e8edf3' }
                 : { display: 'flex', alignItems: 'center', justifyContent: 'space-between', pr: 1 }}
             >
               {editorAsPage && (
@@ -2912,13 +2944,16 @@ const InnerPage = () => {
                   {previousPage === 'dashboard' ? 'Dashboard' : 'Products'}
                 </Button>
               )}
-              <Box component="span" sx={{ flex: 1, minWidth: 0 }}>
+              <Box component="h2" id="product-dialog-title" sx={{ flex: 1, minWidth: 0, m: 0, font: 'inherit', color: 'inherit', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {productPanelMode === 'print'
                 ? `Codes for ${selectedProduct?.name || 'this product'}`
                 : isEditing
                 ? (productName || 'Edit product')
                 : 'New product'}
               </Box>
+              {editorAsPage && (
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flex: 'none', fontSize: '1rem' }}>{studioRail}</Box>
+              )}
               {!editorAsPage && (
                 <IconButton onClick={() => closeProductDialog(null, 'closeButton')} color="inherit" aria-label="Close">
                   <CloseIcon />
@@ -2928,33 +2963,9 @@ const InnerPage = () => {
 
             {/* Studio rail: Data > Experience > Codes. Read-only roles only
                 ever open the Codes part, so they get no rail. */}
-            {canEditProducts && !quickAdd && (
+            {canEditProducts && !quickAdd && !editorAsPage && (
               <Box sx={{ px: { xs: 1, sm: 3 }, borderBottom: 1, borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', flexShrink: 0 }}>
-                <Tabs
-                  value={productPanelMode}
-                  onChange={(e, mode) => {
-                    setProductPanelMode(mode);
-                  }}
-                  variant="scrollable"
-                  allowScrollButtonsMobile
-                  aria-label="Product passport steps"
-                  sx={{ my: 1.25, flex: '0 1 auto', minWidth: 0 }}
-                >
-                  {STUDIO_PHASES.map(({ mode, label }) => (
-                    <Tab
-                      key={mode}
-                      value={mode}
-                      // Codes belong to a saved product.
-                      disabled={mode === 'print' && !isEditing}
-                      label={mode === 'print' && !isEditing ? `${label} (save first)` : label}
-                      sx={{ fontWeight: 300, textTransform: 'none', fontSize: '1rem' }}
-                    />
-                  ))}
-                </Tabs>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 1 }}>
-                  <Typography variant="body2" color="text.secondary">Passport</Typography>
-                  <PassportScore product={formProduct} />
-                </Box>
+                {studioRail}
               </Box>
             )}
 
@@ -3077,7 +3088,8 @@ const InnerPage = () => {
                     )}
                     <Grid item xs={12} md={wideEditor ? 12 : 7} sx={{ order: { md: 1 } }}>
                       <Grid container spacing={3}>
-                        <Grid item xs={12} lg={wideEditor ? 6 : 12}>
+                        {/* Design a little wider than readiness, so its tabs show whole (client 2026-12-06). */}
+                        <Grid item xs={12} lg={wideEditor ? 5 : 12}>
                           <PassportReadinessPanel
                             product={formProduct}
                             onGoToStep={(step) => {
@@ -3089,7 +3101,7 @@ const InnerPage = () => {
                         {/* The product page design (colours, font, layout…) of
                             the product's brand: every product of the brand uses
                             it. Saved to the brand. */}
-                        <Grid item xs={12} lg={wideEditor ? 6 : 12}>
+                        <Grid item xs={12} lg={wideEditor ? 7 : 12}>
                           {formBrand ? (
                             <DppThemeEditor
                               theme={designDraft || normalizeDppTheme(formBrand.dppTheme)}
@@ -3950,12 +3962,8 @@ const InnerPage = () => {
                       <Button onClick={() => setProductPanelMode('edit')}>Back to Data input</Button>
                     )}
                     <Box sx={{ flexGrow: 1 }} />
-                    {!quickAdd && (
-                      <Button variant="outlined" onClick={() => { if (validateRequiredProductFields()) setOpenPreviewModal(true); }}>
-                        Preview
-                      </Button>
-                    )}
-                    {/* Saving opens Generate Code with this product. */}
+                    {/* No Preview button: the phone on the right is the preview
+                        (client 2026-12-06). Saving opens Generate Code with this product. */}
                     <Button
                       variant="contained"
                       onClick={() => (isEditing ? updateProductHandler : addProductHandler)()}
@@ -3969,9 +3977,9 @@ const InnerPage = () => {
             })()}
             </Box>
             {(productPanelMode === 'edit' || productPanelMode === 'experience') && !quickAdd && wideEditor && (
-              <Box component="aside" aria-label="What consumers see" sx={{ flex: '0 0 360px', borderLeft: 1, borderColor: 'divider', p: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1, overflowY: 'auto', bgcolor: '#f8fafc' }}>
+              <Box component="aside" aria-label="What consumers see" sx={{ flex: compactBar ? '0 0 300px' : '0 0 360px', borderLeft: 1, borderColor: 'divider', p: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1, overflowY: 'auto', bgcolor: '#f8fafc' }}>
                 <Suspense fallback={<Box sx={{ height: 620, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><CircularProgress size={28} /></Box>}>
-                  <AppDraftPhone product={{ ...formProduct, price: Number(price) || 0, currency }} width={300} />
+                  <AppDraftPhone product={{ ...formProduct, price: Number(price) || 0, currency }} width={compactBar ? 250 : 300} />
                 </Suspense>
               </Box>
             )}

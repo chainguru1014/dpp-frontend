@@ -37,7 +37,8 @@ const PANEL_SX = { bgcolor: '#fff', borderRadius: '24px', boxShadow: '0 1px 2px 
 const MAP_H = 'max(320px, calc(100vh - 330px))';
 const MAP_PANEL_H = 'max(380px, calc(100vh - 262px))';
 // Activity in the window, a page at a time.
-const ACT_PAGE = 5;
+// Activity events per page (client 2026-12-06: 4, so the window needs no scrolling).
+const ACT_PAGE = 4;
 
 const IDENTIFIER_LABELS = { qr: 'QR code', barcode: 'Barcode', nfc: 'NFC tag', rfid: 'RFID tag', gs1dl: 'GS1 Digital Link' };
 
@@ -452,13 +453,8 @@ export default function ItemTracePage({
                   </TextField>
                   <Button startIcon={<RestartAltIcon />} onClick={() => { setActPage(1); setFlt(NO_FILTER); }} disabled={!filtered} sx={{ flexShrink: 0, ml: 'auto' }}>Reset</Button>
                 </Box>
-                <Timeline
-                  events={events.slice((actPage - 1) * ACT_PAGE, actPage * ACT_PAGE)}
-                  showItem={result.type === 'product'}
-                  onOpenItem={(itemId) => { setActivityOpen(false); openItem(result.product._id, itemId); }}
-                  emptyText={filtered ? 'No activity matches these filters.' : undefined}
-                />
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, mt: 1 }}>
+                {/* The page numbers above the list, as on the other pages. */}
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, mb: 1 }}>
                   <Typography variant="body2" color="text.secondary">
                     {events.length ? `Showing ${(actPage - 1) * ACT_PAGE + 1}–${Math.min(actPage * ACT_PAGE, events.length)} of ${events.length}` : ''}
                   </Typography>
@@ -466,6 +462,12 @@ export default function ItemTracePage({
                     <Pagination count={Math.ceil(events.length / ACT_PAGE)} page={actPage} onChange={(e, p) => setActPage(p)} color="primary" shape="rounded" size="small" />
                   )}
                 </Box>
+                <Timeline
+                  events={events.slice((actPage - 1) * ACT_PAGE, actPage * ACT_PAGE)}
+                  showItem={result.type === 'product'}
+                  onOpenItem={(itemId) => { setActivityOpen(false); openItem(result.product._id, itemId); }}
+                  emptyText={filtered ? 'No activity matches these filters.' : undefined}
+                />
               </DialogContent>
             </Dialog>
           </Box>

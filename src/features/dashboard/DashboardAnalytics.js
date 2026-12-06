@@ -581,13 +581,15 @@ export default function DashboardAnalytics({
             )}
           </Box>
           <Box sx={{ overflowX: 'auto' }}>
-            <Table size="small" sx={{ '& th': { fontSize: 13, color: '#5f6b78', bgcolor: '#f6f8fb', whiteSpace: 'nowrap', py: 0.5, lineHeight: 1.3 }, '& td': { fontSize: 13.5, py: 0.9 } }}>
+            {/* Tighter cells and narrow country columns, so the table fits the card
+                without a sideways scroll bar (client 2026-12-06). */}
+            <Table size="small" sx={{ '& th': { fontSize: 13, color: '#5f6b78', bgcolor: '#f6f8fb', whiteSpace: 'nowrap', py: 0.5, lineHeight: 1.3, px: 1 }, '& td': { fontSize: 13.5, py: 0.9, px: 1 }, '& .dest-col': { px: 0.5, minWidth: 34 }, '& th:first-of-type, & td:first-of-type': { pl: 2 } }}>
               <TableHead>
                 <TableRow>
                   <TableCell rowSpan={2}>Product</TableCell>
                   <TableCell rowSpan={2}>Category</TableCell>
                   <TableCell rowSpan={2}>SKU / style no.</TableCell>
-                  <TableCell rowSpan={2} sx={{ minWidth: 190 }}>Made in</TableCell>
+                  <TableCell rowSpan={2} sx={{ minWidth: 150 }}>Made in</TableCell>
                   <TableCell rowSpan={2} align="center">Items scanned</TableCell>
                   {/* Small laptops: Stores with scans right after Items scanned,
                       not far right past the countries (client 2026-12-05). */}
@@ -598,7 +600,7 @@ export default function DashboardAnalytics({
                   {!compact && <TableCell rowSpan={2} align="center">Stores with scans</TableCell>}
                 </TableRow>
                 <TableRow>
-                  {traceabilityColumns.map((c) => <TableCell key={c} align="center" title={c}>{countryCode(c)}</TableCell>)}
+                  {traceabilityColumns.map((c) => <TableCell key={c} className="dest-col" align="center" title={c}>{countryCode(c)}</TableCell>)}
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -631,7 +633,7 @@ export default function DashboardAnalytics({
                       <TableCell align="center" sx={{ fontWeight: 300 }}>{Number(row.totalScanned || 0).toLocaleString()}</TableCell>
                       {compact && <TableCell align="center">{row.stores ?? '—'}</TableCell>}
                       {traceabilityColumns.map((c) => (
-                        <TableCell key={c} align="center">{Number(row.destinationBreakdown?.[c] || 0).toLocaleString()}</TableCell>
+                        <TableCell key={c} className="dest-col" align="center">{Number(row.destinationBreakdown?.[c] || 0).toLocaleString()}</TableCell>
                       ))}
                       {!compact && <TableCell align="center">{row.stores ?? '—'}</TableCell>}
                     </TableRow>
