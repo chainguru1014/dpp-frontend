@@ -200,6 +200,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
         const o = pickOptions.find((x) => x.id === companyFilter);
         return o ? (
           <BrandBar
+            half
             option={{ ...o, info: `${companyDocs.length} ${companyDocs.length === 1 ? 'work record' : 'work records'}` }}
             // Same Change company button as on Employees and Company (client 2026-12-06).
             onChange={() => { setCompanyFilter(''); setWorkerFilter('all'); }}

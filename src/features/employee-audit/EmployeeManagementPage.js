@@ -73,7 +73,7 @@ const EmployeeManagementPage = ({ token, isAdmin, companyId, chosenCompanyId = '
         <BrandPickerGrid options={options} selectedId="" onPick={choose} />
       ) : (
         <>
-          {isAdmin && <BrandBar option={option} onChange={() => choose('')} />}
+          {isAdmin && <BrandBar half option={option} onChange={() => choose('')} />}
           {/* In the top bar, like the other pages' tabs (client 2026-12-04). */}
           <BarTabs value={tab} onChange={setTab} label="Employees" tabs={[['roster', 'Employee list'], ['auditLog', 'Sign-in history']]} />
           {tab === 'roster' && (
