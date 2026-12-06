@@ -406,7 +406,7 @@ export default function DashboardAnalytics({
 }) {
   const [a, setA] = useState(null);
   const compact = useMediaQuery(COMPACT_QUERY);
-  const TRACE_PAGE = compact ? 3 : TRACE_PAGE_WIDE;
+  const TRACE_PAGE = TRACE_PAGE_WIDE;
   // No Apply button: the figures follow the filters as they change, a moment
   // after the last change (client 2026-12-05).
   const [filters, setFilters] = useState(EMPTY_FILTERS);

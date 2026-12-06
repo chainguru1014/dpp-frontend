@@ -119,19 +119,21 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
   const moreFilterCount = ['source', 'security', 'reaction', 'location'].filter((k) => filters[k] || (k === 'location' && locationInput)).length;
   const [showMore, setShowMore] = useState(false);
 
+  // Small laptops: narrower columns so the table fits without a sideways
+  // scroll bar (client 2026-12-06).
   const columns = useMemo(
     () => [
       {
         field: 'scanned_at',
         headerName: 'When',
-        width: 150,
+        width: small ? 112 : 150,
         valueGetter: (p) => fmtShort(p.row.scanned_at),
       },
       ...(isAppUser ? [] : [{
         field: 'user',
         headerName: 'Scanned by',
         flex: 1,
-        minWidth: 150,
+        minWidth: small ? 110 : 150,
         sortable: false,
         renderCell: (p) => (
           <Box sx={{ py: 0.75, minWidth: 0 }}>
@@ -148,7 +150,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
         field: 'location',
         headerName: 'Where',
         flex: 0.8,
-        minWidth: 120,
+        minWidth: small ? 96 : 120,
         sortable: false,
         valueGetter: (p) => {
           const l = p.row.location || {};
@@ -160,7 +162,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
         field: 'product',
         headerName: 'Product',
         flex: 1,
-        minWidth: 150,
+        minWidth: small ? 120 : 150,
         sortable: false,
         renderCell: (p) => (
           <Box sx={{ py: 0.75, minWidth: 0 }}>
@@ -175,7 +177,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
       {
         field: 'identifier_type',
         headerName: 'Code',
-        width: 110,
+        width: small ? 96 : 110,
         renderCell: (p) => (
           <Chip
             size="small"
@@ -186,9 +188,9 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
       },
       {
         field: 'security_verified',
-        headerName: 'Security check',
+        headerName: small ? 'Security' : 'Security check',
         description: 'Only Security QR codes are checked for copies. Other codes show a dash.',
-        width: 140,
+        width: small ? 84 : 140,
         renderCell: (p) => {
           const v = p.row.security_verified;
           if (v === true) return <Chip size="small" color="success" label="Passed" />;
@@ -199,7 +201,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
       {
         field: 'reaction',
         headerName: 'Reaction',
-        width: 140,
+        width: small ? 84 : 140,
         sortable: false,
         renderCell: (p) => {
           const marks = [p.row.like && 'Liked', p.row.dislike && 'Disliked', p.row.buy && 'Bought'].filter(Boolean);
@@ -210,7 +212,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isAppUser]
+    [isAppUser, small]
   );
 
   // How many filters are on (shown on the Filters button).

@@ -171,7 +171,7 @@ function RequestDialog({ request, canWrite, onClose, onSaved, token }) {
 // the request's first line, consumer + reference, date, status, one action;
 // new requests carry an amber marker on the left.
 export default function ServiceRequestsPage({ token, showCompany = false, onOpenProducts }) {
-  const PAGE_SIZE = useSmallLaptop() ? 6 : PAGE_SIZE_WIDE;
+  const PAGE_SIZE = useSmallLaptop() ? 8 : PAGE_SIZE_WIDE;
   const [tab, setTab] = useState('open');
   const [kind, setKind] = useState('');
   const [loading, setLoading] = useState(true);

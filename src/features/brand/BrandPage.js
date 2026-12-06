@@ -21,6 +21,7 @@ import { normalizeDppTheme } from '../../utils/dppTheme';
 import { COMPANY_TYPES, companyTypeLabel } from '../../constants/companyTypes';
 import { BrandMark } from '../admin/CompanyManagementSection';
 import ProcessStepsPage from '../process-steps/ProcessStepsPage';
+import useSmallLaptop from '../../hooks/useSmallLaptop';
 
 // The same phone view the Preview dialog shows.
 const DppPhoneView = React.lazy(() => import('../../components/PreviewModal').then((m) => ({ default: m.DppPhoneView })));
@@ -63,6 +64,10 @@ export default function BrandPage({
   // the Workflows dialog opens straight away (client 2026-11-30).
   openWorkflowsAt = 0,
 }) {
+  // Small laptops (client 2026-12-06): no Brand sub-line, smaller fields and
+  // a lower cover, so both cards show whole without scrolling.
+  const small = useSmallLaptop();
+  const fieldSize = small ? 'small' : 'medium';
   const [brands, setBrands] = useState([]);
   const [companies, setCompanies] = useState([]);
   const [canEdit, setCanEdit] = useState(false);
@@ -335,12 +340,12 @@ export default function BrandPage({
           />
 
           {tab === 'profile' && (
-            <Grid container spacing={2.5}>
+            <Grid container spacing={small ? 2 : 2.5}>
               {/* 1. The brand: everything consumers see. */}
               <Grid item xs={12} lg={7}>
-                <Box sx={{ bgcolor: '#fff', borderRadius: 3, boxShadow: 1, p: { xs: 2, md: 3 }, height: '100%' }}>
-                  <Typography component="h2" sx={{ fontSize: 20, fontWeight: 300, color: '#16324a' }}>Brand</Typography>
-                  <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>What consumers see on every product of {isAdmin ? 'this company' : 'your company'}.</Typography>
+                <Box sx={{ bgcolor: '#fff', borderRadius: 3, boxShadow: 1, p: { xs: 2, md: small ? 2 : 3 }, height: '100%' }}>
+                  <Typography component="h2" sx={{ fontSize: 20, fontWeight: 300, color: '#16324a', mb: small ? 1 : 0 }}>Brand</Typography>
+                  {!small && <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>What consumers see on every product of {isAdmin ? 'this company' : 'your company'}.</Typography>}
                   {!canEdit && (
                     <Alert severity="info" sx={{ mb: 2.5 }}>Only a Supervisor or the company account can change these.</Alert>
                   )}
@@ -348,14 +353,14 @@ export default function BrandPage({
                   <Box sx={{
                     // A set height that grows a little with the window: a fixed shape with a
                     // minimum height made it wider than the card on small laptops (client 2026-12-05).
-                    position: 'relative', borderRadius: 3, overflow: 'hidden', mb: 2, width: '100%', height: 'clamp(110px, 11vw, 160px)', // lower (client 2026-12-03)
+                    position: 'relative', borderRadius: 3, overflow: 'hidden', mb: small ? 1.5 : 2, width: '100%', height: small ? 100 : 'clamp(110px, 11vw, 160px)', // lower (client 2026-12-03)
                     background: details.coverUrl
                       ? `url(${getFileUrl(details.coverUrl)}) center/cover no-repeat`
                       : 'linear-gradient(120deg, #2b3a4d 0%, #4a6a8a 60%, #9fb8d6 100%)',
                   }}
                   >
-                    <Box sx={{ position: 'absolute', left: 16, bottom: 12, display: 'flex', lineHeight: 0, border: '3px solid #fff', borderRadius: '50%', bgcolor: '#fff', boxShadow: 2 }}>
-                      <BrandMark brand={details} name={details.name || brand.name} size={64} />
+                    <Box sx={{ position: 'absolute', left: 16, bottom: small ? 10 : 12, display: 'flex', lineHeight: 0, border: '3px solid #fff', borderRadius: '50%', bgcolor: '#fff', boxShadow: 2 }}>
+                      <BrandMark brand={details} name={details.name || brand.name} size={small ? 52 : 64} />
                     </Box>
                     {canEdit && (
                       <Stack direction="row" spacing={1} sx={{ position: 'absolute', right: 12, bottom: 12 }}>
@@ -372,30 +377,30 @@ export default function BrandPage({
                       </Stack>
                     )}
                   </Box>
-                  <Stack spacing={2.25}>
+                  <Stack spacing={small ? 1.5 : 2.25}>
                     {/* Name and tagline side by side, on one line (client 2026-12-03). */}
                     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, alignItems: 'start' }}>
-                      <TextField label="Brand name" required fullWidth value={details.name} disabled={!canEdit} onChange={setField('name')}
+                      <TextField size={fieldSize} label="Brand name" required fullWidth value={details.name} disabled={!canEdit} onChange={setField('name')}
                         error={showErrors && !details.name.trim()}
                         helperText={showErrors && !details.name.trim() ? 'Please enter the brand name.' : 'The name consumers see on your products.'} />
-                      <TextField label="Short tagline" fullWidth placeholder="e.g. Maison Européenne" value={details.tagline} disabled={!canEdit} onChange={setField('tagline')}
+                      <TextField size={fieldSize} label="Short tagline" fullWidth placeholder="e.g. Maison Européenne" value={details.tagline} disabled={!canEdit} onChange={setField('tagline')}
                         inputProps={{ maxLength: 120 }}
                         helperText="The line under the brand name when a product is scanned." />
                     </Box>
-                    <TextField label="About the brand" fullWidth multiline minRows={3} value={details.detail} disabled={!canEdit} onChange={setField('detail')}
+                    <TextField size={fieldSize} label="About the brand" fullWidth multiline minRows={small ? 2 : 3} maxRows={small ? 2 : undefined} value={details.detail} disabled={!canEdit} onChange={setField('detail')}
                       helperText="A sentence or two. Consumers see it on your products." />
-                    <TextField label="Website" fullWidth placeholder="https://www.example.com" value={details.websiteUrl} disabled={!canEdit} onChange={setField('websiteUrl')} />
+                    <TextField size={fieldSize} label="Website" fullWidth placeholder="https://www.example.com" value={details.websiteUrl} disabled={!canEdit} onChange={setField('websiteUrl')} />
                   </Stack>
                 </Box>
               </Grid>
 
               {/* 2. The company account: who runs it and who may sign in. */}
               <Grid item xs={12} lg={5}>
-                <Stack spacing={2.5} sx={{ height: '100%' }}>
+                <Stack spacing={small ? 2 : 2.5} sx={{ height: '100%' }}>
                 {/* Save at the top of this column (client 2026-11-28), in
                     view while editing either card. */}
                 {(canEdit || isAdmin) && (
-                  <Stack direction="row" spacing={1} alignItems="center" sx={{ bgcolor: '#fff', borderRadius: 3, boxShadow: 1, px: 3, py: 1.75 }}>
+                  <Stack direction="row" spacing={1} alignItems="center" sx={{ bgcolor: '#fff', borderRadius: 3, boxShadow: 1, px: small ? 2 : 3, py: small ? 1.25 : 1.75 }}>
                     <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>
                       {profileDirty ? 'You have unsaved changes.' : 'All changes are saved.'} Saved changes reach every product page at once.
                     </Typography>
@@ -405,25 +410,25 @@ export default function BrandPage({
                     </Button>
                   </Stack>
                 )}
-                <Box sx={{ bgcolor: '#fff', borderRadius: 3, boxShadow: 1, p: { xs: 2, md: 3 }, flex: 1 }}>
+                <Box sx={{ bgcolor: '#fff', borderRadius: 3, boxShadow: 1, p: { xs: 2, md: small ? 2 : 3 }, flex: 1 }}>
                   <Typography component="h2" sx={{ fontSize: 20, fontWeight: 300, color: '#16324a' }}>Company account</Typography>
-                  <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>Who runs the account and who can sign in as staff.</Typography>
+                  <Typography variant="body2" color="text.secondary" sx={{ mb: small ? 1.5 : 2.5 }}>Who runs the account and who can sign in as staff.</Typography>
                   {!isAdmin && (
                     <Alert severity="info" sx={{ mb: 2.5 }}>Yometel sets these. Ask your Yometel contact to change them.</Alert>
                   )}
-                  <Stack spacing={2.25}>
+                  <Stack spacing={small ? 1.5 : 2.25}>
                     {isAdmin ? (
-                      <TextField select label="Industry" fullWidth value={signIn.companyType}
+                      <TextField size={fieldSize} select label="Industry" fullWidth value={signIn.companyType}
                         onChange={(e) => setSignIn((s) => ({ ...s, companyType: e.target.value }))}>
                         {COMPANY_TYPES.map((t) => <MenuItem key={t.key} value={t.key}>{t.label}</MenuItem>)}
                       </TextField>
                     ) : (
-                      <TextField label="Industry" fullWidth value={companyTypeLabel(companyRecord?.companyType)} disabled />
+                      <TextField size={fieldSize} label="Industry" fullWidth value={companyTypeLabel(companyRecord?.companyType)} disabled />
                     )}
-                    <TextField label="Supervisor email" fullWidth value={signIn.email} disabled={!isAdmin}
+                    <TextField size={fieldSize} label="Supervisor email" fullWidth value={signIn.email} disabled={!isAdmin}
                       onChange={(e) => setSignIn((s) => ({ ...s, email: e.target.value }))}
                       helperText="This person signs in as the company’s Supervisor and manages its staff." />
-                    <TextField label="Staff email domain" fullWidth value={signIn.allowedEmailDomains} disabled={!isAdmin}
+                    <TextField size={fieldSize} label="Staff email domain" fullWidth value={signIn.allowedEmailDomains} disabled={!isAdmin}
                       onChange={(e) => setSignIn((s) => ({ ...s, allowedEmailDomains: e.target.value }))}
                       helperText={`People with ${signIn.allowedEmailDomains ? `an @${signIn.allowedEmailDomains.split(',')[0].trim()}` : 'this'} email can sign in as staff. Separate several with commas.`} />
                   </Stack>

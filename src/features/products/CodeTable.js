@@ -8,6 +8,7 @@ import qrcode from 'qrcode';
 import { notifySuccess } from '../../utils/feedbackBus';
 import { downloadQrImage } from './CodeList';
 import { TABLE_CARD_NESTED_SX, TABLE_HEAD_SX } from '../../components/tableStyle';
+import useSmallLaptop from '../../hooks/useSmallLaptop';
 
 // A small QR picture for a table row.
 export const QrThumb = ({ data }) => {
@@ -85,6 +86,8 @@ export function CodeEmptyState({ icon: Icon, title, text }) {
 }
 
 export default function CodeTable({ rows = [], codeLabel = 'Code', numberLabel = 'Number', copyNoun = 'code' }) {
+  // Small laptops drop the "Item #n" line: the number column already shows it (client 2026-12-06).
+  const small = useSmallLaptop();
   const [preview, setPreview] = useState(null);
   if (!rows.length) return null;
   const copy = (text) => {
@@ -113,7 +116,7 @@ export default function CodeTable({ rows = [], codeLabel = 'Code', numberLabel =
                 <Typography noWrap sx={{ fontFamily: 'Consolas, monospace', fontSize: 14, minWidth: 0 }} title={row.code}>{row.code}</Typography>
                 <CopyBtn text={row.code} label={`the ${copyNoun}`} onCopy={copy} />
               </Box>
-              {!!row.sub && <Typography variant="body2" color="text.secondary" noWrap title={row.sub}>{row.sub}</Typography>}
+              {!small && !!row.sub && <Typography variant="body2" color="text.secondary" noWrap title={row.sub}>{row.sub}</Typography>}
             </Box>
           </Box>
           <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', minWidth: 0 }}>

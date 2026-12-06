@@ -76,7 +76,9 @@ export default function ProductChooser({
         loading={loading}
         selectedId={selectedId}
         isAppUser={isAppUser}
-        showOwner={showOwner}
+        // No "Owner:" line on the cards: the company heading above each row
+        // already names it (client 2026-12-06).
+        showOwner={false}
         columns={small ? 3 : 4}
         dense
         groupByBrand={showOwner}

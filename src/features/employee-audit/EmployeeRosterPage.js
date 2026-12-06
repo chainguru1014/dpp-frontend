@@ -21,6 +21,7 @@ import {
 } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import TopPager from '../../components/TopPager';
+import useSmallLaptop from '../../hooks/useSmallLaptop';
 import { TABLE_CARD_SX } from '../../components/tableStyle';
 import EditIcon from '@mui/icons-material/Edit';
 import SaveIcon from '@mui/icons-material/Save';
@@ -261,6 +262,10 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
   const [domainFilter] = useState('');
   const [employeeTypeFilter, setEmployeeTypeFilter] = useState('all');
   const [rosterPage, setRosterPage] = useState(1);
+  // Employees per page: 10, small laptops 5 (client 2026-12-06).
+  const small = useSmallLaptop();
+  const ROSTER_PAGE = small ? 5 : 10;
+  useEffect(() => { setRosterPage(1); }, [small]);
   // A new search or role filter starts on page 1.
   useEffect(() => { setRosterPage(1); }, [query, employeeTypeFilter]);
 
@@ -455,7 +460,7 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
           </Select>
         </FormControl>
       </Box>
-      <TopPager page={rosterPage} pageSize={10} total={filteredEmployees.length} onChange={setRosterPage} noun={filteredEmployees.length === 1 ? 'employee' : 'employees'} />
+      <TopPager page={rosterPage} pageSize={ROSTER_PAGE} total={filteredEmployees.length} onChange={setRosterPage} noun={filteredEmployees.length === 1 ? 'employee' : 'employees'} />
       <Box sx={TABLE_CARD_SX}>
         <DataGrid
           loading={loading}
@@ -463,7 +468,8 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
           rows={filteredEmployees}
           getRowId={(row) => row._id}
           autoHeight
-          paginationModel={{ page: rosterPage - 1, pageSize: 10 }}
+          paginationModel={{ page: rosterPage - 1, pageSize: ROSTER_PAGE }}
+          pageSizeOptions={[5, 10]}
           onPaginationModelChange={(m) => setRosterPage(m.page + 1)}
           hideFooter
           sx={{ minHeight: 260 }}

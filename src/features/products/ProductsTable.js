@@ -9,6 +9,7 @@ import { getFileUrl } from '../../helper';
 import Loader from '../../components/Loader';
 import useSaveCounts from './useSaveCounts';
 import FavoriteIcon from '@mui/icons-material/Favorite';
+import useSmallLaptop from '../../hooks/useSmallLaptop';
 import { PassportScore } from './PassportReadinessPanel';
 
 // Per page; with brand groups more fit, since the headings split the grid.
@@ -30,6 +31,9 @@ export function ProductRow({ product, selected = false, onClick, onOwnerClick, i
   const subtitle = [product.model, product.brandInfo?.name || owner?.name].filter(Boolean).join(' · ');
   const Root = onClick ? ButtonBase : Box;
   const saves = useSaveCounts().counts[String(product._id)] || 0;
+  // Small laptops: lower cards in the product chooser, so every company row
+  // shows on one screen (client 2026-12-06).
+  const small = useSmallLaptop();
 
   const rootSx = compact
     ? {
@@ -75,7 +79,7 @@ export function ProductRow({ product, selected = false, onClick, onOwnerClick, i
       <Root
         {...(onClick ? { onClick, focusRipple: true, 'aria-pressed': selected } : {})}
         sx={{
-          display: 'flex', alignItems: 'center', gap: 1.5, width: '100%', height: '100%', textAlign: 'left', p: 1.25,
+          display: 'flex', alignItems: 'center', gap: small ? 1.25 : 1.5, width: '100%', height: '100%', textAlign: 'left', p: small ? 0.75 : 1.25,
           bgcolor: selected ? 'rgba(47,128,200,0.10)' : '#fff',
           border: '1px solid', borderColor: selected ? '#2f80c8' : 'transparent',
           boxShadow: selected ? 'inset 4px 0 0 #2f80c8' : 'none',
@@ -85,7 +89,7 @@ export function ProductRow({ product, selected = false, onClick, onOwnerClick, i
           '&:focus-visible': { outline: '3px solid #2f80c8', outlineOffset: 2 },
         }}
       >
-        <Box sx={{ width: 76, height: 76, flexShrink: 0, borderRadius: 2, bgcolor: '#f2f5f9', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <Box sx={{ width: small ? 56 : 76, height: small ? 56 : 76, flexShrink: 0, borderRadius: small ? 1.5 : 2, bgcolor: '#f2f5f9', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {thumb && <Box component="img" alt="" src={getFileUrl(thumb)} sx={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
         </Box>
         <Box sx={{ minWidth: 0, flex: 1 }}>
@@ -118,7 +122,7 @@ export function ProductRow({ product, selected = false, onClick, onOwnerClick, i
           {isAppUser ? (
             <Typography variant="caption" color="text.secondary" component="span" sx={{ display: 'block' }}>{product.ownedQuantity || 0} I own</Typography>
           ) : (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: small ? 0.25 : 0.5 }}>
               <PassportScore product={product} width={44} />
               <Typography variant="caption" color="text.secondary" component="span" noWrap>
                 · {(product.total_minted_amount || 0).toLocaleString()} codes
@@ -291,6 +295,7 @@ export default function ProductsTable({
   pagerSlot,
   cardInfo,
 }) {
+  const small = useSmallLaptop();
   const rows = useMemo(() => {
     const list = products || [];
     if (!groupByBrand) return list;
@@ -409,10 +414,10 @@ export default function ProductsTable({
         const gPage = perGroup ? Math.min(groupPages[group.brand] || 1, gPages) : 1;
         const g = perGroup ? { ...group, total: group.items.length, items: group.items.slice((gPage - 1) * GP, gPage * GP) } : group;
         return (
-        <Box key={g.brand || 'all'} sx={{ mb: groupByBrand ? 2.5 : 0 }}>
+        <Box key={g.brand || 'all'} sx={{ mb: groupByBrand ? (small ? 1.5 : 2.5) : 0 }}>
           {groupByBrand && (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 1.25 }}>
-              <Box sx={{ width: 36, height: 36, flex: 'none', borderRadius: '50%', bgcolor: '#fff', border: '1px solid #dfe5ec', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: small ? 0.75 : 1.25 }}>
+              <Box sx={{ width: small ? 30 : 36, height: small ? 30 : 36, flex: 'none', borderRadius: '50%', bgcolor: '#fff', border: '1px solid #dfe5ec', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 {g.logo
                   ? <Box component="img" src={getFileUrl(g.logo)} alt="" sx={{ width: '82%', height: '82%', objectFit: 'contain' }} />
                   : <StorefrontIcon sx={{ fontSize: 20, color: 'primary.main' }} />}
@@ -430,7 +435,7 @@ export default function ProductsTable({
               )}
             </Box>
           )}
-          <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr', sm: `repeat(${Math.min(columns, 2)}, minmax(0, 1fr))`, md: `repeat(${columns}, minmax(0, 1fr))` } }}>
+          <Box sx={{ display: 'grid', gap: small ? 1.25 : 1.5, gridTemplateColumns: { xs: '1fr', sm: `repeat(${Math.min(columns, 2)}, minmax(0, 1fr))`, md: `repeat(${columns}, minmax(0, 1fr))` } }}>
             {g.items.map((product) => (
               <ProductRow
                 key={product._id}
