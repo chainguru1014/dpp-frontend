@@ -30,7 +30,7 @@ function BigCard({ icon: Icon, title, text, onClick, wrap = false }) {
         px: 2,
         py: 1.25,
         // Small laptops: the title alone, a shorter card (client 2026-12-05).
-        '@media (max-width:1366px)': { py: 0.75 },
+        '@media (max-width:1366px)': { py: 1.25 },
         minHeight: 0,
         width: '100%',
         bgcolor: '#fff',

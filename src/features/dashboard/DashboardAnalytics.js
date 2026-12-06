@@ -459,8 +459,10 @@ export default function DashboardAnalytics({
   // Countries with at least one scan (from the backend, most-scanned first).
   // Older backends don't send destinationColumns — fall back to the country
   // keys they already put in each row's destinationBreakdown (incl. Others).
-  const traceabilityColumns = a?.destinationColumns
+  const allTraceabilityColumns = a?.destinationColumns
     || Object.keys(a?.traceabilityOverview?.[0]?.destinationBreakdown || {});
+  // Small laptops: no per-country columns in the table (client 2026-12-05).
+  const traceabilityColumns = compact ? [] : allTraceabilityColumns;
   // Managed category names (super admin > Manage Categories), with the
   // built-in names as a fallback for older backends.
   const categoryLabels = { ...CATEGORY_LABELS, ...(a?.filterOptions?.itemCategoryLabels || {}) };
