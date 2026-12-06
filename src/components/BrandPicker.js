@@ -145,7 +145,8 @@ export function BrandBar({ option, onChange, right }) {
       {small ? (
         // Small laptops: the buttons in rows of three (client 2026-12-06).
         (right || onChange) && (
-          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, auto)', gap: 0.75, alignItems: 'center', flexShrink: 0, '&& .MuiButton-root': { '&&': { height: 34, minHeight: 34 } } }}>
+          // Only Change company: a little bigger, a little in from the edge.
+          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, auto)', gap: 0.75, alignItems: 'center', flexShrink: 0, mr: 1, '&& .MuiButton-root': { '&&': right ? { height: 34, minHeight: 34 } : { height: 40, minHeight: 40, px: 2, fontSize: 15 } } }}>
             {right}
             {onChange && <Button variant="outlined" startIcon={<SwapHorizIcon />} onClick={onChange}>Change company</Button>}
           </Box>

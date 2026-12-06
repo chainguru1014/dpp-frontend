@@ -201,7 +201,8 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
         return o ? (
           <BrandBar
             option={{ ...o, info: `${companyDocs.length} ${companyDocs.length === 1 ? 'work record' : 'work records'}` }}
-            right={<Button variant="outlined" onClick={() => { setCompanyFilter(''); setWorkerFilter('all'); }}>Change company</Button>}
+            // Same Change company button as on Employees and Company (client 2026-12-06).
+            onChange={() => { setCompanyFilter(''); setWorkerFilter('all'); }}
           />
         ) : null;
       })()}

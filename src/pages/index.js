@@ -2170,7 +2170,9 @@ const InnerPage = () => {
       items: [
         ['itemSearch', 'Product analysis', TravelExploreIcon, canSeeItemSearch],
         ['history', 'Scans and security', GppMaybeIcon, true, ['security']],
-        ['captureHistory', 'Work records', FactCheckIcon, canSeeCaptureHistory],
+        // Small laptops, super admin: Work records and Employees open from the
+        // Company page's buttons, so the menu fits (client 2026-12-06).
+        ['captureHistory', 'Work records', FactCheckIcon, canSeeCaptureHistory && !(compactBar && isAdmin)],
         // Only in the desktop app (Windows, Mac or Linux): a web browser can't reach the reader.
         ['rfidScan', 'RFID scanning', RfidIcon, canSeeRfidScan],
       ],
@@ -2189,7 +2191,7 @@ const InnerPage = () => {
       title: 'Administration',
       items: [
         ['companies', 'Companies', StorefrontIcon, !isEmployeeActor, ['brand']],
-        ['employeeAuditLog', 'Employees', BadgeIcon, canSeeStaffManagement],
+        ['employeeAuditLog', 'Employees', BadgeIcon, canSeeStaffManagement && !compactBar],
         ['users', 'Consumers', PersonIcon, !isEmployeeActor],
         ['notifications', 'Announcements', CampaignIcon, true],
       ],
@@ -2220,7 +2222,9 @@ const InnerPage = () => {
   };
 
   const navList = (
-    <List component="nav" aria-label="Main menu" sx={{ pt: 0.5 }}>
+    // Small laptops: slightly lower rows and headings, so the menu fits
+    // without a scroll bar (client 2026-12-06).
+    <List component="nav" aria-label="Main menu" sx={{ pt: 0.5, '@media (max-width:1366px)': { pt: 0, '& .MuiListItemButton-root': { minHeight: 37, py: 0.5 }, '& .MuiListSubheader-root': { lineHeight: '24px', mt: 0.75 } } }}>
       {navGroups.map((group) => {
         const visible = group.items.filter((item) => item[3]);
         if (!visible.length) return null;
