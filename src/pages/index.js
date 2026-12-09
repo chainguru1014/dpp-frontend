@@ -2499,7 +2499,7 @@ const InnerPage = () => {
             <Box id="toolbar-actions" sx={{ display: { xs: 'none', lg: 'flex' }, alignItems: 'center', gap: 1, flexShrink: 0 }} />
           {/* Find any item from any page: type or scan a code, press Enter.
               Not on the product editor: its part tabs need the room. */}
-          {canSeeItemSearch && activePage !== 'newProduct' && (
+          {false && canSeeItemSearch && activePage !== 'newProduct' && (
             <Box
               // Shrinks first so the bell and the account button always keep
               // their full size (client 2026-12-05).
@@ -2907,30 +2907,27 @@ const InnerPage = () => {
                         </Button>
                       </Tooltip>
                     )}
-                    {/* Import and Export as icons (client 2026-12-09), with a gray
-                        ring; no Reload button on any page. */}
+                    {/* Import and Export: plain buttons with their words, where
+                        Reload was, after Categories (client 2026-12-09). */}
                     {canEditProducts && (
                       <>
-                        <Tooltip title="Import: add or change many products from a spreadsheet">
-                          <IconButton aria-label="Import products from a spreadsheet" onClick={() => setOpenProductImport(true)} sx={{ border: '1px solid #c9d1db', bgcolor: 'background.paper', width: 44, height: 44 }}>
-                            <UploadFileIcon />
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title="Export: download the list as a spreadsheet">
-                          <span>
-                            <IconButton
-                              aria-label="Export the list as a spreadsheet"
-                              disabled={!filteredProducts.length}
-                              onClick={() => downloadCsv(
-                                `yometel-products-${new Date().toISOString().slice(0, 10)}.csv`,
-                                productsToCsvRows(filteredProducts, itemCategoryOptions),
-                              )}
-                              sx={{ border: '1px solid #c9d1db', bgcolor: 'background.paper', width: 44, height: 44 }}
-                            >
-                              <DownloadIcon />
-                            </IconButton>
-                          </span>
-                        </Tooltip>
+                        <Button variant="outlined" startIcon={<UploadFileIcon />} title="Add or change many products from a spreadsheet"
+                          onClick={() => setOpenProductImport(true)} sx={{ bgcolor: 'background.paper', border: '1px solid #c9d1db' }}>
+                          Import
+                        </Button>
+                        <Button
+                          variant="outlined"
+                          startIcon={<DownloadIcon />}
+                          title="Download the list as a spreadsheet"
+                          disabled={!filteredProducts.length}
+                          onClick={() => downloadCsv(
+                            `yometel-products-${new Date().toISOString().slice(0, 10)}.csv`,
+                            productsToCsvRows(filteredProducts, itemCategoryOptions),
+                          )}
+                          sx={{ bgcolor: 'background.paper', border: '1px solid #c9d1db' }}
+                        >
+                          Export
+                        </Button>
                       </>
                     )}
                   </Stack>
@@ -2968,7 +2965,7 @@ const InnerPage = () => {
                 searchId="product-search"
                 query={productNameFilter}
                 onQueryChange={setProductNameFilter}
-                placeholder={isAdmin ? 'Search by product, company or owner' : 'Search by product name or model'}
+                placeholder="Search by product or company name"
                 products={filteredProducts}
                 loading={productsLoading}
                 selectedId={selectedProduct?._id}

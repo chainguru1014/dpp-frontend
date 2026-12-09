@@ -300,7 +300,7 @@ export default function ItemTracePage({
           searchId="activity-search"
           query={input}
           onQueryChange={(v) => { setInput(v); setError(''); }}
-          placeholder={showOwner ? 'Search by product or company, or enter a code' : 'Search by product, or enter a code'}
+          placeholder="Search by product or company name, or a code"
           onSubmit={(q) => findCode(typeof q === 'string' ? q : input)}
           aiPage="itemSearch"
           actions={(

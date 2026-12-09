@@ -77,12 +77,13 @@ export function BrandPickerGrid({ options: allOptions = [], selectedId, onPick, 
   return (
     <Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', mb: 2 }}>
-        <Typography sx={{ fontSize: 18, fontWeight: 300, color: '#16324a' }}>{title}</Typography>
+        {/* No title beside the box (client 2026-12-09). */}
+        <Typography component="h2" sx={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{title}</Typography>
         <AskField
           page={aiPage}
           canNavigate={!!aiPage}
-          hint="companies: names and industries"
-          placeholder="Search by name or industry"
+          hint="companies by name"
+          placeholder="Search by company name"
           ariaLabel="Search companies"
           value={query}
           onChange={setQuery}

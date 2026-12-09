@@ -43,7 +43,8 @@ export default function ProductChooser({
   // headings and no "company" in the search hint (client 2026-11-28).
   // Small laptops: three products a page per company (client 2026-12-05).
   const small = useSmallLaptop();
-  const hint = placeholder || (showOwner ? 'Search by product or company' : 'Search by product name or model');
+  // One wording on every product chooser (client 2026-12-09).
+  const hint = placeholder || 'Search by product or company name';
   const [ownQuery, setOwnQuery] = useState('');
   const controlled = query !== undefined;
   const q = controlled ? query : ownQuery;
@@ -60,7 +61,8 @@ export default function ProductChooser({
         onSubmit={onSubmit ? (e) => { e.preventDefault(); onSubmit(); } : undefined}
         sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', mb: 2 }}
       >
-        <Typography variant="h6" component="h2" sx={{ fontSize: 18, fontWeight: 300, color: '#16324a' }}>{title}</Typography>
+        {/* No "Choose a product" title (client 2026-12-09): the box says it. */}
+        <Typography component="h2" sx={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{title}</Typography>
         {/* Type, or speak; Enter / Send lets the AI read it (client 2026-12-09). */}
         <AskField
           id={searchId}
@@ -74,7 +76,8 @@ export default function ProductChooser({
           onSubmit={onSubmit ? (v) => onSubmit(v) : undefined}
           sx={{ flex: 1, minWidth: 260, maxWidth: 560 }}
         />
-        {actions}
+        {/* No extra buttons beside the box (client 2026-12-09: Enter / Send
+            does it, e.g. Find code). */}
         {/* No product count; the companies' page numbers sit here, on the
             right of the search (client 2026-12-09). */}
         <Box id={`${searchId || 'chooser'}-pager`} sx={{ ml: 'auto', display: 'flex', alignItems: 'center' }} />
