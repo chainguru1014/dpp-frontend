@@ -68,3 +68,59 @@ export default function PassportReadinessPanel({ product, onGoToStep }) {
     </Box>
   );
 }
+
+// Who can open the product editor on its Readiness part (set by the admin
+// shell for those who may edit products; client 2026-12-09: "Add missing
+// information" on every product card whose passport is not complete).
+let passportEditor = null;
+export const setPassportEditor = (fn) => { passportEditor = fn; };
+export const canCompletePassport = () => !!passportEditor;
+export const completePassport = (product) => { if (passportEditor && product) passportEditor(product); };
+
+// The editor's Readiness part (client 2026-12-09): the score on the left,
+// every section as a small card in three columns; a missing item is a
+// button that opens the part of the form where it is filled in.
+export function PassportReadinessBoard({ product, onGoToStep, stepLabel = () => '' }) {
+  const { percent, done, total, groups } = passportCompleteness(product);
+  return (
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '220px minmax(0, 1fr)' }, gap: 2.5, alignItems: 'start' }}>
+      <Box sx={{ bgcolor: '#f5f8fc', borderRadius: '24px', p: 2.5, textAlign: 'center' }}>
+        <Box sx={{ position: 'relative', width: 120, height: 120, mx: 'auto', mb: 1.5 }}>
+          <Box sx={{ position: 'absolute', inset: 0, borderRadius: '50%', background: `conic-gradient(#1b4f72 ${percent * 3.6}deg, #dfe6ee 0deg)` }} />
+          <Box sx={{ position: 'absolute', inset: 10, borderRadius: '50%', bgcolor: '#f5f8fc', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Typography sx={{ fontSize: 30, fontWeight: 300, color: '#16324a' }}>{percent}%</Typography>
+          </Box>
+        </Box>
+        <Typography sx={{ fontSize: 17, fontWeight: 300, color: '#16324a' }}>Passport readiness</Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+          {percent === 100 ? 'Everything is filled in.' : `${done} of ${total} filled in. Click a missing one to add it.`}
+        </Typography>
+      </Box>
+      <Box sx={{ columnCount: { xs: 1, sm: 2, lg: 3 }, columnGap: 2 }}>
+        {groups.map(({ group, done: gDone, total: gTotal, rows }) => (
+          <Box key={group} sx={{ breakInside: 'avoid', mb: 2, p: 1.75, borderRadius: '24px', border: '1px solid #e3e8ef', bgcolor: '#fff' }}>
+            <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1, mb: 0.75 }}>
+              <Typography sx={{ fontSize: 16, fontWeight: 300, color: '#16324a', flex: 1 }}>{group}</Typography>
+              <Typography variant="body2" sx={{ color: gDone === gTotal ? '#1b4f72' : 'text.secondary' }}>{gDone}/{gTotal}</Typography>
+            </Box>
+            {rows.map((row) => (
+              <Box key={row.label} sx={{ display: 'flex', alignItems: 'center', gap: 0.75, py: 0.35 }}>
+                {row.ok
+                  ? <CheckCircleIcon sx={{ fontSize: 18, color: '#1b4f72' }} />
+                  : <RadioButtonUncheckedIcon sx={{ fontSize: 18, color: '#9aa6b4' }} />}
+                {row.ok || !onGoToStep ? (
+                  <Typography variant="body2" sx={{ color: row.ok ? 'text.primary' : 'text.secondary' }}>{row.label}</Typography>
+                ) : (
+                  <Link component="button" type="button" variant="body2" underline="hover" onClick={() => onGoToStep(row.step)} sx={{ textAlign: 'left' }}
+                    title={stepLabel(row.step) ? `Opens ${stepLabel(row.step)}` : undefined}>
+                    {row.label}{stepLabel(row.step) ? ` · ${stepLabel(row.step)}` : ''}
+                  </Link>
+                )}
+              </Box>
+            ))}
+          </Box>
+        ))}
+      </Box>
+    </Box>
+  );
+}

@@ -130,7 +130,7 @@ import ProductImportDialog from '../features/products/ProductImportDialog';
 import { downloadCsv } from '../utils/csv';
 import { productsToCsvRows } from '../utils/productCsv';
 import { CERTIFICATE_STATUS, certificateStatus, certificateWarnings } from '../utils/certificates';
-import { PassportScore } from '../features/products/PassportReadinessPanel';
+import { PassportScore, PassportReadinessBoard, setPassportEditor } from '../features/products/PassportReadinessPanel';
 import { passportCompleteness } from '../utils/passportCompleteness';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
@@ -2139,6 +2139,16 @@ const InnerPage = () => {
     setActivePage(page);
     setMobileNavOpen(false);
   };
+  // "Add missing information" (client 2026-12-09): the product editor on its
+  // Readiness part, for those who may edit products.
+  const openReadiness = (prod) => {
+    if (!prod) return;
+    const known = products.find((p) => p._id === prod._id) || prod;
+    setPreviousPage(activePage);
+    editProductHandler(known);
+    setProductPanelMode('readiness');
+  };
+  setPassportEditor(canEditProducts ? openReadiness : null);
   goRef.current = (page, query) => {
     if (page === 'itemSearch' && query) setItemSearchQuery(query);
     setSustainProductId('');
@@ -2591,10 +2601,7 @@ const InnerPage = () => {
               company={company}
               // Getting set up: each step opens the place where it is done.
               onSetUpBrand={() => go('brand')}
-              onCompletePassport={(prod) => {
-                setPreviousPage(activePage);
-                editProductHandler(prod);
-              }}
+              onCompletePassport={(prod) => openReadiness(prod)}
               onGenerateCodesFor={!canSeeGenerateCode ? undefined : (prod) => {
                 keepGenerateSelectionRef.current = true;
                 selectGenerateCodeProduct(prod);
@@ -2692,13 +2699,7 @@ const InnerPage = () => {
               canEdit={canEditProducts}
               isAppUser={isAppUser}
               showOwner={isAdmin}
-              onEditProduct={(prod) => {
-                const index = products.findIndex((p) => p._id === prod._id);
-                if (index < 0) return;
-                setProductPanelMode('edit');
-                setPreviousPage(activePage);
-                editProductHandler(index);
-              }}
+              onEditProduct={(prod) => openReadiness(prod)}
             />
           )}
 
@@ -3063,11 +3064,11 @@ const InnerPage = () => {
                 page design. */}
             {(editorAsPage || productPanelMode !== 'print') && !quickAdd && (
               <BarTabs
-                value={productPanelMode === 'experience' ? 'design' : `s${detailTab}`}
-                onChange={(v) => (v === 'design' ? goMode('experience') : goStep(Number(String(v).slice(1))))}
+                value={productPanelMode === 'experience' ? 'design' : productPanelMode === 'readiness' ? 'ready' : `s${detailTab}`}
+                onChange={(v) => (v === 'design' ? goMode('experience') : v === 'ready' ? goMode('readiness') : goStep(Number(String(v).slice(1))))}
                 label="Parts of the product"
                 dense
-                tabs={[...STEP_ORDER.map((id) => [`s${id}`, PRODUCT_FORM_STEPS[id]]), ['design', DESIGN_TAB_LABEL]]}
+                tabs={[...(isEditing ? [['ready', 'Readiness']] : []), ...STEP_ORDER.map((id) => [`s${id}`, PRODUCT_FORM_STEPS[id]]), ['design', DESIGN_TAB_LABEL]]}
               />
             )}
             {/* No header row on the wide editor (client 2026-12-09): the
@@ -3231,6 +3232,14 @@ const InnerPage = () => {
                       canGenerate={canManageProducts}
                     />
                   </Box>
+                )}
+
+                {productPanelMode === 'readiness' && (
+                  <PassportReadinessBoard
+                    product={formProduct}
+                    stepLabel={(step) => PRODUCT_FORM_STEPS[step] || ''}
+                    onGoToStep={(step) => goStep(step)}
+                  />
                 )}
 
                 {productPanelMode === 'experience' && (
@@ -4058,11 +4067,11 @@ const InnerPage = () => {
                     {/* Back (plain) and Next (gradient) left of Save, on every
                         part but the first (client 2026-12-09). */}
                     {!quickAdd && (() => {
-                      const order = [...STEP_ORDER.map((id) => `s${id}`), 'design'];
-                      const at = productPanelMode === 'experience' ? 'design' : `s${detailTab}`;
+                      const order = [...(isEditing ? ['ready'] : []), ...STEP_ORDER.map((id) => `s${id}`), 'design'];
+                      const at = productPanelMode === 'experience' ? 'design' : productPanelMode === 'readiness' ? 'ready' : `s${detailTab}`;
                       const i = order.indexOf(at);
-                      const goTo = (key) => (key === 'design' ? goMode('experience') : goStep(Number(key.slice(1))));
-                      const labelOf = (key) => (key === 'design' ? DESIGN_TAB_LABEL : PRODUCT_FORM_STEPS[Number(key.slice(1))]);
+                      const goTo = (key) => (key === 'design' ? goMode('experience') : key === 'ready' ? goMode('readiness') : goStep(Number(key.slice(1))));
+                      const labelOf = (key) => (key === 'design' ? DESIGN_TAB_LABEL : key === 'ready' ? 'Readiness' : PRODUCT_FORM_STEPS[Number(key.slice(1))]);
                       return (
                         <>
                           {i > 0 && (
@@ -4095,7 +4104,7 @@ const InnerPage = () => {
               );
             })()}
             </Box>
-            {(productPanelMode === 'edit' || productPanelMode === 'experience') && !quickAdd && wideEditor && (
+            {(productPanelMode === 'edit' || productPanelMode === 'experience' || productPanelMode === 'readiness') && !quickAdd && wideEditor && (
               <Box component="aside" aria-label="What consumers see" sx={{ flex: compactBar ? '0 0 300px' : '0 0 360px', borderLeft: 1, borderColor: 'divider', p: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1, overflowY: 'auto', bgcolor: '#f8fafc' }}>
                 <Suspense fallback={<Box sx={{ height: 620, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><CircularProgress size={28} /></Box>}>
                   <AppDraftPhone product={{ ...formProduct, price: Number(price) || 0, currency }} width={compactBar ? 250 : 300} />

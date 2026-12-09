@@ -2,7 +2,9 @@ import React from 'react';
 import { Box, Button, Typography } from '@mui/material';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import { getFileUrl } from '../helper';
-import { PassportScore } from '../features/products/PassportReadinessPanel';
+import { PassportScore, canCompletePassport, completePassport } from '../features/products/PassportReadinessPanel';
+import { passportCompleteness } from '../utils/passportCompleteness';
+import EditIcon from '@mui/icons-material/Edit';
 
 // The product a page is working on, in one bar at the top, the same on every
 // page (pair of ProductChooser): photo, name, model and company, its
@@ -28,6 +30,11 @@ export default function ProductBar({ product, onChange, right, children }) {
         <PassportScore product={product} width={110} />
       </Box>
       {right}
+      {/* Not complete: Add missing information opens the editor on its
+          Readiness part (client 2026-12-09). */}
+      {!right && canCompletePassport() && passportCompleteness(product).percent < 100 && (
+        <Button variant="outlined" startIcon={<EditIcon />} onClick={() => completePassport(product)} sx={{ border: '1px solid #c9d1db' }}>Add missing information</Button>
+      )}
       {/* The gradient button (client 2026-12-09); the chosen product's bar
           has a dark blue border. */}
       {onChange && <Button variant="contained" startIcon={<SwapHorizIcon />} onClick={onChange}>Change product</Button>}
