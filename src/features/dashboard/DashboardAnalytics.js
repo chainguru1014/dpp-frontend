@@ -414,7 +414,7 @@ export default function DashboardAnalytics({
   const compact = useMediaQuery(COMPACT_QUERY);
   // As many overview rows as fill the window (client 2026-12-09: no empty
   // space under the table, no scroll bar).
-  const [traceBodyRef, traceRows] = useFitRows(38, 0, 44, TRACE_PAGE_WIDE);
+  const [traceBodyRef, traceRows, traceRowH] = useFitRows(38, 0, 44, TRACE_PAGE_WIDE);
   const TRACE_PAGE = traceRows;
   // No Apply button: the figures follow the filters as they change, a moment
   // after the last change (client 2026-12-05).
@@ -613,7 +613,7 @@ export default function DashboardAnalytics({
                   {traceabilityColumns.map((c) => <TableCell key={c} className="dest-col" align="center" title={c}>{countryCode(c)}</TableCell>)}
                 </TableRow>
               </TableHead>
-              <TableBody ref={traceBodyRef}>
+              <TableBody ref={traceBodyRef} sx={{ '& > .MuiTableRow-root': { height: traceRowH } }}>
                 {(a.traceabilityOverview || []).slice((tracePage - 1) * TRACE_PAGE, tracePage * TRACE_PAGE).map((row) => {
                   const CategoryIcon = CATEGORY_ICONS[row.itemCategory] || SellIcon;
                   return (

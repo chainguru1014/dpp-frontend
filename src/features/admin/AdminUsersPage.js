@@ -41,7 +41,7 @@ const AdminLoadingOverlay = () => (
 const NormalUsersTable = ({ users, loading, onEdit, onRemove }) => {
   // As many rows as fit this window (client 2026-12-09): no empty space
   // under the table, no scroll bar.
-  const [gridRef, pageSize] = useFitRows(GRID_ROW_H, 0, 28 + GRID_HEAD_H, 3);
+  const [gridRef, pageSize, rowH] = useFitRows(GRID_ROW_H, 0, 28 + GRID_HEAD_H, 3);
   const [page, setPage] = useState(1);
   // A new search starts on page 1.
   useEffect(() => { setPage(1); }, [users.length]);
@@ -85,7 +85,7 @@ const NormalUsersTable = ({ users, loading, onEdit, onRemove }) => {
       slots={{ loadingOverlay: AdminLoadingOverlay }}
       columns={columns}
       rows={users}
-      rowHeight={GRID_ROW_H}
+      rowHeight={rowH}
       columnHeaderHeight={GRID_HEAD_H}
       paginationModel={{ page: page - 1, pageSize }}
       onPaginationModelChange={(m) => setPage(m.page + 1)}

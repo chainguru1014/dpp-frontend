@@ -314,9 +314,9 @@ export default function ProductsTable({
   const wideUp = useMediaQuery('(min-width:900px)');
   const colsShown = wideUp ? Math.max(1, columns) : twoUp ? Math.min(columns, 2) : 1;
   const below = 28 + (pagerSlot ? 0 : 60);
-  const [cardsRef, cardRows] = useFitRows(small ? 76 : 104, small ? 10 : 12, below, 1, true);
+  const [cardsRef, cardRows, cardH] = useFitRows(small ? 76 : 104, small ? 10 : 12, below, 1, true);
   const [tableRowsRef, tableRows] = useFitRows(73, 0, below, 3, true);
-  const [groupsRef, groupsFit] = useFitRows(160, small ? 10 : 20, 28 + 48, 1, true);
+  const [groupsRef, groupsFit, groupH] = useFitRows(160, small ? 10 : 20, 28 + 48, 1, true);
   const PAGE_SIZE = layout === 'table' ? tableRows : cardRows * colsShown;
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   // Back to the first page whenever the list itself changes (a search, a reload).
@@ -441,7 +441,9 @@ export default function ProductsTable({
         const gPage = perGroup ? Math.min(groupPages[group.brand] || 1, gPages) : 1;
         const g = perGroup ? { ...group, total: group.items.length, items: group.items.slice((gPage - 1) * GP, gPage * GP) } : group;
         return (
-        <Box key={g.brand || 'all'} sx={{ mb: groupByBrand ? (small ? 1.25 : 2.5) : 0, ...(small ? { '&:last-of-type': { mb: 0 } } : {}) }}>
+        // The groups (and cards) share the window's height: no empty band
+        // under the last one (client 2026-12-09).
+        <Box key={g.brand || 'all'} style={perGroup ? { minHeight: groupH } : undefined} sx={{ mb: groupByBrand ? (small ? 1.25 : 2.5) : 0, ...(small ? { '&:last-of-type': { mb: 0 } } : {}), ...(perGroup ? { display: 'flex', flexDirection: 'column' } : {}) }}>
           {groupByBrand && (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: small ? 0.75 : 1.25 }}>
               <Box sx={{ width: small ? 30 : 36, height: small ? 30 : 36, flex: 'none', borderRadius: '50%', bgcolor: '#fff', border: '1px solid #dfe5ec', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -462,10 +464,10 @@ export default function ProductsTable({
               )}
             </Box>
           )}
-          <Box ref={perGroup ? undefined : cardsRef} sx={{ display: 'grid', gap: small ? 1.25 : 1.5, gridTemplateColumns: { xs: '1fr', sm: `repeat(${Math.min(columns, 2)}, minmax(0, 1fr))`, md: `repeat(${columns}, minmax(0, 1fr))` } }}>
+          <Box ref={perGroup ? undefined : cardsRef} sx={{ ...(perGroup ? { flex: 1, gridAutoRows: '1fr' } : {}), display: 'grid', gap: small ? 1.25 : 1.5, gridTemplateColumns: { xs: '1fr', sm: `repeat(${Math.min(columns, 2)}, minmax(0, 1fr))`, md: `repeat(${columns}, minmax(0, 1fr))` } }}>
             {g.items.map((product) => (
+              <Box key={product._id} style={perGroup ? undefined : { minHeight: cardH }} sx={{ display: 'grid', minWidth: 0 }}>
               <ProductRow
-                key={product._id}
                 product={product}
                 selected={product._id === selectedId}
                 onClick={onSelectProduct ? () => onSelectProduct(product) : undefined}
@@ -476,6 +478,7 @@ export default function ProductsTable({
                 dense={dense}
                 cardInfo={cardInfo}
               />
+              </Box>
             ))}
           </Box>
         </Box>

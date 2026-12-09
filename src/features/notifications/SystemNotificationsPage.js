@@ -64,7 +64,7 @@ const SystemNotificationsPage = () => {
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(0);
   // As many rows as fit the window (client 2026-12-09).
-  const [tableRef, rowsPerPage] = useFitRows(56, 0, 28 + 48, 3);
+  const [tableRef, rowsPerPage, rowH] = useFitRows(56, 0, 28 + 48, 3);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [form, setForm] = useState(emptyForm);
@@ -202,7 +202,7 @@ const SystemNotificationsPage = () => {
       <TopPager page={page + 1} pageSize={rowsPerPage} total={total} onChange={(p) => setPage(p - 1)} noun={total === 1 ? 'announcement' : 'announcements'} />
       <Box sx={TABLE_CARD_SX} ref={tableRef}>
         <TableContainer>
-          <Table sx={{ '& .MuiTableBody-root .MuiTableRow-root': { height: 56 }, '& .MuiTableHead-root .MuiTableRow-root': { height: 48 }, '& .MuiTableCell-root': { py: 0 } }}>
+          <Table sx={{ '& .MuiTableBody-root .MuiTableRow-root': { height: rowH }, '& .MuiTableHead-root .MuiTableRow-root': { height: 48 }, '& .MuiTableCell-root': { py: 0 } }}>
             <TableHead>
               <TableRow>
                 <TableCell>Title</TableCell>

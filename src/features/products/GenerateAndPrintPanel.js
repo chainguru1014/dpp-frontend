@@ -88,7 +88,7 @@ const GenerateAndPrintPanel = ({
   // Five a page, so the table fits without scrolling (client 2026-12-03).
   // Codes per page: 5, small laptops 3 (client 2026-12-05).
   // 8 cards a row, as many rows as fit the window (client 2026-12-09).
-  const [codesRef, PAGE_SIZE] = useCodesPerPage();
+  const [codesRef, PAGE_SIZE, codeCardH] = useCodesPerPage();
   const BACKEND_SIZE = 100;
   const total = Number(totalAmount) || 0;
   const [displayPage, setDisplayPage] = useState(1);
@@ -241,6 +241,7 @@ const GenerateAndPrintPanel = ({
             // Printed, and Copy / Download / Remove.
             <CodeTable
               listRef={codesRef}
+              cardH={codeCardH}
               codeLabel="QR code"
               numberLabel="No. / Passport ID"
               copyNoun="link"
@@ -334,6 +335,7 @@ const GenerateAndPrintPanel = ({
               {/* The same table as QR codes. */}
               <CodeTable
                 listRef={codesRef}
+              cardH={codeCardH}
                 codeLabel="Security QR code"
                 copyNoun="link"
                 rows={securityPageCodes.map((item) => {

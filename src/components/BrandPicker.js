@@ -65,7 +65,7 @@ export function BrandPickerGrid({ options: allOptions = [], selectedId, onPick, 
   const cols = threeCols ? 3 : twoCols ? 2 : 1;
   const [gridRef, rows, stretchedH] = useFitRows(CARD_H, 16, 28);
   // The cards share the height left, up to a little taller than usual.
-  const cardH = Math.min(CARD_H + 40, stretchedH);
+  const cardH = stretchedH;
   const perPage = Math.max(cols, rows * cols);
   const pages = Math.max(1, Math.ceil(shown.length / perPage));
   const [page, setPage] = useState(1);

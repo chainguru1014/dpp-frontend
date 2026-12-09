@@ -23,7 +23,7 @@ const EmployeeAuditLogPage = ({ token, showCompanyColumn, companyId }) => {
   const [total, setTotal] = useState(0);
   const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 });
   // As many rows as fit the window (client 2026-12-09).
-  const [gridRef, fitRows] = useFitRows(GRID_ROW_H, 0, 28 + GRID_HEAD_H, 3);
+  const [gridRef, fitRows, rowH] = useFitRows(GRID_ROW_H, 0, 28 + GRID_HEAD_H, 3);
   useEffect(() => {
     setPaginationModel((m) => (m.pageSize === fitRows ? m : { page: 0, pageSize: fitRows }));
   }, [fitRows]);
@@ -94,7 +94,7 @@ const EmployeeAuditLogPage = ({ token, showCompanyColumn, companyId }) => {
       <TopPager page={paginationModel.page + 1} pageSize={paginationModel.pageSize} total={total} onChange={(p) => setPaginationModel((m) => ({ ...m, page: p - 1 }))} noun="sign-ins" />
       <Box sx={TABLE_CARD_SX} ref={gridRef}>
         <DataGrid
-          rowHeight={GRID_ROW_H}
+          rowHeight={rowH}
           columnHeaderHeight={GRID_HEAD_H}
           loading={loading}
           columns={columns}

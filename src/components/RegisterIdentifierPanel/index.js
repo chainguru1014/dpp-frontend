@@ -105,7 +105,7 @@ const DEFAULT_VALUE_WIDTH = 240;
 // mixed list with a type dropdown.
 const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, product, onProductChange, enableCsvImport = false }) => {
   // 8 cards a row, as many rows as fit the window (client 2026-12-09).
-  const [codesRef, PAGE_SIZE] = useCodesPerPage();
+  const [codesRef, PAGE_SIZE, codeCardH] = useCodesPerPage();
   const [identifiers, setIdentifiers] = useState([]);
   const [sourceType, setSourceType] = useState(lockedSourceType || 'barcode');
   const [rawValue, setRawValue] = useState('');
@@ -483,6 +483,7 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
               position (printing goes in this order), printed or not. */}
           <CodeTable
             listRef={codesRef}
+              cardH={codeCardH}
             codeLabel={lockedSourceType ? activeLabel : 'Code'}
             numberLabel="No. / Passport ID"
             rows={pageItems.map((item) => {

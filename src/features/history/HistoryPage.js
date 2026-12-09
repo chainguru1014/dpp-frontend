@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Box,
   Button,
@@ -52,7 +52,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
   const small = useSmallLaptop();
   // As many scans a page as fit the window (client 2026-12-09): rows of one
   // height, no space under the table, no scroll bar.
-  const [gridRef, fitRows] = useFitRows(SCAN_ROW_H, 0, 28 + GRID_HEAD_H, 2);
+  const [gridRef, fitRows, rowH] = useFitRows(SCAN_ROW_H, 0, 28 + GRID_HEAD_H, 2);
   const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 4 });
   useEffect(() => {
     setPaginationModel((m) => (m.pageSize === fitRows ? m : { page: 0, pageSize: fitRows }));
@@ -94,7 +94,11 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
     })();
   }, [ownerKind, ownerId]);
 
+  // Only the latest request's answer is shown (a page-size change can
+  // overtake the first load).
+  const fetchSeq = useRef(0);
   const fetchData = async () => {
+    const seq = ++fetchSeq.current;
     setLoading(true);
     const params = { page: paginationModel.page + 1, limit: paginationModel.pageSize };
     Object.entries(filters).forEach(([k, v]) => {
@@ -105,7 +109,8 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
       params.owner_id = ownerId;
     }
     const res = await getScanHistory(params);
-    setRows((res.data || []).map((r) => ({ id: r._id, ...r })));
+    if (seq !== fetchSeq.current) return;
+    setRows((res.data || []).slice(0, params.limit).map((r) => ({ id: r._id, ...r })));
     setTotal(res.total || 0);
     setLoading(false);
   };
@@ -327,7 +332,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
           hideFooter
           disableRowSelectionOnClick
           disableColumnMenu
-          getRowHeight={() => SCAN_ROW_H}
+          getRowHeight={() => rowH}
           localeText={{ noRowsLabel: isAppUser ? 'You have not scanned any products yet.' : 'No scans found. Try removing some filters.' }}
           sx={{
             border: 0,

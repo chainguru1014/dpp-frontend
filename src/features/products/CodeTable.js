@@ -93,15 +93,15 @@ export function useCodesPerPage() {
   const four = useMediaQuery('(min-width:600px)');
   const eight = useMediaQuery('(min-width:900px)');
   const perRow = eight ? 8 : four ? 4 : 2;
-  const [listRef, rows] = useFitRows(167, 10, 18 + 28, 1, true);
-  return [listRef, perRow * rows];
+  const [listRef, rows, cardH] = useFitRows(167, 10, 18 + 28, 1, true);
+  return [listRef, perRow * rows, cardH];
 }
 
 // Codes as cards, 8 to a row, the same for every code type on Generate codes
 // (QR, Security QR, GS1 Digital Link, RFID, NFC, Barcode; client
 // 2026-12-09, as the original pictures): the code's picture (click: large),
 // the code with Copy, its number, printed or not, Download and Remove.
-export default function CodeTable({ rows = [], copyNoun = 'code', listRef }) {
+export default function CodeTable({ rows = [], copyNoun = 'code', listRef, cardH }) {
   const [preview, setPreview] = useState(null);
   if (!rows.length) return null;
   const copy = (text) => {
@@ -113,7 +113,7 @@ export default function CodeTable({ rows = [], copyNoun = 'code', listRef }) {
   return (
     <Box ref={listRef} sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(4, minmax(0, 1fr))', md: 'repeat(8, minmax(0, 1fr))' }, gap: 1.25 }}>
       {rows.map((row) => (
-        <Box key={row.key} sx={{ minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5, p: 1, pt: 1.25, bgcolor: '#fff', border: '1px solid #e3e8ef', borderRadius: '16px' }}>
+        <Box key={row.key} style={cardH ? { minHeight: cardH } : undefined} sx={{ minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 0.5, p: 1, pt: 1.25, bgcolor: '#fff', border: '1px solid #e3e8ef', borderRadius: '16px' }}>
           {(row.previewQr || row.previewSrc) ? (
             <Box component="button" type="button" onClick={() => setPreview(row)} aria-label={`Show the code for ${row.code}`} sx={{ p: 0, border: 0, bgcolor: 'transparent', cursor: 'zoom-in', borderRadius: '8px', '&:hover': { boxShadow: '0 0 0 2px #2f80c8' } }}>
               {row.thumb}

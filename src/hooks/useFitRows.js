@@ -10,16 +10,23 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 // height depends on their content), `rowH` until it is there.
 export default function useFitRows(rowH, gap = 16, below = 24, min = 1, measureFirst = false) {
   const ref = useRef(null);
-  const [fit, setFit] = useState({ rows: min, room: 0 });
+  const [fit, setFit] = useState({ rows: min, room: 0, h: rowH });
   const measure = useCallback(() => {
     const el = ref.current;
     if (!el) return;
     const top = el.getBoundingClientRect().top;
     const room = Math.floor(window.innerHeight - top - below);
     const first = measureFirst ? el.firstElementChild : null;
-    const h = first ? Math.max(20, Math.ceil(first.getBoundingClientRect().height)) : rowH;
+    let h = rowH;
+    if (first) {
+      // Its own height, without the stretch this hook gave it (inline style).
+      const keep = first.style.minHeight;
+      first.style.minHeight = '';
+      h = Math.max(20, Math.ceil(first.getBoundingClientRect().height));
+      first.style.minHeight = keep;
+    }
     const rows = Math.max(min, Math.floor((room + gap) / (h + gap)));
-    setFit((f) => (f.rows === rows && f.room === room ? f : { rows, room }));
+    setFit((f) => (f.rows === rows && f.room === room && f.h === h ? f : { rows, room, h }));
   }, [rowH, gap, below, min, measureFirst]);
   useLayoutEffect(() => { measure(); });
   useEffect(() => {
@@ -28,6 +35,8 @@ export default function useFitRows(rowH, gap = 16, below = 24, min = 1, measureF
   }, [measure]);
   // The third value: each row's height when the rows share all the room
   // (no empty band under the last one).
-  const stretched = fit.room > 0 ? Math.max(rowH, Math.floor((fit.room + gap) / fit.rows) - gap) : rowH;
+  // Give it as an inline style (minHeight / height) so the next measure can
+  // still find the items' own height.
+  const stretched = fit.room > 0 ? Math.max(fit.h, Math.floor((fit.room + gap) / fit.rows) - gap) : fit.h;
   return [ref, fit.rows, stretched];
 }

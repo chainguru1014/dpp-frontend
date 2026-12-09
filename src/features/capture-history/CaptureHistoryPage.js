@@ -71,7 +71,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
   const small = useSmallLaptop();
   // As many rows as fit the window (client 2026-12-09): no space under the
   // table, no scroll bar. Rows are one line, 50 px; the names 46.
-  const [tableRef, rowsPerPage] = useFitRows(50, 0, 28 + 46, 2);
+  const [tableRef, rowsPerPage, rowH] = useFitRows(50, 0, 28 + 46, 2);
   useEffect(() => { setTablePage(0); }, [rowsPerPage]);
 
   useEffect(() => {
@@ -338,7 +338,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
 
       <TopPager page={tablePage + 1} pageSize={rowsPerPage} total={rangedDocs.length} onChange={(p) => setTablePage(p - 1)} noun="scan records" />
       <Box sx={{ ...TABLE_CARD_SX, '& .MuiTableCell-root': { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 260 } }} ref={tableRef}>
-        <Table sx={{ tableLayout: 'fixed', '& .MuiTableBody-root .MuiTableRow-root': { height: 50 }, '& .MuiTableHead-root .MuiTableRow-root': { height: 46 }, '& .MuiTableCell-root': { py: 0 } }}>
+        <Table sx={{ tableLayout: 'fixed', '& .MuiTableBody-root .MuiTableRow-root': { height: rowH }, '& .MuiTableHead-root .MuiTableRow-root': { height: 46 }, '& .MuiTableCell-root': { py: 0 } }}>
           <TableHead>
             <TableRow>
               <TableCell>Reference</TableCell>

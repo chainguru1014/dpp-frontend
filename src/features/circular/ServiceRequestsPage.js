@@ -174,7 +174,7 @@ function RequestDialog({ request, canWrite, onClose, onSaved, token }) {
 // new requests carry an amber marker on the left.
 export default function ServiceRequestsPage({ token, showCompany = false, onOpenProducts }) {
   // As many rows as fit the window (client 2026-12-09).
-  const [rowsRef, fitRows] = useFitRows(ROW_H, 0, 24, 3);
+  const [rowsRef, fitRows, rowH] = useFitRows(ROW_H, 0, 24, 3);
   const PAGE_SIZE = fitRows;
   const [tab, setTab] = useState('open');
   const [kind, setKind] = useState('');
@@ -268,7 +268,7 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
                 onClick={() => setSelected(row)}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelected(row); } }}
                 sx={{
-                  position: 'relative', display: 'grid', gridTemplateColumns: { xs: '40px 1fr', md: GRID }, gap: { xs: 1.5, md: 2 }, alignItems: 'center', cursor: 'pointer', height: { md: ROW_H }, boxSizing: 'border-box',
+                  position: 'relative', display: 'grid', gridTemplateColumns: { xs: '40px 1fr', md: GRID }, gap: { xs: 1.5, md: 2 }, alignItems: 'center', cursor: 'pointer', height: { md: rowH }, boxSizing: 'border-box',
                   px: 2.5, py: 0.75, borderTop: i ? '1px solid' : 0, borderColor: 'divider', '&:hover': { bgcolor: '#f3f7fc' }, '&:focus-visible': { outline: '2px solid #2a78bd', outlineOffset: -2 },
                 }}
               >

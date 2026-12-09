@@ -263,7 +263,7 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
   const [employeeTypeFilter, setEmployeeTypeFilter] = useState('all');
   const [rosterPage, setRosterPage] = useState(1);
   // As many employees a page as fit the window (client 2026-12-09).
-  const [rosterRef, ROSTER_PAGE] = useFitRows(GRID_ROW_H, 0, 28 + GRID_HEAD_H, 3);
+  const [rosterRef, ROSTER_PAGE, rosterRowH] = useFitRows(GRID_ROW_H, 0, 28 + GRID_HEAD_H, 3);
   useEffect(() => { setRosterPage(1); }, [ROSTER_PAGE]);
   // A new search or role filter starts on page 1.
   useEffect(() => { setRosterPage(1); }, [query, employeeTypeFilter]);
@@ -467,7 +467,7 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
           rows={filteredEmployees}
           getRowId={(row) => row._id}
           autoHeight
-          rowHeight={GRID_ROW_H}
+          rowHeight={rosterRowH}
           columnHeaderHeight={GRID_HEAD_H}
           paginationModel={{ page: rosterPage - 1, pageSize: ROSTER_PAGE }}
           pageSizeOptions={[ROSTER_PAGE]}
