@@ -8,6 +8,16 @@ import io from 'socket.io-client';
 import { Backend_URL } from '../helper';
 
 let current = null; // { key, socket, count, listeners }
+// Other live events on the same socket (e.g. 'service-request').
+const eventListeners = new Map();
+
+/** Calls fn(payload) whenever the server sends `event` on this reader's
+ *  socket (kept open by the bell). Returns the function that stops it. */
+export function subscribeSocketEvent(event, fn) {
+  if (!eventListeners.has(event)) eventListeners.set(event, new Set());
+  eventListeners.get(event).add(fn);
+  return () => { eventListeners.get(event)?.delete(fn); };
+}
 
 const originOf = (url) => {
   try { return new URL(url).origin; } catch (e) { return 'https://api.innosynch.com'; }
@@ -31,6 +41,7 @@ export function subscribeNotificationCount({ token, recipientId, recipientKind =
       reconnectionDelayMax: 30000,
     });
     const entry = { key, socket, count: null, listeners: new Set() };
+    socket.onAny((event, msg) => { eventListeners.get(event)?.forEach((fn) => { try { fn(msg); } catch (e) { /* one listener */ } }); });
     socket.on('notifications:count', (msg) => {
       entry.count = Number(msg?.count) || 0;
       entry.listeners.forEach((fn) => fn(entry.count));

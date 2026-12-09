@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Box, InputAdornment, TextField, Typography } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
+import AskField from './AskField';
 import ProductsTable from '../features/products/ProductsTable';
 import useSmallLaptop from '../hooks/useSmallLaptop';
 
@@ -30,6 +31,8 @@ export default function ProductChooser({
   searchId,
   onSubmit,
   actions = null,
+  // The page this chooser is on (for the AI: it may open another page).
+  aiPage,
   extraBelow = 0,
   emptyText = 'No products yet.',
   title = 'Choose a product',
@@ -58,14 +61,18 @@ export default function ProductChooser({
         sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', mb: 2 }}
       >
         <Typography variant="h6" component="h2" sx={{ fontSize: 18, fontWeight: 300, color: '#16324a' }}>{title}</Typography>
-        <TextField
+        {/* Type, or speak; Enter / Send lets the AI read it (client 2026-12-09). */}
+        <AskField
           id={searchId}
+          page={aiPage}
+          canNavigate={!!aiPage}
+          hint="products: names, models, brands, companies"
           placeholder={hint}
-          inputProps={{ 'aria-label': hint }}
+          ariaLabel={hint}
           value={q}
-          onChange={(e) => (controlled ? onQueryChange?.(e.target.value) : setOwnQuery(e.target.value))}
-          sx={{ flex: 1, minWidth: 240, maxWidth: 520, bgcolor: 'background.paper', borderRadius: 2 }}
-          InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment> }}
+          onChange={(v) => (controlled ? onQueryChange?.(v) : setOwnQuery(v))}
+          onSubmit={onSubmit ? (v) => onSubmit(v) : undefined}
+          sx={{ flex: 1, minWidth: 260, maxWidth: 560 }}
         />
         {actions}
         {/* No product count; the companies' page numbers sit here, on the

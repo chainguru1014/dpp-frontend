@@ -301,7 +301,8 @@ export default function ItemTracePage({
           query={input}
           onQueryChange={(v) => { setInput(v); setError(''); }}
           placeholder={showOwner ? 'Search by product or company, or enter a code' : 'Search by product, or enter a code'}
-          onSubmit={() => findCode(input)}
+          onSubmit={(q) => findCode(typeof q === 'string' ? q : input)}
+          aiPage="itemSearch"
           actions={(
             <Tooltip title="Look this text up as a code: passport ID, QR link, serial number, RFID or NFC tag, barcode">
               <span>

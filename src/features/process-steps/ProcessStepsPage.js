@@ -153,7 +153,8 @@ const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId 
       />}
 
       {showPicker ? (
-        <BrandPickerGrid options={brandOptions} selectedId={companyId} onPick={pickBrand} title="Choose a company" />
+        <BrandPickerGrid
+          aiPage="processSteps" options={brandOptions} selectedId={companyId} onPick={pickBrand} title="Choose a company" />
       ) : (
         <>
           {isAdmin && !embedded && <BrandBar option={chosen || { name: 'Company' }} onChange={() => setPicking(true)} />}

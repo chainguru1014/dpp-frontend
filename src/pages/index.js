@@ -162,6 +162,7 @@ import { normalizeDppTheme } from '../utils/dppTheme';
 import ManageCategoriesDialog from '../features/products/ManageCategoriesDialog';
 import CompanyManagementSection from '../features/admin/CompanyManagementSection';
 import PageHeader, { BarTabs } from '../components/PageHeader';
+import AskField from '../components/AskField';
 import PageHelp from '../components/PageHelp';
 import CircularityEditor from '../features/products/CircularityEditor';
 import { normalizeCircularity, disposalFromCircularity } from '../utils/circularity';
@@ -647,6 +648,19 @@ const InnerPage = () => {
       try { window.sessionStorage.setItem('yometel.visits', JSON.stringify(v)); } catch (e) { /* storage off */ }
     }
   }, [activePage]);
+  // A search box's AI sends the user to another page (components/AskField):
+  // that page opens on its chooser, with the search filled in.
+  const goRef = useRef(null);
+  useEffect(() => {
+    const onGo = (e) => {
+      const page = e.detail?.page;
+      if (!page || !goRef.current) return;
+      clearPageChoices();
+      goRef.current(page, e.detail?.query || '');
+    };
+    window.addEventListener('dpp-ai-go', onGo);
+    return () => window.removeEventListener('dpp-ai-go', onGo);
+  }, []);
   // The product window's own history (see goStep / backPress).
   const editorHistoryRef = useRef([]);
   useEffect(() => { if (activePage !== 'newProduct') editorHistoryRef.current = []; }, [activePage]);
@@ -2125,6 +2139,11 @@ const InnerPage = () => {
     setActivePage(page);
     setMobileNavOpen(false);
   };
+  goRef.current = (page, query) => {
+    if (page === 'itemSearch' && query) setItemSearchQuery(query);
+    setSustainProductId('');
+    go(page);
+  };
 
   // The product window's own history: each step tab / part opened, so the
   // top bar's Back can return to them (client 2026-12-09).
@@ -2472,28 +2491,27 @@ const InnerPage = () => {
               Not on the product editor: its part tabs need the room. */}
           {canSeeItemSearch && activePage !== 'newProduct' && (
             <Box
-              component="form"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const q = headerSearch.trim();
-                if (q.length < 2) return;
-                setItemSearchQuery(q);
-                setHeaderSearch('');
-                go('itemSearch');
-              }}
-              // Shrinks first (down to its icon) so the bell and the account
-              // button always keep their full size (client 2026-12-05).
-              sx={{ display: { xs: 'none', md: 'block' }, width: { md: 190, xl: 240 }, flexShrink: 1, minWidth: 44 }}
+              // Shrinks first so the bell and the account button always keep
+              // their full size (client 2026-12-05).
+              sx={{ display: { xs: 'none', md: 'block' }, width: { md: 250, xl: 320 }, flexShrink: 1, minWidth: 120 }}
             >
-              <TextField
+              {/* Ask or search anything (client 2026-12-09): the AI opens
+                  the right page; otherwise the item is looked up by its code. */}
+              <AskField
                 size="small"
-                fullWidth
-                placeholder="Find an item"
-                inputProps={{ 'aria-label': 'Find an item by any of its codes' }}
+                page={activePage}
+                hint="find an item by any of its codes, or ask for anything in the admin"
+                placeholder="Find or ask"
+                ariaLabel="Find an item by any of its codes, or ask"
                 value={headerSearch}
-                onChange={(e) => setHeaderSearch(e.target.value)}
-                sx={{ ...GLASS, borderRadius: '21px', '& .MuiOutlinedInput-root': { borderRadius: '21px', minHeight: 42 }, '& .MuiOutlinedInput-notchedOutline': { border: 0 } }}
-                InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment> }}
+                onChange={setHeaderSearch}
+                onSubmit={(q) => {
+                  if (String(q || '').trim().length < 2) return;
+                  setItemSearchQuery(String(q).trim());
+                  setHeaderSearch('');
+                  go('itemSearch');
+                }}
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '21px', minHeight: 42, bgcolor: 'rgba(255,255,255,0.7)' }, '& .MuiOutlinedInput-notchedOutline': { border: 0 } }}
               />
             </Box>
           )}
@@ -2807,6 +2825,7 @@ const InnerPage = () => {
               ) : (
                 // The same product chooser as on every page.
                 <ProductChooser
+                  aiPage="generateCode"
                   products={products}
                   loading={productsLoading}
                   selectedId={generateCodeProduct?._id}
@@ -2880,22 +2899,6 @@ const InnerPage = () => {
                         New product
                       </Button>
                     )}
-                    {canEditProducts && !compactBar && (
-                      <ButtonGroup variant="outlined" aria-label="Spreadsheet" sx={{ alignSelf: 'center', gap: 1, bgcolor: 'transparent', '& .MuiButton-root': { border: '1px solid #c9d1db !important', borderRadius: '999px !important', bgcolor: 'background.paper', ml: '0 !important' } }}>
-                        <Button startIcon={<UploadFileIcon />} title="Add or change many products from a spreadsheet" onClick={() => setOpenProductImport(true)}>Import</Button>
-                        <Button
-                          startIcon={<DownloadIcon />}
-                          title="Download the list as a spreadsheet"
-                          disabled={!filteredProducts.length}
-                          onClick={() => downloadCsv(
-                            `yometel-products-${new Date().toISOString().slice(0, 10)}.csv`,
-                            productsToCsvRows(filteredProducts, itemCategoryOptions),
-                          )}
-                        >
-                          Export
-                        </Button>
-                      </ButtonGroup>
-                    )}
                     {isAdmin && (
                       <Tooltip title="The item categories every company chooses from">
                         <Button variant="outlined" startIcon={<CategoryIcon />} onClick={() => setOpenManageCategories('page')} sx={{ bgcolor: 'background.paper' }}>
@@ -2903,11 +2906,12 @@ const InnerPage = () => {
                         </Button>
                       </Tooltip>
                     )}
-                    {/* Small laptops: Import and Export as icons, left of Reload (client 2026-12-05). */}
-                    {canEditProducts && compactBar && (
+                    {/* Import and Export as icons (client 2026-12-09), with a gray
+                        ring; no Reload button on any page. */}
+                    {canEditProducts && (
                       <>
                         <Tooltip title="Import: add or change many products from a spreadsheet">
-                          <IconButton aria-label="Import products from a spreadsheet" onClick={() => setOpenProductImport(true)} sx={{ border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', width: 44, height: 44 }}>
+                          <IconButton aria-label="Import products from a spreadsheet" onClick={() => setOpenProductImport(true)} sx={{ border: '1px solid #c9d1db', bgcolor: 'background.paper', width: 44, height: 44 }}>
                             <UploadFileIcon />
                           </IconButton>
                         </Tooltip>
@@ -2920,7 +2924,7 @@ const InnerPage = () => {
                                 `yometel-products-${new Date().toISOString().slice(0, 10)}.csv`,
                                 productsToCsvRows(filteredProducts, itemCategoryOptions),
                               )}
-                              sx={{ border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', width: 44, height: 44 }}
+                              sx={{ border: '1px solid #c9d1db', bgcolor: 'background.paper', width: 44, height: 44 }}
                             >
                               <DownloadIcon />
                             </IconButton>
@@ -2928,11 +2932,6 @@ const InnerPage = () => {
                         </Tooltip>
                       </>
                     )}
-                    <Tooltip title="Reload the list">
-                      <IconButton aria-label="Reload the list" onClick={loadProductsForCurrentCompany} sx={{ border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', width: 44, height: 44 }}>
-                        <RefreshIcon />
-                      </IconButton>
-                    </Tooltip>
                   </Stack>
                 )}
               />
@@ -2964,6 +2963,7 @@ const InnerPage = () => {
                   one is chosen the list makes way for its card. */}
               {!(selectedProduct && products.some((p) => p._id === selectedProduct._id)) && (
               <ProductChooser
+                aiPage="products"
                 searchId="product-search"
                 query={productNameFilter}
                 onQueryChange={setProductNameFilter}
@@ -3007,6 +3007,8 @@ const InnerPage = () => {
                     onPreview={() => setOpenPreviewModal(true)}
                     // Its Product Journey (client 2026-12-03).
                     onAnalyze={canSeeItemSearch ? () => { setItemSearchProductId(selectedProduct._id); go('itemSearch'); } : undefined}
+                    // Its sustainability page, this product open there (client 2026-12-09).
+                    onSustainability={() => { setSustainProductId(selectedProduct._id); go('lca'); }}
                     onCodes={!canSeeGenerateCode ? undefined : () => {
                       keepGenerateSelectionRef.current = true;
                       selectGenerateCodeProduct(selectedProduct);
@@ -4051,30 +4053,36 @@ const InnerPage = () => {
                     </Alert>
                   )}
                   <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
-                    {quickAdd ? (
-                      <Button onClick={() => setQuickAdd(false)}>Add more details now</Button>
-                    ) : inData ? (
-                      <>
-                        {/* No Back button (client 2026-12-09): the top bar's
-                            Back goes to the step seen before. Next as a
-                            gradient button. */}
-                        <Button
-                          variant="contained"
-                          onClick={() => {
-                            // All required fields are on step 1: check them before leaving it.
-                            if (detailTab === 0 && !validateRequiredProductFields()) return;
-                            // After the last data step comes the Experience part.
-                            if (detailTab === lastStep) goMode('experience');
-                            else goStep(nextStepOf(detailTab));
-                          }}
-                        >
-                          Next: {detailTab === lastStep ? DESIGN_TAB_LABEL : PRODUCT_FORM_STEPS[nextStepOf(detailTab)]}
-                        </Button>
-                      </>
-                    ) : null /* No "Back to Data input": the top bar's tabs (client 2026-12-09). */}
+                    {quickAdd && <Button onClick={() => setQuickAdd(false)}>Add more details now</Button>}
                     <Box sx={{ flexGrow: 1 }} />
-                    {/* No Preview button: the phone on the right is the preview
-                        (client 2026-12-06). Saving opens Generate Code with this product. */}
+                    {/* Back (plain) and Next (gradient) left of Save, on every
+                        part but the first (client 2026-12-09). */}
+                    {!quickAdd && (() => {
+                      const order = [...STEP_ORDER.map((id) => `s${id}`), 'design'];
+                      const at = productPanelMode === 'experience' ? 'design' : `s${detailTab}`;
+                      const i = order.indexOf(at);
+                      const goTo = (key) => (key === 'design' ? goMode('experience') : goStep(Number(key.slice(1))));
+                      const labelOf = (key) => (key === 'design' ? DESIGN_TAB_LABEL : PRODUCT_FORM_STEPS[Number(key.slice(1))]);
+                      return (
+                        <>
+                          {i > 0 && (
+                            <Button variant="outlined" onClick={() => goTo(order[i - 1])}>Back</Button>
+                          )}
+                          {i >= 0 && i < order.length - 1 && (
+                            <Button
+                              variant="contained"
+                              onClick={() => {
+                                // All required fields are on step 1: check them before leaving it.
+                                if (at === 's0' && !validateRequiredProductFields()) return;
+                                goTo(order[i + 1]);
+                              }}
+                            >
+                              Next: {labelOf(order[i + 1])}
+                            </Button>
+                          )}
+                        </>
+                      );
+                    })()}
                     <Button
                       variant="contained"
                       onClick={() => (isEditing ? updateProductHandler : addProductHandler)()}

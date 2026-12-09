@@ -20,7 +20,9 @@ const PageHeader = ({ title: ownTitle, description, actions, moreActions, icon, 
   const shared = useContext(PageHeaderContext);
   const title = shared?.title || ownTitle;
   const tabs = (shared?.tabs || []).filter(Boolean);
-  const more = (moreActions || []).filter(Boolean);
+  // No Reload button on any page (client 2026-12-09): pages load fresh data
+  // when opened.
+  const more = (moreActions || []).filter(Boolean).filter((a) => a.label !== 'Reload');
   // The title shows in the shell's top bar (design WEB_*: no subtitle there);
   // this row keeps only the page's buttons and tabs.
   useEffect(() => { if (title) reportBarTitle(title); }, [title]);

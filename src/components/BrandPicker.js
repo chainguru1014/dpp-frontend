@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Box, Button, ButtonBase, InputAdornment, MenuItem, Pagination, TextField, Typography, useMediaQuery } from '@mui/material';
 import useFitRows from '../hooks/useFitRows';
+import AskField from './AskField';
 import SearchIcon from '@mui/icons-material/Search';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import { BrandMark, profilePercent } from '../features/admin/CompanyManagementSection';
@@ -45,7 +46,7 @@ export function companyOptionsFrom(companies = [], brands = []) {
 // consumer app shows (a brand not hidden, with products on show); the
 // Companies page itself lists them all.
 export const shownInApp = (o) => !!o.brand && !o.brand.hidden && Number(o.row?.productCount || 0) > 0;
-export function BrandPickerGrid({ options: allOptions = [], selectedId, onPick, title = 'Choose a company', actions = null, industryFilter = false, emptyText, appBrandsOnly = true }) {
+export function BrandPickerGrid({ options: allOptions = [], selectedId, onPick, title = 'Choose a company', actions = null, industryFilter = false, emptyText, appBrandsOnly = true, aiPage }) {
   const options = useMemo(() => (appBrandsOnly ? allOptions.filter(shownInApp) : allOptions), [allOptions, appBrandsOnly]);
   const [query, setQuery] = useState('');
   const [industry, setIndustry] = useState('');
@@ -77,13 +78,15 @@ export function BrandPickerGrid({ options: allOptions = [], selectedId, onPick, 
     <Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', mb: 2 }}>
         <Typography sx={{ fontSize: 18, fontWeight: 300, color: '#16324a' }}>{title}</Typography>
-        <TextField
+        <AskField
+          page={aiPage}
+          canNavigate={!!aiPage}
+          hint="companies: names and industries"
           placeholder="Search by name or industry"
-          inputProps={{ 'aria-label': 'Search companies' }}
+          ariaLabel="Search companies"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          sx={{ flex: 1, minWidth: 220, maxWidth: 520, bgcolor: 'background.paper', borderRadius: 2 }}
-          InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment> }}
+          onChange={setQuery}
+          sx={{ flex: 1, minWidth: 240, maxWidth: 560 }}
         />
         {industryFilter && industries.length > 1 && (
           <TextField select label="Industry" value={industry} onChange={(e) => setIndustry(e.target.value)} sx={{ minWidth: 190, bgcolor: 'background.paper', borderRadius: 2 }}>

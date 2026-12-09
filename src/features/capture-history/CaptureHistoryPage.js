@@ -193,6 +193,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
 
       {isAdmin && !companyFilter ? (
         <BrandPickerGrid
+          aiPage="captureHistory"
           title="Choose a company to see its scan records"
           options={pickOptions.map((o) => {
             const n = docs.filter((d) => String(d.company_id) === o.id).length;

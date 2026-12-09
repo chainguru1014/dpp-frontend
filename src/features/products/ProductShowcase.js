@@ -89,11 +89,13 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
     onPreview && { label: 'Preview product', icon: <PhoneIphoneIcon fontSize="small" />, onClick: onPreview },
     onCodes && { label: 'Generate codes', icon: <QrCodeIcon fontSize="small" />, onClick: onCodes },
     onAnalyze && { label: 'Analyze product', icon: <InsightsIcon fontSize="small" />, onClick: onAnalyze },
-    onSustainability && { label: 'Sustainability', icon: <SpaIcon fontSize="small" />, onClick: onSustainability },
+    onSustainability && { label: 'View sustainability', icon: <SpaIcon fontSize="small" />, onClick: onSustainability },
     onRemove && { label: 'Remove', icon: <DeleteOutlineIcon fontSize="small" />, onClick: onRemove, danger: true },
   ].filter(Boolean);
   // Small laptops: Preview sits beside Edit, under the text.
-  const underPhotos = small ? buttons.filter((b) => b.label !== 'Preview product') : buttons;
+  // Edit and Preview under the text, the rest under the photos (client
+  // 2026-12-09), each set on one line.
+  const underPhotos = buttons.filter((b) => b.label !== 'Preview product' && b.label !== 'Edit product');
 
   // Ownership history
   const [rows, setRows] = useState(null);
@@ -123,7 +125,7 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
   return (
     <Box>
       <Paper sx={{ p: 2.5, mb: 2, borderRadius: '20px' }}>
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: small ? 'minmax(0, 2fr) minmax(0, 3fr)' : 'minmax(260px, 340px) 1fr' }, gap: 2.5, alignItems: 'stretch' }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) minmax(0, 2fr)' }, gap: 2.5, alignItems: 'stretch' }}>
           <Box sx={{ display: 'flex', flexDirection: 'column' }}>
             <Stack direction="row" spacing={1.25} alignItems="center" sx={{ mb: 2 }}>
               {brand.logoUrl && <Box component="img" src={getFileUrl(brand.logoUrl)} alt="" sx={{ width: 40, height: 40, objectFit: 'contain' }} />}
@@ -159,7 +161,7 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
             {onChange && <Button variant="contained" fullWidth startIcon={<SwapHorizIcon />} onClick={onChange} sx={{ mt: 2.5, maxWidth: 300 }}>Change product</Button>}
             {/* Edit Product at the foot of the left column, level with the
                 buttons under the photos. */}
-            {small && (onEdit || onPreview) && (
+            {(onEdit || onPreview) && (
               <Box sx={{ mt: 'auto', pt: 2, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1.5 }}>
                 {[onEdit && { label: 'Edit product', icon: <EditIcon fontSize="small" />, onClick: onEdit }, onPreview && { label: 'Preview product', icon: <PhoneIphoneIcon fontSize="small" />, onClick: onPreview }].filter(Boolean).map((b) => (
                   <ButtonBase key={b.label} onClick={b.onClick}
@@ -169,7 +171,7 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
                 ))}
               </Box>
             )}
-            {!actionsLeft && !small && onEdit && (
+            {false && !actionsLeft && !small && onEdit && (
               // Outlined like the buttons under the photos (client 2026-12-04).
               <ButtonBase onClick={onEdit}
                 sx={{ mt: 'auto', width: '100%', height: BTN_H, borderRadius: `${BTN_H / 2}px`, gap: 0.75, fontSize: 16, border: '1px solid', borderColor: 'primary.main', color: 'primary.main', bgcolor: 'transparent', '&:hover': { bgcolor: '#eef5fd' } }}>
@@ -211,7 +213,7 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
             {/* The buttons in their own row under the photos (client
                 2026-11-30: with fewer than four photos some disappeared). */}
             {!actionsLeft && underPhotos.length > 0 && (
-              <Box sx={{ display: 'grid', gridTemplateColumns: small ? `repeat(${underPhotos.length}, minmax(0, 1fr))` : { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 1.5, mt: small ? 1.5 : 1 }}>
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: `repeat(${underPhotos.length}, minmax(0, 1fr))` }, gap: 1.5, mt: 1.5 }}>
                 {underPhotos.map((b) => (b.primary ? (
                   // The New product button's gradient.
                   <Button key={b.label} variant="contained" fullWidth startIcon={b.icon} onClick={b.onClick} sx={{ height: BTN_H }}>{b.label}</Button>

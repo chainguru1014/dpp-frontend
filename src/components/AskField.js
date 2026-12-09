@@ -1,0 +1,198 @@
+import React, { useEffect, useRef, useState } from 'react';
+import axios from 'axios';
+import { Box, CircularProgress, IconButton, InputAdornment, TextField, Tooltip, Typography } from '@mui/material';
+import SearchIcon from '@mui/icons-material/Search';
+import MicIcon from '@mui/icons-material/Mic';
+import StopIcon from '@mui/icons-material/Stop';
+import SendIcon from '@mui/icons-material/Send';
+import { Backend_URL } from '../helper';
+
+// One search / ask box for the whole admin site (client 2026-12-09, as the
+// app's): type, or press the microphone and speak; inside the box on the
+// right, the microphone and then Send. Typing still filters as you go.
+// Enter, Send, or the end of a recording: the AI reads what was meant —
+// the words to search for here, or another page to open (and search there).
+// When it could not tell, a short note under the box says what to try.
+//
+// The admin pages the AI may open (key, name, what it is for).
+export const AI_PAGES = [
+  ['dashboard', 'Dashboard', 'figures and charts of all scans'],
+  ['products', 'Products', 'the product list; add or edit products'],
+  ['generateCode', 'Generate codes', 'QR codes, GS1 links, RFID, NFC and barcodes of a product'],
+  ['lca', 'Sustainability', 'carbon footprint and life cycle of products'],
+  ['itemSearch', 'Product analysis', 'one product’s journey and activity; find an item by its code'],
+  ['history', 'Scans and security', 'every scan by consumers: when, where, which product; suspected copies'],
+  ['captureHistory', 'Scan records', 'work steps recorded by company staff'],
+  ['recommendations', 'AI recommendations', 'what the AI suggests to a consumer'],
+  ['serviceRequests', 'Service requests', 'repair, resale, rental and recycling requests'],
+  ['companies', 'Companies', 'the brand companies'],
+  ['employeeAuditLog', 'Employees', 'staff of a company'],
+  ['users', 'Consumers', 'consumer accounts'],
+  ['notifications', 'Announcements', 'messages sent to all app users'],
+];
+
+// A search handed to another page (it reads it when it opens).
+let pending = null;
+export const takePendingQuery = (page) => {
+  if (!pending || pending.page !== page) return null;
+  const q = pending.query;
+  pending = null;
+  return q;
+};
+
+const voiceSupported = typeof window !== 'undefined' && !!window.MediaRecorder && !!navigator.mediaDevices?.getUserMedia;
+
+export default function AskField({
+  value, onChange, onSubmit, placeholder = 'Search', page, hint = '', ariaLabel, id, sx, size,
+  // false: only search here (no page changes), e.g. inside a dialog.
+  canNavigate = true,
+  // The search icon at the start (off when the box has its own title).
+  startIcon = true,
+}) {
+  const [busy, setBusy] = useState(false);
+  const [voice, setVoice] = useState('idle');
+  const [note, setNote] = useState('');
+  const recorderRef = useRef(null);
+  const noteTimer = useRef(null);
+  const show = (text) => {
+    setNote(text);
+    clearTimeout(noteTimer.current);
+    noteTimer.current = setTimeout(() => setNote(''), 7000);
+  };
+  useEffect(() => () => clearTimeout(noteTimer.current), []);
+
+  // A search handed over from another page's box.
+  useEffect(() => {
+    const q = page ? takePendingQuery(page) : null;
+    if (q != null) { onChange?.(q); onSubmit?.(q); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page]);
+
+  const submit = async (raw) => {
+    const text = String(raw ?? value ?? '').trim();
+    if (!text) { show('Type or say what you are looking for, for example a product, a company or a country.'); return; }
+    if (text.length < 2 || busy) return;
+    setNote('');
+    setBusy(true);
+    try {
+      const { data } = await axios.post(`${Backend_URL}chat/interpret`, {
+        text,
+        kind: 'admin',
+        choices: { page: page || '', hint, pages: canNavigate ? AI_PAGES.map(([k, n, w]) => ({ key: k, name: n, for: w })) : [] },
+      });
+      const r = data?.data || {};
+      if (r.understood === false) {
+        onChange?.(text);
+        show(`Not sure what to look for with “${text}”. Try a product, company, person or country name — for example “wool coat” or “scans in Germany”.`);
+        return;
+      }
+      const query = typeof r.query === 'string' ? r.query.trim() : text;
+      const target = canNavigate && r.page && AI_PAGES.some(([k]) => k === r.page) ? r.page : page;
+      if (target && page && target !== page) {
+        pending = { page: target, query };
+        window.dispatchEvent(new CustomEvent('dpp-ai-go', { detail: { page: target, query } }));
+        return;
+      }
+      onChange?.(query);
+      onSubmit?.(query);
+    } catch (e) {
+      // The AI is not reachable: search the words as they are.
+      onChange?.(text);
+      onSubmit?.(text);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const transcribe = async (blob) => {
+    setVoice('transcribing');
+    try {
+      const body = new FormData();
+      const ext = blob.type.includes('mp4') ? 'mp4' : blob.type.includes('ogg') ? 'ogg' : 'webm';
+      body.append('audio', blob, `speech.${ext}`);
+      const lang = String(navigator.language || '').slice(0, 2).toLowerCase();
+      if (lang) body.append('language', lang);
+      const { data } = await axios.post(`${Backend_URL}chat/transcribe`, body);
+      const text = String(data?.text || '').trim();
+      if (!text) show('We couldn’t hear anything. Please try again a little closer to the microphone, or type instead.');
+      else { onChange?.(text); submit(text); }
+    } catch (e) {
+      show('Voice isn’t available right now. Please type instead.');
+    } finally {
+      setVoice('idle');
+    }
+  };
+
+  const toggleVoice = async () => {
+    if (voice === 'recording') { recorderRef.current?.stop(); return; }
+    if (voice !== 'idle') return;
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (e) {
+      show('The microphone is blocked. Please allow it in your browser, or type instead.');
+      return;
+    }
+    const chunks = [];
+    const recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = (e) => { if (e.data?.size) chunks.push(e.data); };
+    recorder.onstop = () => {
+      stream.getTracks().forEach((t) => t.stop());
+      const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+      if (blob.size) transcribe(blob);
+      else setVoice('idle');
+    };
+    recorderRef.current = recorder;
+    recorder.start();
+    setVoice('recording');
+  };
+
+  const iconBtn = { width: 34, height: 34, p: 0 };
+  return (
+    <Box sx={{ position: 'relative', ...sx }}>
+      <TextField
+        id={id}
+        fullWidth
+        size={size}
+        value={value ?? ''}
+        onChange={(e) => onChange?.(e.target.value)}
+        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } }}
+        placeholder={voice === 'recording' ? 'Listening… press stop when you are done.' : voice === 'transcribing' ? 'Turning your words into text…' : placeholder}
+        inputProps={{ 'aria-label': ariaLabel || placeholder }}
+        sx={{ bgcolor: 'background.paper', borderRadius: '999px', '& .MuiOutlinedInput-root': { borderRadius: '999px', pr: 0.75 } }}
+        InputProps={{
+          startAdornment: startIcon ? <InputAdornment position="start"><SearchIcon /></InputAdornment> : undefined,
+          endAdornment: (
+            <InputAdornment position="end" sx={{ gap: 0.5, ml: 0.5 }}>
+              {voiceSupported && (
+                <Tooltip title={voice === 'recording' ? 'Stop and search' : 'Speak'}>
+                  <span>
+                    <IconButton onClick={toggleVoice} disabled={voice === 'transcribing' || busy}
+                      aria-label={voice === 'recording' ? 'Stop recording and search' : 'Say what you are looking for'}
+                      sx={{ ...iconBtn, color: voice === 'recording' ? '#fff' : '#1b4f72', bgcolor: voice === 'recording' ? '#1b4f72' : 'rgba(27,79,114,0.08)', '&:hover': { bgcolor: voice === 'recording' ? '#123a56' : 'rgba(27,79,114,0.16)' } }}>
+                      {voice === 'transcribing' ? <CircularProgress size={18} /> : voice === 'recording' ? <StopIcon fontSize="small" /> : <MicIcon fontSize="small" />}
+                    </IconButton>
+                  </span>
+                </Tooltip>
+              )}
+              <Tooltip title="Search">
+                <span>
+                  <IconButton onClick={() => submit()} disabled={busy || !String(value || '').trim()} aria-label="Search"
+                    sx={{ ...iconBtn, color: '#fff', backgroundImage: 'linear-gradient(135deg,#2a78bd,#1b4f72)', '&.Mui-disabled': { color: '#fff', backgroundImage: 'none', bgcolor: '#c4ccd6' } }}>
+                    {busy ? <CircularProgress size={16} sx={{ color: '#fff' }} /> : <SendIcon sx={{ fontSize: 17 }} />}
+                  </IconButton>
+                </span>
+              </Tooltip>
+            </InputAdornment>
+          ),
+        }}
+      />
+      {!!note && (
+        <Box role="status" aria-live="polite" onClick={() => setNote('')}
+          sx={{ position: 'absolute', zIndex: 20, left: 12, right: 12, top: 'calc(100% + 6px)', px: 1.75, py: 1, borderRadius: '14px', bgcolor: '#fff', border: '1px solid #c9d6e4', boxShadow: '0 8px 24px rgba(31,51,97,0.16)', cursor: 'pointer' }}>
+          <Typography sx={{ fontSize: 14, color: '#16324a', lineHeight: 1.45 }}>{note}</Typography>
+        </Box>
+      )}
+    </Box>
+  );
+}

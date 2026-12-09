@@ -297,6 +297,7 @@ export default function BrandPage({
       {isAdmin && !brand ? (
         // Opened without a company: the same cards as the Companies page.
         <BrandPickerGrid
+          aiPage="brand"
           options={brandOptions}
           selectedId=""
           onPick={(id) => { if (onCompanyChange) onCompanyChange(id); }}

@@ -230,6 +230,7 @@ const CompanyManagementSection = ({ token, onOpenBrand }) => {
         </Box>
       ) : (
         <BrandPickerGrid
+          aiPage="companies"
           title="Choose a company"
           options={options}
           selectedId=""

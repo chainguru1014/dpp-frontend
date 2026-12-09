@@ -70,7 +70,7 @@ const EmployeeManagementPage = ({ token, isAdmin, companyId, chosenCompanyId = '
           <Typography color="text.secondary">Loading companies…</Typography>
         </Box>
       ) : needsChoice ? (
-        <BrandPickerGrid options={options} selectedId="" onPick={choose} />
+        <BrandPickerGrid options={options} selectedId="" onPick={choose} aiPage="employeeAuditLog" />
       ) : (
         <>
           {isAdmin && <BrandBar half option={option} onChange={() => choose('')} />}

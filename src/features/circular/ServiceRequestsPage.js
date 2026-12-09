@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem, Stack,
   TextField, Tooltip, Typography,
@@ -13,6 +13,7 @@ import { NEXT_STATUS, REQUEST_STATUS, SERVICE_KINDS, SERVICE_META } from '../../
 import { SERVICE_ICONS } from '../products/CircularityEditor';
 import { TABLE_CARD_SX, TABLE_HEAD_SX } from '../../components/tableStyle';
 import useFitRows from '../../hooks/useFitRows';
+import { subscribeSocketEvent } from '../../utils/notificationSocket';
 import TopPager from '../../components/TopPager';
 
 // Ten a page (client 2026-12-03), rows kept low so a page fits without scrolling.
@@ -227,6 +228,17 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, kind, token]);
+  // Live (client 2026-12-09): a request sent, answered or cancelled anywhere
+  // reloads this list at once, without the spinner.
+  const loadRef = useRef(null);
+  loadRef.current = async () => {
+    const res = await getServiceRequests(token, { status: tab, kind });
+    if (!res.ok) return;
+    setRows(res.data);
+    setCounts(res.counts);
+    setCanWrite(res.canWrite);
+  };
+  useEffect(() => subscribeSocketEvent('service-request', () => loadRef.current?.()), []);
 
   const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
 

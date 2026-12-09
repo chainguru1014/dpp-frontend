@@ -346,6 +346,7 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
           {/* The same product chooser and product bar as on every page. */}
           {!current && (
             <ProductChooser
+              aiPage="lca"
               extraBelow={44}
               products={rows.map((r) => r.p)}
               selectedId={selectedId}

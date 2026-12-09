@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Avatar, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Pagination, TextField, Tooltip, Typography } from '@mui/material';
+import { Alert, Avatar, Box, InputAdornment, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Pagination, TextField, Tooltip, Typography } from '@mui/material';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import MicIcon from '@mui/icons-material/Mic';
 import StopIcon from '@mui/icons-material/Stop';
@@ -363,7 +363,10 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
             <Typography variant="body2" color="text.secondary" sx={{ ml: 5.25, mb: small ? 1 : 1.25 }}>
               Type it or press the microphone and speak. You can also ask a question about a product.
             </Typography>
-            <Box sx={{ display: 'flex', gap: 1.25, alignItems: 'center' }}>
+            {/* One box, half the width: the microphone and then Send inside
+                it on the right, as every ask box in the app and admin
+                (client 2026-12-09). */}
+            <Box sx={{ width: { xs: '100%', md: '50%' }, minWidth: { md: 420 } }}>
               <TextField
                 fullWidth
                 inputRef={inputRef}
@@ -372,34 +375,33 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
                 placeholder={voice === 'recording' ? 'Listening… press stop when you are done.' : voice === 'transcribing' ? 'Turning your words into text…' : 'For example: “A warm wool coat under €700”'}
                 inputProps={{ 'aria-label': forShopper ? 'What you are looking for' : 'What the consumer is looking for' }}
-                size="small"
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '999px', bgcolor: '#f6f8fb', height: 44 } }}
+                sx={{ bgcolor: 'background.paper', borderRadius: '999px', '& .MuiOutlinedInput-root': { borderRadius: '999px', pr: 0.75 } }}
+                InputProps={{
+                  endAdornment: (
+                    <InputAdornment position="end" sx={{ gap: 0.5 }}>
+                      {voiceSupported && (
+                        <Tooltip title={voice === 'recording' ? 'Stop and send' : 'Speak'}>
+                          <span>
+                            <IconButton onClick={toggleVoice} disabled={voice === 'transcribing' || asking}
+                              aria-label={voice === 'recording' ? 'Stop recording and send' : `Say what ${who} want${forShopper ? '' : 's'}`}
+                              sx={{ width: 36, height: 36, color: voice === 'recording' ? '#fff' : '#1b4f72', bgcolor: voice === 'recording' ? '#1b4f72' : 'rgba(27,79,114,0.08)', '&:hover': { bgcolor: voice === 'recording' ? '#123a56' : 'rgba(27,79,114,0.16)' } }}>
+                              {voice === 'transcribing' ? <CircularProgress size={18} /> : voice === 'recording' ? <StopIcon fontSize="small" /> : <MicIcon fontSize="small" />}
+                            </IconButton>
+                          </span>
+                        </Tooltip>
+                      )}
+                      <Tooltip title="Send">
+                        <span>
+                          <IconButton onClick={() => send()} disabled={!input.trim() || asking} aria-label="Send"
+                            sx={{ width: 36, height: 36, color: '#fff', backgroundImage: 'linear-gradient(135deg,#2a78bd,#1b4f72)', '&.Mui-disabled': { color: '#fff', backgroundImage: 'none', bgcolor: '#c4ccd6' } }}>
+                            {asking ? <CircularProgress size={16} sx={{ color: '#fff' }} /> : <SendIcon sx={{ fontSize: 18 }} />}
+                          </IconButton>
+                        </span>
+                      </Tooltip>
+                    </InputAdornment>
+                  ),
+                }}
               />
-              {/* The microphone on the right, beside Send (client 2026-12-09). */}
-              {voiceSupported && (
-                <Tooltip title={voice === 'recording' ? 'Stop and send' : 'Speak'}>
-                  <span>
-                    <IconButton
-                      onClick={toggleVoice}
-                      disabled={voice === 'transcribing' || asking}
-                      aria-label={voice === 'recording' ? 'Stop recording and send' : `Say what ${who} want${forShopper ? '' : 's'}`}
-                      sx={{
-                        width: 46, height: 46, color: '#fff',
-                        backgroundImage: voice === 'recording' ? 'none' : 'linear-gradient(135deg,#2a78bd,#1b4f72)',
-                        bgcolor: voice === 'recording' ? 'error.main' : 'transparent',
-                        boxShadow: voice === 'recording' ? '0 0 0 8px rgba(229,72,77,0.15)' : '0 6px 16px rgba(27,79,114,0.25)',
-                        '&:hover': { bgcolor: voice === 'recording' ? 'error.dark' : 'transparent' },
-                        '&.Mui-disabled': { color: '#fff', opacity: 0.7 },
-                      }}
-                    >
-                      {voice === 'transcribing' ? <CircularProgress size={22} sx={{ color: '#fff' }} /> : voice === 'recording' ? <StopIcon /> : <MicIcon />}
-                    </IconButton>
-                  </span>
-                </Tooltip>
-              )}
-              <Button variant="contained" endIcon={asking ? <CircularProgress size={16} color="inherit" /> : <SendIcon />} onClick={() => send()} disabled={!input.trim() || asking} sx={{ height: 44, px: 2.5, borderRadius: '999px', flex: 'none' }}>
-                Send
-              </Button>
             </Box>
             {/* What the assistant could not work out (or its answer), right
                 under the box, easy to see (client 2026-12-09). */}
@@ -412,7 +414,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
             {/* No conversation under the box (client 2026-12-09): the picks
                 show below; an answer to a question comes as a message. */}
             {true ? (
-              <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center', mt: small ? 1.25 : 1, ml: { md: voiceSupported && !small ? 7.25 : 0 } }}>
+              <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center', mt: small ? 1.25 : 1 }}>
                 <Typography variant="body2" color="text.secondary">Examples:</Typography>
                 {EXAMPLES.map((ex) => (
                   <Button key={ex} size="small" onClick={() => send(ex)} sx={{ ...pill(false), '&&': { minHeight: small ? 28 : 30, height: small ? 28 : 30, py: 0, px: small ? 1.1 : 1.5, fontSize: small ? '0.82rem' : '0.88rem' } }}>{ex}</Button>
