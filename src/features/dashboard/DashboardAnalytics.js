@@ -347,9 +347,9 @@ const CountryRows = ({ items, compact = false, limit }) => {
   const count = Math.min(items.length, limit || fits);
   return (
     <Box ref={boxRef} sx={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
-    // One grid for every row (client 2026-12-09): the name column as wide as
-    // the longest name shown, the figures as wide as their own text, and
-    // the bar takes everything between (no empty band on either side).
+    {/* One grid for every row (client 2026-12-09): the name column as wide
+        as the longest name shown, the figures as wide as their own text,
+        and the bar takes everything between. */}
     <Box sx={{ display: 'grid', gridTemplateColumns: 'max-content minmax(0, 1fr) max-content max-content', gridAutoRows: `${ROW}px`, alignItems: 'center', alignContent: 'start', columnGap: compact ? 1 : 1.25, rowGap: `${GAP}px` }}>
       {/* The top six countries (client 2026-12-04). */}
       {/* Small laptops: the top five (client 2026-12-05). */}
