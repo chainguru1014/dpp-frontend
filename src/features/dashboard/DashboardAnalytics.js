@@ -151,6 +151,9 @@ const Donut = ({ segments, labels = CATEGORY_LABELS, compact = false, tall = fal
   // Small laptops: whole names, never cut with … (client 2026-12-06): smaller
   // type and swatches, closer columns.
   const fs = compact ? (twoCol ? 11 : 12) : twoCol ? 12.5 : 13;
+  // Two columns leave no room for whole names and shares: the names stay
+  // whole and the share moves to the tooltip (client 2026-12-09).
+  const showPct = !compact && !twoCol;
   // Small laptops: the card is as tall as Scans by destination country; the
   // pie fits the height it is given rather than setting it (client 2026-12-05).
   const body = (
@@ -164,12 +167,12 @@ const Donut = ({ segments, labels = CATEGORY_LABELS, compact = false, tall = fal
       {/* The list against the card's right edge (client 2026-12-03). */}
       <Box sx={{ display: 'flex', gap: twoCol ? (compact ? 1.25 : 3) : 0, minWidth: 0, flex: '0 1 auto', ml: 'auto' }}>
         {cols.map((col, ci) => (
-          <Box key={ci} sx={{ display: 'grid', gridTemplateColumns: compact ? '9px auto' : '11px minmax(0, auto) auto', columnGap: compact ? 0.5 : 0.75, rowGap: 0.6, alignItems: 'center', alignContent: 'start', minWidth: 0 }}>
+          <Box key={ci} sx={{ display: 'grid', gridTemplateColumns: compact ? '9px auto' : showPct ? '11px minmax(0, auto) auto' : '11px auto', columnGap: compact ? 0.5 : 0.75, rowGap: 0.6, alignItems: 'center', alignContent: 'start', minWidth: 0 }}>
             {col.map((sl) => (
               <React.Fragment key={sl.key}>
                 <Box sx={{ width: compact ? 9 : 11, height: compact ? 9 : 11, borderRadius: '3px', bgcolor: sl.color }} />
-                <Typography noWrap={!compact} sx={{ fontSize: fs, color: '#2d3748', minWidth: 0, ...(compact ? { whiteSpace: 'nowrap' } : {}) }} title={sl.name}>{sl.name}</Typography>
-                {!compact && <Typography sx={{ fontSize: fs, color: 'text.secondary', textAlign: 'right', pl: 0.5 }}>{`${sl.pct.toFixed(sl.pct >= 10 ? 0 : 1)}%`}</Typography>}
+                <Typography noWrap={showPct} sx={{ fontSize: fs, color: '#2d3748', minWidth: 0, ...(showPct ? {} : { whiteSpace: 'nowrap' }) }} title={`${sl.name}: ${sl.pct.toFixed(sl.pct >= 10 ? 0 : 1)}%`}>{sl.name}</Typography>
+                {showPct && <Typography sx={{ fontSize: fs, color: 'text.secondary', textAlign: 'right', pl: 0.5 }}>{`${sl.pct.toFixed(sl.pct >= 10 ? 0 : 1)}%`}</Typography>}
               </React.Fragment>
             ))}
           </Box>
@@ -344,22 +347,24 @@ const CountryRows = ({ items, compact = false, limit }) => {
   const max = Math.max(1, ...items.map((i) => i.count));
   const fs = compact ? 12 : 13.5;
   return (
-    <Stack spacing={0.75} sx={{ pt: 0.25 }}>
+    // One grid for every row (client 2026-12-09): the name column as wide as
+    // the longest name shown, the figures as wide as their own text, and
+    // the bar takes everything between (no empty band on either side).
+    <Box sx={{ display: 'grid', gridTemplateColumns: 'max-content minmax(0, 1fr) max-content max-content', alignItems: 'center', columnGap: compact ? 1 : 1.25, rowGap: 0.75, pt: 0.25 }}>
       {/* The top six countries (client 2026-12-04). */}
       {/* Small laptops: the top five (client 2026-12-05). */}
       {/* App users: the top eight (client 2026-12-06). */}
       {items.slice(0, limit || (compact ? 5 : 6)).map((it) => (
-        // Small laptops: smaller type and a narrower name, so the bar keeps its room.
-        <Box key={it.country} sx={{ display: 'grid', gridTemplateColumns: compact ? 'minmax(0, 1fr) minmax(48px, 0.8fr) 34px 40px' : '152px 1fr 48px 46px', alignItems: 'center', gap: compact ? 0.75 : 1 }}>
-          <Typography sx={{ fontSize: fs }} noWrap title={it.country}>{it.country}</Typography>
+        <React.Fragment key={it.country}>
+          <Typography sx={{ fontSize: fs, whiteSpace: 'nowrap', maxWidth: 170, overflow: 'hidden', textOverflow: 'ellipsis' }} title={it.country}>{it.country}</Typography>
           <Box sx={{ height: 12, borderRadius: 1, bgcolor: '#eef1f6', overflow: 'hidden' }}>
             <Box sx={{ height: '100%', width: `${(it.count / max) * 100}%`, bgcolor: 'primary.main', opacity: 0.55 + 0.45 * (it.count / max), borderRadius: 1 }} />
           </Box>
           <Typography sx={{ fontSize: fs, textAlign: 'right' }}>{it.count.toLocaleString()}</Typography>
           <Typography sx={{ fontSize: fs, textAlign: 'right', color: 'text.secondary' }}>{`${((it.count / total) * 100).toFixed(1)}%`}</Typography>
-        </Box>
+        </React.Fragment>
       ))}
-    </Stack>
+    </Box>
   );
 };
 

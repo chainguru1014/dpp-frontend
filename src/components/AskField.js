@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { Box, CircularProgress, IconButton, InputAdornment, TextField, Tooltip, Typography } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
@@ -47,7 +47,33 @@ export default function AskField({
   canNavigate = true,
   // The search icon at the start (off when the box has its own title).
   startIcon = true,
+  // As wide as its placeholder needs on this screen, and no wider (client
+  // 2026-12-09: the hint shows in full, no empty space after it).
+  fitPlaceholder = false,
 }) {
+  const rootRef = useRef(null);
+  const inputRef = useRef(null);
+  const [fitW, setFitW] = useState(0);
+  useLayoutEffect(() => {
+    if (!fitPlaceholder) { setFitW(0); return undefined; }
+    const measure = () => {
+      const inp = inputRef.current;
+      const root = rootRef.current;
+      if (!inp || !root) return;
+      const cs = window.getComputedStyle(inp);
+      const ctx = (measure.c || (measure.c = document.createElement('canvas'))).getContext('2d');
+      ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const text = ctx.measureText(placeholder || '').width;
+      const pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+      const chrome = root.offsetWidth - inp.offsetWidth;
+      const w = Math.ceil(text + pad + chrome + 6);
+      setFitW((old) => (Math.abs(old - w) > 1 ? w : old));
+    };
+    measure();
+    if (document.fonts?.ready) document.fonts.ready.then(measure).catch(() => {});
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [fitPlaceholder, placeholder]);
   const [busy, setBusy] = useState(false);
   const [voice, setVoice] = useState('idle');
   const [note, setNote] = useState('');
@@ -148,9 +174,10 @@ export default function AskField({
 
   const iconBtn = { width: 34, height: 34, p: 0 };
   return (
-    <Box sx={{ position: 'relative', ...sx }}>
+    <Box ref={rootRef} sx={{ position: 'relative', ...sx, ...(fitPlaceholder && fitW ? { width: fitW, maxWidth: 'none' } : {}) }}>
       <TextField
         id={id}
+        inputRef={inputRef}
         fullWidth
         size={size}
         value={value ?? ''}

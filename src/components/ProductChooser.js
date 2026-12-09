@@ -79,7 +79,8 @@ export default function ProductChooser({
       onChange={(v) => (controlled ? onQueryChange?.(v) : setOwnQuery(v))}
       onSubmit={onSubmit ? (v) => onSubmit(v) : undefined}
       size="small"
-      sx={{ width: wide && slotEl ? 290 : '100%', maxWidth: 560, flexShrink: 0, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
+      fitPlaceholder={!!(wide && slotEl)}
+      sx={{ width: '100%', maxWidth: 560, flexShrink: 0, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
     />
   );
 

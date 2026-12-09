@@ -39,7 +39,7 @@ export default function useFitRows(rowH, gap = 16, below = 24, min = 1, measureF
     const se = document.scrollingElement || document.documentElement;
     if (!ref.current || !se) return;
     const over = Math.ceil(se.scrollHeight - window.innerHeight);
-    if (over > 0 && extra.current + over <= 240 && (fit.rows > min || Math.floor((fit.room + gap) / fit.rows) - gap > fit.h)) {
+    if (over > 0 && extra.current + over <= 240 && fit.rows > min) {
       extra.current += over;
       measure();
     }
@@ -53,7 +53,9 @@ export default function useFitRows(rowH, gap = 16, below = 24, min = 1, measureF
   // (no empty band under the last one).
   // Give it as an inline style (minHeight / height) so the next measure can
   // still find the items' own height.
-  const stretched = fit.room > 0 ? Math.max(fit.h, Math.floor((fit.room + gap) / fit.rows) - gap) : fit.h;
+  // Not stretched any more (client 2026-12-09: an item keeps its own
+  // height; only how many rows fit changes).
+  const stretched = fit.h;
   // Fourth: true once measured (fetch a page only then: no first load of
   // the wrong size, client 2026-12-09).
   return [ref, fit.rows, stretched, fit.room > 0];
@@ -77,4 +79,65 @@ export function useRoomHeight(below = 24) {
     return () => window.removeEventListener('resize', measure);
   }, [measure]);
   return [ref, h];
+}
+
+/**
+ * A grid of items that keep their own size (client 2026-12-09: never
+ * stretch or shrink an item to fill the page). From the box's width and the
+ * height left in the window it works out how many columns and rows of
+ * `itemW` × `itemH` fit; a full page spreads what is left over into the
+ * gaps (no empty band at the right or the bottom, no scroll bar). With
+ * fewer items than fit, they keep their size and gap, from the top left.
+ * Returns { ref, cols, rows, perPage, ready, gridSx(count) }.
+ */
+export function useFitGrid({ itemW, itemH, gap = 16, below = 24, minCols = 1, maxCols = 99, minRows = 1 }) {
+  const ref = useRef(null);
+  const extra = useRef(0);
+  const [box, setBox] = useState({ w: 0, room: 0 });
+  const measure = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    const w = Math.floor(el.clientWidth);
+    const room = Math.floor(window.innerHeight - el.getBoundingClientRect().top - below - extra.current);
+    setBox((b) => (b.w === w && b.room === room ? b : { w, room }));
+  }, [below]);
+  useLayoutEffect(() => { measure(); });
+  useEffect(() => {
+    const onResize = () => { extra.current = 0; measure(); };
+    window.addEventListener('resize', onResize);
+    let ro;
+    if (typeof ResizeObserver !== 'undefined' && ref.current) {
+      ro = new ResizeObserver(() => measure());
+      ro.observe(ref.current);
+    }
+    return () => { window.removeEventListener('resize', onResize); if (ro) ro.disconnect(); };
+  }, [measure]);
+  const cols = Math.max(minCols, Math.min(maxCols, Math.floor((box.w + gap) / (itemW + gap)) || minCols));
+  const rows = Math.max(minRows, Math.floor((box.room + gap) / (itemH + gap)) || minRows);
+  // If the window still scrolls (margins under the grid that `below` did
+  // not count), take that much off the room, while a row can still go.
+  useEffect(() => {
+    const se = document.scrollingElement || document.documentElement;
+    if (!ref.current || !se) return;
+    const over = Math.ceil(se.scrollHeight - window.innerHeight);
+    if (over > 0 && extra.current + over <= 240 && rows > minRows) {
+      extra.current += over;
+      measure();
+    }
+  });
+  const perPage = cols * rows;
+  const gridSx = (count) => {
+    const fullRow = count >= cols;
+    const fullPage = count >= perPage && rows > 1;
+    return {
+      display: 'grid',
+      gridTemplateColumns: `repeat(${cols}, ${itemW}px)`,
+      gridAutoRows: `${itemH}px`,
+      columnGap: `${gap}px`,
+      rowGap: `${gap}px`,
+      justifyContent: fullRow ? 'space-between' : 'start',
+      ...(fullPage && box.room > 0 ? { height: Math.max(box.room, rows * itemH + (rows - 1) * gap), alignContent: 'space-between' } : { alignContent: 'start' }),
+    };
+  };
+  return { ref, cols, rows, perPage, ready: box.w > 0 && box.room > 0, gridSx };
 }

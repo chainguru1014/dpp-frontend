@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Chip, Dialog, DialogContent, IconButton, Tooltip, Typography, useMediaQuery } from '@mui/material';
-import useFitRows from '../../hooks/useFitRows';
+import { Box, Chip, Dialog, DialogContent, IconButton, Tooltip, Typography } from '@mui/material';
+import { useFitGrid } from '../../hooks/useFitRows';
 import CloseIcon from '@mui/icons-material/Close';
 import DeleteIcon from '@mui/icons-material/Delete';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
@@ -90,18 +90,17 @@ export function CodeEmptyState({ icon: Icon, title, text }) {
 // as many rows as fit the window under them (measured from the first card).
 export const CODES_PER_PAGE = 16;
 export function useCodesPerPage() {
-  const four = useMediaQuery('(min-width:600px)');
-  const eight = useMediaQuery('(min-width:900px)');
-  const perRow = eight ? 8 : four ? 4 : 2;
-  const [listRef, rows, cardH] = useFitRows(167, 10, 18 + 28, 1, true);
-  return [listRef, perRow * rows, cardH];
+  // Each card one size, about as tall as wide (client 2026-12-09); the
+  // window decides how many columns and rows fit.
+  const fit = useFitGrid({ itemW: 164, itemH: 164, gap: 10, below: 18 + 28 });
+  return [fit.ref, Math.max(1, fit.perPage), fit];
 }
 
 // Codes as cards, 8 to a row, the same for every code type on Generate codes
 // (QR, Security QR, GS1 Digital Link, RFID, NFC, Barcode; client
 // 2026-12-09, as the original pictures): the code's picture (click: large),
 // the code with Copy, its number, printed or not, Download and Remove.
-export default function CodeTable({ rows = [], copyNoun = 'code', listRef, cardH }) {
+export default function CodeTable({ rows = [], copyNoun = 'code', listRef, fit }) {
   const [preview, setPreview] = useState(null);
   if (!rows.length) return null;
   const copy = (text) => {
@@ -111,10 +110,9 @@ export default function CodeTable({ rows = [], copyNoun = 'code', listRef, cardH
     } catch (e) { /* clipboard blocked */ }
   };
   return (
-    <Box ref={listRef} sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(4, minmax(0, 1fr))', md: 'repeat(8, minmax(0, 1fr))' }, gap: 1.25 }}>
+    <Box ref={listRef} sx={fit ? fit.gridSx(rows.length) : { display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(4, minmax(0, 1fr))', md: 'repeat(8, minmax(0, 1fr))' }, gap: 1.25 }}>
       {rows.map((row) => (
-        // About as tall as wide on every tab (client 2026-12-09): no stretching to the window.
-        <Box key={row.key} sx={{ minWidth: 0, aspectRatio: '1 / 1', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 0.5, p: 1, pt: 1.25, bgcolor: '#fff', border: '1px solid #e3e8ef', borderRadius: '16px' }}>
+        <Box key={row.key} sx={{ minWidth: 0, overflow: 'hidden', ...(fit ? {} : { aspectRatio: '1 / 1' }), display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 0.5, p: 1, pt: 1.25, bgcolor: '#fff', border: '1px solid #e3e8ef', borderRadius: '16px' }}>
           {(row.previewQr || row.previewSrc) ? (
             <Box component="button" type="button" onClick={() => setPreview(row)} aria-label={`Show the code for ${row.code}`} sx={{ p: 0, border: 0, bgcolor: 'transparent', cursor: 'zoom-in', borderRadius: '8px', '&:hover': { boxShadow: '0 0 0 2px #2f80c8' } }}>
               {row.thumb}

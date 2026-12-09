@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Box, Button, ButtonBase, InputAdornment, MenuItem, Pagination, TextField, Typography, useMediaQuery } from '@mui/material';
-import useFitRows from '../hooks/useFitRows';
+import { useFitGrid } from '../hooks/useFitRows';
 import AskField from './AskField';
 import SearchIcon from '@mui/icons-material/Search';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
@@ -25,6 +25,7 @@ const companyTypeLabel = (key) => {
 // companyOptionsFrom so every page shows the same details.
 // One company card's height (client 2026-12-09: the cards fit the window).
 const CARD_H = 112;
+const CARD_W = 440;
 const isPlatformAdmin = (c) => c.role === 'super' || c.role === 'admin' || c.name === 'admin';
 export const companyInfo = (count, brand) => {
   const pct = profilePercent(brand);
@@ -62,13 +63,13 @@ export function BrandPickerGrid({ options: allOptions = [], selectedId, onPick, 
   }, [options, query, industry]);
   // As many cards as this laptop shows whole, in pages (client 2026-12-09:
   // no scroll bar, no empty space under the cards).
-  const twoCols = useMediaQuery('(min-width:900px)');
-  const threeCols = useMediaQuery('(min-width:1800px)');
-  const cols = threeCols ? 3 : twoCols ? 2 : 1;
-  const [gridRef, rows, stretchedH] = useFitRows(CARD_H, 16, 34);
-  // The cards share the height left, up to a little taller than usual.
-  const cardH = stretchedH;
-  const perPage = Math.max(cols, rows * cols);
+  // Cards keep one size; the window decides how many columns and rows fit
+  // (client 2026-12-09).
+  const fit = useFitGrid({ itemW: CARD_W, itemH: CARD_H, gap: 16, below: 34 });
+  const gridRef = fit.ref;
+  const cols = fit.cols;
+  const cardH = CARD_H;
+  const perPage = Math.max(1, fit.perPage);
   const pages = Math.max(1, Math.ceil(shown.length / perPage));
   const [page, setPage] = useState(1);
   useEffect(() => { setPage(1); }, [query, industry]);
@@ -97,7 +98,8 @@ export function BrandPickerGrid({ options: allOptions = [], selectedId, onPick, 
         value={query}
         onChange={setQuery}
         size="small"
-        sx={{ width: wide && slotEl ? 290 : '100%', maxWidth: 560, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
+        fitPlaceholder={!!(wide && slotEl)}
+        sx={{ width: '100%', maxWidth: 560, flexShrink: 0, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
       />
     </Box>
   );
@@ -120,7 +122,7 @@ export function BrandPickerGrid({ options: allOptions = [], selectedId, onPick, 
       ) : (
         // Two companies a row (client 2026-11-30); each card leads with the
         // brand's logo, large, then name, tagline, industry and figures.
-        <Box ref={gridRef} sx={{ display: 'grid', gap: 2, gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridAutoRows: `${cardH}px` }}>
+        <Box ref={gridRef} sx={fit.gridSx(visible.length)}>
           {visible.map((o) => {
             const on = o.id === selectedId;
             const logo = o.brand?.logoUrl;
@@ -175,7 +177,7 @@ export function BrandBar({ option, onChange, right, half = false, full = false }
   if (!option) return null;
   return (
     <Box sx={{
-      display: 'flex', alignItems: 'center', gap: small ? 1.25 : 2, flexWrap: small ? 'nowrap' : 'wrap', p: 1.75, mb: 2.5,
+      display: 'flex', alignItems: 'center', gap: small ? 1.25 : 2, flexWrap: 'nowrap', p: 1.75, mb: 2.5,
       // The whole width on every page (client 2026-12-09).
       width: '100%', boxSizing: 'border-box', bgcolor: '#fff', border: '2px solid #1b4f72', borderRadius: '24px', boxShadow: '0 8px 24px rgba(31,51,97,0.08)',
       // The button sizes here (a nested && selector did not apply, 2026-12-06):
@@ -192,20 +194,13 @@ export function BrandBar({ option, onChange, right, half = false, full = false }
         </Typography>
         {option.info && <Typography noWrap variant="body2" sx={{ color: '#5b6b7c' }}>{option.info}</Typography>}
       </Box>
-      {small ? (
-        // Small laptops: the buttons in rows of three (client 2026-12-06).
-        (right || onChange) && (
-          // Only Change company: a little bigger, a little in from the edge.
-          <Box sx={{ display: 'grid', gridTemplateColumns: full ? 'repeat(3, minmax(170px, auto))' : 'repeat(3, auto)', gap: 1, alignItems: 'center', flexShrink: 0, mr: 1 }}>
-            {right}
-            {onChange && <Button variant="contained" startIcon={<SwapHorizIcon />} onClick={onChange}>Change company</Button>}
-          </Box>
-        )
-      ) : (
-        <>
-          {right && <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center', flexShrink: 0 }}>{right}</Box>}
+      {/* The buttons beside the logo and name, in rows of three (client
+          2026-12-09: two lines rather than a row under the name). */}
+      {(right || onChange) && (
+        <Box sx={{ display: 'grid', gridTemplateColumns: full ? `repeat(3, minmax(${small ? 170 : 190}px, auto))` : 'repeat(3, auto)', gap: 1, alignItems: 'center', justifyContent: 'end', flexShrink: 0, mr: small ? 1 : 0.5 }}>
+          {right}
           {onChange && <Button variant="contained" startIcon={<SwapHorizIcon />} onClick={onChange}>Change company</Button>}
-        </>
+        </Box>
       )}
     </Box>
   );

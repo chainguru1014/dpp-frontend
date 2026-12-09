@@ -483,7 +483,7 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
               position (printing goes in this order), printed or not. */}
           <CodeTable
             listRef={codesRef}
-              cardH={codeCardH}
+              fit={codeCardH}
             codeLabel={lockedSourceType ? activeLabel : 'Code'}
             numberLabel="No. / Passport ID"
             rows={pageItems.map((item) => {

@@ -241,7 +241,7 @@ const GenerateAndPrintPanel = ({
             // Printed, and Copy / Download / Remove.
             <CodeTable
               listRef={codesRef}
-              cardH={codeCardH}
+              fit={codeCardH}
               codeLabel="QR code"
               numberLabel="No. / Passport ID"
               copyNoun="link"
@@ -335,7 +335,7 @@ const GenerateAndPrintPanel = ({
               {/* The same table as QR codes. */}
               <CodeTable
                 listRef={codesRef}
-              cardH={codeCardH}
+              fit={codeCardH}
                 codeLabel="Security QR code"
                 copyNoun="link"
                 rows={securityPageCodes.map((item) => {

@@ -10,7 +10,7 @@ import Loader from '../../components/Loader';
 import useSaveCounts from './useSaveCounts';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import useSmallLaptop from '../../hooks/useSmallLaptop';
-import useFitRows from '../../hooks/useFitRows';
+import useFitRows, { useFitGrid } from '../../hooks/useFitRows';
 import { PassportScore } from './PassportReadinessPanel';
 
 // Per page; with brand groups more fit, since the headings split the grid.
@@ -314,14 +314,14 @@ export default function ProductsTable({
   // How many fit this window (client 2026-12-09: no scroll bar, no empty
   // space under the list): card rows × the columns shown, table rows, or
   // company groups — each measured from the first one on the page.
-  const twoUp = useMediaQuery('(min-width:600px)');
-  const wideUp = useMediaQuery('(min-width:900px)');
-  const colsShown = wideUp ? Math.max(1, columns) : twoUp ? Math.min(columns, 2) : 1;
   const below = 34 + extraBelow + (pagerSlot ? 0 : 60);
-  const [cardsRef, cardRows, cardH] = useFitRows(small ? 76 : 104, small ? 10 : 12, below, 1, true);
+  // Cards keep one size; the window decides how many columns and rows fit
+  // (client 2026-12-09: no stretched cards, no empty band, no scroll bar).
+  const cardFit = useFitGrid({ itemW: small ? 240 : 300, itemH: small ? 116 : 140, gap: small ? 10 : 12, below });
+  const cardsRef = cardFit.ref;
   const [tableRowsRef, tableRows] = useFitRows(73, 0, below, 3, true);
-  const [groupsRef, groupsFit, groupH] = useFitRows(160, small ? 10 : 20, 34 + (pagerSlot ? 0 : 48) + extraBelow, 1, true);
-  const PAGE_SIZE = layout === 'table' ? tableRows : cardRows * colsShown;
+  const [groupsRef, groupsFit] = useFitRows(160, small ? 10 : 20, 34 + (pagerSlot ? 0 : 48) + extraBelow, 1, true);
+  const PAGE_SIZE = Math.max(1, layout === 'table' ? tableRows : cardFit.perPage);
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   // Back to the first page whenever the list itself changes (a search, a reload).
   useEffect(() => {
@@ -454,7 +454,7 @@ export default function ProductsTable({
         return (
         // The groups (and cards) share the window's height: no empty band
         // under the last one (client 2026-12-09).
-        <Box key={g.brand || 'all'} style={perGroup ? { minHeight: groupH } : undefined} sx={{ mb: groupByBrand ? (small ? 1.25 : 2.5) : 0, ...(small ? { '&:last-of-type': { mb: 0 } } : {}), ...(perGroup ? { display: 'flex', flexDirection: 'column' } : {}) }}>
+        <Box key={g.brand || 'all'} sx={{ mb: groupByBrand ? (small ? 1.25 : 2.5) : 0, ...(small ? { '&:last-of-type': { mb: 0 } } : {}), ...(perGroup ? { display: 'flex', flexDirection: 'column' } : {}) }}>
           {groupByBrand && (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: small ? 0.75 : 1.25 }}>
               <Box sx={{ width: small ? 30 : 36, height: small ? 30 : 36, flex: 'none', borderRadius: '50%', bgcolor: '#fff', border: '1px solid #dfe5ec', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -476,9 +476,11 @@ export default function ProductsTable({
               )}
             </Box>
           )}
-          <Box ref={perGroup ? undefined : cardsRef} sx={{ ...(perGroup ? { flex: 1, gridAutoRows: '1fr' } : {}), display: 'grid', gap: small ? 1.25 : 1.5, gridTemplateColumns: { xs: '1fr', sm: `repeat(${Math.min(columns, 2)}, minmax(0, 1fr))`, md: `repeat(${columns}, minmax(0, 1fr))` } }}>
+          <Box ref={perGroup ? undefined : cardsRef} sx={perGroup
+            ? { display: 'grid', gap: small ? 1.25 : 1.5, gridTemplateColumns: { xs: '1fr', sm: `repeat(${Math.min(columns, 2)}, minmax(0, 1fr))`, md: `repeat(${columns}, minmax(0, 1fr))` } }
+            : cardFit.gridSx(g.items.length)}>
             {g.items.map((product) => (
-              <Box key={product._id} style={perGroup ? undefined : { minHeight: cardH }} sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
+              <Box key={product._id} sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0, overflow: 'hidden', borderRadius: '24px' }}>
               <ProductRow
                 product={product}
                 selected={product._id === selectedId}
