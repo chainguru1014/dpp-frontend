@@ -40,3 +40,23 @@ export default function useFitRows(rowH, gap = 16, below = 24, min = 1, measureF
   const stretched = fit.room > 0 ? Math.max(fit.h, Math.floor((fit.room + gap) / fit.rows) - gap) : fit.h;
   return [ref, fit.rows, stretched];
 }
+
+/** The height left between the top of a box and the bottom of the window
+ *  (less `below`), re-measured on resize: for pages whose cards share the
+ *  window's height (client 2026-12-09). Returns [ref, height]. */
+export function useRoomHeight(below = 24) {
+  const ref = useRef(null);
+  const [h, setH] = useState(0);
+  const measure = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    const room = Math.floor(window.innerHeight - el.getBoundingClientRect().top - below);
+    setH((old) => (Math.abs(old - room) > 1 ? room : old));
+  }, [below]);
+  useLayoutEffect(() => { measure(); });
+  useEffect(() => {
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [measure]);
+  return [ref, h];
+}

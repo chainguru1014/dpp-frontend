@@ -1,5 +1,6 @@
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { usePageBack } from '../../utils/pageBack';
+import useFitRows from '../../hooks/useFitRows';
 import { Alert, Box, Button, Chip, Dialog, DialogContent, DialogTitle, IconButton, Link, MenuItem, Pagination, Stack, TextField, Tooltip, Typography } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import HistoryIcon from '@mui/icons-material/History';
@@ -15,7 +16,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import SpaIcon from '@mui/icons-material/Spa';
 import PrecisionManufacturingIcon from '@mui/icons-material/PrecisionManufacturing';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
-import PageHeader from '../../components/PageHeader';
+import PageHeader, { BarTabs } from '../../components/PageHeader';
 import ProductBar from '../../components/ProductBar';
 import ProductChooser from '../../components/ProductChooser';
 import Loader from '../../components/Loader';
@@ -260,6 +261,10 @@ export default function ItemTracePage({
     }));
   const selectedId = result && result.type !== 'list' ? result.product?._id : undefined;
   const [activityOpen, setActivityOpen] = useState(false);
+  // Journey / Activity as top-bar tabs (client 2026-12-09): Activity is the
+  // page's own content, not a window; each map shows only its own circles.
+  const [view, setView] = useState('journey');
+  const [actRef, actFit] = useFitRows(112, 0, 44, 2);
   const [actPage, setActPage] = useState(1);
   // The product list shows while choosing; afterwards the product bar.
   const [pickingProduct, setPickingProduct] = useState(false);
@@ -331,13 +336,6 @@ export default function ItemTracePage({
             )}
             <ProductBar
               product={{ ...((products || []).find((p) => p._id === result.product?._id) || {}), ...result.product }}
-              right={(
-                // The activity opens in a window (client 2026-12-03), so the
-                // page itself fits on one screen.
-                <Button variant="contained" startIcon={<HistoryIcon />} onClick={() => { setActPage(1); setActivityOpen(true); }}>
-                  {result.type === 'item' ? 'Item history' : 'Activity'} ({filtered ? `${events.length} of ${allEvents.length}` : allEvents.length})
-                </Button>
-              )}
               onChange={selectedId && !pickingProduct ? () => {
                 setPickingProduct(true);
                 // Up to the search box and the products to choose from.
@@ -364,11 +362,48 @@ export default function ItemTracePage({
               )}
             </ProductBar>
 
+            <BarTabs value={view} onChange={(v) => { setActPage(1); setView(v); }} label="Journey or activity"
+              tabs={[['journey', 'Journey'], ['activity', `${result.type === 'item' ? 'Item history' : 'Activity'} (${filtered ? `${events.length} of ${allEvents.length}` : allEvents.length})`]]} />
             {/* Under the product: its journey as a list (a third) and the
                 map (two thirds), both as tall as the window leaves, so the
                 page needs no scrolling (client 2026-12-03). */}
             {/* Small laptops: the lifecycle a little wider, the map a little narrower (client 2026-12-05). */}
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) minmax(0, 2fr)' }, '@media (min-width:1200px) and (max-width:1366px)': { gridTemplateColumns: 'minmax(0, 1.3fr) minmax(0, 1.7fr)' }, gap: 2, alignItems: 'stretch' }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: view === 'activity' ? 'minmax(0, 1.25fr) minmax(0, 1.75fr)' : 'minmax(0, 1fr) minmax(0, 2fr)' }, '@media (min-width:1200px) and (max-width:1366px)': { gridTemplateColumns: view === 'activity' ? 'minmax(0, 1.4fr) minmax(0, 1.6fr)' : 'minmax(0, 1.3fr) minmax(0, 1.7fr)' }, gap: 2, alignItems: 'stretch' }}>
+              {view === 'activity' ? (
+              <Box sx={{ ...PANEL_SX, display: 'flex', flexDirection: 'column', minHeight: 0, maxHeight: { lg: MAP_PANEL_H } }}>
+                <Typography variant="h6" component="h3">{result.type === 'item' ? `History of item #${result.item.qrcodeId}` : 'Activity'}</Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 1.25 }}>
+                  {result.type === 'item' ? 'This item only, newest first.' : `All its ${result.product?.totalCodes ?? ''} codes, newest first.`.replace('All its  codes', 'All its codes')}
+                </Typography>
+                <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1, mb: 1.25 }}>
+                  <TextField type="date" size="small" label="From" value={flt.from} onChange={(e) => { setActPage(1); setFlt((v) => ({ ...v, from: e.target.value })); }} InputLabelProps={{ shrink: true }} inputProps={{ max: flt.to || undefined }} />
+                  <TextField type="date" size="small" label="To" value={flt.to} onChange={(e) => { setActPage(1); setFlt((v) => ({ ...v, to: e.target.value })); }} InputLabelProps={{ shrink: true }} inputProps={{ min: flt.from || undefined }} />
+                  <TextField select size="small" value={flt.who} onChange={(e) => { setActPage(1); setFlt((v) => ({ ...v, who: e.target.value })); }} inputProps={{ 'aria-label': 'User type' }}>
+                    {WHO.map(([k, l]) => <MenuItem key={k} value={k}>{l}</MenuItem>)}
+                  </TextField>
+                  <TextField select size="small" value={flt.outcome} onChange={(e) => { setActPage(1); setFlt((v) => ({ ...v, outcome: e.target.value })); }} inputProps={{ 'aria-label': 'Result' }}>
+                    {OUTCOME.map(([k, l]) => <MenuItem key={k} value={k}>{l}</MenuItem>)}
+                  </TextField>
+                </Box>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1, mb: 1 }}>
+                  {filtered && <Button size="small" startIcon={<RestartAltIcon />} onClick={() => { setActPage(1); setFlt(NO_FILTER); }} sx={{ mr: 'auto' }}>Reset</Button>}
+                  <Typography variant="body2" color="text.secondary">
+                    {events.length ? `${(actPage - 1) * actFit + 1}–${Math.min(actPage * actFit, events.length)} of ${events.length}` : ''}
+                  </Typography>
+                  {events.length > actFit && (
+                    <Pagination count={Math.ceil(events.length / actFit)} page={Math.min(actPage, Math.ceil(events.length / actFit))} onChange={(e, p) => setActPage(p)} color="primary" shape="rounded" size="small" siblingCount={0} />
+                  )}
+                </Box>
+                <Box ref={actRef} sx={{ minHeight: 0, overflow: 'hidden' }}>
+                  <Timeline
+                    events={events.slice((actPage - 1) * actFit, actPage * actFit)}
+                    showItem={result.type === 'product'}
+                    onOpenItem={(itemId) => openItem(result.product._id, itemId)}
+                    emptyText={filtered ? 'No activity matches these filters.' : undefined}
+                  />
+                </Box>
+              </Box>
+              ) : (
               <Box sx={{ ...PANEL_SX, display: 'flex', flexDirection: 'column', minHeight: 0, maxHeight: { lg: MAP_PANEL_H } }}>
                 <Typography variant="h6" component="h3">Product lifecycle</Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
@@ -400,10 +435,11 @@ export default function ItemTracePage({
                   </Box>
                 )}
               </Box>
+              )}
               <Box sx={PANEL_SX}>
                 <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', columnGap: 2, rowGap: 0.5, mb: 1 }}>
                   <Typography variant="h6" component="h3" sx={{ mr: 'auto' }}>On the map</Typography>
-                  {lifecyclePoints.length > 0 && (
+                  {view === 'journey' && lifecyclePoints.length > 0 && (
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                       <Box sx={{ width: 22, height: 0, borderTop: '3px solid #1b4f72', position: 'relative' }}>
                         <Box sx={{ position: 'absolute', left: 6, top: -7, width: 11, height: 11, borderRadius: '50%', bgcolor: '#1b4f72', border: '2px solid #fff', boxSizing: 'border-box' }} />
@@ -411,68 +447,24 @@ export default function ItemTracePage({
                       <Typography variant="body2" color="text.secondary">Product journey</Typography>
                     </Box>
                   )}
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                  {view === 'activity' && <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                     <Box sx={{ width: 14, height: 14, borderRadius: '50%', bgcolor: '#2f80c8', border: '2px solid #fff', boxShadow: '0 0 0 1px #c5cbd6' }} />
                     <Typography variant="body2" color="text.secondary">Recorded activity ({mapPoints.length} with a place{filtered ? ', filtered' : ''})</Typography>
-                  </Box>
-                  {filtered && <Button size="small" startIcon={<RestartAltIcon />} onClick={() => setFlt(NO_FILTER)}>Show all</Button>}
+                  </Box>}
+                  {view === 'activity' && filtered && <Button size="small" startIcon={<RestartAltIcon />} onClick={() => setFlt(NO_FILTER)}>Show all</Button>}
                 </Box>
-                {mapPoints.length || lifecyclePoints.length ? (
+                {(view === 'activity' ? mapPoints.length : lifecyclePoints.length) ? (
                   <Suspense fallback={<Loader label="Loading the map…" />}>
-                    {/* The product's own journey (as on the app) under the
-                        recorded scans and scan records. */}
-                    <ItemMap points={mapPoints} lifecycle={lifecyclePoints} height={MAP_H} />
+                    {/* Journey: its journey only; Activity: the recorded
+                        activity only (client 2026-12-09). */}
+                    <ItemMap key={view} points={view === 'activity' ? mapPoints : []} lifecycle={view === 'journey' ? lifecyclePoints : []} height={MAP_H} />
                   </Suspense>
                 ) : (
-                  <Typography color="text.secondary">{filtered ? 'No activity with a place matches these filters.' : 'No activity with a place yet. Located scans, work steps and transfers of this product appear here.'}</Typography>
+                  <Typography color="text.secondary">{view === 'journey' ? 'No journey places entered yet. Add them in the product’s Journey part.' : filtered ? 'No activity with a place matches these filters.' : 'No activity with a place yet. Located scans, work steps and transfers of this product appear here.'}</Typography>
                 )}
               </Box>
             </Box>
 
-            {/* The activity, in a window: filters on top (they also filter
-                the map), then the list, a few at a time. */}
-            <Dialog open={activityOpen} onClose={() => setActivityOpen(false)} fullWidth maxWidth="md" PaperProps={{ sx: { borderRadius: 4 } }}>
-              <DialogTitle sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, pb: 1 }}>
-                <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Typography component="span" sx={{ display: 'block', fontSize: 20, color: '#16324a' }}>
-                    {result.type === 'item' ? `History of item #${result.item.qrcodeId}` : `Activity for ${result.product?.name || 'this product'}`}
-                  </Typography>
-                  <Typography component="span" variant="body2" color="text.secondary" sx={{ display: 'block' }}>
-                    {result.type === 'item' ? 'This item only, newest first.' : `All its ${result.product?.totalCodes ?? ''} codes, newest first.`.replace('All its  codes', 'All its codes')}
-                  </Typography>
-                </Box>
-                <IconButton onClick={() => setActivityOpen(false)} aria-label="Close" size="small" sx={{ bgcolor: 'rgba(0,0,0,0.05)' }}><CloseIcon fontSize="small" /></IconButton>
-              </DialogTitle>
-              <DialogContent sx={{ pt: '8px !important' }}>
-                {/* The filters and Reset on one line (client 2026-12-03). */}
-                <Box sx={{ display: 'flex', flexWrap: { xs: 'wrap', md: 'nowrap' }, alignItems: 'center', gap: 1.25, mb: 2 }}>
-                  <TextField type="date" size="small" label="From" value={flt.from} onChange={(e) => { setActPage(1); setFlt((v) => ({ ...v, from: e.target.value })); }} InputLabelProps={{ shrink: true }} sx={{ width: 150, flexShrink: 0 }} inputProps={{ max: flt.to || undefined }} />
-                  <TextField type="date" size="small" label="To" value={flt.to} onChange={(e) => { setActPage(1); setFlt((v) => ({ ...v, to: e.target.value })); }} InputLabelProps={{ shrink: true }} sx={{ width: 150, flexShrink: 0 }} inputProps={{ min: flt.from || undefined }} />
-                  <TextField select size="small" value={flt.who} onChange={(e) => { setActPage(1); setFlt((v) => ({ ...v, who: e.target.value })); }} sx={{ flex: '1 1 170px', minWidth: 150 }} inputProps={{ 'aria-label': 'User type' }}>
-                    {WHO.map(([k, l]) => <MenuItem key={k} value={k}>{l}</MenuItem>)}
-                  </TextField>
-                  <TextField select size="small" value={flt.outcome} onChange={(e) => { setActPage(1); setFlt((v) => ({ ...v, outcome: e.target.value })); }} sx={{ flex: '1 1 170px', minWidth: 150 }} inputProps={{ 'aria-label': 'Result' }}>
-                    {OUTCOME.map(([k, l]) => <MenuItem key={k} value={k}>{l}</MenuItem>)}
-                  </TextField>
-                  <Button startIcon={<RestartAltIcon />} onClick={() => { setActPage(1); setFlt(NO_FILTER); }} disabled={!filtered} sx={{ flexShrink: 0, ml: 'auto' }}>Reset</Button>
-                </Box>
-                {/* The page numbers above the list, as on the other pages. */}
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, mb: 1 }}>
-                  <Typography variant="body2" color="text.secondary">
-                    {events.length ? `Showing ${(actPage - 1) * ACT_PAGE + 1}–${Math.min(actPage * ACT_PAGE, events.length)} of ${events.length}` : ''}
-                  </Typography>
-                  {events.length > ACT_PAGE && (
-                    <Pagination count={Math.ceil(events.length / ACT_PAGE)} page={actPage} onChange={(e, p) => setActPage(p)} color="primary" shape="rounded" size="small" />
-                  )}
-                </Box>
-                <Timeline
-                  events={events.slice((actPage - 1) * ACT_PAGE, actPage * ACT_PAGE)}
-                  showItem={result.type === 'product'}
-                  onOpenItem={(itemId) => { setActivityOpen(false); openItem(result.product._id, itemId); }}
-                  emptyText={filtered ? 'No activity matches these filters.' : undefined}
-                />
-              </DialogContent>
-            </Dialog>
           </Box>
         )}
       </Box>

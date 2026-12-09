@@ -12,6 +12,7 @@ import { Backend_URL, getFileUrl, getProductsByUser } from '../../helper';
 import { notifyError } from '../../utils/feedbackBus';
 import PageHeader from '../../components/PageHeader';
 import ProductPreviewDialog from '../products/ProductPreviewDialog';
+import { useRoomHeight } from '../../hooks/useFitRows';
 import useSmallLaptop from '../../hooks/useSmallLaptop';
 
 // Consumer Preview (staff and super admin): what consumers get, on one page.
@@ -283,6 +284,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
     '&:hover': { bgcolor: on ? 'transparent' : 'rgba(120,120,128,0.2)' },
   });
   const card = { bgcolor: '#fff', borderRadius: '24px', boxShadow: '0 4px 18px rgba(31,51,97,0.06)' };
+  const [roomRef, roomH] = useRoomHeight(24);
 
   // Numbered step badge.
   const step = (n) => (
@@ -340,9 +342,11 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
           </Box>
 
           {/* Small laptops: the two steps side by side. */}
-          <Box sx={small ? { display: 'grid', gridTemplateColumns: 'minmax(0, 5fr) minmax(0, 7fr)', gap: 1.5, alignItems: 'stretch' } : undefined}>
+          {/* The two cards share the window's height left under the steps
+              (client 2026-12-09: no empty space at the bottom). */}
+          <Box ref={roomRef} style={roomH ? { minHeight: roomH } : undefined} sx={small ? { display: 'grid', gridTemplateColumns: 'minmax(0, 5fr) minmax(0, 7fr)', gap: 1.5, alignItems: 'stretch' } : { display: 'flex', flexDirection: 'column' }}>
           {/* 1. Describe it: one box, typed or said; questions answered too. */}
-          <Box sx={{ ...card, px: { xs: 2, md: small ? 2 : 2.5 }, py: { xs: 1.75, md: small ? 1.5 : 2 }, mb: small ? 0 : 1.5 }}>
+          <Box sx={{ ...card, px: { xs: 2, md: small ? 2 : 2.5 }, py: { xs: 1.75, md: small ? 1.5 : 2 }, mb: small ? 0 : 1.5, flex: '1 1 auto', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 0.5 }}>
               {step(1)}
               <Typography sx={{ fontSize: small ? 17 : 19, color: '#16324a' }}>{forShopper ? 'Describe what you are looking for' : 'Describe what the consumer is looking for'}</Typography>
@@ -418,7 +422,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
           </Box>
 
           {/* 2. Or choose preferences: groups side by side, then one button. */}
-          <Box sx={{ ...card, px: { xs: 2, md: small ? 2 : 2.5 }, py: { xs: 1.75, md: small ? 1.5 : 2 } }}>
+          <Box sx={{ ...card, px: { xs: 2, md: small ? 2 : 2.5 }, py: { xs: 1.75, md: small ? 1.5 : 2 }, flex: '1.6 1 auto', display: 'flex', flexDirection: 'column' }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 0.5 }}>
               {step(2)}
               <Typography sx={{ fontSize: small ? 17 : 19, color: '#16324a', flex: 1 }}>{forShopper ? 'Or choose your preferences' : 'Or choose the consumer’s preferences'}</Typography>
@@ -445,7 +449,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
                   {groups.map(renderGroup)}
                 </Box>
                 )}
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', mt: small ? 1 : 1.5, pt: small ? 1 : 1.5, borderTop: '1px solid #eef0f3' }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', mt: 'auto', pt: small ? 1 : 1.5, borderTop: '1px solid #eef0f3' }}>
                   <Typography color="text.secondary" sx={{ flex: '1 1 240px' }}>
                     {chosen.length ? `Chosen: ${chosen.map((c) => c.label).join(', ')}` : 'Nothing chosen yet.'}
                   </Typography>

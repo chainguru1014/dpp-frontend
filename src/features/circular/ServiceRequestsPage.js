@@ -25,6 +25,12 @@ const TABS = [
   { value: 'cancelled', label: 'Canceled' },
 ];
 const OPEN = ['new', 'accepted', 'in_progress'];
+// The one natural next step for each status (with your answer, if written).
+const NEXT_FOR = {
+  new: { status: 'accepted', label: 'Accept request', help: 'Tell the consumer you will take care of it' },
+  accepted: { status: 'in_progress', label: 'Start the work', help: 'The item is with you and the work has started' },
+  in_progress: { status: 'completed', label: 'Mark as done', help: 'The work is finished' },
+};
 // List columns: photo, product and request, consumer, received, status, action.
 // No Answer column and no service filter (client 2026-12-09): a row opens
 // its details with a click.
@@ -44,7 +50,6 @@ const Label = ({ children }) => (
 );
 
 // What the "move to" buttons say, from the brand's side.
-const ACTION_LABEL = { accepted: 'Accept', in_progress: 'Start work', completed: 'Mark as completed', declined: 'Decline' };
 
 // One request: what the consumer asked, who they are, and the brand's answer.
 function RequestDialog({ request, canWrite, onClose, onSaved, token }) {
@@ -149,19 +154,34 @@ function RequestDialog({ request, canWrite, onClose, onSaved, token }) {
           )}
         </Stack>
       </DialogContent>
-      {canWrite && (
-        <DialogActions sx={{ px: 3, py: 2, flexWrap: 'nowrap', gap: 1, '& .MuiButton-root': { whiteSpace: 'nowrap', flexShrink: 0 }, '& > :not(style) ~ :not(style)': { ml: 0 } }}>
-          {moves.includes('declined') && (
-            <Button color="error" disabled={busy} onClick={() => save('declined')} sx={{ mr: 'auto' }}>Decline</Button>
-          )}
-          <Button disabled={busy || reply.trim() === (request.reply || '')} onClick={() => save('')}>Send message only</Button>
-          {moves.filter((m) => m !== 'declined').map((m, i, list) => (
-            <Button key={m} variant={i === list.length - 1 || list.length === 1 ? 'contained' : 'outlined'} disabled={busy} onClick={() => save(m)}>
-              {ACTION_LABEL[m]}
+      {/* Clear buttons for every case (client 2026-12-09): the one next
+          step as the main button, the answer on its own, Decline apart. */}
+      {canWrite && (() => {
+        const next = NEXT_FOR[request.status];
+        const changed = reply.trim() !== (request.reply || '');
+        return (
+          <DialogActions sx={{ px: 3, py: 2, flexWrap: 'wrap', gap: 1, '& .MuiButton-root': { whiteSpace: 'nowrap', flexShrink: 0 }, '& > :not(style) ~ :not(style)': { ml: 0 } }}>
+            {moves.includes('declined') && (
+              <Button color="error" disabled={busy} onClick={() => save('declined')} sx={{ mr: 'auto' }}>Decline request</Button>
+            )}
+            {!moves.length && (
+              <Typography variant="body2" color="text.secondary" sx={{ mr: 'auto' }}>
+                This request is {status.label.toLowerCase()}. You can still send the consumer a message.
+              </Typography>
+            )}
+            <Button variant={next ? 'outlined' : 'contained'} disabled={busy || !changed} onClick={() => save('')}
+              title="Send your answer without changing the status">
+              {next ? 'Send answer only' : 'Send answer'}
             </Button>
-          ))}
-        </DialogActions>
-      )}
+            {next && (
+              <Button variant="contained" disabled={busy} onClick={() => save(next.status)} title={next.help}>
+                {next.label}
+              </Button>
+            )}
+            {!moves.length && <Button onClick={onClose}>Close</Button>}
+          </DialogActions>
+        );
+      })()}
     </Dialog>
   );
 }
