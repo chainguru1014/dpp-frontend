@@ -86,7 +86,7 @@ export default function useFitRows(rowH, gap = 16, below = 24, min = 1, measureF
       if (!ref.current) return;
       const se = scrollerOf(ref.current);
       const over = Math.ceil(se.scrollHeight - se.clientHeight);
-      if (over > 2 && fixes.current < 3 && extra.current + over <= 240 && fit.rows > min) {
+      if (over > 0 && fixes.current < 3 && extra.current + over <= 240 && fit.rows > min) {
         fixes.current += 1;
         extra.current += over;
         measure();
@@ -178,7 +178,7 @@ export function useFitGrid({ itemW, itemH, gap = 16, below = 24, minCols = 1, ma
       if (!ref.current) return;
       const se = scrollerOf(ref.current);
       const over = Math.ceil(se.scrollHeight - se.clientHeight);
-      if (over > 2 && fixes.current < 3 && extra.current + over <= 240 && (rows > minRows || box.room > itemH)) {
+      if (over > 0 && fixes.current < 3 && extra.current + over <= 240 && (rows > minRows || box.room > itemH)) {
         fixes.current += 1;
         extra.current += over;
         measure();
