@@ -89,7 +89,7 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
     onPreview && { label: 'Preview product', icon: <PhoneIphoneIcon fontSize="small" />, onClick: onPreview },
     onCodes && { label: 'Generate codes', icon: <QrCodeIcon fontSize="small" />, onClick: onCodes },
     onAnalyze && { label: 'Analyze product', icon: <InsightsIcon fontSize="small" />, onClick: onAnalyze },
-    onSustainability && { label: 'View sustainability', icon: <SpaIcon fontSize="small" />, onClick: onSustainability },
+    onSustainability && { label: 'View impact', icon: <SpaIcon fontSize="small" />, onClick: onSustainability },
     onRemove && { label: 'Remove', icon: <DeleteOutlineIcon fontSize="small" />, onClick: onRemove, danger: true },
   ].filter(Boolean);
   // Small laptops: Preview sits beside Edit, under the text.

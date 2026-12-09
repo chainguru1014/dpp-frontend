@@ -308,17 +308,7 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
               onChange={rows.length > 1 ? () => { choosingRef.current = true; setSelectedId(''); } : undefined}
               // Small laptops: an edit icon, so Change product stays on the
               // card's line at the right (client 2026-12-05).
-              right={canEdit && onEditProduct && current.missing.length > 0 ? (small ? (
-                <Tooltip title="Add missing information">
-                  <IconButton aria-label="Add missing information" onClick={() => onEditProduct(current.p)} sx={{ border: '1px solid', borderColor: 'divider', width: 42, height: 42, color: 'primary.main' }}>
-                    <EditIcon />
-                  </IconButton>
-                </Tooltip>
-              ) : (
-                <Button variant="outlined" startIcon={<EditIcon />} onClick={() => onEditProduct(current.p)}>
-                  Add missing information
-                </Button>
-              )) : null}
+              // Add missing information: ProductBar's own (client 2026-12-09).
             />
           )}
           {/* The product first, then the figures for all products

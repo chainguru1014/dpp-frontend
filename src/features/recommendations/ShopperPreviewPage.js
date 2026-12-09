@@ -366,7 +366,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
             {/* One box, half the width: the microphone and then Send inside
                 it on the right, as every ask box in the app and admin
                 (client 2026-12-09). */}
-            <Box sx={{ width: { xs: '100%', md: '50%' }, minWidth: { md: 420 } }}>
+            <Box sx={small ? { width: '100%' } : { width: { xs: '100%', md: '50%' }, minWidth: { md: 420 } }}>
               <TextField
                 fullWidth
                 inputRef={inputRef}

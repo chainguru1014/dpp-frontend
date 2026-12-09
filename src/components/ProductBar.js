@@ -32,7 +32,7 @@ export default function ProductBar({ product, onChange, right, children }) {
       {right}
       {/* Not complete: Add missing information opens the editor on its
           Readiness part (client 2026-12-09). */}
-      {!right && canCompletePassport() && passportCompleteness(product).percent < 100 && (
+      {canCompletePassport() && passportCompleteness(product).percent < 100 && (
         <Button variant="outlined" startIcon={<EditIcon />} onClick={() => completePassport(product)} sx={{ border: '1px solid #c9d1db' }}>Add missing information</Button>
       )}
       {/* The gradient button (client 2026-12-09); the chosen product's bar
