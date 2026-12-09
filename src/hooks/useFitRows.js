@@ -8,6 +8,15 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 // changes size. Returns [ref for the list's box, rows, stretched row height].
 // `measure`: take the row height from the list's first child (cards whose
 // height depends on their content), `rowH` until it is there.
+// The box that scrolls around `el`: the page's own content area, or the window.
+function scrollerOf(el) {
+  for (let n = el?.parentElement; n && n !== document.body; n = n.parentElement) {
+    const oy = window.getComputedStyle(n).overflowY;
+    if (oy === 'auto' || oy === 'scroll') return n;
+  }
+  return document.scrollingElement || document.documentElement;
+}
+
 export default function useFitRows(rowH, gap = 16, below = 24, min = 1, measureFirst = false) {
   const ref = useRef(null);
   // Room taken back when the page still overflows the window (padding and
@@ -36,9 +45,9 @@ export default function useFitRows(rowH, gap = 16, below = 24, min = 1, measureF
   // After the rows are drawn: if the window still scrolls, take that much
   // off the room (at most 240 px, and only while there is room to give).
   useEffect(() => {
-    const se = document.scrollingElement || document.documentElement;
-    if (!ref.current || !se) return;
-    const over = Math.ceil(se.scrollHeight - window.innerHeight);
+    if (!ref.current) return;
+    const se = scrollerOf(ref.current);
+    const over = Math.ceil(se.scrollHeight - se.clientHeight);
     if (over > 0 && extra.current + over <= 240 && fit.rows > min) {
       extra.current += over;
       measure();
@@ -117,10 +126,10 @@ export function useFitGrid({ itemW, itemH, gap = 16, below = 24, minCols = 1, ma
   // If the window still scrolls (margins under the grid that `below` did
   // not count), take that much off the room, while a row can still go.
   useEffect(() => {
-    const se = document.scrollingElement || document.documentElement;
-    if (!ref.current || !se) return;
-    const over = Math.ceil(se.scrollHeight - window.innerHeight);
-    if (over > 0 && extra.current + over <= 240 && rows > minRows) {
+    if (!ref.current) return;
+    const se = scrollerOf(ref.current);
+    const over = Math.ceil(se.scrollHeight - se.clientHeight);
+    if (over > 0 && extra.current + over <= 240 && (rows > minRows || box.room > itemH)) {
       extra.current += over;
       measure();
     }
