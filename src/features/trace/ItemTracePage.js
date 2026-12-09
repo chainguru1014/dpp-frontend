@@ -1,4 +1,5 @@
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { usePageBack } from '../../utils/pageBack';
 import { Alert, Box, Button, Chip, Dialog, DialogContent, DialogTitle, IconButton, Link, MenuItem, Pagination, Stack, TextField, Tooltip, Typography } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import HistoryIcon from '@mui/icons-material/History';
@@ -262,6 +263,8 @@ export default function ItemTracePage({
   const [actPage, setActPage] = useState(1);
   // The product list shows while choosing; afterwards the product bar.
   const [pickingProduct, setPickingProduct] = useState(false);
+  // Back in the top bar: from a product to Choose a product (client 2026-12-09).
+  usePageBack(selectedId && !pickingProduct ? () => setPickingProduct(true) : null);
   // This page's own choice (client 2026-12-04): the product shown, or ''
   // when it was left on the products to choose from.
   useEffect(() => {

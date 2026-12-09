@@ -173,6 +173,7 @@ import AppDraftPhone from '../features/products/AppDraftPhone';
 import { CROP, cropFiles, cropImage } from '../components/ImageCrop';
 import ProductShowcase from '../features/products/ProductShowcase';
 import ProductPreviewDialog from '../features/products/ProductPreviewDialog';
+import { runPageBack } from '../utils/pageBack';
 import { clearPageChoices, pageCompanyChoice, pageProductIn, rememberPageCompany, rememberPageProduct } from '../utils/selectionMemory';
 
 // PrintModal pulls in the heavy PDF stack (@react-pdf/renderer) — lazy-loaded
@@ -2110,6 +2111,20 @@ const InnerPage = () => {
     setMobileNavOpen(false);
   };
 
+  // The top bar's Back (client 2026-12-09): first a step back inside the
+  // page (a chosen product or company back to its chooser), then the page
+  // visited before.
+  const backPress = () => {
+    if (activePage === 'newProduct') { closeProductDialog(null, 'closeButton'); return; }
+    if (runPageBack()) return;
+    if (activePage === 'products' && selectedProduct) { setSelectedProduct(null); return; }
+    if (activePage === 'generateCode' && !pickingCodeProduct && canSeeGenerateCode) { setPickingCodeProduct(true); return; }
+    if ((activePage === 'lca' || activePage === 'esg') && sustainProductId) { setSustainProductId(''); return; }
+    if (activePage === 'employeeAuditLog' && isAdmin && employeesCompanyId) { setEmployeesCompanyId(''); return; }
+    if (activePage === 'brand' && isAdmin && brandPageTarget?.companyId) { setBrandPageTarget((t) => ({ ...(t || {}), companyId: '' })); return; }
+    setActivePage(backTarget('dashboard'));
+  };
+
   // Shared styling for both the desktop sidebar and the mobile overlay drawer.
   // Vertical blue gradient, kept deep enough at the bottom that the white
   // labels stay readable (the old light-blue bottom stop was ~1.8:1).
@@ -2244,7 +2259,14 @@ const InnerPage = () => {
           selected={on}
           aria-current={on ? 'page' : undefined}
           // From the menu: the page's chooser first (client 2026-12-09).
-          onClick={() => { clearPageChoices(); go(page); }}
+          onClick={() => {
+            clearPageChoices();
+            // Choosers the shell keeps itself start empty too (client
+            // 2026-12-09: Sustainability kept its product).
+            setSustainProductId('');
+            if (isAdmin && page === 'brand') setBrandPageTarget((t) => ({ ...(t || {}), companyId: '' }));
+            go(page);
+          }}
         >
           <ListItemIcon><Icon /></ListItemIcon>
           <ListItemText primary={label} />
@@ -2397,7 +2419,7 @@ const InnerPage = () => {
             {activePage !== 'dashboard' && (
               <IconButton
                 aria-label="Back"
-                onClick={() => (activePage === 'newProduct' ? closeProductDialog(null, 'closeButton') : setActivePage(backTarget('dashboard')))}
+                onClick={backPress}
                 sx={{ ...GLASS, width: 42, height: 42, color: '#1c1c1e', flexShrink: 0 }}
               >
                 <ChevronLeftIcon sx={{ fontSize: 28 }} />

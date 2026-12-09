@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Box, Typography, CircularProgress } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import TopPager from '../../components/TopPager';
-import { TABLE_CARD_SX } from '../../components/tableStyle';
+import { TABLE_CARD_SX, GRID_ROW_H, GRID_HEAD_H } from '../../components/tableStyle';
+import useFitRows from '../../hooks/useFitRows';
 import { getEmployeeAuditLog } from '../../helper';
 
 // Read-only view of the tamper-evident employee audit trail (see
@@ -21,6 +22,11 @@ const EmployeeAuditLogPage = ({ token, showCompanyColumn, companyId }) => {
   const [loading, setLoading] = useState(false);
   const [total, setTotal] = useState(0);
   const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 });
+  // As many rows as fit the window (client 2026-12-09).
+  const [gridRef, fitRows] = useFitRows(GRID_ROW_H, 0, 28 + GRID_HEAD_H, 3);
+  useEffect(() => {
+    setPaginationModel((m) => (m.pageSize === fitRows ? m : { page: 0, pageSize: fitRows }));
+  }, [fitRows]);
 
   useEffect(() => {
     setLoading(true);
@@ -36,13 +42,13 @@ const EmployeeAuditLogPage = ({ token, showCompanyColumn, companyId }) => {
     {
       field: 'createdAt',
       headerName: 'When',
-      width: 190,
+      flex: 1.12, minWidth: 110,
       valueGetter: (p) => (p.row.createdAt ? new Date(p.row.createdAt).toLocaleString() : ''),
     },
     {
       field: 'action',
       headerName: 'What happened',
-      width: 170,
+      flex: 1.00, minWidth: 110,
       // Stored as short codes (login, logout, ...); show them as words.
       valueGetter: (p) => {
         const a = String(p.row.action || '');
@@ -50,19 +56,19 @@ const EmployeeAuditLogPage = ({ token, showCompanyColumn, companyId }) => {
         return a === 'login' ? 'Signed in' : a === 'logout' ? 'Signed out' : words.charAt(0).toUpperCase() + words.slice(1);
       },
     },
-    { field: 'email', headerName: 'Work email', width: 220, valueGetter: (p) => p.row.employee_id?.email || '—' },
+    { field: 'email', headerName: 'Work email', flex: 1.29, minWidth: 110, valueGetter: (p) => p.row.employee_id?.email || '—' },
     ...(showCompanyColumn
       ? [{
           field: 'companyName',
           headerName: 'Company',
-          width: 160,
+          flex: 0.94, minWidth: 110,
           valueGetter: (p) => p.row.employee_id?.company_id?.name || '—',
         }]
       : []),
     {
       field: 'employeeCode',
       headerName: 'Employee code',
-      width: 150,
+      flex: 0.88, minWidth: 110,
       valueGetter: (p) => p.row.employee_id?.employeeCode || '—',
     },
     // Technical columns only for the platform admin.
@@ -73,7 +79,7 @@ const EmployeeAuditLogPage = ({ token, showCompanyColumn, companyId }) => {
             field: 'entryHash',
             headerName: 'Tamper check',
             description: 'Each row is chained to the one before it, so edits or deletions would be detectable.',
-            width: 190,
+            flex: 1.12, minWidth: 110,
             valueGetter: (p) => (p.row.entryHash || '').slice(0, 16),
           },
         ]
@@ -86,8 +92,10 @@ const EmployeeAuditLogPage = ({ token, showCompanyColumn, companyId }) => {
         When employees signed in and what they did. This record cannot be edited or deleted.
       </Typography>
       <TopPager page={paginationModel.page + 1} pageSize={paginationModel.pageSize} total={total} onChange={(p) => setPaginationModel((m) => ({ ...m, page: p - 1 }))} noun="sign-ins" />
-      <Box sx={TABLE_CARD_SX}>
+      <Box sx={TABLE_CARD_SX} ref={gridRef}>
         <DataGrid
+          rowHeight={GRID_ROW_H}
+          columnHeaderHeight={GRID_HEAD_H}
           loading={loading}
           columns={columns}
           rows={rows}

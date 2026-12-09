@@ -41,7 +41,12 @@ export function companyOptionsFrom(companies = [], brands = []) {
 }
 // actions: buttons at the right of the header (e.g. Add company).
 // industryFilter: show the Industry filter next to the search.
-export function BrandPickerGrid({ options = [], selectedId, onPick, title = 'Choose a company', actions = null, industryFilter = true, emptyText }) {
+// appBrandsOnly (client 2026-12-09): only the companies whose brand the
+// consumer app shows (a brand not hidden, with products on show); the
+// Companies page itself lists them all.
+export const shownInApp = (o) => !!o.brand && !o.brand.hidden && Number(o.row?.productCount || 0) > 0;
+export function BrandPickerGrid({ options: allOptions = [], selectedId, onPick, title = 'Choose a company', actions = null, industryFilter = true, emptyText, appBrandsOnly = true }) {
+  const options = useMemo(() => (appBrandsOnly ? allOptions.filter(shownInApp) : allOptions), [allOptions, appBrandsOnly]);
   const [query, setQuery] = useState('');
   const [industry, setIndustry] = useState('');
   const industries = useMemo(() => [...new Set(options.map((o) => o.companyType).filter((k) => companyTypeLabel(k)))]
@@ -154,13 +159,15 @@ export function BrandBar({ option, onChange, right, half = false, full = false }
   return (
     <Box sx={{
       display: 'flex', alignItems: 'center', gap: small ? 1.25 : 2, flexWrap: small ? 'nowrap' : 'wrap', p: 1.75, mb: 2.5,
-      ...(half && !small ? { width: { lg: '50%' } } : {}), ...(small ? { width: full ? '100%' : '66.67%' } : {}), bgcolor: '#fff', border: '2px solid #1b4f72', borderRadius: '24px', boxShadow: '0 8px 24px rgba(31,51,97,0.08)',
+      // The whole width on every page (client 2026-12-09).
+      width: '100%', boxSizing: 'border-box', bgcolor: '#fff', border: '2px solid #1b4f72', borderRadius: '24px', boxShadow: '0 8px 24px rgba(31,51,97,0.08)',
       // The button sizes here (a nested && selector did not apply, 2026-12-06):
       // with the page's own buttons a little bigger; Change company alone bigger still.
       ...(small ? { '& .MuiButton-root': { px: right ? 1.75 : 2.5, flexShrink: 0, justifyContent: 'flex-start', '& .MuiButton-startIcon': { mr: 0.75 } } } : {}),
     }}
     >
-      <BrandMark brand={option.brand} name={option.name} size={small ? 44 : 52} />
+      {/* The logo larger, so it reads (client 2026-12-09). */}
+      <BrandMark brand={option.brand} name={option.name} size={small ? 64 : 76} />
       <Box sx={{ flex: small ? '1 1 0' : '1 1 220px', minWidth: 0 }}>
         <Typography noWrap sx={{ fontWeight: 300, fontSize: 18, color: '#16324a' }}>{option.name}</Typography>
         <Typography noWrap color="text.secondary">

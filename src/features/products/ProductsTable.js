@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Box, ButtonBase, Link, Pagination, Typography } from '@mui/material';
+import { Box, ButtonBase, Link, Pagination, Typography, useMediaQuery } from '@mui/material';
 import Inventory2Icon from '@mui/icons-material/Inventory2';
 import StorefrontIcon from '@mui/icons-material/Storefront';
 import EmptyState from '../../components/EmptyState';
@@ -10,10 +10,10 @@ import Loader from '../../components/Loader';
 import useSaveCounts from './useSaveCounts';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import useSmallLaptop from '../../hooks/useSmallLaptop';
+import useFitRows from '../../hooks/useFitRows';
 import { PassportScore } from './PassportReadinessPanel';
 
 // Per page; with brand groups more fit, since the headings split the grid.
-const PAGE_SIZE = 8;
 
 // One product as a card. Two layouts share the same content:
 //  - the default wide row (photo, then name/brand, then the figures that
@@ -307,6 +307,17 @@ export default function ProductsTable({
   const [page, setPage] = useState(1);
   // Grouped by company: each company has its own pages ({ company: page }).
   const [groupPages, setGroupPages] = useState({});
+  // How many fit this window (client 2026-12-09: no scroll bar, no empty
+  // space under the list): card rows × the columns shown, table rows, or
+  // company groups — each measured from the first one on the page.
+  const twoUp = useMediaQuery('(min-width:600px)');
+  const wideUp = useMediaQuery('(min-width:900px)');
+  const colsShown = wideUp ? Math.max(1, columns) : twoUp ? Math.min(columns, 2) : 1;
+  const below = 28 + (pagerSlot ? 0 : 60);
+  const [cardsRef, cardRows] = useFitRows(small ? 76 : 104, small ? 10 : 12, below, 1, true);
+  const [tableRowsRef, tableRows] = useFitRows(73, 0, below, 3, true);
+  const [groupsRef, groupsFit] = useFitRows(160, small ? 10 : 20, 28 + 48, 1, true);
+  const PAGE_SIZE = layout === 'table' ? tableRows : cardRows * colsShown;
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   // Back to the first page whenever the list itself changes (a search, a reload).
   useEffect(() => {
@@ -351,6 +362,19 @@ export default function ProductsTable({
       </Box>
     ));
 
+  // Grouped: as many companies a page as fit the window, with their own
+  // page numbers when there are more (client 2026-12-09).
+  const allGroups = perGroup ? groupsOf(rows) : [];
+  const groupPageCount = Math.max(1, Math.ceil(allGroups.length / Math.max(1, groupsFit)));
+  const gpCurrent = Math.min(page, groupPageCount);
+  const visibleGroups = allGroups.slice((gpCurrent - 1) * groupsFit, gpCurrent * groupsFit);
+  const groupPager = perGroup && groupPageCount > 1 && (
+    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 1.5, mt: 1 }}>
+      <Typography variant="body2" color="text.secondary">{`Companies ${(gpCurrent - 1) * groupsFit + 1}–${Math.min(gpCurrent * groupsFit, allGroups.length)} of ${allGroups.length}`}</Typography>
+      <Pagination count={groupPageCount} page={gpCurrent} onChange={(e, p) => setPage(p)} color="primary" shape="rounded" size="small" />
+    </Box>
+  );
+
   if (layout === 'table') {
     const updated = (p) => {
       const iso = p.updatedAt || p.createdAt;
@@ -365,6 +389,7 @@ export default function ProductsTable({
           <Box sx={{ display: { xs: 'none', md: 'grid' }, gridTemplateColumns: cols, gap: 2, px: 2, py: 1.5, bgcolor: '#f2f5f9', fontWeight: 300, color: '#16324a' }}>
             <span>Product</span>{showOwner && <span>Company</span>}<span>Category</span><span>Passport</span><span>Codes</span><span>Updated</span>
           </Box>
+          <Box ref={tableRowsRef}>
           {shown.map((p) => {
             const thumb = Array.isArray(p.images) ? p.images[0] : null;
             const on = p._id === selectedId;
@@ -393,6 +418,7 @@ export default function ProductsTable({
               </ButtonBase>
             );
           })}
+          </Box>
         </Box>
         {pager}
       </Box>
@@ -406,7 +432,8 @@ export default function ProductsTable({
           Typography noWrap can't shrink below that) would end up wider than
           its neighbors. minmax(0, 1fr) forces every column to the same
           strict 1/N width regardless of content. */}
-      {(perGroup ? groupsOf(rows) : [{ brand: '', items: shown }]).map((group) => {
+      <Box ref={perGroup ? groupsRef : undefined}>
+      {(perGroup ? visibleGroups : [{ brand: '', items: shown }]).map((group) => {
         // Grouped by company: one row per company (client 2026-11-30: 4
         // products, then that company's own pages).
         const GP = Math.max(1, columns);
@@ -435,7 +462,7 @@ export default function ProductsTable({
               )}
             </Box>
           )}
-          <Box sx={{ display: 'grid', gap: small ? 1.25 : 1.5, gridTemplateColumns: { xs: '1fr', sm: `repeat(${Math.min(columns, 2)}, minmax(0, 1fr))`, md: `repeat(${columns}, minmax(0, 1fr))` } }}>
+          <Box ref={perGroup ? undefined : cardsRef} sx={{ display: 'grid', gap: small ? 1.25 : 1.5, gridTemplateColumns: { xs: '1fr', sm: `repeat(${Math.min(columns, 2)}, minmax(0, 1fr))`, md: `repeat(${columns}, minmax(0, 1fr))` } }}>
             {g.items.map((product) => (
               <ProductRow
                 key={product._id}
@@ -454,7 +481,9 @@ export default function ProductsTable({
         </Box>
         );
       })}
+      </Box>
       {pager}
+      {groupPager}
     </Box>
   );
 }

@@ -13,7 +13,8 @@ import TopPager from '../../components/TopPager';
 import { Delete, Edit, Refresh } from '@mui/icons-material';
 import UserEditDialog from '../../components/UserEditDialog';
 import { getAdminUserData, removeUser, updateUserProfile } from '../../helper';
-import useSmallLaptop from '../../hooks/useSmallLaptop';
+import useFitRows from '../../hooks/useFitRows';
+import { GRID_ROW_H, GRID_HEAD_H } from '../../components/tableStyle';
 import { confirmAction, notifySuccess } from '../../utils/feedbackBus';
 
 const AdminLoadingOverlay = () => (
@@ -38,8 +39,9 @@ const AdminLoadingOverlay = () => (
 );
 
 const NormalUsersTable = ({ users, loading, onEdit, onRemove }) => {
-  // Rows per page: 10, small laptops 8 (client 2026-12-05).
-  const pageSize = useSmallLaptop() ? 8 : 10;
+  // As many rows as fit this window (client 2026-12-09): no empty space
+  // under the table, no scroll bar.
+  const [gridRef, pageSize] = useFitRows(GRID_ROW_H, 0, 28 + GRID_HEAD_H, 3);
   const [page, setPage] = useState(1);
   // A new search starts on page 1.
   useEffect(() => { setPage(1); }, [users.length]);
@@ -77,11 +79,14 @@ const NormalUsersTable = ({ users, loading, onEdit, onRemove }) => {
     <>
     {/* Pages on top right, like every table (client 2026-12-04). */}
     <TopPager page={page} pageSize={pageSize} total={users.length} onChange={setPage} noun={users.length === 1 ? 'consumer' : 'consumers'} />
+    <Box ref={gridRef}>
     <DataGrid
       loading={loading}
       slots={{ loadingOverlay: AdminLoadingOverlay }}
       columns={columns}
       rows={users}
+      rowHeight={GRID_ROW_H}
+      columnHeaderHeight={GRID_HEAD_H}
       paginationModel={{ page: page - 1, pageSize }}
       onPaginationModelChange={(m) => setPage(m.page + 1)}
       hideFooter
@@ -89,6 +94,7 @@ const NormalUsersTable = ({ users, loading, onEdit, onRemove }) => {
       sx={{ minHeight: 260, '& .MuiDataGrid-overlayWrapper': { minHeight: 180 } }}
       getRowId={(data) => data._id}
     />
+    </Box>
     </>
   );
 };

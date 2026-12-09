@@ -23,7 +23,7 @@ import {
   printProductIdentifiers,
 } from '../../helper';
 import { renderEan13ToDataUrl, toValidEan13 } from '../../utils/barcodeRenderer';
-import CodeTable, { CodeEmptyState, ImageThumb, QrThumb, CODES_PER_PAGE } from '../../features/products/CodeTable';
+import CodeTable, { CodeEmptyState, ImageThumb, QrThumb, useCodesPerPage } from '../../features/products/CodeTable';
 import CircularProgressWithLabel from '../CircularProgressBar';
 import ViewWeekIcon from '@mui/icons-material/ViewWeek';
 import LinkIcon from '@mui/icons-material/Link';
@@ -104,8 +104,8 @@ const DEFAULT_VALUE_WIDTH = 240;
 // and the list below only shows identifiers of that type, instead of a
 // mixed list with a type dropdown.
 const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, product, onProductChange, enableCsvImport = false }) => {
-  // 16 a page: 8 cards a row, 2 rows (client 2026-12-09).
-  const PAGE_SIZE = CODES_PER_PAGE;
+  // 8 cards a row, as many rows as fit the window (client 2026-12-09).
+  const [codesRef, PAGE_SIZE] = useCodesPerPage();
   const [identifiers, setIdentifiers] = useState([]);
   const [sourceType, setSourceType] = useState(lockedSourceType || 'barcode');
   const [rawValue, setRawValue] = useState('');
@@ -482,6 +482,7 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
           {/* The same table as QR codes: the code and its picture, its
               position (printing goes in this order), printed or not. */}
           <CodeTable
+            listRef={codesRef}
             codeLabel={lockedSourceType ? activeLabel : 'Code'}
             numberLabel="No. / Passport ID"
             rows={pageItems.map((item) => {

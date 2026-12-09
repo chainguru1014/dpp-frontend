@@ -6,7 +6,9 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 // `gap`: the space between rows, `below`: room to keep under the list
 // (page numbers, the page's bottom margin). Re-measured when the window
 // changes size. Returns [ref for the list's box, rows, stretched row height].
-export default function useFitRows(rowH, gap = 16, below = 24, min = 1) {
+// `measure`: take the row height from the list's first child (cards whose
+// height depends on their content), `rowH` until it is there.
+export default function useFitRows(rowH, gap = 16, below = 24, min = 1, measureFirst = false) {
   const ref = useRef(null);
   const [fit, setFit] = useState({ rows: min, room: 0 });
   const measure = useCallback(() => {
@@ -14,9 +16,11 @@ export default function useFitRows(rowH, gap = 16, below = 24, min = 1) {
     if (!el) return;
     const top = el.getBoundingClientRect().top;
     const room = Math.floor(window.innerHeight - top - below);
-    const rows = Math.max(min, Math.floor((room + gap) / (rowH + gap)));
+    const first = measureFirst ? el.firstElementChild : null;
+    const h = first ? Math.max(20, Math.ceil(first.getBoundingClientRect().height)) : rowH;
+    const rows = Math.max(min, Math.floor((room + gap) / (h + gap)));
     setFit((f) => (f.rows === rows && f.room === room ? f : { rows, room }));
-  }, [rowH, gap, below, min]);
+  }, [rowH, gap, below, min, measureFirst]);
   useLayoutEffect(() => { measure(); });
   useEffect(() => {
     window.addEventListener('resize', measure);

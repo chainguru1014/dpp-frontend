@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { usePageBack } from '../../utils/pageBack';
 import TopPager from '../../components/TopPager';
 import { TABLE_CARD_SX } from '../../components/tableStyle';
 import {
@@ -23,6 +24,7 @@ import { getAdminUserData, getCaptures, listBrands, listEmployees } from '../../
 import { BrandBar, BrandPickerGrid, companyOptionsFrom } from '../../components/BrandPicker';
 import PageHeader from '../../components/PageHeader';
 import useSmallLaptop from '../../hooks/useSmallLaptop';
+import useFitRows from '../../hooks/useFitRows';
 import { processStepTypeLabel } from '../../utils/processStepTypes';
 import { pageCompanyChoice, rememberPageCompany } from '../../utils/selectionMemory';
 
@@ -53,6 +55,8 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
   // Super admin: as this page was left last time (client 2026-12-04).
   const [companyFilter, setCompanyFilter] = useState(isAdmin ? (pageCompanyChoice('workRecords') || '') : 'all');
   useEffect(() => { if (isAdmin) rememberPageCompany('workRecords', companyFilter); }, [isAdmin, companyFilter]);
+  // Back in the top bar: from a company to Choose a company (client 2026-12-09).
+  usePageBack(isAdmin && companyFilter && companyFilter !== 'all' ? () => setCompanyFilter('') : null);
   const [pickOptions, setPickOptions] = useState([]);
   useEffect(() => {
     if (!isAdmin) return;
@@ -65,7 +69,10 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
   const [tablePage, setTablePage] = useState(0);
   // Small laptops: two a page and shorter cards above (client 2026-12-05).
   const small = useSmallLaptop();
-  const rowsPerPage = small ? 2 : 4; // four a page (client 2026-12-03)
+  // As many rows as fit the window (client 2026-12-09): no space under the
+  // table, no scroll bar. Rows are one line, 50 px; the names 46.
+  const [tableRef, rowsPerPage] = useFitRows(50, 0, 28 + 46, 2);
+  useEffect(() => { setTablePage(0); }, [rowsPerPage]);
 
   useEffect(() => {
     setLoading(true);
@@ -330,8 +337,8 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
       </Box>
 
       <TopPager page={tablePage + 1} pageSize={rowsPerPage} total={rangedDocs.length} onChange={(p) => setTablePage(p - 1)} noun="scan records" />
-      <Box sx={{ ...TABLE_CARD_SX, overflowX: 'auto' }}>
-        <Table>
+      <Box sx={{ ...TABLE_CARD_SX, '& .MuiTableCell-root': { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 260 } }} ref={tableRef}>
+        <Table sx={{ tableLayout: 'fixed', '& .MuiTableBody-root .MuiTableRow-root': { height: 50 }, '& .MuiTableHead-root .MuiTableRow-root': { height: 46 }, '& .MuiTableCell-root': { py: 0 } }}>
           <TableHead>
             <TableRow>
               <TableCell>Reference</TableCell>

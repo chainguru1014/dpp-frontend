@@ -20,9 +20,13 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { DataGrid } from '@mui/x-data-grid';
 import TopPager from '../../components/TopPager';
-import { TABLE_CARD_SX } from '../../components/tableStyle';
+import { TABLE_CARD_SX, GRID_HEAD_H } from '../../components/tableStyle';
+import useFitRows from '../../hooks/useFitRows';
 import useSmallLaptop from '../../hooks/useSmallLaptop';
 import { getScanHistory, getProductsByUser, getOwnedProducts } from '../../helper';
+
+// One scan row's height (two lines).
+const SCAN_ROW_H = 72;
 
 const fmtShort = (d) => {
   try {
@@ -45,12 +49,14 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
   const [rows, setRows] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
-  // Rows per page: 4, small laptops 2 (client 2026-12-05).
   const small = useSmallLaptop();
-  const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: small ? 2 : 4 });
+  // As many scans a page as fit the window (client 2026-12-09): rows of one
+  // height, no space under the table, no scroll bar.
+  const [gridRef, fitRows] = useFitRows(SCAN_ROW_H, 0, 28 + GRID_HEAD_H, 2);
+  const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 4 });
   useEffect(() => {
-    setPaginationModel((m) => (m.pageSize === (small ? 2 : 4) ? m : { page: 0, pageSize: small ? 2 : 4 }));
-  }, [small]);
+    setPaginationModel((m) => (m.pageSize === fitRows ? m : { page: 0, pageSize: fitRows }));
+  }, [fitRows]);
   const [filters, setFilters] = useState({
     from: '',
     to: '',
@@ -306,9 +312,10 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
       </Collapse>
 
       <TopPager page={paginationModel.page + 1} pageSize={paginationModel.pageSize} total={total} onChange={(p) => setPaginationModel((m) => ({ ...m, page: p - 1 }))} noun="scans" />
-      <Box sx={TABLE_CARD_SX}>
+      <Box sx={TABLE_CARD_SX} ref={gridRef}>
         <DataGrid
           autoHeight
+          columnHeaderHeight={GRID_HEAD_H}
           rows={rows}
           columns={columns}
           loading={loading}
@@ -320,11 +327,11 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
           hideFooter
           disableRowSelectionOnClick
           disableColumnMenu
-          getRowHeight={() => 'auto'}
+          getRowHeight={() => SCAN_ROW_H}
           localeText={{ noRowsLabel: isAppUser ? 'You have not scanned any products yet.' : 'No scans found. Try removing some filters.' }}
           sx={{
             border: 0,
-            minHeight: 260,
+            minHeight: 160,
             '& .MuiDataGrid-cell': { py: 0.5, alignItems: 'center' },
           }}
         />

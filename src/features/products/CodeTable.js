@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Chip, Dialog, DialogContent, IconButton, Tooltip, Typography } from '@mui/material';
+import { Box, Chip, Dialog, DialogContent, IconButton, Tooltip, Typography, useMediaQuery } from '@mui/material';
+import useFitRows from '../../hooks/useFitRows';
 import CloseIcon from '@mui/icons-material/Close';
 import DeleteIcon from '@mui/icons-material/Delete';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
@@ -85,14 +86,22 @@ export function CodeEmptyState({ icon: Icon, title, text }) {
   );
 }
 
-// Codes per page on Generate codes: 8 cards a row, 2 rows (client 2026-12-09).
+// Codes per page on Generate codes: 8 cards a row (client 2026-12-09), and
+// as many rows as fit the window under them (measured from the first card).
 export const CODES_PER_PAGE = 16;
+export function useCodesPerPage() {
+  const four = useMediaQuery('(min-width:600px)');
+  const eight = useMediaQuery('(min-width:900px)');
+  const perRow = eight ? 8 : four ? 4 : 2;
+  const [listRef, rows] = useFitRows(167, 10, 18 + 28, 1, true);
+  return [listRef, perRow * rows];
+}
 
 // Codes as cards, 8 to a row, the same for every code type on Generate codes
 // (QR, Security QR, GS1 Digital Link, RFID, NFC, Barcode; client
 // 2026-12-09, as the original pictures): the code's picture (click: large),
 // the code with Copy, its number, printed or not, Download and Remove.
-export default function CodeTable({ rows = [], copyNoun = 'code' }) {
+export default function CodeTable({ rows = [], copyNoun = 'code', listRef }) {
   const [preview, setPreview] = useState(null);
   if (!rows.length) return null;
   const copy = (text) => {
@@ -102,7 +111,7 @@ export default function CodeTable({ rows = [], copyNoun = 'code' }) {
     } catch (e) { /* clipboard blocked */ }
   };
   return (
-    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(4, minmax(0, 1fr))', md: 'repeat(8, minmax(0, 1fr))' }, gap: 1.25 }}>
+    <Box ref={listRef} sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(4, minmax(0, 1fr))', md: 'repeat(8, minmax(0, 1fr))' }, gap: 1.25 }}>
       {rows.map((row) => (
         <Box key={row.key} sx={{ minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5, p: 1, pt: 1.25, bgcolor: '#fff', border: '1px solid #e3e8ef', borderRadius: '16px' }}>
           {(row.previewQr || row.previewSrc) ? (

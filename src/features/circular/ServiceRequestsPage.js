@@ -12,12 +12,11 @@ import { notifyError, notifySuccess } from '../../utils/feedbackBus';
 import { NEXT_STATUS, REQUEST_STATUS, SERVICE_KINDS, SERVICE_META } from '../../utils/circularity';
 import { SERVICE_ICONS } from '../products/CircularityEditor';
 import { TABLE_CARD_SX, TABLE_HEAD_SX } from '../../components/tableStyle';
-import useSmallLaptop from '../../hooks/useSmallLaptop';
+import useFitRows from '../../hooks/useFitRows';
 import TopPager from '../../components/TopPager';
 
 // Ten a page (client 2026-12-03), rows kept low so a page fits without scrolling.
 // Requests per page: 10, small laptops 6 (client 2026-12-05).
-const PAGE_SIZE_WIDE = 10;
 
 const TABS = [
   { value: 'open', label: 'To do' },
@@ -27,7 +26,10 @@ const TABS = [
 ];
 const OPEN = ['new', 'accepted', 'in_progress'];
 // List columns: photo, product and request, consumer, received, status, action.
-const GRID = '56px minmax(0, 2.4fr) minmax(0, 1.3fr) 150px 120px 120px';
+// No Answer column and no service filter (client 2026-12-09): a row opens
+// its details with a click.
+const GRID = '56px minmax(0, 2.4fr) minmax(0, 1.3fr) 170px 130px';
+const ROW_H = 64;
 
 // "25 Nov 2026, 11:51": day first, no seconds (easier to read than 11/25/2026, 11:51:10 AM).
 const formatWhen = (d) => {
@@ -171,7 +173,9 @@ function RequestDialog({ request, canWrite, onClose, onSaved, token }) {
 // the request's first line, consumer + reference, date, status, one action;
 // new requests carry an amber marker on the left.
 export default function ServiceRequestsPage({ token, showCompany = false, onOpenProducts }) {
-  const PAGE_SIZE = useSmallLaptop() ? 8 : PAGE_SIZE_WIDE;
+  // As many rows as fit the window (client 2026-12-09).
+  const [rowsRef, fitRows] = useFitRows(ROW_H, 0, 24, 3);
+  const PAGE_SIZE = fitRows;
   const [tab, setTab] = useState('open');
   const [kind, setKind] = useState('');
   const [loading, setLoading] = useState(true);
@@ -205,24 +209,6 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
   }, [tab, kind, token]);
 
   const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
-
-  // The service picker sits in the list's header row, so the top bar keeps
-  // room for the status tabs and search (client 2026-12-03).
-  const servicePicker = (
-    <TextField
-      select
-      variant="standard"
-      value={kind}
-      onChange={(e) => setKind(e.target.value)}
-      inputProps={{ 'aria-label': 'Service' }}
-      InputProps={{ disableUnderline: true }}
-      SelectProps={{ displayEmpty: true }}
-      sx={{ '& .MuiSelect-select': { fontSize: 13, color: 'primary.main', py: 0, pr: '22px !important' }, '& .MuiSvgIcon-root': { color: 'primary.main' } }}
-    >
-      <MenuItem value="">All services</MenuItem>
-      {SERVICE_KINDS.map((k) => <MenuItem key={k} value={k}>{SERVICE_META[k].title}</MenuItem>)}
-    </TextField>
-  );
 
   return (
     <Box>
@@ -266,13 +252,12 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
             {['', 'Product and request', 'Consumer', 'Received', 'Status'].map((h, i) => (
               <Typography key={i} sx={{ fontSize: 14, color: 'inherit' }}>{h}</Typography>
             ))}
-            <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>{servicePicker}</Box>
           </Box>
+          <Box ref={rowsRef}>
           {shown.map((row, i) => {
             const Icon = SERVICE_ICONS[row.kind];
             const status = REQUEST_STATUS[row.status] || REQUEST_STATUS.new;
             const thumb = productThumb(row);
-            const actionable = OPEN.includes(row.status) && canWrite;
             return (
               <Box
                 key={row._id}
@@ -283,7 +268,7 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
                 onClick={() => setSelected(row)}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelected(row); } }}
                 sx={{
-                  position: 'relative', display: 'grid', gridTemplateColumns: { xs: '40px 1fr', md: GRID }, gap: { xs: 1.5, md: 2 }, alignItems: 'center', cursor: 'pointer',
+                  position: 'relative', display: 'grid', gridTemplateColumns: { xs: '40px 1fr', md: GRID }, gap: { xs: 1.5, md: 2 }, alignItems: 'center', cursor: 'pointer', height: { md: ROW_H }, boxSizing: 'border-box',
                   px: 2.5, py: 0.75, borderTop: i ? '1px solid' : 0, borderColor: 'divider', '&:hover': { bgcolor: '#f3f7fc' }, '&:focus-visible': { outline: '2px solid #2a78bd', outlineOffset: -2 },
                 }}
               >
@@ -311,13 +296,11 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
                     <Chip size="small" color={status.color} label={status.label} />
                     <Typography variant="body2" color="text.secondary">{formatWhen(row.createdAt)}</Typography>
                   </Box>
-                  <Button size="small" variant={actionable ? 'contained' : 'outlined'} onClick={(e) => { e.stopPropagation(); setSelected(row); }} sx={{ minWidth: 110 }}>
-                    {actionable ? 'Answer' : 'View'}
-                  </Button>
                 </Box>
               </Box>
             );
           })}
+          </Box>
         </Box>
         </>
       )}

@@ -7,7 +7,7 @@ import LanguageIcon from '@mui/icons-material/Language';
 import SensorsIcon from '../../components/icons/RfidIcon';
 import NfcIcon from '@mui/icons-material/Nfc';
 import ViewWeekIcon from '@mui/icons-material/ViewWeek';
-import CodeTable, { CodeEmptyState, QrThumb, CODES_PER_PAGE } from './CodeTable';
+import CodeTable, { CodeEmptyState, QrThumb, useCodesPerPage } from './CodeTable';
 import AddIcon from '@mui/icons-material/Add';
 import DownloadIcon from '@mui/icons-material/Download';
 import LinkIcon from '@mui/icons-material/Link';
@@ -87,8 +87,8 @@ const GenerateAndPrintPanel = ({
   // appearing instead of leaving a positional gap.
   // Five a page, so the table fits without scrolling (client 2026-12-03).
   // Codes per page: 5, small laptops 3 (client 2026-12-05).
-  // 16 a page since 2026-12-09: 8 cards a row, 2 rows.
-  const PAGE_SIZE = CODES_PER_PAGE;
+  // 8 cards a row, as many rows as fit the window (client 2026-12-09).
+  const [codesRef, PAGE_SIZE] = useCodesPerPage();
   const BACKEND_SIZE = 100;
   const total = Number(totalAmount) || 0;
   const [displayPage, setDisplayPage] = useState(1);
@@ -240,6 +240,7 @@ const GenerateAndPrintPanel = ({
             // QR picture with "Item #n" under it, then No. / Passport ID,
             // Printed, and Copy / Download / Remove.
             <CodeTable
+              listRef={codesRef}
               codeLabel="QR code"
               numberLabel="No. / Passport ID"
               copyNoun="link"
@@ -332,6 +333,7 @@ const GenerateAndPrintPanel = ({
               </Box>
               {/* The same table as QR codes. */}
               <CodeTable
+                listRef={codesRef}
                 codeLabel="Security QR code"
                 copyNoun="link"
                 rows={securityPageCodes.map((item) => {

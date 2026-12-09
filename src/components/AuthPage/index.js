@@ -5,7 +5,7 @@ import { signInWithGoogle } from '../../features/auth/useGoogleAuth';
 import { useAppleAuth } from '../../features/auth/useAppleAuth';
 import AuthShell from '../AuthShell';
 // The logo in exactly the card's dark blue (#1b4f72), transparent background.
-import yometelLogo from '../../assets/yometel-logo-navy.png';
+import yometelLogo from '../../assets/yometel-logo-white.png';
 import { compactMediaQuery } from '../../theme';
 import { notifyError } from '../../utils/feedbackBus';
 
@@ -16,7 +16,9 @@ const AUTH_BLUE = '#1b4f72'; // dark blue: every text, label and icon on the car
 // AuthShell).
 const AUTH_TEXT = 'var(--auth-on-glass, #1b4f72)';
 const AUTH_MUTED = AUTH_TEXT;
-const textShadow = 'none';
+// White words on the glass (client 2026-12-09): a faint shadow keeps them
+// readable over the light photos.
+const textShadow = '0 1px 3px rgba(0,0,0,0.35)';
 const onGlass = { color: AUTH_TEXT, textShadow };
 
 // Google "G" mark (Simple Icons, CC0) in the app's navy.

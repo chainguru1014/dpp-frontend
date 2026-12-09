@@ -21,8 +21,8 @@ import {
 } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import TopPager from '../../components/TopPager';
-import useSmallLaptop from '../../hooks/useSmallLaptop';
-import { TABLE_CARD_SX } from '../../components/tableStyle';
+import useFitRows from '../../hooks/useFitRows';
+import { TABLE_CARD_SX, GRID_ROW_H, GRID_HEAD_H } from '../../components/tableStyle';
 import EditIcon from '@mui/icons-material/Edit';
 import SaveIcon from '@mui/icons-material/Save';
 import CloseIcon from '@mui/icons-material/Close';
@@ -262,10 +262,9 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
   const [domainFilter] = useState('');
   const [employeeTypeFilter, setEmployeeTypeFilter] = useState('all');
   const [rosterPage, setRosterPage] = useState(1);
-  // Employees per page: 10, small laptops 5 (client 2026-12-06).
-  const small = useSmallLaptop();
-  const ROSTER_PAGE = small ? 5 : 10;
-  useEffect(() => { setRosterPage(1); }, [small]);
+  // As many employees a page as fit the window (client 2026-12-09).
+  const [rosterRef, ROSTER_PAGE] = useFitRows(GRID_ROW_H, 0, 28 + GRID_HEAD_H, 3);
+  useEffect(() => { setRosterPage(1); }, [ROSTER_PAGE]);
   // A new search or role filter starts on page 1.
   useEffect(() => { setRosterPage(1); }, [query, employeeTypeFilter]);
 
@@ -461,18 +460,20 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
         </FormControl>
       </Box>
       <TopPager page={rosterPage} pageSize={ROSTER_PAGE} total={filteredEmployees.length} onChange={setRosterPage} noun={filteredEmployees.length === 1 ? 'employee' : 'employees'} />
-      <Box sx={TABLE_CARD_SX}>
+      <Box sx={TABLE_CARD_SX} ref={rosterRef}>
         <DataGrid
           loading={loading}
           columns={columns}
           rows={filteredEmployees}
           getRowId={(row) => row._id}
           autoHeight
+          rowHeight={GRID_ROW_H}
+          columnHeaderHeight={GRID_HEAD_H}
           paginationModel={{ page: rosterPage - 1, pageSize: ROSTER_PAGE }}
-          pageSizeOptions={[5, 10]}
+          pageSizeOptions={[ROSTER_PAGE]}
           onPaginationModelChange={(m) => setRosterPage(m.page + 1)}
           hideFooter
-          sx={{ minHeight: 260 }}
+          sx={{ minHeight: 200 }}
         />
       </Box>
       <InviteDialog

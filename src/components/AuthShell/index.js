@@ -223,10 +223,11 @@ const AuthShell = ({ children, cardSx, activeSlide: controlledActiveSlide }) => 
         backdropFilter: 'blur(6px)',
         WebkitBackdropFilter: 'blur(6px)',
         border: '1px solid rgba(255,255,255,0.45)',
-        // Text, lines and icons on the glass are dark blue (the app's navy).
-        '--auth-on-glass': '#1b4f72',
-        '--auth-line': 'rgba(27,79,114,0.35)',
-        '--auth-icon-bg': 'rgba(27,79,114,0.1)',
+        // Text, lines and icons on the glass are white (client 2026-12-09,
+        // was the app's navy), with a soft shadow so they read on light photos.
+        '--auth-on-glass': '#ffffff',
+        '--auth-line': 'rgba(255,255,255,0.5)',
+        '--auth-icon-bg': 'rgba(255,255,255,0.18)',
         '& *': { transition: 'color 0.9s ease, border-color 0.9s ease, background-color 0.9s ease' },
         borderRadius: '24px',
         boxShadow: '0 24px 60px rgba(0,0,0,0.22)',

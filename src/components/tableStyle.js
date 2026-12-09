@@ -19,3 +19,8 @@ export const TABLE_CARD_NESTED_SX = { ...TABLE_CARD_SX, boxShadow: 'none', borde
 
 // Column-name row of a hand-built (grid) table.
 export const TABLE_HEAD_SX = { bgcolor: TABLE_HEAD_BG, color: TABLE_HEAD_COLOR, fontSize: 14, fontWeight: 400, px: 2, py: 1.25 };
+
+// DataGrid row and column-name heights everywhere, so each page can work out
+// how many rows fit its window (client 2026-12-09: no space under tables).
+export const GRID_ROW_H = 52;
+export const GRID_HEAD_H = 52;

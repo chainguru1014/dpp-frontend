@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { usePageBack } from '../../utils/pageBack';
 import { Box, Typography, Button, TextField, MenuItem, IconButton, Alert, Paper, Tooltip, Chip } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -32,6 +33,8 @@ const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId 
   // As the page was left last time (client 2026-12-04); embedded: its company.
   const [companyId, setCompanyId] = useState(initialCompanyId || (embedded ? '' : pageCompanyChoice('workflows') || ''));
   const [picking, setPicking] = useState(false);
+  // Back in the top bar: from a company to Choose a company (client 2026-12-09).
+  usePageBack(!embedded && isAdmin && companyId && !picking ? () => setPicking(true) : null);
   useEffect(() => { if (!embedded) rememberPageCompany('workflows', picking ? '' : companyId); }, [embedded, picking, companyId]);
   const [brandOptions, setBrandOptions] = useState([]);
   const [steps, setSteps] = useState([emptyStep()]);
