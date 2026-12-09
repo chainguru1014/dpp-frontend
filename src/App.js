@@ -8,6 +8,7 @@ import GlobalLoadingBar from './components/GlobalLoadingBar';
 import GlobalFeedback from './components/GlobalFeedback';
 import { ImageCropHost } from './components/ImageCrop';
 import Loader from './components/Loader';
+import AppErrorBoundary from './components/AppErrorBoundary';
 
 // Route-level code splitting. The consumer scan landing (PublicProductPage) is
 // by far the most-hit "first visit", so the heavy admin panel (`./pages` — MUI
@@ -57,6 +58,7 @@ function App() {
           {/* Move / zoom / crop before any picture is uploaded. */}
           <ImageCropHost />
           <BrowserRouter>
+            <AppErrorBoundary>
             <Suspense fallback={<RouteFallback />}>
               <Routes>
                 <Route path="/product/:productId/:qrcodeId" element={<PublicProductPageWrapper />} />
@@ -69,6 +71,7 @@ function App() {
                 <Route path="/staff/*" element={<Navigate to="/admin" replace />} />
               </Routes>
             </Suspense>
+            </AppErrorBoundary>
           </BrowserRouter>
         </ThemeProvider>
       </StyledEngineProvider>
