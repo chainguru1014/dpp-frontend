@@ -99,7 +99,7 @@ export function useRoomHeight(below = 24) {
  * fewer items than fit, they keep their size and gap, from the top left.
  * Returns { ref, cols, rows, perPage, ready, gridSx(count) }.
  */
-export function useFitGrid({ itemW, itemH, gap = 16, below = 24, minCols = 1, maxCols = 99, minRows = 1 }) {
+export function useFitGrid({ itemW, itemH, gap = 16, below = 24, minCols = 1, maxCols = 99, minRows = 1, maxGrow = Infinity }) {
   const ref = useRef(null);
   const extra = useRef(0);
   const [box, setBox] = useState({ w: 0, room: 0 });
@@ -135,17 +135,21 @@ export function useFitGrid({ itemW, itemH, gap = 16, below = 24, minCols = 1, ma
     }
   });
   const perPage = cols * rows;
+  // Small gaps (client 2026-12-09). A full row shares the width; a full
+  // page shares the height, less 2 px so no scroll bar ever shows. Fewer
+  // items keep their own size, from the top left.
   const gridSx = (count) => {
     const fullRow = count >= cols;
-    const fullPage = count >= perPage && rows > 1;
+    const fullPage = count >= perPage && box.room > 0;
+    const rowH = fullPage ? Math.min(itemH + maxGrow, Math.max(itemH - 12, Math.floor((box.room - 2 - (rows - 1) * gap) / rows))) : itemH;
     return {
       display: 'grid',
-      gridTemplateColumns: `repeat(${cols}, ${itemW}px)`,
-      gridAutoRows: `${itemH}px`,
+      gridTemplateColumns: fullRow ? `repeat(${cols}, minmax(0, 1fr))` : `repeat(${cols}, ${itemW}px)`,
+      gridAutoRows: `${rowH}px`,
       columnGap: `${gap}px`,
       rowGap: `${gap}px`,
-      justifyContent: fullRow ? 'space-between' : 'start',
-      ...(fullPage && box.room > 0 ? { height: Math.max(box.room, rows * itemH + (rows - 1) * gap), alignContent: 'space-between' } : { alignContent: 'start' }),
+      justifyContent: 'start',
+      alignContent: 'start',
     };
   };
   return { ref, cols, rows, perPage, ready: box.w > 0 && box.room > 0, gridSx };

@@ -119,10 +119,11 @@ const EmptyChart = ({ text = 'No scans yet.' }) => (
 const PIE_COLORS = ['#1b4f72', '#2f80c8', '#5aa9e6', '#9cc9ef', '#24527a', '#4f7cac', '#7f9db9', '#c6dcef', '#3b6e8f', '#a7b8c9'];
 const PIE_MAX = 9;
 // `tall`: the card is taller (app users' 8-country card): a bigger pie.
-const Donut = ({ segments, labels = CATEGORY_LABELS, compact = false, tall = false }) => {
+const Donut = ({ segments, labels = CATEGORY_LABELS, compact = false }) => {
+  const [boxRef, box] = useBoxSize();
   const sorted = [...segments].filter((s) => s.count > 0).sort((a, b) => b.count - a.count);
   const total = sorted.reduce((t, x) => t + x.count, 0);
-  if (!total) return <EmptyChart />;
+  if (!total) return <Box ref={boxRef} sx={{ flex: 1 }}><EmptyChart /></Box>;
   const rest = sorted.slice(PIE_MAX).reduce((t, x) => t + x.count, 0);
   const items = sorted.length > PIE_MAX + 1 ? [...sorted.slice(0, PIE_MAX), { category: '__other', count: rest }] : sorted;
   const nameOf = (s) => (s.category === '__other' ? 'Other' : labels[s.category] || s.category);
@@ -143,45 +144,36 @@ const Donut = ({ segments, labels = CATEGORY_LABELS, compact = false, tall = fal
       : `M ${C} ${C} L ${x0} ${y0} A ${R} ${R} 0 ${large} 1 ${x1} ${y1} Z`;
     return { key: s.category, d, color: PIE_COLORS[i % PIE_COLORS.length], pct: frac * 100, name: nameOf(s) };
   });
-  // Six or more: the list in two columns, read down the first (largest five)
-  // then the second; fewer: one column (client 2026-12-03). In each column
-  // the share sits right after the name, the columns well apart.
-  const twoCol = slices.length >= 6;
-  const cols = twoCol ? [slices.slice(0, 5), slices.slice(5)] : [slices];
-  // Small laptops: whole names, never cut with … (client 2026-12-06): smaller
-  // type and swatches, closer columns.
-  const fs = compact ? (twoCol ? 11 : 12) : twoCol ? 12.5 : 13;
-  // Two columns leave no room for whole names and shares: the names stay
-  // whole and the share moves to the tooltip (client 2026-12-09).
-  const showPct = !compact && !twoCol;
-  // Small laptops: the card is as tall as Scans by destination country; the
-  // pie fits the height it is given rather than setting it (client 2026-12-05).
-  const body = (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: compact ? 1 : twoCol ? 1.5 : 2.5, pt: 0.25, ...(compact ? { position: 'absolute', inset: 0 } : {}) }}>
-      {/* A bigger pie on wider cards (client 2026-12-03). */}
-      <Box sx={compact ? { height: '100%', maxHeight: tall ? 150 : 96, aspectRatio: '1 / 1', flex: '0 0 auto' } : { flex: twoCol ? '0 0 clamp(88px, 28%, 132px)' : '0 0 clamp(100px, 32%, 140px)' }}>
-        <svg width="100%" height={compact ? '100%' : undefined} viewBox="0 0 220 220" role="img" aria-label="Scans by item category" style={{ display: 'block' }}>
-          {slices.map((sl) => <path key={sl.key} d={sl.d} fill={sl.color} stroke="#fff" strokeWidth="1.5" />)}
-        </svg>
+  // The pie as large as the left half allows, centred there; the list on
+  // the right fills its first column top to bottom, the rest goes to a
+  // second column (client 2026-12-09). Shares show only when the list is
+  // one column (names are never cut with …).
+  const fs = compact ? 12 : 13;
+  const ROW = Math.round(fs * 1.5);
+  const GAP = 6;
+  const perCol = Math.max(1, Math.floor((box.height + GAP) / (ROW + GAP)) || slices.length);
+  const oneCol = perCol >= slices.length;
+  const pie = Math.max(60, Math.min(box.width / 2 - 16, box.height, 220));
+  return (
+    <Box ref={boxRef} sx={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', alignItems: 'center', columnGap: 1.5 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', minWidth: 0 }}>
+        {box.width > 0 && (
+          <svg width={pie} height={pie} viewBox="0 0 220 220" role="img" aria-label="Scans by item category" style={{ display: 'block' }}>
+            {slices.map((sl) => <path key={sl.key} d={sl.d} fill={sl.color} stroke="#fff" strokeWidth="1.5" />)}
+          </svg>
+        )}
       </Box>
-      {/* The list against the card's right edge (client 2026-12-03). */}
-      <Box sx={{ display: 'flex', gap: twoCol ? (compact ? 1.25 : 3) : 0, minWidth: 0, flex: '0 1 auto', ml: 'auto' }}>
-        {cols.map((col, ci) => (
-          <Box key={ci} sx={{ display: 'grid', gridTemplateColumns: compact ? '9px auto' : showPct ? '11px minmax(0, auto) auto' : '11px auto', columnGap: compact ? 0.5 : 0.75, rowGap: 0.6, alignItems: 'center', alignContent: 'start', minWidth: 0 }}>
-            {col.map((sl) => (
-              <React.Fragment key={sl.key}>
-                <Box sx={{ width: compact ? 9 : 11, height: compact ? 9 : 11, borderRadius: '3px', bgcolor: sl.color }} />
-                <Typography noWrap={showPct} sx={{ fontSize: fs, color: '#2d3748', minWidth: 0, ...(showPct ? {} : { whiteSpace: 'nowrap' }) }} title={`${sl.name}: ${sl.pct.toFixed(sl.pct >= 10 ? 0 : 1)}%`}>{sl.name}</Typography>
-                {showPct && <Typography sx={{ fontSize: fs, color: 'text.secondary', textAlign: 'right', pl: 0.5 }}>{`${sl.pct.toFixed(sl.pct >= 10 ? 0 : 1)}%`}</Typography>}
-              </React.Fragment>
-            ))}
+      <Box sx={{ display: 'grid', gridAutoFlow: 'column', gridTemplateRows: `repeat(${Math.min(perCol, slices.length)}, ${ROW}px)`, gridAutoColumns: 'max-content', columnGap: 2, rowGap: `${GAP}px`, alignContent: 'center', justifyContent: 'start', minWidth: 0 }}>
+        {slices.map((sl) => (
+          <Box key={sl.key} sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 }} title={`${sl.name}: ${sl.pct.toFixed(sl.pct >= 10 ? 0 : 1)}%`}>
+            <Box sx={{ width: 11, height: 11, flex: 'none', borderRadius: '3px', bgcolor: sl.color }} />
+            <Typography sx={{ fontSize: fs, color: '#2d3748', whiteSpace: 'nowrap' }}>{sl.name}</Typography>
+            {oneCol && <Typography sx={{ fontSize: fs, color: 'text.secondary', whiteSpace: 'nowrap', ml: 'auto', pl: 1 }}>{`${sl.pct.toFixed(sl.pct >= 10 ? 0 : 1)}%`}</Typography>}
           </Box>
         ))}
       </Box>
     </Box>
   );
-  if (compact) return <Box sx={{ flex: 1, minHeight: 0, position: 'relative' }}>{body}</Box>;
-  return tall ? <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>{body}</Box> : body;
 };
 
 // Rounds a chart max up to a "nice" number (1/2/5 x 10^n) so the gridlines
@@ -350,7 +342,7 @@ const CountryRows = ({ items, compact = false, limit }) => {
     // One grid for every row (client 2026-12-09): the name column as wide as
     // the longest name shown, the figures as wide as their own text, and
     // the bar takes everything between (no empty band on either side).
-    <Box sx={{ display: 'grid', gridTemplateColumns: 'max-content minmax(0, 1fr) max-content max-content', alignItems: 'center', columnGap: compact ? 1 : 1.25, rowGap: 0.75, pt: 0.25 }}>
+    <Box sx={{ flex: 1, display: 'grid', gridTemplateColumns: 'max-content minmax(0, 1fr) max-content max-content', alignItems: 'center', alignContent: 'space-around', columnGap: compact ? 1 : 1.25, rowGap: 0.75, pt: 0.25 }}>
       {/* The top six countries (client 2026-12-04). */}
       {/* Small laptops: the top five (client 2026-12-05). */}
       {/* App users: the top eight (client 2026-12-06). */}
@@ -561,25 +553,24 @@ export default function DashboardAnalytics({
 
       <Grid container spacing={2} sx={{ mb: 1.5 }} className="dash-figures">
         <Grid item xs={12} md={4}>
-          <Section title={isAppUser ? 'My scans by category' : 'Scans by category'}>
-            <Donut segments={(a.categoryBreakdown || []).filter((x) => x.count > 0)} labels={categoryLabels} compact={compact} tall={isAppUser} />
+          <Section title={isAppUser ? 'My scans by category' : 'Scans by category'} sx={{ minHeight: compact ? 230 : 280 }}>
+            <Donut segments={(a.categoryBreakdown || []).filter((x) => x.count > 0)} labels={categoryLabels} compact={compact} />
           </Section>
         </Grid>
         <Grid item xs={12} md={4}>
-          <Section title="Scans in the last 30 days">
+          <Section title="Scans in the last 30 days" sx={{ minHeight: compact ? 230 : 280 }}>
             <LineChart data={a.scansByDay || []} compact={compact} />
           </Section>
         </Grid>
         <Grid item xs={12} md={4}>
-          <Section title="Scans by destination country">
+          <Section title="Scans by destination country" sx={{ minHeight: compact ? 230 : 280 }}>
             {/* The three cards are as tall as this one (the row stretches them). */}
             <CountryRows items={a.countryBreakdown || []} compact={compact} limit={isAppUser ? 8 : undefined} />
           </Section>
         </Grid>
       </Grid>
 
-      {/* Small laptops: no filter card (client 2026-12-05). */}
-      {!compact && filterBar}
+      {/* No filter card (client 2026-12-09). */}
 
       {!isAppUser && (
         <Paper sx={{ px: 2, py: 1.5 }} className="dash-figures">

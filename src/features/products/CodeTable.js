@@ -92,7 +92,7 @@ export const CODES_PER_PAGE = 16;
 export function useCodesPerPage() {
   // Each card one size, about as tall as wide (client 2026-12-09); the
   // window decides how many columns and rows fit.
-  const fit = useFitGrid({ itemW: 164, itemH: 164, gap: 10, below: 18 + 28 });
+  const fit = useFitGrid({ itemW: 164, itemH: 164, gap: 8, below: 18 + 28, maxGrow: 24 });
   return [fit.ref, Math.max(1, fit.perPage), fit];
 }
 

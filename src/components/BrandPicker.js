@@ -65,7 +65,7 @@ export function BrandPickerGrid({ options: allOptions = [], selectedId, onPick, 
   // no scroll bar, no empty space under the cards).
   // Cards keep one size; the window decides how many columns and rows fit
   // (client 2026-12-09).
-  const fit = useFitGrid({ itemW: CARD_W, itemH: CARD_H, gap: 16, below: 34 });
+  const fit = useFitGrid({ itemW: CARD_W, itemH: CARD_H, gap: 8, below: 34 });
   const gridRef = fit.ref;
   const cols = fit.cols;
   const cardH = CARD_H;

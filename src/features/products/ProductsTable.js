@@ -317,7 +317,7 @@ export default function ProductsTable({
   const below = 34 + extraBelow + (pagerSlot ? 0 : 60);
   // Cards keep one size; the window decides how many columns and rows fit
   // (client 2026-12-09: no stretched cards, no empty band, no scroll bar).
-  const cardFit = useFitGrid({ itemW: small ? 240 : 300, itemH: small ? 116 : 140, gap: small ? 10 : 12, below });
+  const cardFit = useFitGrid({ itemW: small ? 240 : 300, itemH: small ? 116 : 140, gap: 8, below });
   const cardsRef = cardFit.ref;
   const [tableRowsRef, tableRows] = useFitRows(73, 0, below, 3, true);
   const [groupsRef, groupsFit] = useFitRows(160, small ? 10 : 20, 34 + (pagerSlot ? 0 : 48) + extraBelow, 1, true);
