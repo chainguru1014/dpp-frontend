@@ -196,7 +196,7 @@ export function useFitGrid({ itemW, itemH, gap = 16, below = 24, minCols = 1, ma
   const gridSx = (count) => {
     const fullRow = count >= cols;
     const fullPage = count >= perPage && box.room > 0;
-    const rowH = fullPage ? Math.min(itemH + maxGrow, Math.max(itemH - 12, Math.floor((box.room - 4 - (rows - 1) * gap) / rows))) : itemH;
+    const rowH = fullPage ? Math.min(itemH + maxGrow, Math.max(itemH - 12, Math.floor((box.room - 8 - (rows - 1) * gap) / rows))) : itemH;
     return {
       display: 'grid',
       gridTemplateColumns: fullRow ? `repeat(${cols}, minmax(0, 1fr))` : `repeat(${cols}, ${itemW}px)`,
