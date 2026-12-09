@@ -25,7 +25,8 @@ if (typeof window !== 'undefined') {
 export default class AppErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
-    this.state = { error: null };
+    this.state = { error: null, mount: 0 };
+    this.lastRetry = 0;
   }
 
   static getDerivedStateFromError(error) {
@@ -35,12 +36,20 @@ export default class AppErrorBoundary extends React.Component {
   componentDidCatch(error, info) {
     // eslint-disable-next-line no-console
     console.error('Page error', error, info?.componentStack);
-    if (isChunkError(error)) reloadForNewVersion();
+    if (isChunkError(error)) { reloadForNewVersion(); return; }
+    // Any other error: draw the page again once, quietly (client 2026-12-09:
+    // never a message instead of the page). Only an error that comes
+    // straight back shows the message.
+    if (Date.now() - this.lastRetry > 10000) {
+      this.lastRetry = Date.now();
+      setTimeout(() => this.setState((s) => ({ error: null, mount: s.mount + 1 })), 0);
+    }
   }
 
   render() {
-    const { error } = this.state;
-    if (!error) return this.props.children;
+    const { error, mount } = this.state;
+    if (!error) return <React.Fragment key={mount}>{this.props.children}</React.Fragment>;
+    if (Date.now() - this.lastRetry < 1000 || isChunkError(error)) return null;
     return (
       <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: '#eef2f7', p: 3 }}>
         <Box sx={{ maxWidth: 460, bgcolor: '#fff', borderRadius: '24px', p: 4, textAlign: 'center', boxShadow: '0 8px 24px rgba(31,51,97,0.08)' }}>

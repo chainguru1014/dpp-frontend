@@ -17,12 +17,33 @@ function scrollerOf(el) {
   return document.scrollingElement || document.documentElement;
 }
 
+// Loop guard (client 2026-12-09: a page once re-measured itself forever on
+// one screen, React error #185). Allows a few updates in a burst; past that
+// the hook keeps its last numbers until the window is resized.
+function useBurstGuard(limit = 8, windowMs = 1000) {
+  const times = useRef([]);
+  const frozen = useRef(false);
+  const allow = useCallback(() => {
+    if (frozen.current) return false;
+    const now = Date.now();
+    times.current = times.current.filter((t) => now - t < windowMs);
+    times.current.push(now);
+    if (times.current.length > limit) { frozen.current = true; return false; }
+    return true;
+  }, [limit, windowMs]);
+  const reset = useCallback(() => { frozen.current = false; times.current = []; }, []);
+  return [allow, reset];
+}
+const near = (a, b, tol = 2) => Math.abs(a - b) <= tol;
+
 export default function useFitRows(rowH, gap = 16, below = 24, min = 1, measureFirst = false) {
   const ref = useRef(null);
   // Room taken back when the page still overflows the window (padding and
   // margins under the list that `below` did not count; client 2026-12-09:
   // no window scroll bar on Generate codes). Reset on resize.
   const extra = useRef(0);
+  const fixes = useRef(0);
+  const [allow, resetGuard] = useBurstGuard();
   const [fit, setFit] = useState({ rows: min, room: 0, h: rowH });
   const measure = useCallback(() => {
     const el = ref.current;
@@ -39,8 +60,11 @@ export default function useFitRows(rowH, gap = 16, below = 24, min = 1, measureF
       first.style.minHeight = keep;
     }
     const rows = Math.max(min, Math.floor((room + gap) / (h + gap)));
-    setFit((f) => (f.rows === rows && f.room === room && f.h === h ? f : { rows, room, h }));
-  }, [rowH, gap, below, min, measureFirst]);
+    setFit((f) => {
+      if (f.rows === rows && near(f.room, room) && near(f.h, h)) return f;
+      return allow() ? { rows, room, h } : f;
+    });
+  }, [rowH, gap, below, min, measureFirst, allow]);
   useLayoutEffect(() => { measure(); });
   // After the rows are drawn: if the window still scrolls, take that much
   // off the room (at most 240 px, and only while there is room to give).
@@ -48,16 +72,17 @@ export default function useFitRows(rowH, gap = 16, below = 24, min = 1, measureF
     if (!ref.current) return;
     const se = scrollerOf(ref.current);
     const over = Math.ceil(se.scrollHeight - se.clientHeight);
-    if (over > 0 && extra.current + over <= 240 && fit.rows > min) {
+    if (over > 2 && fixes.current < 3 && extra.current + over <= 240 && fit.rows > min) {
+      fixes.current += 1;
       extra.current += over;
       measure();
     }
   });
   useEffect(() => {
-    const onResize = () => { extra.current = 0; measure(); };
+    const onResize = () => { extra.current = 0; fixes.current = 0; resetGuard(); measure(); };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, [measure]);
+  }, [measure, resetGuard]);
   // The third value: each row's height when the rows share all the room
   // (no empty band under the last one).
   // Give it as an inline style (minHeight / height) so the next measure can
@@ -75,18 +100,20 @@ export default function useFitRows(rowH, gap = 16, below = 24, min = 1, measureF
  *  window's height (client 2026-12-09). Returns [ref, height]. */
 export function useRoomHeight(below = 24) {
   const ref = useRef(null);
+  const [allow, resetGuard] = useBurstGuard();
   const [h, setH] = useState(0);
   const measure = useCallback(() => {
     const el = ref.current;
     if (!el) return;
     const room = Math.floor(window.innerHeight - el.getBoundingClientRect().top - below);
-    setH((old) => (Math.abs(old - room) > 1 ? room : old));
-  }, [below]);
+    setH((old) => (near(old, room) || !allow() ? old : room));
+  }, [below, allow]);
   useLayoutEffect(() => { measure(); });
   useEffect(() => {
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, [measure]);
+    const onResize = () => { resetGuard(); measure(); };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [measure, resetGuard]);
   return [ref, h];
 }
 
@@ -102,17 +129,19 @@ export function useRoomHeight(below = 24) {
 export function useFitGrid({ itemW, itemH, gap = 16, below = 24, minCols = 1, maxCols = 99, minRows = 1, maxGrow = Infinity }) {
   const ref = useRef(null);
   const extra = useRef(0);
+  const fixes = useRef(0);
+  const [allow, resetGuard] = useBurstGuard();
   const [box, setBox] = useState({ w: 0, room: 0 });
   const measure = useCallback(() => {
     const el = ref.current;
     if (!el) return;
     const w = Math.floor(el.clientWidth);
     const room = Math.floor(window.innerHeight - el.getBoundingClientRect().top - below - extra.current);
-    setBox((b) => (b.w === w && b.room === room ? b : { w, room }));
-  }, [below]);
+    setBox((b) => (near(b.w, w) && near(b.room, room) ? b : (allow() ? { w, room } : b)));
+  }, [below, allow]);
   useLayoutEffect(() => { measure(); });
   useEffect(() => {
-    const onResize = () => { extra.current = 0; measure(); };
+    const onResize = () => { extra.current = 0; fixes.current = 0; resetGuard(); measure(); };
     window.addEventListener('resize', onResize);
     let ro;
     if (typeof ResizeObserver !== 'undefined' && ref.current) {
@@ -120,7 +149,7 @@ export function useFitGrid({ itemW, itemH, gap = 16, below = 24, minCols = 1, ma
       ro.observe(ref.current);
     }
     return () => { window.removeEventListener('resize', onResize); if (ro) ro.disconnect(); };
-  }, [measure]);
+  }, [measure, resetGuard]);
   const cols = Math.max(minCols, Math.min(maxCols, Math.floor((box.w + gap) / (itemW + gap)) || minCols));
   const rows = Math.max(minRows, Math.floor((box.room + gap) / (itemH + gap)) || minRows);
   // If the window still scrolls (margins under the grid that `below` did
@@ -129,7 +158,8 @@ export function useFitGrid({ itemW, itemH, gap = 16, below = 24, minCols = 1, ma
     if (!ref.current) return;
     const se = scrollerOf(ref.current);
     const over = Math.ceil(se.scrollHeight - se.clientHeight);
-    if (over > 0 && extra.current + over <= 240 && (rows > minRows || box.room > itemH)) {
+    if (over > 2 && fixes.current < 3 && extra.current + over <= 240 && (rows > minRows || box.room > itemH)) {
+      fixes.current += 1;
       extra.current += over;
       measure();
     }
@@ -141,7 +171,7 @@ export function useFitGrid({ itemW, itemH, gap = 16, below = 24, minCols = 1, ma
   const gridSx = (count) => {
     const fullRow = count >= cols;
     const fullPage = count >= perPage && box.room > 0;
-    const rowH = fullPage ? Math.min(itemH + maxGrow, Math.max(itemH - 12, Math.floor((box.room - 2 - (rows - 1) * gap) / rows))) : itemH;
+    const rowH = fullPage ? Math.min(itemH + maxGrow, Math.max(itemH - 12, Math.floor((box.room - 4 - (rows - 1) * gap) / rows))) : itemH;
     return {
       display: 'grid',
       gridTemplateColumns: fullRow ? `repeat(${cols}, minmax(0, 1fr))` : `repeat(${cols}, ${itemW}px)`,
