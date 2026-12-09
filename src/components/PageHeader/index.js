@@ -130,13 +130,13 @@ const PageHeader = ({ title: ownTitle, description, actions, moreActions, icon, 
 // narrow ones. tabs: [[value, label]].
 // The theme draws the tabs (gradient on the chosen one, client 2026-12-09).
 export const SEGMENT_SX = {};
-export function BarTabs({ value, onChange, tabs, label }) {
+export function BarTabs({ value, onChange, tabs, label, dense = false }) {
   const wide = useMediaQuery('(min-width:1200px)');
   const [slot, setSlot] = useState(null);
   useEffect(() => { setSlot(document.getElementById('toolbar-tabs')); }, []);
   const node = (
     <Tabs value={value} onChange={(e, v) => onChange(v)} aria-label={label} variant="scrollable" scrollButtons={false}
-      sx={{ ...SEGMENT_SX, mb: wide && slot ? 0 : 2, ml: wide && slot ? 2 : 0, maxWidth: '100%' }}>
+      sx={{ ...SEGMENT_SX, mb: wide && slot ? 0 : 2, ml: wide && slot ? 2 : 0, maxWidth: '100%', ...(dense ? { '& .MuiTab-root': { px: 1.75, '@media (max-width:1440px)': { px: 1.25, fontSize: '0.95rem' } } } : {}) }}>
       {tabs.map(([v, l]) => <Tab key={v} value={v} label={l} />)}
     </Tabs>
   );

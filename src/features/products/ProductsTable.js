@@ -313,10 +313,10 @@ export default function ProductsTable({
   const twoUp = useMediaQuery('(min-width:600px)');
   const wideUp = useMediaQuery('(min-width:900px)');
   const colsShown = wideUp ? Math.max(1, columns) : twoUp ? Math.min(columns, 2) : 1;
-  const below = 28 + (pagerSlot ? 0 : 60);
+  const below = 34 + (pagerSlot ? 0 : 60);
   const [cardsRef, cardRows, cardH] = useFitRows(small ? 76 : 104, small ? 10 : 12, below, 1, true);
   const [tableRowsRef, tableRows] = useFitRows(73, 0, below, 3, true);
-  const [groupsRef, groupsFit, groupH] = useFitRows(160, small ? 10 : 20, 28 + 48, 1, true);
+  const [groupsRef, groupsFit, groupH] = useFitRows(160, small ? 10 : 20, 34 + 48, 1, true);
   const PAGE_SIZE = layout === 'table' ? tableRows : cardRows * colsShown;
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   // Back to the first page whenever the list itself changes (a search, a reload).
@@ -466,7 +466,7 @@ export default function ProductsTable({
           )}
           <Box ref={perGroup ? undefined : cardsRef} sx={{ ...(perGroup ? { flex: 1, gridAutoRows: '1fr' } : {}), display: 'grid', gap: small ? 1.25 : 1.5, gridTemplateColumns: { xs: '1fr', sm: `repeat(${Math.min(columns, 2)}, minmax(0, 1fr))`, md: `repeat(${columns}, minmax(0, 1fr))` } }}>
             {g.items.map((product) => (
-              <Box key={product._id} style={perGroup ? undefined : { minHeight: cardH }} sx={{ display: 'grid', minWidth: 0 }}>
+              <Box key={product._id} style={perGroup ? undefined : { minHeight: cardH }} sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
               <ProductRow
                 product={product}
                 selected={product._id === selectedId}

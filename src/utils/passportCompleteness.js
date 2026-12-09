@@ -17,7 +17,7 @@ const serviceReady = (p, kind) => serviceIsReady(normalizeCircularity(p.circular
 
 export const PASSPORT_CHECKS = [
   { group: 'Product details', label: 'Product name', step: 0, test: (p) => !!text(p.name) },
-  { group: 'Product details', label: 'Product photo', step: 0, test: (p) => list(p.images).length > 0 },
+  { group: 'Product details', label: 'Product photo', step: 6, test: (p) => list(p.images).length > 0 },
   { group: 'Product details', label: 'Product description', step: 0, test: (p) => !!text(p.aboutProduct) },
   { group: 'Product details', label: 'Style / SKU number', step: 0, test: (p) => !!text(p.skuStyleNumber) },
   { group: 'Product details', label: 'Color', step: 0, test: (p) => !!text(p.color) },
@@ -70,7 +70,7 @@ export const PASSPORT_CHECKS = [
   {
     group: 'Circularity',
     label: 'Sustainability impact figures',
-    step: 3,
+    step: 5,
     test: (p) => {
       const s = p.sustainabilityImpact || {};
       return list(s.items).some((it) => text(it?.value)) || !!text(s.co2Avoided) || !!text(s.waterSaved) || !!text(s.energySaved);
@@ -115,7 +115,9 @@ export const PASSPORT_CHECKS = [
     step: 1,
     test: (p) => uncoveredRequiredMaterials(p).length === 0,
   },
-  { group: 'Compliance', label: 'Manual or certificate document (PDF)', step: 0, test: (p) => list(p.files).length > 0 },
+  // Documents are added with the certificates (step Materials & size) since
+  // 2026-12-09; the old PDF files still count.
+  { group: 'Compliance', label: 'Manual or certificate document', step: 1, test: (p) => list(p.files).length > 0 || list(p.documents).some((d) => d && d.fileUrl) },
   {
     group: 'Warranty',
     label: 'Warranty details',

@@ -150,36 +150,43 @@ export function getMaintenanceIconConfig() {
   return MAINTENANCE_ICON_CONFIG;
 }
 
-export function CareSymbol({ iconId, selected = false, size: iconSize }) {
+// One symbol as a tile (client 2026-12-09: icons and words overlapped):
+// a fixed box, the icon at its real size on top, the name on up to two
+// lines under it, nothing scaled.
+export function CareSymbol({ iconId, selected = false, size: tileW = 78 }) {
   const config = MAINTENANCE_ICON_CONFIG.find((c) => c.id === iconId);
   if (!config || typeof config.render !== 'function') return null;
   return (
     <Box
       sx={{
-        display: 'inline-flex',
+        display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        justifyContent: 'center',
-        width: iconSize || 56,
-        minWidth: iconSize || 56,
-        p: 0.5,
-        borderRadius: 1,
-        border: '1px solid',
-        borderColor: selected ? 'primary.main' : 'divider',
-        bgcolor: selected ? 'primary.50' : 'transparent',
+        justifyContent: 'flex-start',
+        gap: 0.5,
+        width: '100%', minWidth: tileW,
+        height: 74,
+        boxSizing: 'border-box',
+        px: 0.5,
+        pt: 1,
+        borderRadius: '14px',
+        border: '1.5px solid',
+        borderColor: selected ? '#1b4f72' : '#e3e8ef',
+        bgcolor: selected ? '#eef5fd' : '#fff',
       }}
     >
-      <Box sx={{ transform: iconSize ? `scale(${iconSize / size})` : undefined, transformOrigin: 'center' }}>{config.render(selected)}</Box>
-      <Box component="span" sx={{ fontSize: 10, color: selected ? 'primary.main' : 'text.secondary', mt: 0.25 }}>
+      <Box sx={{ width: size, height: size, flex: 'none' }}>{config.render(selected)}</Box>
+      <Box component="span" sx={{ fontSize: 11, lineHeight: 1.15, textAlign: 'center', color: selected ? '#1b4f72' : 'text.secondary', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
         {config.label}
       </Box>
     </Box>
   );
 }
 
-export default function CareSymbols({ selectedIds = [], onToggle, size: iconSize }) {
+export default function CareSymbols({ selectedIds = [], onToggle }) {
+  const iconSize = undefined;
   return (
-    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+    <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(78px, 1fr))', gap: 1 }}>
       {MAINTENANCE_ICON_CONFIG.map(({ id }) => {
         const selected = selectedIds.includes(id);
         const content = <CareSymbol key={id} iconId={id} selected={selected} size={iconSize} />;
@@ -195,6 +202,7 @@ export default function CareSymbols({ selectedIds = [], onToggle, size: iconSize
                 background: 'none',
                 cursor: 'pointer',
                 padding: 0,
+                width: '100%',
                 '&:focus': { outline: 'none' },
                 '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main' },
               }}

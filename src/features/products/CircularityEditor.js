@@ -140,8 +140,12 @@ function ServiceCard({ kind, value, onChange }) {
 
 // The product form's end-of-life part: repair, resell, rent, recycle. Each
 // is switched on only if the brand really offers it.
-export default function CircularityEditor({ value, onChange }) {
+export default function CircularityEditor({ value, onChange, only }) {
   const offered = SERVICE_KINDS.filter((kind) => value[kind].enabled).length;
+  // One service (the product form's 2nd life tabs, client 2026-12-09).
+  if (only && SERVICE_KINDS.includes(only)) {
+    return <ServiceCard kind={only} value={value[only]} onChange={(next) => onChange({ ...value, [only]: next })} />;
+  }
   return (
     <Box component="section">
       <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>Repair, resale, rental and recycling</Typography>

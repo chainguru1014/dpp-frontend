@@ -155,6 +155,9 @@ export default function DppThemeEditor({ theme, onChange, onSave, onReset, savin
 
   return (
     <Box>
+      {/* The title, its line and the tabs stay put; only the tab's content
+          scrolls (client 2026-12-09). */}
+      <Box sx={{ position: 'sticky', top: 0, zIndex: 3, bgcolor: '#fff', pt: 0.5, pb: 2, mb: 0.5, mt: -0.5 }}>
       <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>Design</Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
         {canEdit
@@ -165,12 +168,13 @@ export default function DppThemeEditor({ theme, onChange, onSave, onReset, savin
       <Tabs value={group} onChange={(e, v) => setGroup(v)} variant="scrollable" allowScrollButtonsMobile
         // A scroll arrow that can't be used takes no room (it left a gap at the
         // start or end of the tabs; client 2026-12-06).
-        sx={{ mb: 2.5, '& .MuiTabs-scrollButtons.Mui-disabled': { width: 0, minWidth: 0, p: 0, overflow: 'hidden' } }}>
+        sx={{ '& .MuiTabs-scrollButtons.Mui-disabled': { width: 0, minWidth: 0, p: 0, overflow: 'hidden' } }}>
         <Tab value="colours" label="Colors" />
         <Tab value="style" label="Style" />
         <Tab value="layout" label="Layout" />
         <Tab value="content" label="Content" />
       </Tabs>
+      </Box>
 
       {group === 'colours' && (
         <Stack spacing={2.5}>
@@ -222,9 +226,10 @@ export default function DppThemeEditor({ theme, onChange, onSave, onReset, savin
       )}
 
       {group === 'style' && (
-        <Stack spacing={2.5}>
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
-            <TextField select label="Font" value={theme.fontFamily} disabled={off} onChange={(e) => set({ fontFamily: e.target.value })}>
+        // Two columns (client 2026-12-09): less to scroll.
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2.5, alignItems: 'start' }}>
+          <Box>
+            <TextField select fullWidth label="Font" value={theme.fontFamily} disabled={off} onChange={(e) => set({ fontFamily: e.target.value })}>
               {DPP_FONTS.map((f) => <MenuItem key={f.value} value={f.value}>{f.label}</MenuItem>)}
             </TextField>
           </Box>
@@ -241,13 +246,14 @@ export default function DppThemeEditor({ theme, onChange, onSave, onReset, savin
             <Slider aria-labelledby="dpp-card-radius" value={theme.cardRadius} min={0} max={28} step={1} disabled={off} onChange={(e, v) => set({ cardRadius: v })} sx={{ maxWidth: 360 }} />
           </Box>
           <Choice label="Lifecycle tabs" value={theme.tabStyle} options={DPP_CHOICES.tabStyle} disabled={off} onChange={(v) => set({ tabStyle: v })} />
-        </Stack>
+        </Box>
       )}
 
       {group === 'layout' && (
-        <Stack spacing={2.5}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2.5, alignItems: 'start' }}>
           <Choice label="Product photo" value={theme.heroLayout} options={DPP_CHOICES.heroLayout} disabled={off} onChange={(v) => set({ heroLayout: v })} />
           <FormControlLabel
+            sx={{ alignSelf: 'end' }}
             control={<Switch checked={theme.showProductId} disabled={off} onChange={(e) => set({ showProductId: e.target.checked })} />}
             label="Show the product ID under the name"
           />
@@ -265,7 +271,7 @@ export default function DppThemeEditor({ theme, onChange, onSave, onReset, savin
             </Typography>
             <OrderList items={theme.sections} labelOf={dppSectionLabel} disabled={off} onChange={(sections) => set({ sections })} />
           </Box>
-        </Stack>
+        </Box>
       )}
 
       {group === 'content' && (
@@ -304,9 +310,6 @@ export default function DppThemeEditor({ theme, onChange, onSave, onReset, savin
               <Button sx={{ mt: 1 }} onClick={() => showBlock('cta')}>Show it on the page</Button>
             )}
           </Box>
-          <Typography variant="body2" color="text.secondary">
-            Where these appear is set under Layout.
-          </Typography>
         </Stack>
       )}
 

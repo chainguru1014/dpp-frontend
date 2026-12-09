@@ -78,6 +78,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import AddPhotoAlternateIcon from '@mui/icons-material/AddPhotoAlternate';
 import PhotoCameraIcon from '@mui/icons-material/PhotoCamera';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
+import EditIcon from '@mui/icons-material/Edit';
 import AddIcon from '@mui/icons-material/Add';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import DownloadIcon from '@mui/icons-material/Download';
@@ -198,19 +199,29 @@ const pageFromPath = (pathname) => {
 
 // Product form steps (was 6 unlabeled tabs) — shown as a numbered stepper
 // with Back / Next so a first-time user always knows where they are.
+// Ids stay as they were (saved progress, passport rules point at them);
+// STEP_ORDER is the order shown (client 2026-12-09: Photos & videos second,
+// a clearer name for the second-life part).
 const PRODUCT_FORM_STEPS = [
-  'Basics & photos',
-  'Materials & size',
+  'Basics',
+  'Materials',
   'Care',
-  'Repair & disposal',
-  'Origin & shipping',
-  'Warranty',
+  '2nd life',
+  'Journey',
+  'Warranty & impact',
+  'Media',
 ];
+// The last part: how the product page looks in the app.
+const DESIGN_TAB_LABEL = 'Page design';
+const STEP_ORDER = [0, 6, 1, 2, 3, 4, 5];
+const nextStepOf = (id) => STEP_ORDER[STEP_ORDER.indexOf(id) + 1];
 // The product window is a three-part "DPP Studio": fill in the data, check
 // how the consumer's page looks, then create the codes that go on the item.
 // Per-step video lists (product.tabVideos), keyed by the app Lifecycle tab
 // each one shows on.
-const EMPTY_TAB_VIDEOS = { materials: [], care: [], dispose: [], traceability: [], warranty: [] };
+const EMPTY_TAB_VIDEOS = { materials: [], care: [], dispose: [], traceability: [], warranty: [], repair: [], resell: [], rent: [], recycle: [] };
+// The second-life services as tabs on their step (client 2026-12-09).
+const SECOND_LIFE_TABS = [['repair', 'Repair'], ['resell', 'Resale'], ['rent', 'Rental'], ['recycle', 'Recycling']];
 const normalizeTabVideos = (raw) => Object.fromEntries(
   Object.keys(EMPTY_TAB_VIDEOS).map((key) => [key, Array.isArray(raw?.[key]) ? raw[key] : []]),
 );
@@ -636,6 +647,9 @@ const InnerPage = () => {
       try { window.sessionStorage.setItem('yometel.visits', JSON.stringify(v)); } catch (e) { /* storage off */ }
     }
   }, [activePage]);
+  // The product window's own history (see goStep / backPress).
+  const editorHistoryRef = useRef([]);
+  useEffect(() => { if (activePage !== 'newProduct') editorHistoryRef.current = []; }, [activePage]);
   // Where Back goes: the last page visited before this one (the product
   // window is not a page of its own), else `fallback`.
   const backTarget = (fallback = 'dashboard') => {
@@ -654,6 +668,7 @@ const InnerPage = () => {
     if (activePage === 'productView' && !shopperView) setActivePage('favorites');
   }, [activePage, shopperView]);
   const [detailTab, setDetailTab] = useState(0);
+  const [lifeTab, setLifeTab] = useState('repair');
   // Which product panel to show: 'edit' (product form), 'experience' (the
   // consumer's page preview + passport readiness) or 'print' (QR generate/print).
   const [productPanelMode, setProductPanelMode] = useState('edit');
@@ -2111,11 +2126,31 @@ const InnerPage = () => {
     setMobileNavOpen(false);
   };
 
+  // The product window's own history: each step tab / part opened, so the
+  // top bar's Back can return to them (client 2026-12-09).
+  const goStep = (id) => {
+    if (id === detailTab && productPanelMode === 'edit') return;
+    editorHistoryRef.current.push({ mode: productPanelMode, step: detailTab });
+    setProductPanelMode('edit');
+    setDetailTab(id);
+  };
+  const goMode = (mode) => {
+    if (mode === productPanelMode) return;
+    editorHistoryRef.current.push({ mode: productPanelMode, step: detailTab });
+    setProductPanelMode(mode);
+  };
   // The top bar's Back (client 2026-12-09): first a step back inside the
   // page (a chosen product or company back to its chooser), then the page
   // visited before.
   const backPress = () => {
-    if (activePage === 'newProduct') { closeProductDialog(null, 'closeButton'); return; }
+    if (activePage === 'newProduct') {
+      // Inside the product window: back to the step / part seen before,
+      // then out of it (client 2026-12-09: one Back, previous UI first).
+      const prev = editorHistoryRef.current.pop();
+      if (prev) { setProductPanelMode(prev.mode); setDetailTab(prev.step); return; }
+      closeProductDialog(null, 'closeButton');
+      return;
+    }
     if (runPageBack()) return;
     if (activePage === 'products' && selectedProduct) { setSelectedProduct(null); return; }
     if (activePage === 'generateCode' && !pickingCodeProduct && canSeeGenerateCode) { setPickingCodeProduct(true); return; }
@@ -2430,11 +2465,12 @@ const InnerPage = () => {
             </Typography>
             {/* The page's tabs and its buttons come up here (PageHeader
                 portals them in); on narrow screens they stay on the page. */}
-            <Box id="toolbar-tabs" sx={{ display: { xs: 'none', lg: 'flex' }, alignItems: 'center', flexShrink: 0 }} />
+            <Box id="toolbar-tabs" sx={{ display: { xs: 'none', lg: 'flex' }, alignItems: 'center', flexShrink: 1, minWidth: 0 }} />
             <Box sx={{ flexGrow: 1 }} />
             <Box id="toolbar-actions" sx={{ display: { xs: 'none', lg: 'flex' }, alignItems: 'center', gap: 1, flexShrink: 0 }} />
-          {/* Find any item from any page: type or scan a code, press Enter. */}
-          {canSeeItemSearch && (
+          {/* Find any item from any page: type or scan a code, press Enter.
+              Not on the product editor: its part tabs need the room. */}
+          {canSeeItemSearch && activePage !== 'newProduct' && (
             <Box
               component="form"
               onSubmit={(e) => {
@@ -3019,18 +3055,38 @@ const InnerPage = () => {
               PaperProps: { sx: { m: 0, width: '100%', maxWidth: 'none', maxHeight: 'none', height: 'calc(100vh - 120px)', borderRadius: '24px', border: '1px solid #dfe5ec', boxShadow: '0 8px 24px rgba(31,51,97,0.08)' } },
             } : {})}
           >
+            {/* Data input / DPP UI Design: tabs in the shell's top bar. */}
+            {/* Every part of the product as a tab in the shell's top bar
+                (client 2026-12-09): Basics … Warranty & impact, then the
+                page design. */}
+            {(editorAsPage || productPanelMode !== 'print') && !quickAdd && (
+              <BarTabs
+                value={productPanelMode === 'experience' ? 'design' : `s${detailTab}`}
+                onChange={(v) => (v === 'design' ? goMode('experience') : goStep(Number(String(v).slice(1))))}
+                label="Parts of the product"
+                dense
+                tabs={[...STEP_ORDER.map((id) => [`s${id}`, PRODUCT_FORM_STEPS[id]]), ['design', DESIGN_TAB_LABEL]]}
+              />
+            )}
+            {/* No header row on the wide editor (client 2026-12-09): the
+                parts are tabs in the top bar, Back is the top bar's. */}
+            {!editorAsPage && (
             <DialogTitle
               component="div"
               sx={editorAsPage
                 ? { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, backgroundImage: 'none', bgcolor: '#fff', color: '#16324a', fontSize: 26, fontWeight: 300, px: 3, py: 0.75, borderBottom: '1px solid #e8edf3' }
                 : { display: 'flex', alignItems: 'center', justifyContent: 'space-between', pr: 1 }}
             >
-              {editorAsPage && (
-                <Button startIcon={<ArrowBackIcon />} onClick={() => closeProductDialog(null, 'closeButton')} sx={{ mr: 1, flex: 'none' }}>
-                  {navLabelOf(backTarget('products'))}
-                </Button>
-              )}
-              <Box component="h2" id="product-dialog-title" sx={{ flex: 1, minWidth: 0, m: 0, font: 'inherit', color: 'inherit', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {/* No "<- Products" here (client 2026-12-09): the top bar's Back
+                  is the only one. In Data input the steps are tabs in this
+                  row, in the tab style of the top bar. */}
+              {editorAsPage && productPanelMode === 'edit' && !quickAdd ? (
+                <Tabs value={detailTab} onChange={(e, v) => goStep(v)} variant="scrollable" scrollButtons="auto" aria-label="Product steps"
+                  sx={{ flex: '1 1 auto', minWidth: 0, my: 0.5, '& .MuiTab-root': { px: 2, '@media (max-width:1366px)': { px: 1.4, fontSize: '0.95rem' } } }}>
+                  {STEP_ORDER.map((id) => <Tab key={id} value={id} label={PRODUCT_FORM_STEPS[id]} />)}
+                </Tabs>
+              ) : null}
+              <Box component="h2" id="product-dialog-title" sx={{ ...(editorAsPage && productPanelMode === 'edit' && !quickAdd ? { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' } : { flex: 1, minWidth: 0 }), m: 0, font: 'inherit', color: 'inherit', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {productPanelMode === 'print'
                 ? `Codes for ${selectedProduct?.name || 'this product'}`
                 : isEditing
@@ -3042,11 +3098,7 @@ const InnerPage = () => {
                   bar stays here. */}
               {editorAsPage && (
                 <>
-                  <BarTabs value={productPanelMode} onChange={setProductPanelMode} label="Product passport steps" tabs={STUDIO_PHASES.map(({ mode, label }) => [mode, label])} />
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flex: 'none' }}>
-                    <Typography variant="body2" color="text.secondary">Passport</Typography>
-                    <PassportScore product={formProduct} />
-                  </Box>
+                  {/* No passport bar here (client 2026-12-09). */}
                 </>
               )}
               {!editorAsPage && (
@@ -3055,6 +3107,7 @@ const InnerPage = () => {
                 </IconButton>
               )}
             </DialogTitle>
+            )}
 
             {/* Studio rail: Data > Experience > Codes. Read-only roles only
                 ever open the Codes part, so they get no rail. */}
@@ -3088,7 +3141,7 @@ const InnerPage = () => {
                 right: the consumer preview from top to bottom. */}
             <Box sx={{ display: 'flex', flexDirection: 'column', flex: '1 1 auto', minWidth: 0, minHeight: 0 }}>
             <Box sx={{ display: 'flex', flex: '1 1 auto', minHeight: 0 }}>
-            {productPanelMode === 'edit' && !quickAdd && wideEditor && (() => {
+            {false && productPanelMode === 'edit' && !quickAdd && wideEditor && (() => {
               // One step list with a tick for each step whose passport
               // fields are all filled in (step 1 also needs its required ones).
               const { missing: passportMissing } = passportCompleteness(formProduct);
@@ -3280,56 +3333,6 @@ const InnerPage = () => {
                       </Stack>
                     </Box>
 
-                    <Box component="section">
-                      <Typography variant="h6" component="h3" sx={{ mb: 0.5 }} color={showFieldErrors && productImages.length === 0 ? 'error' : undefined}
-                        data-required-missing={showFieldErrors && productImages.length === 0 ? 'true' : undefined}>Product photos *</Typography>
-                      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                        Add at least one photo. The first photo is used as the main picture.
-                      </Typography>
-                      <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap sx={{ mb: 2 }}>
-                        <Button variant="contained" component="label" startIcon={<AddPhotoAlternateIcon />} disabled={!!uploadingKeys.photos}>
-                          {uploadingKeys.photos ? 'Uploading…' : 'Add photos'}
-                          <input type="file" accept="image/*" multiple hidden onChange={handleAddProductPhotos} />
-                        </Button>
-                        <Button variant="outlined" startIcon={<PhotoCameraIcon />} onClick={productCapturePhoto} disabled={!!uploadingKeys.camera}>
-                          {uploadingKeys.camera ? 'Uploading…' : !captureStart[0] ? 'Take a photo with the camera' : 'Capture photo'}
-                        </Button>
-                        {captureStart[0] && (
-                          <Button onClick={() => setCaptureStart([false, captureStart[1], captureStart[2]])}>Close camera</Button>
-                        )}
-                      </Stack>
-                      {captureStart[0] && (
-                        <Box sx={{ mb: 2, borderRadius: 2, overflow: 'hidden', maxWidth: 520 }}>
-                          <Webcam audio={false} ref={productWebcamRef} screenshotFormat="image/jpeg" width="100%" />
-                        </Box>
-                      )}
-                      {productImages.length > 0 ? (
-                        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(112px, 1fr))', gap: 1.5 }}>
-                          {productImages.map((img, idx) => (
-                            <Box key={`${img}-${idx}`} sx={{ position: 'relative' }}>
-                              <Box component="img" src={getFileUrl(img)} alt={`Product photo ${idx + 1}`}
-                                sx={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', borderRadius: 2, border: '1px solid', borderColor: idx === 0 ? 'primary.main' : 'divider', display: 'block' }} />
-                              {idx === 0 && (
-                                <Typography variant="caption" sx={{ position: 'absolute', left: 6, bottom: 6, bgcolor: 'primary.main', color: '#fff', px: 0.75, borderRadius: 1 }}>Main</Typography>
-                              )}
-                              <IconButton
-                                size="small"
-                                aria-label={`Remove photo ${idx + 1}`}
-                                onClick={() => removeProductPhoto(img)}
-                                sx={{ position: 'absolute', top: 4, right: 4, bgcolor: 'rgba(255,255,255,0.92)', '&:hover': { bgcolor: '#fff' } }}
-                              >
-                                <DeleteIcon fontSize="small" color="error" />
-                              </IconButton>
-                            </Box>
-                          ))}
-                        </Box>
-                      ) : (
-                        <Typography color={showFieldErrors ? 'error' : 'text.secondary'}>
-                          {showFieldErrors ? 'Please add at least one photo.' : 'No photos yet.'}
-                        </Typography>
-                      )}
-                    </Box>
-
                     {formBrand || (isAdmin && !isEditing) ? (
                       <Box component="section" sx={{ display: 'flex', alignItems: 'center', gap: 1.75, p: 2, borderRadius: '24px', bgcolor: '#f5f8fc', border: '1px solid', borderColor: 'divider', flexWrap: 'wrap' }}
                         data-required-missing={showFieldErrors && !brandInfo.name.trim() ? 'true' : undefined}>
@@ -3368,17 +3371,21 @@ const InnerPage = () => {
                           )}
                         </Box>
                         {canSeeItemSearch && formBrand && (
-                          <Button
-                            onClick={async () => {
-                              const target = { companyId: formCompanyId };
-                              if (await closeProductDialog(null, 'closeButton')) {
-                                setBrandPageTarget(target);
-                                setActivePage('brand');
-                              }
-                            }}
-                          >
-                            {isAdmin ? 'Open company ›' : 'Company profile ›'}
-                          </Button>
+                          <Tooltip title={isAdmin ? 'Edit the company' : 'Edit the company profile'}>
+                            <IconButton
+                              aria-label={isAdmin ? 'Edit the company' : 'Edit the company profile'}
+                              onClick={async () => {
+                                const target = { companyId: formCompanyId };
+                                if (await closeProductDialog(null, 'closeButton')) {
+                                  setBrandPageTarget(target);
+                                  setActivePage('brand');
+                                }
+                              }}
+                              sx={{ bgcolor: '#fff', border: '1px solid #dfe5ec' }}
+                            >
+                              <EditIcon />
+                            </IconButton>
+                          </Tooltip>
                         )}
                       </Box>
                     ) : (
@@ -3444,26 +3451,7 @@ const InnerPage = () => {
                             value={skuStyleNumber} onChange={(e) => setSkuStyleNumber(e.target.value)}
                             helperText="Leave empty to create one automatically." />
                         </Grid>
-                        <Grid item xs={12} sm={6}>
-                          <TextField label="GTIN (barcode number)" placeholder="e.g. 4006381333931" fullWidth
-                            value={gtin} onChange={(e) => setGtin(e.target.value.replace(/[^\d]/g, '').slice(0, 14))}
-                            inputProps={{ inputMode: 'numeric' }}
-                            helperText="Optional. Your GS1 number for this product (8, 12, 13 or 14 digits)." />
-                          <FormControlLabel
-                            sx={{ mt: 0.5 }}
-                            label="Print QR codes as GS1 Digital Links"
-                            control={(
-                              <Checkbox
-                                checked={gs1DigitalLink && !!gtin.trim()}
-                                disabled={!gtin.trim()}
-                                onChange={(e) => setGs1DigitalLink(e.target.checked)}
-                              />
-                            )}
-                          />
-                          <Typography variant="body2" color="text.secondary">
-                            The standard link format other systems and retailers can read. QR codes already printed keep working either way.
-                          </Typography>
-                        </Grid>
+                        {/* No GTIN / GS1 link choice here (client 2026-12-09). */}
                         <Grid item xs={12} sm={6}>
                           <TextField label="Product type" placeholder="e.g. Men’s outerwear" fullWidth
                             value={productType} onChange={(e) => setProductType(e.target.value)} />
@@ -3501,31 +3489,6 @@ const InnerPage = () => {
                             value={detailFacts.traceableIdentity} onChange={(e) => setDetailFacts((prev) => ({ ...prev, traceableIdentity: e.target.value }))} />
                         </Grid>
                       </Grid>
-                    </Box>
-
-                    <Box component="section">
-                      <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>Documents and videos</Typography>
-                      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Optional. PDF manuals or certificates, and videos (a YouTube link or a video file you upload).</Typography>
-                      <Button variant="outlined" component="label" startIcon={<PictureAsPdfIcon />} sx={{ mb: 1.5 }} disabled={!!uploadingKeys.pdfs}>
-                        {uploadingKeys.pdfs ? 'Uploading…' : 'Add PDF files'}
-                        <input type="file" accept=".pdf,application/pdf" multiple hidden onChange={handleAddProductPdfs} />
-                      </Button>
-                      {productFiles.length > 0 && (
-                        <Stack spacing={1} sx={{ mb: 2 }}>
-                          {productFiles.map((f, idx) => (
-                            <Box key={`${f}-${idx}`} sx={{ display: 'flex', alignItems: 'center', gap: 1, p: 1, border: '1px solid', borderColor: 'divider', borderRadius: 1.5 }}>
-                              <PictureAsPdfIcon color="error" />
-                              <Typography sx={{ flex: 1, minWidth: 0 }} noWrap title={String(f)}>
-                                {String(f).split('/').pop()}
-                              </Typography>
-                              <IconButton aria-label={`Remove PDF ${idx + 1}`} onClick={() => removeProductPdf(f)}>
-                                <DeleteIcon color="error" />
-                              </IconButton>
-                            </Box>
-                          ))}
-                        </Stack>
-                      )}
-                      <VideoListEditor videos={productVideos} onChange={setProductVideos} />
                     </Box>
 
                     <Accordion disableGutters variant="outlined" sx={{ borderRadius: 2, '&:before': { display: 'none' } }}>
@@ -3576,6 +3539,64 @@ const InnerPage = () => {
                   </Stack>
                 )}
 
+                {/* Photos & videos (client 2026-12-09): the product's media on
+                    their own step, after Basics; no documents here. */}
+                {detailTab === 6 && (
+                  <Stack spacing={3}>
+                    <Box component="section">
+                      <Typography variant="h6" component="h3" sx={{ mb: 0.5 }} color={showFieldErrors && productImages.length === 0 ? 'error' : undefined}
+                        data-required-missing={showFieldErrors && productImages.length === 0 ? 'true' : undefined}>Product photos *</Typography>
+                      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                        Add at least one photo. The first photo is used as the main picture.
+                      </Typography>
+                      <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap sx={{ mb: 2 }}>
+                        <Button variant="contained" component="label" startIcon={<AddPhotoAlternateIcon />} disabled={!!uploadingKeys.photos}>
+                          {uploadingKeys.photos ? 'Uploading…' : 'Add photos'}
+                          <input type="file" accept="image/*" multiple hidden onChange={handleAddProductPhotos} />
+                        </Button>
+                        <Button variant="outlined" startIcon={<PhotoCameraIcon />} onClick={productCapturePhoto} disabled={!!uploadingKeys.camera}>
+                          {uploadingKeys.camera ? 'Uploading…' : !captureStart[0] ? 'Take a photo with the camera' : 'Capture photo'}
+                        </Button>
+                        {captureStart[0] && (
+                          <Button onClick={() => setCaptureStart([false, captureStart[1], captureStart[2]])}>Close camera</Button>
+                        )}
+                      </Stack>
+                      {captureStart[0] && (
+                        <Box sx={{ mb: 2, borderRadius: 2, overflow: 'hidden', maxWidth: 520 }}>
+                          <Webcam audio={false} ref={productWebcamRef} screenshotFormat="image/jpeg" width="100%" />
+                        </Box>
+                      )}
+                      {productImages.length > 0 ? (
+                        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(112px, 1fr))', gap: 1.5 }}>
+                          {productImages.map((img, idx) => (
+                            <Box key={`${img}-${idx}`} sx={{ position: 'relative' }}>
+                              <Box component="img" src={getFileUrl(img)} alt={`Product photo ${idx + 1}`}
+                                sx={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', borderRadius: 2, border: '1px solid', borderColor: idx === 0 ? 'primary.main' : 'divider', display: 'block' }} />
+                              {idx === 0 && (
+                                <Typography variant="caption" sx={{ position: 'absolute', left: 6, bottom: 6, bgcolor: 'primary.main', color: '#fff', px: 0.75, borderRadius: 1 }}>Main</Typography>
+                              )}
+                              <IconButton
+                                size="small"
+                                aria-label={`Remove photo ${idx + 1}`}
+                                onClick={() => removeProductPhoto(img)}
+                                sx={{ position: 'absolute', top: 4, right: 4, bgcolor: 'rgba(255,255,255,0.92)', '&:hover': { bgcolor: '#fff' } }}
+                              >
+                                <DeleteIcon fontSize="small" color="error" />
+                              </IconButton>
+                            </Box>
+                          ))}
+                        </Box>
+                      ) : (
+                        <Typography color={showFieldErrors ? 'error' : 'text.secondary'}>
+                          {showFieldErrors ? 'Please add at least one photo.' : 'No photos yet.'}
+                        </Typography>
+                      )}
+                    </Box>
+
+                    <VideoListEditor title="Product videos" hint="Optional. A YouTube link or a video file you upload, shown with the photos in the app." videos={productVideos} onChange={setProductVideos} />
+                  </Stack>
+                )}
+
                 {detailTab === 1 && (
                   <Stack spacing={3}>
                     <Box component="section">
@@ -3586,27 +3607,27 @@ const InnerPage = () => {
                       </Typography>
                       <Stack spacing={1.5}>
                         {materialSize.materials.map((row, i) => (
-                          <Box key={i} sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, flexWrap: 'wrap' }}>
-                            <TextField label={`Material ${i + 1}`} placeholder="e.g. Cotton" sx={{ flex: '2 1 180px' }} value={row.material}
+                          // One line on every screen (client 2026-12-09).
+                          <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'nowrap' }}>
+                            <TextField label={`Material ${i + 1}`} placeholder="e.g. Cotton" sx={{ flex: '1.4 1 0', minWidth: 0 }} value={row.material}
                               onChange={(e) => {
                                 const next = [...materialSize.materials];
                                 next[i] = { ...next[i], material: e.target.value };
                                 setMaterialSize((prev) => ({ ...prev, materials: next }));
                               }} />
-                            <TextField label="Percent" type="number" sx={{ width: 120 }} value={row.percent}
-                              InputProps={{ endAdornment: <InputAdornment position="end">%</InputAdornment> }}
+                            <TextField label="%" type="number" sx={{ width: 76, flex: 'none' }} value={row.percent}
                               onChange={(e) => {
                                 const next = [...materialSize.materials];
                                 next[i] = { ...next[i], percent: Number(e.target.value) || 0 };
                                 setMaterialSize((prev) => ({ ...prev, materials: next }));
                               }} />
-                            <TextField label="Where it comes from (optional)" placeholder="e.g. India" sx={{ flex: '1 1 180px' }} value={row.origin || ''}
+                            <TextField label="From" placeholder="e.g. India" sx={{ flex: '1.1 1 0', minWidth: 0 }} value={row.origin || ''}
                               onChange={(e) => {
                                 const next = [...materialSize.materials];
                                 next[i] = { ...next[i], origin: e.target.value };
                                 setMaterialSize((prev) => ({ ...prev, materials: next }));
                               }} />
-                            <TextField select label="Covered by certificate" sx={{ flex: '1 1 180px' }}
+                            <TextField select label="Certificate" sx={{ flex: '1 1 0', minWidth: 0 }}
                               value={certifications.some((c) => c.title && c.title === row.certificate) ? row.certificate : ''}
                               SelectProps={{ displayEmpty: true }} InputLabelProps={{ shrink: true }}
                               onChange={(e) => {
@@ -3620,8 +3641,9 @@ const InnerPage = () => {
                               ))}
                             </TextField>
                             <FormControlLabel
-                              sx={{ mt: 0.5, mr: 0 }}
-                              label="Required for verification"
+                              sx={{ mr: 0, ml: 0, flex: 'none', '& .MuiFormControlLabel-label': { fontSize: 14, whiteSpace: 'nowrap' } }}
+                              title="Required for verification: a certificate must cover this material"
+                              label="Required"
                               control={(
                                 <Checkbox
                                   checked={!!row.required}
@@ -3633,7 +3655,7 @@ const InnerPage = () => {
                                 />
                               )}
                             />
-                            <IconButton aria-label={`Remove material ${i + 1}`} sx={{ mt: 0.5 }}
+                            <IconButton aria-label={`Remove material ${i + 1}`} sx={{ flex: 'none', p: 0.75 }}
                               onClick={() => setMaterialSize((prev) => ({ ...prev, materials: prev.materials.filter((_, x) => x !== i) }))}>
                               <DeleteIcon color="error" />
                             </IconButton>
@@ -3674,43 +3696,40 @@ const InnerPage = () => {
                       </Typography>
                       <Stack spacing={1.5}>
                         {certifications.map((c, i) => (
-                          <Box key={i} sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, flexWrap: 'wrap', p: 1.5, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
-                            <Button variant="outlined" component="label" sx={{ mt: 0.5 }} disabled={!!uploadingKeys[`certIcon${i}`]}>
-                              {uploadingKeys[`certIcon${i}`] ? 'Uploading…' : c.icon ? 'Icon added ✓' : 'Add icon'}
+                          // Two lines (client 2026-12-09): long fields wider, short ones
+                          // narrower, Remove at the right of the second line.
+                          <Box key={i} sx={{ display: 'flex', flexDirection: 'column', gap: 1.25, p: 1.5, border: '1px solid', borderColor: 'divider', borderRadius: '24px' }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+                            <Button variant="outlined" component="label" sx={{ flex: 'none' }} disabled={!!uploadingKeys[`certIcon${i}`]}>
+                              {uploadingKeys[`certIcon${i}`] ? 'Uploading…' : c.icon ? 'Icon ✓' : 'Add icon'}
                               <input type="file" accept="image/*" hidden onChange={(e) => uploadRowIcon(e, (url) => {
                                 setCertifications((prev) => { const next = [...prev]; next[i] = { ...next[i], icon: url }; return next; });
                               }, `certIcon${i}`)} />
                             </Button>
-                            <TextField label="Name" sx={{ flex: '1 1 160px' }} value={c.title || ''}
+                            <TextField label="Name" sx={{ flex: '1 1 0', minWidth: 0 }} value={c.title || ''}
                               onChange={(e) => { const next = [...certifications]; next[i] = { ...next[i], title: e.target.value }; setCertifications(next); }} />
-                            <TextField label="What it means" sx={{ flex: '2 1 240px' }} value={c.content || ''}
+                            <TextField label="What it means" sx={{ flex: '2.4 1 0', minWidth: 0 }} value={c.content || ''}
                               onChange={(e) => { const next = [...certifications]; next[i] = { ...next[i], content: e.target.value }; setCertifications(next); }} />
-                            <IconButton aria-label={`Remove certification ${i + 1}`} sx={{ mt: 0.5 }}
-                              onClick={() => setCertifications(certifications.filter((_, x) => x !== i))}>
-                              <DeleteIcon color="error" />
-                            </IconButton>
-                            <Box sx={{ flexBasis: '100%', height: 0 }} />
-                            <TextField label="Issued by" placeholder="e.g. Control Union" sx={{ flex: '1 1 180px' }} value={c.issuer || ''}
+                            </Box>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+                            <TextField label="Issued by" placeholder="e.g. Control Union" sx={{ flex: '1 1 0', minWidth: 0 }} value={c.issuer || ''}
                               onChange={(e) => { const next = [...certifications]; next[i] = { ...next[i], issuer: e.target.value }; setCertifications(next); }} />
-                            <TextField label="Certificate number" sx={{ flex: '1 1 160px' }} value={c.number || ''}
+                            <TextField label="Number" sx={{ flex: '0.8 1 0', minWidth: 0 }} value={c.number || ''}
                               onChange={(e) => { const next = [...certifications]; next[i] = { ...next[i], number: e.target.value }; setCertifications(next); }} />
-                            <TextField label="Valid until" type="date" sx={{ width: 180 }} value={c.validUntil || ''}
+                            <TextField label="Valid until" type="date" sx={{ width: 165, flex: 'none' }} value={c.validUntil || ''}
                               InputLabelProps={{ shrink: true }}
                               onChange={(e) => { const next = [...certifications]; next[i] = { ...next[i], validUntil: e.target.value }; setCertifications(next); }} />
-                            <Button variant="outlined" component="label" sx={{ mt: 0.5 }} disabled={!!uploadingKeys[`certFile${i}`]}>
-                              {uploadingKeys[`certFile${i}`] ? 'Uploading…' : c.fileUrl ? 'Certificate file added ✓' : 'Add certificate file'}
+                            <Button variant="outlined" component="label" sx={{ flex: 'none' }} disabled={!!uploadingKeys[`certFile${i}`]}>
+                              {uploadingKeys[`certFile${i}`] ? 'Uploading…' : c.fileUrl ? 'File ✓' : 'Add file'}
                               <input type="file" accept=".pdf,application/pdf,image/*" hidden onChange={(e) => uploadRowIcon(e, (url) => {
                                 setCertifications((prev) => { const next = [...prev]; next[i] = { ...next[i], fileUrl: url }; return next; });
                               }, `certFile${i}`)} />
                             </Button>
-                            {c.validUntil && (
-                              <Chip
-                                size="small"
-                                sx={{ mt: 1.25 }}
-                                color={CERTIFICATE_STATUS[certificateStatus(c)].color}
-                                label={CERTIFICATE_STATUS[certificateStatus(c)].label}
-                              />
-                            )}
+                            <IconButton aria-label={`Remove certification ${i + 1}`} sx={{ flex: 'none' }}
+                              onClick={() => setCertifications(certifications.filter((_, x) => x !== i))}>
+                              <DeleteIcon color="error" />
+                            </IconButton>
+                            </Box>
                           </Box>
                         ))}
                       </Stack>
@@ -3731,28 +3750,31 @@ const InnerPage = () => {
                           const setDoc = (patch) => setProductDocuments((prev) => { const next = [...prev]; next[i] = { ...next[i], ...patch }; return next; });
                           const missingFile = !!(d.title || '').trim() && !d.fileUrl;
                           return (
-                            <Box key={i} sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, flexWrap: 'wrap', p: 1.5, border: '1px solid', borderColor: missingFile ? 'warning.main' : 'divider', borderRadius: 2 }}>
-                              <TextField select label="Type" sx={{ width: 230 }} value={d.kind || 'other'} onChange={(e) => setDoc({ kind: e.target.value })}>
+                            <Box key={i} sx={{ display: 'flex', flexDirection: 'column', gap: 1.25, p: 1.5, border: '1px solid', borderColor: missingFile ? 'warning.main' : 'divider', borderRadius: '24px' }}>
+                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+                              <TextField select label="Type" sx={{ width: 210, flex: 'none' }} value={d.kind || 'other'} onChange={(e) => setDoc({ kind: e.target.value })}>
                                 {DOCUMENT_KINDS.map((k) => <MenuItem key={k.value} value={k.value}>{k.label}</MenuItem>)}
                               </TextField>
-                              <TextField required label="Name" placeholder="e.g. Care and repair guide" sx={{ flex: '1 1 220px' }} value={d.title || ''}
+                              <TextField required label="Name" placeholder="e.g. Care and repair guide" sx={{ flex: '1 1 0', minWidth: 0 }} value={d.title || ''}
                                 onChange={(e) => setDoc({ title: e.target.value })} />
-                              <IconButton aria-label={`Remove document ${i + 1}`} sx={{ mt: 0.5 }}
+                              </Box>
+                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+                              <TextField label="Issued by" placeholder="e.g. your company" sx={{ flex: '1 1 0', minWidth: 0 }} value={d.issuer || ''}
+                                onChange={(e) => setDoc({ issuer: e.target.value })} />
+                              <TextField label="Date" type="date" sx={{ width: 165, flex: 'none' }} value={d.date || ''} InputLabelProps={{ shrink: true }}
+                                onChange={(e) => setDoc({ date: e.target.value })} />
+                              <TextField label="Short note (optional)" placeholder="e.g. Washing, drying and storage" sx={{ flex: '2 1 0', minWidth: 0 }} value={d.note || ''}
+                                onChange={(e) => setDoc({ note: e.target.value })} />
+                              <Button variant="outlined" component="label" sx={{ flex: 'none' }} color={missingFile ? 'warning' : 'primary'} disabled={!!uploadingKeys[`docFile${i}`]}>
+                                {uploadingKeys[`docFile${i}`] ? 'Uploading…' : d.fileUrl ? 'File ✓' : 'Add file'}
+                                <input type="file" accept=".pdf,application/pdf,image/*" hidden onChange={(e) => uploadRowIcon(e, (url) => setDoc({ fileUrl: url }), `docFile${i}`)} />
+                              </Button>
+                              <IconButton aria-label={`Remove document ${i + 1}`} sx={{ flex: 'none' }}
                                 onClick={() => setProductDocuments((prev) => prev.filter((_, x) => x !== i))}>
                                 <DeleteIcon color="error" />
                               </IconButton>
-                              <Box sx={{ flexBasis: '100%', height: 0 }} />
-                              <TextField label="Issued by" placeholder="e.g. your company" sx={{ flex: '1 1 180px' }} value={d.issuer || ''}
-                                onChange={(e) => setDoc({ issuer: e.target.value })} />
-                              <TextField label="Date" type="date" sx={{ width: 180 }} value={d.date || ''} InputLabelProps={{ shrink: true }}
-                                onChange={(e) => setDoc({ date: e.target.value })} />
-                              <TextField label="Short note (optional)" placeholder="e.g. Washing, drying and storage" sx={{ flex: '2 1 240px' }} value={d.note || ''}
-                                onChange={(e) => setDoc({ note: e.target.value })} />
-                              <Button variant="outlined" component="label" sx={{ mt: 0.5 }} color={missingFile ? 'warning' : 'primary'} disabled={!!uploadingKeys[`docFile${i}`]}>
-                                {uploadingKeys[`docFile${i}`] ? 'Uploading…' : d.fileUrl ? 'File added ✓' : 'Add file (PDF or image)'}
-                                <input type="file" accept=".pdf,application/pdf,image/*" hidden onChange={(e) => uploadRowIcon(e, (url) => setDoc({ fileUrl: url }), `docFile${i}`)} />
-                              </Button>
-                              {missingFile && <Typography variant="body2" color="warning.main" sx={{ flexBasis: '100%' }}>Add the file — consumers only see documents they can open.</Typography>}
+                              </Box>
+                              {missingFile && <Typography variant="body2" color="warning.main">Add the file — consumers only see documents they can open.</Typography>}
                             </Box>
                           );
                         })}
@@ -3814,9 +3836,143 @@ const InnerPage = () => {
                 )}
 
                 {detailTab === 3 && (
-                  <Stack spacing={3}>
-                    <CircularityEditor value={circularity} onChange={changeCircularity} />
+                  <Stack spacing={2.5}>
+                    {/* One tab per service in the top tab style (client
+                        2026-12-09), each with its own videos. */}
+                    <Box>
+                      <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>Second life services</Typography>
+                      <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+                        What a consumer can do with this product after buying it. Switch on only what you really offer.
+                      </Typography>
+                      <Tabs value={lifeTab} onChange={(e, v) => setLifeTab(v)} aria-label="Second life service">
+                        {SECOND_LIFE_TABS.map(([k, label]) => <Tab key={k} value={k} label={label} />)}
+                      </Tabs>
+                    </Box>
+                    <CircularityEditor value={circularity} onChange={changeCircularity} only={lifeTab} />
 
+                    <VideoListEditor
+                      title="Videos"
+                      hint={`Optional. A YouTube link or a video file you upload, shown on the app's ${(SECOND_LIFE_TABS.find(([k]) => k === lifeTab) || [])[1] || ''} page.`}
+                      videos={tabVideos[lifeTab] || []}
+                      onChange={setTabVideoList(lifeTab)}
+                    />
+                  </Stack>
+                )}
+
+                {detailTab === 4 && (
+                  <Stack spacing={2.25}>
+                    <Box component="section">
+                      <Typography variant="h6" component="h3" sx={{ mb: 1.25 }}>Where it was made</Typography>
+                      {/* Fields only as wide as they need (client 2026-12-09). */}
+                      <Box sx={{ display: 'flex', gap: 1.5 }}>
+                        <TextField label="Made in (place of manufacture)" placeholder="e.g. Paris, France" sx={{ flex: '1 1 0', minWidth: 0 }} value={traceabilityEsg.madeIn}
+                          onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, madeIn: e.target.value }))} />
+                        <TextField label="Country of origin" placeholder="e.g. France" sx={{ flex: '0.8 1 0', minWidth: 0 }} value={traceabilityEsg.originCountry}
+                          onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, originCountry: e.target.value }))} />
+                      </Box>
+                    </Box>
+
+                    <Box component="section">
+                      <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>Material suppliers</Typography>
+                      <Typography variant="body2" color="text.secondary" sx={{ mb: 1.25 }}>Which company supplied each material, and from which country.</Typography>
+                      <Stack spacing={1.5}>
+                        {traceabilityEsg.materialOrigins.map((row, i) => (
+                          <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: 'nowrap' }}>
+                            <TextField label="Material" sx={{ flex: '1 1 0', minWidth: 0 }} value={row.material}
+                              onChange={(e) => {
+                                const next = [...traceabilityEsg.materialOrigins];
+                                next[i] = { ...next[i], material: e.target.value };
+                                setTraceabilityEsg((prev) => ({ ...prev, materialOrigins: next }));
+                              }} />
+                            <TextField label="Supplier company" sx={{ flex: '1.3 1 0', minWidth: 0 }} value={row.companyName}
+                              onChange={(e) => {
+                                const next = [...traceabilityEsg.materialOrigins];
+                                next[i] = { ...next[i], companyName: e.target.value };
+                                setTraceabilityEsg((prev) => ({ ...prev, materialOrigins: next }));
+                              }} />
+                            <TextField label="Country" sx={{ flex: '1 1 0', minWidth: 0 }} value={row.country || ''}
+                              onChange={(e) => {
+                                const next = [...traceabilityEsg.materialOrigins];
+                                next[i] = { ...next[i], country: e.target.value };
+                                setTraceabilityEsg((prev) => ({ ...prev, materialOrigins: next }));
+                              }} />
+                            <Button variant="outlined" component="label" sx={{ flex: 'none' }} disabled={!!uploadingKeys[`supplierIcon${i}`]}>
+                              {uploadingKeys[`supplierIcon${i}`] ? 'Uploading…' : row.icon ? 'Icon ✓' : 'Add icon'}
+                              <input type="file" accept="image/*" hidden onChange={(e) => uploadRowIcon(e, (url) => {
+                                setTraceabilityEsg((prev) => {
+                                  const next = [...prev.materialOrigins]; next[i] = { ...next[i], icon: url };
+                                  return { ...prev, materialOrigins: next };
+                                });
+                              }, `supplierIcon${i}`)} />
+                            </Button>
+                            <IconButton aria-label={`Remove supplier ${i + 1}`} sx={{ flex: 'none' }}
+                              onClick={() => setTraceabilityEsg((prev) => ({ ...prev, materialOrigins: prev.materialOrigins.filter((_, x) => x !== i) }))}>
+                              <DeleteIcon color="error" />
+                            </IconButton>
+                          </Box>
+                        ))}
+                      </Stack>
+                      <Button startIcon={<AddIcon />} sx={{ mt: 0.75 }}
+                        onClick={() => setTraceabilityEsg((prev) => ({ ...prev, materialOrigins: [...prev.materialOrigins, { material: '', companyName: '' }] }))}>
+                        Add a supplier
+                      </Button>
+                    </Box>
+
+                    <Box component="section">
+                      <Typography variant="h6" component="h3" sx={{ mb: 1.25 }}>Shipping and emissions</Typography>
+                      <Stack spacing={1.5}>
+                        <Box sx={{ display: 'flex', gap: 1.5 }}>
+                          <TextField label="Shipped from" placeholder="e.g. Colombo" sx={{ flex: '1 1 0', minWidth: 0 }} value={traceabilityEsg.route.origin}
+                            onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, route: { ...prev.route, origin: e.target.value } }))} />
+                          <TextField label="Shipped to" placeholder="e.g. Milan" sx={{ flex: '1 1 0', minWidth: 0 }} value={traceabilityEsg.route.destination}
+                            onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, route: { ...prev.route, destination: e.target.value } }))} />
+                          <TextField label="Transport" placeholder="e.g. Ship" sx={{ flex: '0.6 1 0', minWidth: 0 }} value={traceabilityEsg.route.mode}
+                            onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, route: { ...prev.route, mode: e.target.value } }))} />
+                          <TextField label="Distance" placeholder="e.g. 7,300 km" sx={{ flex: '0.6 1 0', minWidth: 0 }} value={traceabilityEsg.distance}
+                            onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, distance: e.target.value }))} />
+                        </Box>
+                        <Box sx={{ display: 'flex', gap: 1.5 }}>
+                          <TextField label="Shipping summary" placeholder="e.g. Sri Lanka to Italy by sea" sx={{ flex: '1.6 1 0', minWidth: 0 }} value={traceabilityEsg.shippingLog}
+                            onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, shippingLog: e.target.value }))} />
+                          <TextField label="CO₂ production" placeholder="e.g. 25 kg" sx={{ flex: '0.7 1 0', minWidth: 0 }} value={traceabilityEsg.co2Production}
+                            onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, co2Production: e.target.value }))} />
+                          <TextField label="CO₂ transport" placeholder="e.g. 200 kg" sx={{ flex: '0.7 1 0', minWidth: 0 }} value={traceabilityEsg.co2Transportation}
+                            onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, co2Transportation: e.target.value }))} />
+                          <TextField label="Route CO₂" placeholder="e.g. 18.6 kg CO₂e" sx={{ flex: '0.7 1 0', minWidth: 0 }} value={traceabilityEsg.route.emissions}
+                            onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, route: { ...prev.route, emissions: e.target.value } }))} />
+                        </Box>
+                      </Stack>
+                    </Box>
+                    <VideoListEditor
+                      title="Videos"
+                      hint="Optional. A YouTube link or a video file you upload, shown on the app's Traceability tab."
+                      videos={tabVideos.traceability}
+                      onChange={setTabVideoList('traceability')}
+                    />
+                  </Stack>
+                )}
+
+                {detailTab === 5 && (
+                  <Stack spacing={3}>
+                  <Box component="section">
+                    <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>Warranty</Typography>
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                      Shown on the app’s product page. The end date is counted from the day the product is added.
+                    </Typography>
+                    <Grid container spacing={2}>
+                      <Grid item xs={12} sm={6}>
+                        <TextField label="Warranty status" placeholder="e.g. Active" fullWidth value={warrantyStatus}
+                          onChange={(e) => setWarrantyStatus(e.target.value)} />
+                      </Grid>
+                      <Grid item xs={12} sm={6}>
+                        <TextField label="Valid for" type="number" fullWidth value={warrantyValidYears}
+                          InputProps={{ endAdornment: <InputAdornment position="end">years</InputAdornment> }}
+                          inputProps={{ min: 0 }}
+                          onChange={(e) => setWarrantyValidYears(Number(e.target.value) || 0)} />
+                      </Grid>
+                    </Grid>
+                  </Box>
+                    {/* Sustainability impact here since 2026-12-09 (client). */}
                     <Box component="section">
                       <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>Sustainability impact</Typography>
                       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Figures such as “12.4 kg CO₂e avoided”, each with a short explanation.</Typography>
@@ -3877,144 +4033,6 @@ const InnerPage = () => {
                     </Accordion>
                     <VideoListEditor
                       title="Videos"
-                      hint="Optional. A YouTube link or a video file you upload, shown on the app's Dispose tab."
-                      videos={tabVideos.dispose}
-                      onChange={setTabVideoList('dispose')}
-                    />
-                  </Stack>
-                )}
-
-                {detailTab === 4 && (
-                  <Stack spacing={3}>
-                    <Box component="section">
-                      <Typography variant="h6" component="h3" sx={{ mb: 2 }}>Where it was made</Typography>
-                      <Grid container spacing={2}>
-                        <Grid item xs={12} sm={6}>
-                          <TextField label="Made in (country of manufacture)" placeholder="e.g. Sri Lanka" fullWidth value={traceabilityEsg.madeIn}
-                            onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, madeIn: e.target.value }))} />
-                        </Grid>
-                        <Grid item xs={12} sm={6}>
-                          <TextField label="Country of origin (shown on the product summary)" placeholder="e.g. Sri Lanka" fullWidth value={traceabilityEsg.originCountry}
-                            onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, originCountry: e.target.value }))}
-                            helperText="Also used by the dashboard’s country filters." />
-                        </Grid>
-                      </Grid>
-                    </Box>
-
-                    <Box component="section">
-                      <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>Material suppliers</Typography>
-                      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Which company supplied each material, and from which country.</Typography>
-                      <Stack spacing={1.5}>
-                        {traceabilityEsg.materialOrigins.map((row, i) => (
-                          <Box key={i} sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, flexWrap: 'wrap' }}>
-                            <TextField label="Material" sx={{ flex: '1 1 140px' }} value={row.material}
-                              onChange={(e) => {
-                                const next = [...traceabilityEsg.materialOrigins];
-                                next[i] = { ...next[i], material: e.target.value };
-                                setTraceabilityEsg((prev) => ({ ...prev, materialOrigins: next }));
-                              }} />
-                            <TextField label="Supplier company" sx={{ flex: '1 1 160px' }} value={row.companyName}
-                              onChange={(e) => {
-                                const next = [...traceabilityEsg.materialOrigins];
-                                next[i] = { ...next[i], companyName: e.target.value };
-                                setTraceabilityEsg((prev) => ({ ...prev, materialOrigins: next }));
-                              }} />
-                            <TextField label="Country" sx={{ flex: '1 1 120px' }} value={row.country || ''}
-                              onChange={(e) => {
-                                const next = [...traceabilityEsg.materialOrigins];
-                                next[i] = { ...next[i], country: e.target.value };
-                                setTraceabilityEsg((prev) => ({ ...prev, materialOrigins: next }));
-                              }} />
-                            <Button variant="outlined" component="label" sx={{ mt: 0.5 }} disabled={!!uploadingKeys[`supplierIcon${i}`]}>
-                              {uploadingKeys[`supplierIcon${i}`] ? 'Uploading…' : row.icon ? 'Icon added ✓' : 'Add icon'}
-                              <input type="file" accept="image/*" hidden onChange={(e) => uploadRowIcon(e, (url) => {
-                                setTraceabilityEsg((prev) => {
-                                  const next = [...prev.materialOrigins]; next[i] = { ...next[i], icon: url };
-                                  return { ...prev, materialOrigins: next };
-                                });
-                              }, `supplierIcon${i}`)} />
-                            </Button>
-                            <IconButton aria-label={`Remove supplier ${i + 1}`} sx={{ mt: 0.5 }}
-                              onClick={() => setTraceabilityEsg((prev) => ({ ...prev, materialOrigins: prev.materialOrigins.filter((_, x) => x !== i) }))}>
-                              <DeleteIcon color="error" />
-                            </IconButton>
-                          </Box>
-                        ))}
-                      </Stack>
-                      <Button startIcon={<AddIcon />} sx={{ mt: 1 }}
-                        onClick={() => setTraceabilityEsg((prev) => ({ ...prev, materialOrigins: [...prev.materialOrigins, { material: '', companyName: '' }] }))}>
-                        Add a supplier
-                      </Button>
-                    </Box>
-
-                    <Box component="section">
-                      <Typography variant="h6" component="h3" sx={{ mb: 2 }}>Shipping and emissions</Typography>
-                      <Grid container spacing={2}>
-                        <Grid item xs={12} sm={6}>
-                          <TextField label="Shipped from" placeholder="e.g. Colombo" fullWidth value={traceabilityEsg.route.origin}
-                            onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, route: { ...prev.route, origin: e.target.value } }))} />
-                        </Grid>
-                        <Grid item xs={12} sm={6}>
-                          <TextField label="Shipped to" placeholder="e.g. Milan" fullWidth value={traceabilityEsg.route.destination}
-                            onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, route: { ...prev.route, destination: e.target.value } }))} />
-                        </Grid>
-                        <Grid item xs={12} sm={6}>
-                          <TextField label="Transport" placeholder="e.g. Ship" fullWidth value={traceabilityEsg.route.mode}
-                            onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, route: { ...prev.route, mode: e.target.value } }))} />
-                        </Grid>
-                        <Grid item xs={12} sm={6}>
-                          <TextField label="Distance" placeholder="e.g. 7,300 km" fullWidth value={traceabilityEsg.distance}
-                            onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, distance: e.target.value }))} />
-                        </Grid>
-                        <Grid item xs={12}>
-                          <TextField label="Shipping summary" placeholder="e.g. Sri Lanka to Italy by sea" fullWidth value={traceabilityEsg.shippingLog}
-                            onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, shippingLog: e.target.value }))} />
-                        </Grid>
-                        <Grid item xs={12} sm={4}>
-                          <TextField label="CO₂ from production" placeholder="e.g. 25 kg" fullWidth value={traceabilityEsg.co2Production}
-                            onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, co2Production: e.target.value }))} />
-                        </Grid>
-                        <Grid item xs={12} sm={4}>
-                          <TextField label="CO₂ from transport" placeholder="e.g. 200 kg" fullWidth value={traceabilityEsg.co2Transportation}
-                            onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, co2Transportation: e.target.value }))} />
-                        </Grid>
-                        <Grid item xs={12} sm={4}>
-                          <TextField label="Shipping route emissions" placeholder="e.g. 18.6 kg CO₂e" fullWidth value={traceabilityEsg.route.emissions}
-                            onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, route: { ...prev.route, emissions: e.target.value } }))} />
-                        </Grid>
-                      </Grid>
-                    </Box>
-                    <VideoListEditor
-                      title="Videos"
-                      hint="Optional. A YouTube link or a video file you upload, shown on the app's Traceability tab."
-                      videos={tabVideos.traceability}
-                      onChange={setTabVideoList('traceability')}
-                    />
-                  </Stack>
-                )}
-
-                {detailTab === 5 && (
-                  <Stack spacing={3}>
-                  <Box component="section">
-                    <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>Warranty</Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                      Shown on the app’s product page. The end date is counted from the day the product is added.
-                    </Typography>
-                    <Grid container spacing={2}>
-                      <Grid item xs={12} sm={6}>
-                        <TextField label="Warranty status" placeholder="e.g. Active" fullWidth value={warrantyStatus}
-                          onChange={(e) => setWarrantyStatus(e.target.value)} />
-                      </Grid>
-                      <Grid item xs={12} sm={6}>
-                        <TextField label="Valid for" type="number" fullWidth value={warrantyValidYears}
-                          InputProps={{ endAdornment: <InputAdornment position="end">years</InputAdornment> }}
-                          inputProps={{ min: 0 }}
-                          onChange={(e) => setWarrantyValidYears(Number(e.target.value) || 0)} />
-                      </Grid>
-                    </Grid>
-                  </Box>
-                    <VideoListEditor
-                      title="Videos"
                       hint="Optional. A YouTube link or a video file you upload, shown on the app's Compliance tab."
                       videos={tabVideos.warranty}
                       onChange={setTabVideoList('warranty')}
@@ -4031,14 +4049,14 @@ const InnerPage = () => {
               const missing = missingProductFields();
               const inData = productPanelMode === 'edit';
               const addLabel = isEditing ? 'Save changes' : 'Add product';
-              const lastStep = PRODUCT_FORM_STEPS.length - 1;
+              const lastStep = STEP_ORDER[STEP_ORDER.length - 1];
               return (
                 <DialogActions sx={{ flexDirection: 'column', alignItems: 'stretch', px: 3, py: 2, gap: 1.25, borderTop: 1, borderColor: 'divider' }}>
                   {/* Small laptops: only after a save was tried (client 2026-12-06). */}
                   {missing.length > 0 && (!compactBar || showFieldErrors) && (
                     <Alert severity={showFieldErrors ? 'warning' : 'info'} sx={{ py: 0.25 }}>
                       Still needed before you can save: {missing.join(', ')}.
-                      {(detailTab !== 0 || !inData) && ' They are all in Basics & photos, the first part of Data input.'}
+                      {(detailTab !== 0 || !inData) && ' They are in Basics and Media.'}
                     </Alert>
                   )}
                   <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -4046,20 +4064,20 @@ const InnerPage = () => {
                       <Button onClick={() => setQuickAdd(false)}>Add more details now</Button>
                     ) : inData ? (
                       <>
-                        <Button onClick={() => setDetailTab((t) => Math.max(0, t - 1))} disabled={detailTab === 0}>
-                          Back
-                        </Button>
+                        {/* No Back button (client 2026-12-09): the top bar's
+                            Back goes to the step seen before. Next as a
+                            gradient button. */}
                         <Button
-                          variant="outlined"
+                          variant="contained"
                           onClick={() => {
                             // All required fields are on step 1: check them before leaving it.
                             if (detailTab === 0 && !validateRequiredProductFields()) return;
                             // After the last data step comes the Experience part.
-                            if (detailTab === lastStep) setProductPanelMode('experience');
-                            else setDetailTab((t) => Math.min(lastStep, t + 1));
+                            if (detailTab === lastStep) goMode('experience');
+                            else goStep(nextStepOf(detailTab));
                           }}
                         >
-                          Next: {detailTab === lastStep ? 'DPP UI Design' : PRODUCT_FORM_STEPS[detailTab + 1]}
+                          Next: {detailTab === lastStep ? DESIGN_TAB_LABEL : PRODUCT_FORM_STEPS[nextStepOf(detailTab)]}
                         </Button>
                       </>
                     ) : null /* No "Back to Data input": the top bar's tabs (client 2026-12-09). */}
