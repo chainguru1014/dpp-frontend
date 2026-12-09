@@ -294,6 +294,8 @@ export default function ProductsTable({
   // id of an element (e.g. beside the search box) to show the page numbers in.
   pagerSlot,
   cardInfo,
+  // Room taken by what the page shows under the list (a note line).
+  extraBelow = 0,
 }) {
   const small = useSmallLaptop();
   const rows = useMemo(() => {
@@ -313,10 +315,10 @@ export default function ProductsTable({
   const twoUp = useMediaQuery('(min-width:600px)');
   const wideUp = useMediaQuery('(min-width:900px)');
   const colsShown = wideUp ? Math.max(1, columns) : twoUp ? Math.min(columns, 2) : 1;
-  const below = 34 + (pagerSlot ? 0 : 60);
+  const below = 34 + extraBelow + (pagerSlot ? 0 : 60);
   const [cardsRef, cardRows, cardH] = useFitRows(small ? 76 : 104, small ? 10 : 12, below, 1, true);
   const [tableRowsRef, tableRows] = useFitRows(73, 0, below, 3, true);
-  const [groupsRef, groupsFit, groupH] = useFitRows(160, small ? 10 : 20, 34 + 48, 1, true);
+  const [groupsRef, groupsFit, groupH] = useFitRows(160, small ? 10 : 20, 34 + 48 + extraBelow, 1, true);
   const PAGE_SIZE = layout === 'table' ? tableRows : cardRows * colsShown;
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   // Back to the first page whenever the list itself changes (a search, a reload).

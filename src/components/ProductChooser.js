@@ -30,6 +30,7 @@ export default function ProductChooser({
   searchId,
   onSubmit,
   actions = null,
+  extraBelow = 0,
   emptyText = 'No products yet.',
   title = 'Choose a product',
   // Lines under each product's name, for the page (see ProductsTable).
@@ -72,6 +73,7 @@ export default function ProductChooser({
         </Typography>
       </Box>
       <ProductsTable
+        extraBelow={extraBelow}
         products={shown}
         loading={loading}
         selectedId={selectedId}
