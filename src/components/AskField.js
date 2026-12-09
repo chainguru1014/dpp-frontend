@@ -4,12 +4,11 @@ import { Box, CircularProgress, IconButton, InputAdornment, TextField, Tooltip, 
 import SearchIcon from '@mui/icons-material/Search';
 import MicIcon from '@mui/icons-material/Mic';
 import StopIcon from '@mui/icons-material/Stop';
-import SendIcon from '@mui/icons-material/Send';
 import { Backend_URL } from '../helper';
 
 // One search / ask box for the whole admin site (client 2026-12-09, as the
-// app's): type, or press the microphone and speak; inside the box on the
-// right, the microphone and then Send. Typing still filters as you go.
+// app's): type, or press the microphone and speak; the microphone inside
+// the box on the right (no Send icon, client 2026-12-09: Enter sends). Typing still filters as you go.
 // Enter, Send, or the end of a recording: the AI reads what was meant —
 // the words to search for here, or another page to open (and search there).
 // When it could not tell, a short note under the box says what to try.
@@ -175,14 +174,6 @@ export default function AskField({
                   </span>
                 </Tooltip>
               )}
-              <Tooltip title="Search">
-                <span>
-                  <IconButton onClick={() => submit()} disabled={busy || !String(value || '').trim()} aria-label="Search"
-                    sx={{ ...iconBtn, color: '#fff', backgroundImage: 'linear-gradient(135deg,#2a78bd,#1b4f72)', '&.Mui-disabled': { color: '#fff', backgroundImage: 'none', bgcolor: '#c4ccd6' } }}>
-                    {busy ? <CircularProgress size={16} sx={{ color: '#fff' }} /> : <SendIcon sx={{ fontSize: 17 }} />}
-                  </IconButton>
-                </span>
-              </Tooltip>
             </InputAdornment>
           ),
         }}

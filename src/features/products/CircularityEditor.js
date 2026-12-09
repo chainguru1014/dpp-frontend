@@ -17,7 +17,7 @@ const looksLikeEmail = (value) => !value || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(va
 
 // One service: a switch, and (when on) what the consumer is told and how
 // they proceed.
-function ServiceCard({ kind, value, onChange }) {
+function ServiceCard({ kind, value, onChange, plain = false }) {
   const meta = SERVICE_META[kind];
   const Icon = SERVICE_ICONS[kind];
   const set = (key) => (e) => onChange({ ...value, [key]: e.target.value });
@@ -25,7 +25,8 @@ function ServiceCard({ kind, value, onChange }) {
   const ready = serviceIsReady({ ...value, steps: value.steps.filter((s) => s.trim()) });
 
   return (
-    <Box sx={{ border: '1px solid', borderColor: value.enabled ? 'primary.light' : 'divider', borderRadius: '24px', bgcolor: '#fff' }}>
+    // plain: no card around it (client 2026-12-09: the 2nd life tabs).
+    <Box sx={plain ? { '& > div:first-of-type': { px: 0, pt: 0.5 }, '& .MuiCollapse-wrapperInner > .MuiStack-root': { px: 0 } } : { border: '1px solid', borderColor: value.enabled ? 'primary.light' : 'divider', borderRadius: '24px', bgcolor: '#fff' }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 2, flexWrap: 'wrap' }}>
         <Box sx={{ width: 44, height: 44, borderRadius: 2, bgcolor: value.enabled ? 'rgba(47,128,200,0.12)' : '#eef1f6', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
           <Icon sx={{ color: value.enabled ? 'primary.main' : 'text.disabled' }} />
@@ -144,7 +145,7 @@ export default function CircularityEditor({ value, onChange, only }) {
   const offered = SERVICE_KINDS.filter((kind) => value[kind].enabled).length;
   // One service (the product form's 2nd life tabs, client 2026-12-09).
   if (only && SERVICE_KINDS.includes(only)) {
-    return <ServiceCard kind={only} value={value[only]} onChange={(next) => onChange({ ...value, [only]: next })} />;
+    return <ServiceCard plain kind={only} value={value[only]} onChange={(next) => onChange({ ...value, [only]: next })} />;
   }
   return (
     <Box component="section">

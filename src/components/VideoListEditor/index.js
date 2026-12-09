@@ -9,7 +9,8 @@ import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import MovieIcon from '@mui/icons-material/Movie';
-import { getFileUrl, isVideoFileUrl, uploadVideo } from '../../helper';
+import { getFileUrl, getYoutubeVideoId, isVideoFileUrl, uploadVideo } from '../../helper';
+import MediaSourceDialog from '../MediaSourceDialog';
 
 // A product's video list: each entry is { url, description }, where url is a
 // YouTube link typed in, or an uploaded video file (MP4/WebM/MOV). The app
@@ -17,6 +18,7 @@ import { getFileUrl, isVideoFileUrl, uploadVideo } from '../../helper';
 export default function VideoListEditor({ videos, onChange, title, hint }) {
   const list = Array.isArray(videos) ? videos : [];
   const [uploading, setUploading] = useState(false);
+  const [pick, setPick] = useState(false);
 
   const update = (index, field, value) => {
     onChange(list.map((v, i) => (i === index ? { ...v, [field]: value } : v)));
@@ -39,17 +41,20 @@ export default function VideoListEditor({ videos, onChange, title, hint }) {
 
   // The title with Add / Upload on its right, then the videos as cards,
   // four to a row (client 2026-12-09): the same on every tab.
+  // Upload first (gradient), then a YouTube link (client 2026-12-09);
+  // Upload asks: this computer or the camera.
   const addButtons = (
     <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
+      <Button variant="contained" startIcon={<UploadFileIcon />} disabled={uploading} onClick={() => setPick(true)}>
+        {uploading ? 'Uploading…' : 'Upload a video'}
+      </Button>
       <Button variant="outlined" startIcon={<AddIcon />} onClick={() => onChange([...list, { url: '', description: '' }])}>
         YouTube video
       </Button>
-      <Button variant="outlined" component="label" startIcon={<UploadFileIcon />} disabled={uploading}>
-        {uploading ? 'Uploading…' : 'Upload a video'}
-        <input type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v" hidden onChange={handleUpload} />
-      </Button>
+      <MediaSourceDialog open={pick} onClose={() => setPick(false)} kind="video" onFiles={handleUpload} />
     </Stack>
   );
+
   return (
     <Box component="section">
       <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, mb: list.length ? 1.5 : 0 }}>
@@ -65,9 +70,15 @@ export default function VideoListEditor({ videos, onChange, title, hint }) {
             const isFile = isVideoFileUrl(video.url);
             return (
               <Box key={i} sx={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1, p: 1, border: '1px solid #e3e8ef', borderRadius: '16px', bgcolor: '#fff', position: 'relative' }}>
+                {/* Its first picture (client 2026-12-09): the poster, else the
+                    first frame; a YouTube video's own picture. */}
                 {isFile ? (
-                  <Box component="video" src={getFileUrl(video.url)} preload="metadata" muted
-                    sx={{ width: '100%', aspectRatio: '16 / 10', objectFit: 'cover', bgcolor: '#000', borderRadius: '10px', display: 'block' }} />
+                  video.poster
+                    ? <Box component="img" src={getFileUrl(video.poster)} alt="" sx={{ width: '100%', aspectRatio: '16 / 10', objectFit: 'cover', bgcolor: '#eef1f6', borderRadius: '10px', display: 'block' }} />
+                    : <Box component="video" src={`${getFileUrl(video.url)}#t=0.5`} preload="metadata" muted playsInline
+                      sx={{ width: '100%', aspectRatio: '16 / 10', objectFit: 'cover', bgcolor: '#eef1f6', borderRadius: '10px', display: 'block' }} />
+                ) : getYoutubeVideoId(video.url) ? (
+                  <Box component="img" src={`https://img.youtube.com/vi/${getYoutubeVideoId(video.url)}/hqdefault.jpg`} alt="" sx={{ width: '100%', aspectRatio: '16 / 10', objectFit: 'cover', borderRadius: '10px', display: 'block' }} />
                 ) : (
                   <Box sx={{ width: '100%', aspectRatio: '16 / 10', borderRadius: '10px', bgcolor: '#eef1f6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <MovieIcon sx={{ fontSize: 34, color: '#1b4f72' }} />

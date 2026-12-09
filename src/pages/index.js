@@ -163,6 +163,7 @@ import ManageCategoriesDialog from '../features/products/ManageCategoriesDialog'
 import CompanyManagementSection from '../features/admin/CompanyManagementSection';
 import PageHeader, { BarTabs } from '../components/PageHeader';
 import AskField from '../components/AskField';
+import MediaSourceDialog from '../components/MediaSourceDialog';
 import PageHelp from '../components/PageHelp';
 import CircularityEditor from '../features/products/CircularityEditor';
 import { normalizeCircularity, disposalFromCircularity } from '../utils/circularity';
@@ -683,6 +684,7 @@ const InnerPage = () => {
   }, [activePage, shopperView]);
   const [detailTab, setDetailTab] = useState(0);
   const [lifeTab, setLifeTab] = useState('repair');
+  const [photoPick, setPhotoPick] = useState(false);
   // Which product panel to show: 'edit' (product form), 'experience' (the
   // consumer's page preview + passport readiness) or 'print' (QR generate/print).
   const [productPanelMode, setProductPanelMode] = useState('edit');
@@ -2900,6 +2902,9 @@ const InnerPage = () => {
                         New product
                       </Button>
                     )}
+                    {/* The product search sits here, right of New product
+                        (ProductChooser fills it; client 2026-12-09). */}
+                    <Box id="chooser-search-slot" sx={{ display: 'flex', alignItems: 'center' }} />
                     {isAdmin && (
                       <Tooltip title="The item categories every company chooses from">
                         <Button variant="outlined" startIcon={<CategoryIcon />} onClick={() => setOpenManageCategories('page')} sx={{ bgcolor: 'background.paper' }}>
@@ -2907,27 +2912,29 @@ const InnerPage = () => {
                         </Button>
                       </Tooltip>
                     )}
-                    {/* Import and Export: plain buttons with their words, where
-                        Reload was, after Categories (client 2026-12-09). */}
+                    {/* Import and Export: round icons like the bell (client 2026-12-09). */}
                     {canEditProducts && (
                       <>
-                        <Button variant="outlined" startIcon={<UploadFileIcon />} title="Add or change many products from a spreadsheet"
-                          onClick={() => setOpenProductImport(true)} sx={{ bgcolor: 'background.paper', border: '1px solid #c9d1db' }}>
-                          Import
-                        </Button>
-                        <Button
-                          variant="outlined"
-                          startIcon={<DownloadIcon />}
-                          title="Download the list as a spreadsheet"
-                          disabled={!filteredProducts.length}
-                          onClick={() => downloadCsv(
-                            `yometel-products-${new Date().toISOString().slice(0, 10)}.csv`,
-                            productsToCsvRows(filteredProducts, itemCategoryOptions),
-                          )}
-                          sx={{ bgcolor: 'background.paper', border: '1px solid #c9d1db' }}
-                        >
-                          Export
-                        </Button>
+                        <Tooltip title="Import: add or change many products from a spreadsheet">
+                          <IconButton aria-label="Import products from a spreadsheet" onClick={() => setOpenProductImport(true)} sx={{ ...GLASS, width: 42, height: 42, color: '#1c1c1e' }}>
+                            <UploadFileIcon />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title="Export: download the list as a spreadsheet">
+                          <span>
+                            <IconButton
+                              aria-label="Export the list as a spreadsheet"
+                              disabled={!filteredProducts.length}
+                              onClick={() => downloadCsv(
+                                `yometel-products-${new Date().toISOString().slice(0, 10)}.csv`,
+                                productsToCsvRows(filteredProducts, itemCategoryOptions),
+                              )}
+                              sx={{ ...GLASS, width: 42, height: 42, color: '#1c1c1e' }}
+                            >
+                              <DownloadIcon />
+                            </IconButton>
+                          </span>
+                        </Tooltip>
                       </>
                     )}
                   </Stack>
@@ -3065,7 +3072,7 @@ const InnerPage = () => {
                 onChange={(v) => (v === 'design' ? goMode('experience') : v === 'ready' ? goMode('readiness') : goStep(Number(String(v).slice(1))))}
                 label="Parts of the product"
                 dense
-                tabs={[...(isEditing ? [['ready', 'Readiness']] : []), ...STEP_ORDER.map((id) => [`s${id}`, PRODUCT_FORM_STEPS[id]]), ['design', DESIGN_TAB_LABEL]]}
+                tabs={[...STEP_ORDER.map((id) => [`s${id}`, PRODUCT_FORM_STEPS[id]]), ['design', DESIGN_TAB_LABEL]]}
               />
             )}
             {/* No header row on the wide editor (client 2026-12-09): the
@@ -3086,7 +3093,7 @@ const InnerPage = () => {
                   {STEP_ORDER.map((id) => <Tab key={id} value={id} label={PRODUCT_FORM_STEPS[id]} />)}
                 </Tabs>
               ) : null}
-              <Box component="h2" id="product-dialog-title" sx={{ ...(editorAsPage && productPanelMode === 'edit' && !quickAdd ? { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' } : { flex: 1, minWidth: 0 }), m: 0, font: 'inherit', color: 'inherit', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <Box component="h2" id="product-dialog-title" sx={{ ...(editorAsPage && productPanelMode === 'edit' && !quickAdd ? { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)' } : { flex: 1, minWidth: 0 }), m: 0, font: 'inherit', color: 'inherit', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {productPanelMode === 'print'
                 ? `Codes for ${selectedProduct?.name || 'this product'}`
                 : isEditing
@@ -3283,12 +3290,40 @@ const InnerPage = () => {
                 {detailTab === 0 && (
                   <Stack spacing={3}>
                     <Box component="section">
-                      <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>Basic information</Typography>
-                      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                        {quickAdd
-                          ? 'This is all a product needs to start. The rest of its passport can be added afterwards.'
-                          : 'Fields marked with * are required. Everything else can be added later.'}
-                      </Typography>
+                      {/* The title and its line on the left, the product's company on
+                          the right (client 2026-12-09). */}
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
+                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                          <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>Basic information</Typography>
+                          <Typography variant="body2" color="text.secondary">
+                            {quickAdd
+                              ? 'This is all a product needs to start. The rest of its passport can be added afterwards.'
+                              : 'Fields marked with * are required. Everything else can be added later.'}
+                          </Typography>
+                        </Box>
+                        {formBrand && !(isAdmin && !isEditing) && (
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, pl: 0.75, pr: 0.5, py: 0.5, borderRadius: '999px', bgcolor: '#f5f8fc', border: '1px solid #e3e8ef', flexShrink: 0, maxWidth: '50%' }}>
+                            {formBrand.logoUrl
+                              ? <Box component="img" src={getFileUrl(formBrand.logoUrl)} alt="" sx={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'contain', bgcolor: '#fff', border: '1px solid #dfe5ec', p: '3px', boxSizing: 'border-box', flex: 'none' }} />
+                              : <Box aria-hidden sx={{ width: 40, height: 40, borderRadius: '50%', bgcolor: '#16324a', color: '#c9dcef', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Georgia, serif', fontSize: 18, flex: 'none' }}>{String(formBrand.name || '?').charAt(0).toUpperCase()}</Box>}
+                            <Typography noWrap sx={{ fontWeight: 300, color: '#16324a', minWidth: 0 }}>
+                              {formBrand.name}{formBrand.tagline ? <Typography component="span" color="text.secondary">{` · ${formBrand.tagline}`}</Typography> : null}
+                            </Typography>
+                            {canSeeItemSearch && (
+                              <Tooltip title={isAdmin ? 'Edit the company' : 'Edit the company profile'}>
+                                <IconButton size="small" aria-label={isAdmin ? 'Edit the company' : 'Edit the company profile'}
+                                  onClick={async () => {
+                                    const target = { companyId: formCompanyId };
+                                    if (await closeProductDialog(null, 'closeButton')) { setBrandPageTarget(target); setActivePage('brand'); }
+                                  }}
+                                  sx={{ bgcolor: '#fff', border: '1px solid #dfe5ec', flex: 'none' }}>
+                                  <EditIcon fontSize="small" />
+                                </IconButton>
+                              </Tooltip>
+                            )}
+                          </Box>
+                        )}
+                      </Box>
                       <Stack spacing={2}>
                         {/* Name and model side by side, the same width; price, buy
                             link and category on one line (client 2026-12-09). */}
@@ -3331,7 +3366,9 @@ const InnerPage = () => {
                       </Stack>
                     </Box>
 
-                    {formBrand || (isAdmin && !isEditing) ? (
+                    {/* The company: a chip by the title now; this card only to pick
+                        the company of a new product (super admin). */}
+                    {formBrand && !(isAdmin && !isEditing) ? null : (isAdmin && !isEditing) ? (
                       <Box component="section" sx={{ display: 'flex', alignItems: 'center', gap: 1.75, p: 2, borderRadius: '24px', bgcolor: '#f5f8fc', border: '1px solid', borderColor: 'divider', flexWrap: 'wrap' }}
                         data-required-missing={showFieldErrors && !brandInfo.name.trim() ? 'true' : undefined}>
                         {formBrand?.logoUrl ? (
@@ -3548,13 +3585,16 @@ const InnerPage = () => {
                           </Typography>
                         </Box>
                         <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
-                          <Button variant="contained" component="label" startIcon={<AddPhotoAlternateIcon />} disabled={!!uploadingKeys.photos}>
+                          {/* One button: this computer or the camera (client 2026-12-09). */}
+                          <Button variant="contained" startIcon={<AddPhotoAlternateIcon />} disabled={!!uploadingKeys.photos} onClick={() => setPhotoPick(true)}>
                             {uploadingKeys.photos ? 'Uploading…' : 'Add photos'}
-                            <input type="file" accept="image/*" multiple hidden onChange={handleAddProductPhotos} />
                           </Button>
-                          <Button variant="outlined" startIcon={<PhotoCameraIcon />} onClick={productCapturePhoto} disabled={!!uploadingKeys.camera}>
-                            {uploadingKeys.camera ? 'Uploading…' : !captureStart[0] ? 'Camera' : 'Capture photo'}
-                          </Button>
+                          <MediaSourceDialog open={photoPick} onClose={() => setPhotoPick(false)} kind="photo" multiple onFiles={handleAddProductPhotos} onCamera={productCapturePhoto} />
+                          {captureStart[0] && (
+                            <Button variant="outlined" startIcon={<PhotoCameraIcon />} onClick={productCapturePhoto} disabled={!!uploadingKeys.camera}>
+                              {uploadingKeys.camera ? 'Uploading…' : 'Capture photo'}
+                            </Button>
+                          )}
                           {captureStart[0] && (
                             <Button onClick={() => setCaptureStart([false, captureStart[1], captureStart[2]])}>Close camera</Button>
                           )}
@@ -3675,7 +3715,8 @@ const InnerPage = () => {
                       </Button>
                     </Box>
 
-                    <Box component="section">
+                    {/* No Size details here (client 2026-12-09). */}
+                    {false && <Box component="section">
                       <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>Size details</Typography>
                       <TextField
                         label="Size details"
@@ -3685,7 +3726,7 @@ const InnerPage = () => {
                         onChange={(e) => setMaterialSize((prev) => ({ ...prev, size: e.target.value }))}
                         helperText="Longer size information for the app’s Materials page. The short size (e.g. M) is on step 1."
                       />
-                    </Box>
+                    </Box>}
 
                     <Box component="section">
                       <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>Certifications</Typography>
@@ -4064,7 +4105,8 @@ const InnerPage = () => {
                     {/* Back (plain) and Next (gradient) left of Save, on every
                         part but the first (client 2026-12-09). */}
                     {!quickAdd && (() => {
-                      const order = [...(isEditing ? ['ready'] : []), ...STEP_ORDER.map((id) => `s${id}`), 'design'];
+                      // Readiness is not a tab (client 2026-12-09); from it, Next goes to Basics.
+                      const order = [...(productPanelMode === 'readiness' ? ['ready'] : []), ...STEP_ORDER.map((id) => `s${id}`), 'design'];
                       const at = productPanelMode === 'experience' ? 'design' : productPanelMode === 'readiness' ? 'ready' : `s${detailTab}`;
                       const i = order.indexOf(at);
                       const goTo = (key) => (key === 'design' ? goMode('experience') : key === 'ready' ? goMode('readiness') : goStep(Number(key.slice(1))));

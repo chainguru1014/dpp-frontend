@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Box, Button, ButtonBase, InputAdornment, MenuItem, Pagination, TextField, Typography, useMediaQuery } from '@mui/material';
 import useFitRows from '../hooks/useFitRows';
 import AskField from './AskField';
@@ -64,7 +65,7 @@ export function BrandPickerGrid({ options: allOptions = [], selectedId, onPick, 
   const twoCols = useMediaQuery('(min-width:900px)');
   const threeCols = useMediaQuery('(min-width:1800px)');
   const cols = threeCols ? 3 : twoCols ? 2 : 1;
-  const [gridRef, rows, stretchedH] = useFitRows(CARD_H, 16, 28);
+  const [gridRef, rows, stretchedH] = useFitRows(CARD_H, 16, 34);
   // The cards share the height left, up to a little taller than usual.
   const cardH = stretchedH;
   const perPage = Math.max(cols, rows * cols);
@@ -74,32 +75,43 @@ export function BrandPickerGrid({ options: allOptions = [], selectedId, onPick, 
   useEffect(() => { if (page > pages) setPage(pages); }, [page, pages]);
   const visible = shown.slice((page - 1) * perPage, page * perPage);
 
+  // In the top bar, left of the bell (client 2026-12-09): the page's button
+  // (e.g. Add company) and then the search. Narrow windows keep them here.
+  const wide = useMediaQuery('(min-width:1200px)');
+  const [slotEl, setSlotEl] = useState(null);
+  useEffect(() => {
+    const find = () => setSlotEl(document.getElementById('toolbar-actions'));
+    find();
+    const t = setTimeout(find, 60);
+    return () => clearTimeout(t);
+  }, []);
+  const barItems = (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+      {actions}
+      <AskField
+        page={aiPage}
+        canNavigate={!!aiPage}
+        hint="companies by name"
+        placeholder="Search by company name"
+        ariaLabel="Search companies"
+        value={query}
+        onChange={setQuery}
+        size="small"
+        sx={{ width: wide && slotEl ? 290 : '100%', maxWidth: 560, '& .MuiOutlinedInput-root': { minHeight: 42 } }}
+      />
+    </Box>
+  );
+
   return (
     <Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', mb: 2 }}>
-        {/* No title beside the box (client 2026-12-09). */}
-        <Typography component="h2" sx={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{title}</Typography>
-        <AskField
-          page={aiPage}
-          canNavigate={!!aiPage}
-          hint="companies by name"
-          placeholder="Search by company name"
-          ariaLabel="Search companies"
-          value={query}
-          onChange={setQuery}
-          sx={{ flex: 1, minWidth: 240, maxWidth: 560 }}
-        />
-        {industryFilter && industries.length > 1 && (
-          <TextField select label="Industry" value={industry} onChange={(e) => setIndustry(e.target.value)} sx={{ minWidth: 190, bgcolor: 'background.paper', borderRadius: 2 }}>
-            <MenuItem value="">All industries</MenuItem>
-            {industries.map((k) => <MenuItem key={k} value={k}>{companyTypeLabel(k)}</MenuItem>)}
-          </TextField>
-        )}
+      {wide && slotEl ? createPortal(barItems, slotEl) : <Box sx={{ mb: 1.5 }}>{barItems}</Box>}
+      {/* Top right: how many, and the page numbers when there are more. */}
+      <Typography component="h2" sx={{ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{title}</Typography>
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 1.5, minHeight: 40, mb: 1 }}>
         <Typography variant="body2" color="text.secondary">{shown.length} {shown.length === 1 ? 'company' : 'companies'}</Typography>
         {pages > 1 && (
           <Pagination count={pages} page={page} onChange={(e, p) => setPage(p)} color="primary" shape="rounded" size="small" siblingCount={1} boundaryCount={1} />
         )}
-        {actions && <Box sx={{ ml: 'auto', display: 'flex', gap: 1 }}>{actions}</Box>}
       </Box>
       {shown.length === 0 ? (
         <Box sx={{ bgcolor: '#fff', borderRadius: '24px', border: '1px dashed', borderColor: 'divider', p: 4, textAlign: 'center' }}>

@@ -3,6 +3,7 @@ import { Box, LinearProgress, Link, Stack, Typography } from '@mui/material';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import { passportCompleteness, passportColor } from '../../utils/passportCompleteness';
+import { useRoomHeight } from '../../hooks/useFitRows';
 
 // Small bar + percentage, used in the Products table and the product window.
 export function PassportScore({ product, width = 90 }) {
@@ -82,6 +83,11 @@ export const completePassport = (product) => { if (passportEditor && product) pa
 // button that opens the part of the form where it is filled in.
 export function PassportReadinessBoard({ product, onGoToStep, stepLabel = () => '' }) {
   const { percent, done, total, groups } = passportCompleteness(product);
+  const [roomRef, roomH] = useRoomHeight(122);
+  // Sections into three columns of about the same number of lines.
+  const cols = [[], [], []];
+  const size = (c) => c.reduce((n, g) => n + g.rows.length + 2, 0);
+  groups.forEach((g) => { cols.reduce((best, c) => (size(c) < size(best) ? c : best), cols[0]).push(g); });
   return (
     <Box>
       {/* The score in one strip on top; the sections below use the whole
@@ -100,26 +106,32 @@ export function PassportReadinessBoard({ product, onGoToStep, stepLabel = () => 
           </Typography>
         </Box>
       </Box>
-      <Box sx={{ columnCount: { xs: 1, sm: 2, lg: 3 }, columnGap: 1.5 }}>
-        {groups.map(({ group, done: gDone, total: gTotal, rows }) => (
-          <Box key={group} sx={{ breakInside: 'avoid', mb: 1.5, px: 1.75, py: 1.25, borderRadius: '24px', border: '1px solid #e3e8ef', bgcolor: '#fff' }}>
-            <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1, mb: 0.75 }}>
-              <Typography sx={{ fontSize: 16, fontWeight: 300, color: '#16324a', flex: 1 }}>{group}</Typography>
-              <Typography variant="body2" sx={{ color: gDone === gTotal ? '#1b4f72' : 'text.secondary' }}>{gDone}/{gTotal}</Typography>
-            </Box>
-            {rows.map((row) => (
-              <Box key={row.label} sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75, py: 0.2, '& .MuiTypography-root, & .MuiLink-root': { fontSize: 13.5, lineHeight: 1.35 } }}>
-                {row.ok
-                  ? <CheckCircleIcon sx={{ fontSize: 18, color: '#1b4f72' }} />
-                  : <RadioButtonUncheckedIcon sx={{ fontSize: 18, color: '#9aa6b4' }} />}
-                {row.ok || !onGoToStep ? (
-                  <Typography variant="body2" sx={{ color: row.ok ? 'text.primary' : 'text.secondary' }}>{row.label}</Typography>
-                ) : (
-                  <Link component="button" type="button" variant="body2" underline="hover" onClick={() => onGoToStep(row.step)} sx={{ textAlign: 'left' }}
-                    title={stepLabel(row.step) ? `Opens ${stepLabel(row.step)}` : undefined}>
-                    {row.label}{stepLabel(row.step) ? ` · ${stepLabel(row.step)}` : ''}
-                  </Link>
-                )}
+      {/* Three columns, balanced by how many lines each section has; the
+          cards share the window's height (client 2026-12-09: no empty band
+          under them, no scrolling). */}
+      <Box ref={roomRef} style={roomH ? { height: roomH } : undefined} sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' }, gap: 1.5 }}>
+        {cols.map((col, ci) => (
+          <Box key={ci} sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, minHeight: 0 }}>
+            {col.map(({ group, done: gDone, total: gTotal, rows }) => (
+              <Box key={group} sx={{ flex: `${rows.length + 1} 1 0`, minHeight: 0, px: 1.75, py: 1.25, borderRadius: '24px', border: '1px solid #e3e8ef', bgcolor: '#fff', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1, mb: 0.75 }}>
+                  <Typography sx={{ fontSize: 16, fontWeight: 300, color: '#16324a', flex: 1 }}>{group}</Typography>
+                  <Typography variant="body2" sx={{ color: gDone === gTotal ? '#1b4f72' : 'text.secondary' }}>{gDone}/{gTotal}</Typography>
+                </Box>
+                {rows.map((row) => (
+                  <Box key={row.label} sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75, py: 0.35, '& .MuiTypography-root, & .MuiLink-root': { fontSize: 14, lineHeight: 1.4 } }}>
+                    {row.ok
+                      ? <CheckCircleIcon sx={{ fontSize: 18, color: '#1b4f72', mt: '1px' }} />
+                      : <RadioButtonUncheckedIcon sx={{ fontSize: 18, color: '#9aa6b4', mt: '1px' }} />}
+                    {row.ok || !onGoToStep ? (
+                      <Typography variant="body2" sx={{ color: row.ok ? 'text.primary' : 'text.secondary' }}>{row.label}</Typography>
+                    ) : (
+                      <Link component="button" type="button" variant="body2" underline="hover" onClick={() => onGoToStep(row.step)} sx={{ textAlign: 'left' }}>
+                        {row.label}{stepLabel(row.step) ? ` · ${stepLabel(row.step)}` : ''}
+                      </Link>
+                    )}
+                  </Box>
+                ))}
               </Box>
             ))}
           </Box>

@@ -28,8 +28,15 @@ export function PhoneFrame({ preview, src, width, onLoad }) {
         />
         {/* The app's top bar (Back, bell) and bottom tab bar do nothing in a
             preview (client 2026-12-09): clear covers take their clicks. */}
-        <Box aria-hidden sx={{ position: 'absolute', left: 0, right: 0, top: 0, height: Math.ceil(56 * scale), cursor: 'default' }} />
-        <Box aria-hidden sx={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: Math.ceil(64 * scale), cursor: 'default' }} />
+        {/* Details (and its tabs) and the Brand page's Back / Share work;
+            the app's own bars on Product and Summary, and its bottom tab
+            bar elsewhere, do not (client 2026-12-09). */}
+        {(preview.view === 'product' || preview.view === 'summary') && (
+          <Box aria-hidden sx={{ position: 'absolute', left: 0, right: 0, top: 0, height: Math.ceil(56 * scale), cursor: 'default' }} />
+        )}
+        {preview.view !== 'detail' && (
+          <Box aria-hidden sx={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: Math.ceil(64 * scale), cursor: 'default' }} />
+        )}
       </Box>
     </Box>
   );

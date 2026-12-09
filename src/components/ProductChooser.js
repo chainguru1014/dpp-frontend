@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from 'react';
-import { Box, InputAdornment, TextField, Typography } from '@mui/material';
-import SearchIcon from '@mui/icons-material/Search';
+import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Box, Typography, useMediaQuery } from '@mui/material';
 import AskField from './AskField';
 import ProductsTable from '../features/products/ProductsTable';
 import useSmallLaptop from '../hooks/useSmallLaptop';
@@ -54,33 +54,42 @@ export default function ProductChooser({
     return t ? products.filter((p) => matchesProduct(p, t)) : products;
   }, [products, ownQuery, controlled]);
 
+  // The search box in the top bar (client 2026-12-09): beside New product
+  // on Products (#chooser-search-slot), else left of the bell. Narrow
+  // windows keep it here.
+  const wide = useMediaQuery('(min-width:1200px)');
+  const [slotEl, setSlotEl] = useState(null);
+  useEffect(() => {
+    // The page's own slot may appear a moment later (its header portals in).
+    const find = () => setSlotEl(document.getElementById('chooser-search-slot') || document.getElementById('toolbar-actions'));
+    find();
+    const t1 = setTimeout(find, 60);
+    const t2 = setTimeout(find, 400);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, []);
+  const box = (
+    <AskField
+      id={searchId}
+      page={aiPage}
+      canNavigate={!!aiPage}
+      hint="products: names, models, brands, companies"
+      placeholder={hint}
+      ariaLabel={hint}
+      value={q}
+      onChange={(v) => (controlled ? onQueryChange?.(v) : setOwnQuery(v))}
+      onSubmit={onSubmit ? (v) => onSubmit(v) : undefined}
+      size="small"
+      sx={{ width: wide && slotEl ? Math.max(260, Math.min(400, hint.length * 7.6 + 90)) : '100%', maxWidth: 560, flexShrink: 0, '& .MuiOutlinedInput-root': { minHeight: 42 } }}
+    />
+  );
+
   return (
-    <Box sx={{ mb: 3 }}>
-      <Box
-        component={onSubmit ? 'form' : 'div'}
-        onSubmit={onSubmit ? (e) => { e.preventDefault(); onSubmit(); } : undefined}
-        sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', mb: 2 }}
-      >
-        {/* No "Choose a product" title (client 2026-12-09): the box says it. */}
-        <Typography component="h2" sx={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{title}</Typography>
-        {/* Type, or speak; Enter / Send lets the AI read it (client 2026-12-09). */}
-        <AskField
-          id={searchId}
-          page={aiPage}
-          canNavigate={!!aiPage}
-          hint="products: names, models, brands, companies"
-          placeholder={hint}
-          ariaLabel={hint}
-          value={q}
-          onChange={(v) => (controlled ? onQueryChange?.(v) : setOwnQuery(v))}
-          onSubmit={onSubmit ? (v) => onSubmit(v) : undefined}
-          sx={{ flex: 1, minWidth: 260, maxWidth: 560 }}
-        />
-        {/* No extra buttons beside the box (client 2026-12-09: Enter / Send
-            does it, e.g. Find code). */}
-        {/* No product count; the companies' page numbers sit here, on the
-            right of the search (client 2026-12-09). */}
-        <Box id={`${searchId || 'chooser'}-pager`} sx={{ ml: 'auto', display: 'flex', alignItems: 'center' }} />
+    <Box sx={{ mb: 2 }}>
+      {wide && slotEl ? createPortal(box, slotEl) : <Box sx={{ mb: 1.5 }}>{box}</Box>}
+      {/* Top right: how many, and the page numbers (client 2026-12-09). */}
+      <Typography component="h2" sx={{ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{title}</Typography>
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', minHeight: 40, mb: 1 }}>
+        <Box id={`${searchId || 'chooser'}-pager`} sx={{ display: 'flex', alignItems: 'center' }} />
       </Box>
       <ProductsTable
         extraBelow={extraBelow}
@@ -92,9 +101,10 @@ export default function ProductChooser({
         // No "Owner:" line on the cards: the company heading above each row
         // already names it (client 2026-12-06).
         showOwner={false}
-        columns={small ? 3 : 4}
+        columns={4}
         dense
-        groupByBrand={showOwner}
+        // One list, four to a row, no company groups (client 2026-12-09).
+        groupByBrand={false}
         emptyText={q.trim() ? 'No products match your search.' : emptyText}
         onSelectProduct={onSelect}
         cardInfo={cardInfo}

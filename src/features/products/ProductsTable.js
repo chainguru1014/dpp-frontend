@@ -96,7 +96,9 @@ export function ProductRow({ product, selected = false, onClick, onOwnerClick, i
           <Typography variant="subtitle2" component="span" sx={{ display: 'block', lineHeight: 1.3, fontSize: 15 }} noWrap>
             {product.name || 'Untitled product'}
           </Typography>
-          {subtitle && <Typography variant="caption" color="text.secondary" component="span" sx={{ display: 'block' }} noWrap>{subtitle}</Typography>}
+          {/* The model on the second line, the brand under it (client 2026-12-09). */}
+          {!!product.model && <Typography variant="caption" color="text.secondary" component="span" sx={{ display: 'block' }} noWrap>{product.model}</Typography>}
+          {!!(product.brandInfo?.name || product.brandName) && <Typography variant="caption" component="span" sx={{ display: 'block', color: '#1b4f72' }} noWrap>{product.brandInfo?.name || product.brandName}</Typography>}
           {/* A page's own lines (cardInfo) instead of the usual details. */}
           {cardInfo ? cardInfo(product).filter(Boolean).map((line, i) => (
             <Typography key={i} variant="caption" component="span" sx={{ display: 'block', color: i ? 'text.secondary' : '#16324a' }} noWrap>{line}</Typography>
@@ -349,11 +351,12 @@ export default function ProductsTable({
   // Grouped by company (cards): each company's own page numbers sit on the
   // right of its line, so no list-wide pager.
   const perGroup = groupByBrand && layout !== 'table';
-  const pager = pages > 1 && !perGroup && (slotEl
+  // The count shows even with one page (client 2026-12-09: total products).
+  const pager = !perGroup && rows.length > 0 && (slotEl
     ? createPortal(
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>{range}</Typography>
-        <Pagination count={pages} page={current} onChange={(e, p) => setPage(p)} color="primary" shape="rounded" siblingCount={0} />
+        <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>{`${range} products`}</Typography>
+        {pages > 1 && <Pagination count={pages} page={current} onChange={(e, p) => setPage(p)} color="primary" shape="rounded" siblingCount={0} />}
       </Box>,
       slotEl,
     )

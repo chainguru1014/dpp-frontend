@@ -277,7 +277,7 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
     const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
     return isLca
       ? [[r.co2Total != null ? formatKg(r.co2Total) : '', country].filter(Boolean).join(' · ') || 'No footprint yet',
-        r.endOfLife.length ? n(r.endOfLife.length, 'second-life service', 'second-life services') : 'No second-life services']
+        r.endOfLife.length ? n(r.endOfLife.length, 'second-life service', 'second-life services') : '']
       : [r.certs.length ? `${n(r.certs.length, 'certificate', 'certificates')} · ${n(r.origins.length, 'supplier', 'suppliers')}` : 'No certificates yet',
         `Passport ${r.completeness}%`];
   };
