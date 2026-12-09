@@ -601,13 +601,11 @@ export default function DashboardAnalytics({
                   <TableCell rowSpan={2}>SKU / style no.</TableCell>
                   <TableCell rowSpan={2} sx={{ minWidth: 150 }}>Made in</TableCell>
                   <TableCell rowSpan={2} align="center">Items scanned</TableCell>
-                  {/* Small laptops: Stores with scans right after Items scanned,
-                      not far right past the countries (client 2026-12-05). */}
-                  {compact && <TableCell rowSpan={2} align="center">Stores with scans</TableCell>}
+                  {/* No Stores with scans column (client 2026-12-09). */}
                   {traceabilityColumns.length > 0 && (
                     <TableCell align="center" colSpan={traceabilityColumns.length}>Scans by destination country</TableCell>
                   )}
-                  {!compact && <TableCell rowSpan={2} align="center">Stores with scans</TableCell>}
+
                 </TableRow>
                 <TableRow>
                   {traceabilityColumns.map((c) => <TableCell key={c} className="dest-col" align="center" title={c}>{countryCode(c)}</TableCell>)}
@@ -641,17 +639,17 @@ export default function DashboardAnalytics({
                       <TableCell>{row.skuStyleNumber || '—'}</TableCell>
                       <TableCell sx={{ whiteSpace: 'nowrap' }}>{row.originCountry || '—'}</TableCell>
                       <TableCell align="center" sx={{ fontWeight: 300 }}>{Number(row.totalScanned || 0).toLocaleString()}</TableCell>
-                      {compact && <TableCell align="center">{row.stores ?? '—'}</TableCell>}
+
                       {traceabilityColumns.map((c) => (
                         <TableCell key={c} className="dest-col" align="center">{Number(row.destinationBreakdown?.[c] || 0).toLocaleString()}</TableCell>
                       ))}
-                      {!compact && <TableCell align="center">{row.stores ?? '—'}</TableCell>}
+
                     </TableRow>
                   );
                 })}
                 {!(a.traceabilityOverview || []).length && (
                   <TableRow>
-                    <TableCell colSpan={6 + traceabilityColumns.length}>
+                    <TableCell colSpan={5 + traceabilityColumns.length}>
                       <Typography color="text.secondary" sx={{ py: 2, textAlign: 'center' }}>
                         No scans yet. Figures will appear here once people scan your product codes.
                       </Typography>

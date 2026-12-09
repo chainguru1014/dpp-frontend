@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  Box, Button, Checkbox, FormControlLabel, IconButton, MenuItem, Slider, Stack, Switch, Tab, Tabs, TextField,
+  Box, Button, Checkbox, FormControlLabel, IconButton, InputAdornment, MenuItem, Slider, Stack, Switch, Tab, Tabs, TextField,
   ToggleButton, ToggleButtonGroup, Tooltip, Typography,
 } from '@mui/material';
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
@@ -49,28 +49,40 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
 function ColorField({ label, value, onChange, disabled, fallback }) {
   const optional = fallback !== undefined;
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-      <Box
-        component="input"
-        type="color"
-        value={HEX.test(value) ? value : (fallback || '#000000')}
-        disabled={disabled}
-        aria-label={`${label} color`}
-        onChange={(e) => onChange(e.target.value)}
-        sx={{ width: 48, height: 48, p: 0, border: '1px solid', borderColor: 'divider', borderRadius: 1, bgcolor: 'transparent', cursor: disabled ? 'default' : 'pointer', flexShrink: 0 }}
-      />
-      <TextField
-        label={label}
-        fullWidth
-        value={value}
-        disabled={disabled}
-        placeholder={optional ? 'Same as buttons' : undefined}
-        InputLabelProps={optional ? { shrink: true } : undefined}
-        onChange={(e) => onChange(e.target.value)}
-        error={optional ? !!value && !HEX.test(value) : !HEX.test(value)}
-        inputProps={{ maxLength: 7 }}
-      />
-    </Box>
+    // The swatch is a small rounded rectangle inside the field, before the
+    // hex value (client 2026-12-09: smaller, one tidy box per color).
+    <TextField
+      label={label}
+      fullWidth
+      value={value}
+      disabled={disabled}
+      placeholder={optional ? 'Same as buttons' : undefined}
+      InputLabelProps={optional ? { shrink: true } : undefined}
+      onChange={(e) => onChange(e.target.value)}
+      error={optional ? !!value && !HEX.test(value) : !HEX.test(value)}
+      inputProps={{ maxLength: 7 }}
+      InputProps={{
+        startAdornment: (
+          <InputAdornment position="start">
+            <Box
+              component="input"
+              type="color"
+              value={HEX.test(value) ? value : (fallback || '#000000')}
+              disabled={disabled}
+              aria-label={`${label} color`}
+              onChange={(e) => onChange(e.target.value)}
+              sx={{
+                width: 36, height: 22, p: 0, border: '1px solid #d5dce5', borderRadius: '6px', bgcolor: 'transparent',
+                cursor: disabled ? 'default' : 'pointer', flexShrink: 0, overflow: 'hidden',
+                '&::-webkit-color-swatch-wrapper': { p: 0 },
+                '&::-webkit-color-swatch': { border: 'none', borderRadius: '5px' },
+                '&::-moz-color-swatch': { border: 'none', borderRadius: '5px' },
+              }}
+            />
+          </InputAdornment>
+        ),
+      }}
+    />
   );
 }
 
@@ -96,18 +108,21 @@ function Choice({ label, value, options, onChange, disabled }) {
 }
 
 // A list the brand can reorder and switch on and off, row by row.
-function OrderList({ items, labelOf, onChange, disabled }) {
+function OrderList({ items, labelOf, onChange, disabled, hide = [] }) {
+  // Rows in `hide` are not listed (they keep their place in the saved order).
+  const shown = items.map((item, i) => i).filter((i) => !hide.includes(items[i].key));
   const move = (index, delta) => {
     const next = [...items];
-    const target = index + delta;
-    if (target < 0 || target >= next.length) return;
+    const at = shown.indexOf(index) + delta;
+    if (at < 0 || at >= shown.length) return;
+    const target = shown[at];
     [next[index], next[target]] = [next[target], next[index]];
     onChange(next);
   };
   return (
     <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '24px' }}>
-      {items.map((item, i) => (
-        <Box key={item.key} sx={{ display: 'flex', alignItems: 'center', px: 1, borderTop: i ? '1px solid' : 0, borderColor: 'divider' }}>
+      {shown.map((i, row) => { const item = items[i]; return (
+        <Box key={item.key} sx={{ display: 'flex', alignItems: 'center', px: 1, borderTop: row ? '1px solid' : 0, borderColor: 'divider' }}>
           <Checkbox
             checked={item.visible}
             disabled={disabled}
@@ -121,20 +136,20 @@ function OrderList({ items, labelOf, onChange, disabled }) {
           <Typography sx={{ flex: 1 }} color={item.visible ? 'text.primary' : 'text.disabled'}>{labelOf(item.key)}</Typography>
           <Tooltip title="Move up">
             <span>
-              <IconButton size="small" disabled={disabled || i === 0} onClick={() => move(i, -1)} aria-label={`Move ${labelOf(item.key)} up`}>
+              <IconButton size="small" disabled={disabled || row === 0} onClick={() => move(i, -1)} aria-label={`Move ${labelOf(item.key)} up`}>
                 <ArrowUpwardIcon fontSize="small" />
               </IconButton>
             </span>
           </Tooltip>
           <Tooltip title="Move down">
             <span>
-              <IconButton size="small" disabled={disabled || i === items.length - 1} onClick={() => move(i, 1)} aria-label={`Move ${labelOf(item.key)} down`}>
+              <IconButton size="small" disabled={disabled || row === shown.length - 1} onClick={() => move(i, 1)} aria-label={`Move ${labelOf(item.key)} down`}>
                 <ArrowDownwardIcon fontSize="small" />
               </IconButton>
             </span>
           </Tooltip>
         </Box>
-      ))}
+      ); })}
     </Box>
   );
 }
@@ -263,7 +278,8 @@ export default function DppThemeEditor({ theme, onChange, onSave, onReset, savin
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1, minHeight: { md: 42 } }}>
               What shows under the product, and in what order. Untick to hide; use the arrows to move.
             </Typography>
-            <OrderList items={theme.blocks} labelOf={dppBlockLabel} disabled={off} onChange={(blocks) => set({ blocks })} />
+            {/* No “Your button” row (client 2026-12-09). */}
+            <OrderList items={theme.blocks} labelOf={dppBlockLabel} hide={['cta']} disabled={off} onChange={(blocks) => set({ blocks })} />
           </Box>
           <Box>
             <Typography variant="subtitle2" sx={{ mb: 0.25 }}>Lifecycle page tabs</Typography>
@@ -295,7 +311,8 @@ export default function DppThemeEditor({ theme, onChange, onSave, onReset, savin
               <Button sx={{ mt: 1 }} onClick={() => showBlock('message')}>Show it on the page</Button>
             )}
           </Box>
-          <Box>
+          {/* "Your button" is hidden for now (client 2026-12-09). */}
+          {false && <Box>
             <Typography variant="subtitle2" sx={{ mb: 0.25 }}>Your button</Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
               One button that opens a web page of yours, for example your shop, warranty registration or loyalty program.
@@ -310,7 +327,7 @@ export default function DppThemeEditor({ theme, onChange, onSave, onReset, savin
             {theme.cta.label && theme.cta.url && !blockOn('cta') && canEdit && (
               <Button sx={{ mt: 1 }} onClick={() => showBlock('cta')}>Show it on the page</Button>
             )}
-          </Box>
+          </Box>}
         </Stack>
       )}
 

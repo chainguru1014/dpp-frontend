@@ -331,7 +331,9 @@ export default function ItemTracePage({
           </Alert>
         )}
 
-        {!loading && result && result.type !== 'list' && (
+        {/* Only the chooser while choosing (client 2026-12-09): the last
+            product's bar, tabs and map stay hidden until one is picked. */}
+        {!loading && result && result.type !== 'list' && !(selectedId && pickingProduct) && (
           <Box>
             {result.type === 'item' && parent && (
               <Button startIcon={<ArrowBackIcon />} onClick={() => { setResult(parent); setParent(null); }} sx={{ mb: 1 }}>

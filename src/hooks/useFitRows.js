@@ -10,12 +10,16 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 // height depends on their content), `rowH` until it is there.
 export default function useFitRows(rowH, gap = 16, below = 24, min = 1, measureFirst = false) {
   const ref = useRef(null);
+  // Room taken back when the page still overflows the window (padding and
+  // margins under the list that `below` did not count; client 2026-12-09:
+  // no window scroll bar on Generate codes). Reset on resize.
+  const extra = useRef(0);
   const [fit, setFit] = useState({ rows: min, room: 0, h: rowH });
   const measure = useCallback(() => {
     const el = ref.current;
     if (!el) return;
     const top = el.getBoundingClientRect().top;
-    const room = Math.floor(window.innerHeight - top - below);
+    const room = Math.floor(window.innerHeight - top - below - extra.current);
     const first = measureFirst ? el.firstElementChild : null;
     let h = rowH;
     if (first) {
@@ -29,9 +33,21 @@ export default function useFitRows(rowH, gap = 16, below = 24, min = 1, measureF
     setFit((f) => (f.rows === rows && f.room === room && f.h === h ? f : { rows, room, h }));
   }, [rowH, gap, below, min, measureFirst]);
   useLayoutEffect(() => { measure(); });
+  // After the rows are drawn: if the window still scrolls, take that much
+  // off the room (at most 240 px, and only while there is room to give).
   useEffect(() => {
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
+    const se = document.scrollingElement || document.documentElement;
+    if (!ref.current || !se) return;
+    const over = Math.ceil(se.scrollHeight - window.innerHeight);
+    if (over > 0 && extra.current + over <= 240 && (fit.rows > min || Math.floor((fit.room + gap) / fit.rows) - gap > fit.h)) {
+      extra.current += over;
+      measure();
+    }
+  });
+  useEffect(() => {
+    const onResize = () => { extra.current = 0; measure(); };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
   }, [measure]);
   // The third value: each row's height when the rows share all the room
   // (no empty band under the last one).

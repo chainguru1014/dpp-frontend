@@ -152,7 +152,7 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
               <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1.25, mt: 2.5 }}>
                 {buttons.map((b) => (
                   <ButtonBase key={b.label} onClick={b.onClick}
-                    sx={{ height: BTN_H, borderRadius: `${BTN_H / 2}px`, gap: 0.75, fontSize: 16, border: '1px solid', borderColor: 'primary.main', color: 'primary.main', '&:hover': { bgcolor: '#eef5fd' } }}>
+                    sx={{ height: BTN_H, borderRadius: `${BTN_H / 2}px`, gap: 0.6, fontSize: 14.5, '& .MuiSvgIcon-root': { fontSize: 18 }, border: '1px solid', borderColor: 'primary.main', color: 'primary.main', '&:hover': { bgcolor: '#eef5fd' } }}>
                     {b.icon}{b.label}
                   </ButtonBase>
                 ))}
@@ -165,7 +165,7 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
               <Box sx={{ mt: 'auto', pt: 2, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1.5 }}>
                 {[onEdit && { label: 'Edit product', icon: <EditIcon fontSize="small" />, onClick: onEdit }, onPreview && { label: 'Preview product', icon: <PhoneIphoneIcon fontSize="small" />, onClick: onPreview }].filter(Boolean).map((b) => (
                   <ButtonBase key={b.label} onClick={b.onClick}
-                    sx={{ width: '100%', height: BTN_H, borderRadius: `${BTN_H / 2}px`, gap: 0.75, fontSize: 16, border: '1px solid', borderColor: 'primary.main', color: 'primary.main', bgcolor: 'transparent', '&:hover': { bgcolor: '#eef5fd' } }}>
+                    sx={{ width: '100%', height: BTN_H, borderRadius: `${BTN_H / 2}px`, gap: 0.6, fontSize: 14.5, '& .MuiSvgIcon-root': { fontSize: 18 }, border: '1px solid', borderColor: 'primary.main', color: 'primary.main', bgcolor: 'transparent', '&:hover': { bgcolor: '#eef5fd' } }}>
                     {b.icon}{b.label}
                   </ButtonBase>
                 ))}
@@ -174,7 +174,7 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
             {false && !actionsLeft && !small && onEdit && (
               // Outlined like the buttons under the photos (client 2026-12-04).
               <ButtonBase onClick={onEdit}
-                sx={{ mt: 'auto', width: '100%', height: BTN_H, borderRadius: `${BTN_H / 2}px`, gap: 0.75, fontSize: 16, border: '1px solid', borderColor: 'primary.main', color: 'primary.main', bgcolor: 'transparent', '&:hover': { bgcolor: '#eef5fd' } }}>
+                sx={{ mt: 'auto', width: '100%', height: BTN_H, borderRadius: `${BTN_H / 2}px`, gap: 0.6, fontSize: 14.5, '& .MuiSvgIcon-root': { fontSize: 18 }, border: '1px solid', borderColor: 'primary.main', color: 'primary.main', bgcolor: 'transparent', '&:hover': { bgcolor: '#eef5fd' } }}>
                 <EditIcon fontSize="small" />Edit product
               </ButtonBase>
             )}
@@ -222,7 +222,7 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
                     key={b.label}
                     onClick={b.onClick}
                     sx={{
-                      width: '100%', height: BTN_H, borderRadius: `${BTN_H / 2}px`, gap: 0.75, fontSize: 16,
+                      width: '100%', height: BTN_H, borderRadius: `${BTN_H / 2}px`, gap: 0.6, fontSize: 14.5, '& .MuiSvgIcon-root': { fontSize: 18 },
                       // Remove in red (client 2026-12-03).
                       border: '1px solid', borderColor: b.danger ? '#e5484d' : 'primary.main', color: b.danger ? '#c62828' : 'primary.main', bgcolor: 'transparent', '&:hover': { bgcolor: b.danger ? '#fdf1f1' : '#eef5fd' },
                     }}

@@ -57,7 +57,8 @@ export default function VideoListEditor({ videos, onChange, title, hint }) {
 
   return (
     <Box component="section">
-      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, mb: list.length ? 1.5 : 0 }}>
+      {/* The buttons level with the title and its line (client 2026-12-09). */}
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: list.length ? 1.5 : 0 }}>
         <Box sx={{ flex: 1, minWidth: 0 }}>
           {title && <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>{title}</Typography>}
           {hint && <Typography variant="body2" color="text.secondary">{hint}</Typography>}

@@ -89,7 +89,7 @@ export function ProductRow({ product, selected = false, onClick, onOwnerClick, i
           '&:focus-visible': { outline: '3px solid #2f80c8', outlineOffset: 2 },
         }}
       >
-        <Box sx={{ width: small ? 56 : 76, height: small ? 56 : 76, flexShrink: 0, borderRadius: small ? 1.5 : 2, bgcolor: '#f2f5f9', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <Box sx={{ width: small ? 56 : 76, height: small ? 56 : 76, flexShrink: 0, borderRadius: '50%', bgcolor: '#f2f5f9', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {thumb && <Box component="img" alt="" src={getFileUrl(thumb)} sx={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
         </Box>
         <Box sx={{ minWidth: 0, flex: 1 }}>

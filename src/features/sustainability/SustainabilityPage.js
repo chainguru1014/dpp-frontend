@@ -313,7 +313,9 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
           )}
           {/* The product first, then the figures for all products
               (client 2026-12-03). */}
-          <Grid container spacing={small ? 1.5 : 2} sx={{ mb: small ? 1.5 : 2 }}>
+          {/* Only once a product is chosen (client 2026-12-09): the chooser
+              looks the same as on every other page. */}
+          {current && <Grid container spacing={small ? 1.5 : 2} sx={{ mb: small ? 1.5 : 2 }}>
             {/* Life cycle: the footprint and where it comes from, where
                 products are made, and their second life. ESG: one figure
                 per pillar (no figure repeated from Life cycle). */}
@@ -331,13 +333,12 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
                 <Grid item xs={12} sm={12} md={4}><Kpi icon={GavelIcon} value={`${avgCompleteness}%`} label="Governance · passports complete" /></Grid>
               </>
             )}
-          </Grid>
+          </Grid>}
 
           {/* The same product chooser and product bar as on every page. */}
           {!current && (
             <ProductChooser
               aiPage="lca"
-              extraBelow={44}
               products={rows.map((r) => r.p)}
               selectedId={selectedId}
               showOwner={showOwner}
@@ -482,12 +483,12 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
           )}
 
           {/* No "All products" table (client 2026-12-03): the product chooser does that job. */}
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
+          {current && <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
             Figures come from the information entered for each product.{' '}
             <Link href={LCA_LEARN_MORE_URL} target="_blank" rel="noopener noreferrer">
               Learn more about life-cycle data
             </Link>.
-          </Typography>
+          </Typography>}
         </>
       )}
     </Box>

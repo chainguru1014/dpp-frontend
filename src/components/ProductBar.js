@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Button, Typography } from '@mui/material';
+import { Box, Button, Tooltip, Typography } from '@mui/material';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import { getFileUrl } from '../helper';
 import { PassportScore, canCompletePassport, completePassport } from '../features/products/PassportReadinessPanel';
@@ -33,7 +33,10 @@ export default function ProductBar({ product, onChange, right, children }) {
       {/* Not complete: Add missing information opens the editor on its
           Readiness part (client 2026-12-09). */}
       {canCompletePassport() && passportCompleteness(product).percent < 100 && (
-        <Button variant="outlined" startIcon={<EditIcon />} onClick={() => completePassport(product)} sx={{ border: '1px solid #c9d1db' }}>Add missing information</Button>
+        // Icon only inside the button (client 2026-12-09); the words as its tooltip.
+        <Tooltip title="Add missing information">
+          <Button variant="outlined" aria-label="Add missing information" onClick={() => completePassport(product)} sx={{ border: '1px solid #c9d1db', minWidth: 44, width: 44, px: 0 }}><EditIcon /></Button>
+        </Tooltip>
       )}
       {/* The gradient button (client 2026-12-09); the chosen product's bar
           has a dark blue border. */}

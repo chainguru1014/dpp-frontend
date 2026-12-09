@@ -3288,7 +3288,7 @@ const InnerPage = () => {
                 {productPanelMode === 'edit' && (
                 <>
                 {detailTab === 0 && (
-                  <Stack spacing={3}>
+                  <Stack spacing={2}>
                     <Box component="section">
                       {/* The title and its line on the left, the product's company on
                           the right (client 2026-12-09). */}
@@ -3573,7 +3573,7 @@ const InnerPage = () => {
                 {/* Photos & videos (client 2026-12-09): the product's media on
                     their own step, after Basics; no documents here. */}
                 {detailTab === 6 && (
-                  <Stack spacing={3}>
+                  <Stack spacing={2}>
                     <Box component="section">
                       {/* Add photos / camera on the title's right (client 2026-12-09). */}
                       <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, mb: 2 }}>
@@ -3637,7 +3637,7 @@ const InnerPage = () => {
                 )}
 
                 {detailTab === 1 && (
-                  <Stack spacing={3}>
+                  <Stack spacing={2}>
                     <Box component="section">
                       <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>Materials</Typography>
                       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
@@ -3834,7 +3834,7 @@ const InnerPage = () => {
                 )}
 
                 {detailTab === 2 && (
-                  <Stack spacing={3}>
+                  <Stack spacing={2}>
                     <Box component="section">
                       <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>Care symbols</Typography>
                       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Click every symbol that applies. Click again to remove it.</Typography>
@@ -3876,7 +3876,7 @@ const InnerPage = () => {
                 )}
 
                 {detailTab === 3 && (
-                  <Stack spacing={2.5}>
+                  <Stack spacing={2}>
                     {/* One tab per service in the top tab style (client
                         2026-12-09), each with its own videos. */}
                     <Box>
@@ -3900,7 +3900,7 @@ const InnerPage = () => {
                 )}
 
                 {detailTab === 4 && (
-                  <Stack spacing={2.25}>
+                  <Stack spacing={2}>
                     <Box component="section">
                       <Typography variant="h6" component="h3" sx={{ mb: 1.25 }}>Where it was made</Typography>
                       {/* Fields only as wide as they need (client 2026-12-09). */}
@@ -3993,7 +3993,7 @@ const InnerPage = () => {
                 )}
 
                 {detailTab === 5 && (
-                  <Stack spacing={3}>
+                  <Stack spacing={2}>
                   <Box component="section">
                     <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>Warranty</Typography>
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>

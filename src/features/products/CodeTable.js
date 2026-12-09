@@ -113,7 +113,8 @@ export default function CodeTable({ rows = [], copyNoun = 'code', listRef, cardH
   return (
     <Box ref={listRef} sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(4, minmax(0, 1fr))', md: 'repeat(8, minmax(0, 1fr))' }, gap: 1.25 }}>
       {rows.map((row) => (
-        <Box key={row.key} style={cardH ? { minHeight: cardH } : undefined} sx={{ minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 0.5, p: 1, pt: 1.25, bgcolor: '#fff', border: '1px solid #e3e8ef', borderRadius: '16px' }}>
+        // About as tall as wide on every tab (client 2026-12-09): no stretching to the window.
+        <Box key={row.key} sx={{ minWidth: 0, aspectRatio: '1 / 1', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 0.5, p: 1, pt: 1.25, bgcolor: '#fff', border: '1px solid #e3e8ef', borderRadius: '16px' }}>
           {(row.previewQr || row.previewSrc) ? (
             <Box component="button" type="button" onClick={() => setPreview(row)} aria-label={`Show the code for ${row.code}`} sx={{ p: 0, border: 0, bgcolor: 'transparent', cursor: 'zoom-in', borderRadius: '8px', '&:hover': { boxShadow: '0 0 0 2px #2f80c8' } }}>
               {row.thumb}
@@ -127,9 +128,9 @@ export default function CodeTable({ rows = [], copyNoun = 'code', listRef, cardH
             <Typography variant="body2" color="text.secondary" noWrap sx={{ fontSize: 12, minWidth: 0 }} title={row.number}>{row.number}</Typography>
             {!!row.pmc && <CopyBtn text={row.pmc} label="the Passport ID" onCopy={copy} />}
           </Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.25, width: '100%' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0, width: '100%', minWidth: 0 }}>
             {row.printed != null && (
-              <Chip size="small" label={row.printed ? 'Printed' : 'Not printed'} sx={{ bgcolor: '#eef3f9', color: '#1b4f72', fontWeight: 400, fontSize: 11.5, height: 22, '& .MuiChip-label': { px: 0.9 } }} />
+              <Chip size="small" label={row.printed ? 'Printed' : 'Not printed'} sx={{ bgcolor: '#eef3f9', color: '#1b4f72', fontWeight: 400, fontSize: 11, height: 22, minWidth: 0, '& .MuiChip-label': { px: 0.75 } }} />
             )}
             {row.downloadUrl && (
               <Tooltip title="Download the picture">

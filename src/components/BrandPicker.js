@@ -97,7 +97,7 @@ export function BrandPickerGrid({ options: allOptions = [], selectedId, onPick, 
         value={query}
         onChange={setQuery}
         size="small"
-        sx={{ width: wide && slotEl ? 290 : '100%', maxWidth: 560, '& .MuiOutlinedInput-root': { minHeight: 42 } }}
+        sx={{ width: wide && slotEl ? 290 : '100%', maxWidth: 560, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
       />
     </Box>
   );
@@ -138,7 +138,8 @@ export function BrandPickerGrid({ options: allOptions = [], selectedId, onPick, 
                   '&:hover': { borderColor: '#1b4f72', boxShadow: '0 10px 26px rgba(31,51,97,0.12)' },
                 }}
               >
-                <Box sx={{ width: { xs: 110, sm: 150 }, flex: 'none', borderRadius: '16px', bgcolor: '#f6f8fb', border: '1px solid #e6ebf1', display: 'flex', alignItems: 'center', justifyContent: 'center', p: 1.5, boxSizing: 'border-box' }}>
+                {/* The logo in a circle (client 2026-12-09). */}
+                <Box sx={{ width: Math.max(64, cardH - 24), height: Math.max(64, cardH - 24), alignSelf: 'center', flex: 'none', borderRadius: '50%', overflow: 'hidden', bgcolor: '#f6f8fb', border: '1px solid #e6ebf1', display: 'flex', alignItems: 'center', justifyContent: 'center', p: 1.5, boxSizing: 'border-box' }}>
                   {logo
                     ? <Box component="img" alt="" src={getFileUrl(logo)} sx={{ maxWidth: '100%', maxHeight: 60, objectFit: 'contain', display: 'block' }} />
                     : <Typography aria-hidden sx={{ fontFamily: 'Georgia, serif', fontSize: 40, color: '#16324a' }}>{String(o.brand?.name || o.name || '?').trim().charAt(0).toUpperCase()}</Typography>}

@@ -44,7 +44,7 @@ export default function ProductChooser({
   // Small laptops: three products a page per company (client 2026-12-05).
   const small = useSmallLaptop();
   // One wording on every product chooser (client 2026-12-09).
-  const hint = placeholder || 'Search by product or company name';
+  const hint = 'Search by product or company';
   const [ownQuery, setOwnQuery] = useState('');
   const controlled = query !== undefined;
   const q = controlled ? query : ownQuery;
@@ -79,7 +79,7 @@ export default function ProductChooser({
       onChange={(v) => (controlled ? onQueryChange?.(v) : setOwnQuery(v))}
       onSubmit={onSubmit ? (v) => onSubmit(v) : undefined}
       size="small"
-      sx={{ width: wide && slotEl ? Math.max(260, Math.min(400, hint.length * 7.6 + 90)) : '100%', maxWidth: 560, flexShrink: 0, '& .MuiOutlinedInput-root': { minHeight: 42 } }}
+      sx={{ width: wide && slotEl ? 290 : '100%', maxWidth: 560, flexShrink: 0, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
     />
   );
 

@@ -31,7 +31,8 @@ export function PhoneFrame({ preview, src, width, onLoad }) {
         {/* Details (and its tabs) and the Brand page's Back / Share work;
             the app's own bars on Product and Summary, and its bottom tab
             bar elsewhere, do not (client 2026-12-09). */}
-        {(preview.view === 'product' || preview.view === 'summary') && (
+        {/* On the photos (grid or one photo) Back works: it returns to the card. */}
+        {((preview.view === 'product' && !preview.section) || preview.view === 'summary') && (
           <Box aria-hidden sx={{ position: 'absolute', left: 0, right: 0, top: 0, height: Math.ceil(56 * scale), cursor: 'default' }} />
         )}
         {preview.view !== 'detail' && (
