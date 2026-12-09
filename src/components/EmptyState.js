@@ -7,7 +7,7 @@ import { Box, Button, Typography } from '@mui/material';
 export default function EmptyState({ icon: Icon, title, text, action, note, compact = false }) {
   return (
     <Box sx={{
-      bgcolor: '#fff', border: '1px solid #dfe5ec', borderRadius: 4, boxShadow: '0 8px 24px rgba(31,51,97,0.08)',
+      bgcolor: '#fff', border: '1px solid #dfe5ec', borderRadius: '24px', boxShadow: '0 8px 24px rgba(31,51,97,0.08)',
       py: compact ? 4 : 7, px: 3, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 1.5,
     }}
     >

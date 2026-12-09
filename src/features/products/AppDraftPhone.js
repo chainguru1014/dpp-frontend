@@ -1,61 +1,72 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { Box } from '@mui/material';
-import { APP_URL, previewQuery, usePreviewPages } from './previewPages';
+import { APP_URL, previewQuery, usePreviewFrame, usePreviewPages } from './previewPages';
 import PreviewPageTabs from './PreviewPageTabs';
 
-// The real consumer app in a phone frame, showing the product being edited
-// (not saved yet) as consumers will see it: the app opens /preview/draft and
-// this sends it the product on every change (window.postMessage).
-// `view` / `section`: the app page (and Details tab) shown; the buttons for
-// them come from the app itself (previewPages.js), so they follow its pages.
-export default function AppDraftPhone({ product, width = 300, view: viewProp, onView, section: sectionProp, onSection, showViews = true }) {
-  const pages = usePreviewPages();
-  const [ownSection, setOwnSection] = useState('');
-  const section = sectionProp ?? ownSection;
-  const setSection = onSection || setOwnSection;
-  const frame = useRef(null);
-  const [own, setOwn] = useState('product');
-  const view = viewProp || own;
-  const setView = onView || setOwn;
+// The real consumer app in a phone frame. With `productId` it shows that
+// saved product (/preview/<product>[/<item>]); without, the product being
+// edited and not saved yet (/preview/draft): this sends it the product on
+// every change (window.postMessage).
+// The iframe address is set once; pages change by message (usePreviewFrame),
+// so switching is quick and the tabs follow what the phone shows.
+// `preview`: a usePreviewFrame() owned by the parent (its tabs elsewhere);
+// without it the phone keeps its own and shows its tabs above (showViews).
+export function PhoneFrame({ preview, src, width, onLoad }) {
   const inner = width - 20;
   const scale = inner / 390;
-  const src = `${APP_URL}/preview/draft${previewQuery(view, view === 'detail' ? section : '')}`;
+  return (
+    <Box sx={{ width, height: Math.round(844 * scale) + 20, flexShrink: 0, borderRadius: '44px', bgcolor: '#111', p: '10px', boxShadow: '0 18px 40px rgba(18,58,86,0.25)' }}>
+      <Box sx={{ width: inner, height: Math.round(844 * scale), borderRadius: '34px', overflow: 'hidden', bgcolor: '#fff', position: 'relative' }}>
+        <Box
+          component="iframe"
+          ref={preview.frame}
+          key={src}
+          title="Consumer app preview"
+          src={src}
+          onLoad={onLoad}
+          sx={{ border: 0, width: 390, height: 844, transform: `scale(${scale})`, transformOrigin: '0 0', display: 'block' }}
+        />
+      </Box>
+    </Box>
+  );
+}
+
+export const previewSrc = (productId, qrcodeId, startView) => (
+  productId
+    ? `${APP_URL}/preview/${encodeURIComponent(productId)}${qrcodeId != null && qrcodeId !== '' ? `/${encodeURIComponent(qrcodeId)}` : ''}${previewQuery(startView, '')}`
+    : `${APP_URL}/preview/draft${previewQuery(startView, '')}`
+);
+
+export default function AppDraftPhone({ product, productId, qrcodeId, width = 300, preview: outer, showViews = true }) {
+  const pages = usePreviewPages();
+  const own = usePreviewFrame('product');
+  const preview = outer || own;
+  const src = previewSrc(productId, qrcodeId, preview.startView);
 
   const send = useCallback(() => {
+    if (productId) return;
     try {
       // JSON round trip: only plain data crosses into the frame.
-      frame.current?.contentWindow?.postMessage({ type: 'dpp-draft', product: JSON.parse(JSON.stringify(product || {})) }, APP_URL);
+      preview.frame.current?.contentWindow?.postMessage({ type: 'dpp-draft', product: JSON.parse(JSON.stringify(product || {})) }, APP_URL);
     } catch (e) { /* frame not ready yet */ }
-  }, [product]);
+  }, [product, productId, preview.frame]);
 
   // On every change, and whenever the app (re)loads and asks for it.
   useEffect(() => { send(); }, [send]);
   useEffect(() => {
     const onMessage = (e) => {
-      if (e.source === frame.current?.contentWindow && e.data?.type === 'dpp-draft-ready') send();
+      if (e.source === preview.frame.current?.contentWindow && e.data?.type === 'dpp-draft-ready') send();
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [send]);
+  }, [send, preview.frame]);
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5 }}>
-      {showViews && (
-        <PreviewPageTabs pages={pages} view={view} section={section} onView={(v) => { setView(v); setSection(''); }} onSection={setSection} small center />
+      {showViews && !outer && (
+        <PreviewPageTabs pages={pages} view={preview.view} onView={(v) => preview.go(v)} small center />
       )}
-      <Box sx={{ width, height: Math.round(844 * scale) + 20, flexShrink: 0, borderRadius: '44px', bgcolor: '#111', p: '10px', boxShadow: '0 18px 40px rgba(18,58,86,0.25)' }}>
-        <Box sx={{ width: inner, height: Math.round(844 * scale), borderRadius: '34px', overflow: 'hidden', bgcolor: '#fff', position: 'relative' }}>
-          <Box
-            component="iframe"
-            ref={frame}
-            key={src}
-            title="Consumer app preview"
-            src={src}
-            onLoad={send}
-            sx={{ border: 0, width: 390, height: 844, transform: `scale(${scale})`, transformOrigin: '0 0', display: 'block' }}
-          />
-        </Box>
-      </Box>
+      <PhoneFrame preview={preview} src={src} width={width} onLoad={send} />
     </Box>
   );
 }

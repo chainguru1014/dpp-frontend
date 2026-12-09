@@ -45,13 +45,13 @@ export function ProductRow({ product, selected = false, onClick, onOwnerClick, i
         height: '100%',
         textAlign: dense ? 'center' : 'left',
         p: 1.5,
-        bgcolor: selected ? 'rgba(47,128,200,0.10)' : '#fff',
-        border: '1px solid',
-        borderColor: selected ? '#2f80c8' : 'transparent',
-        boxShadow: selected ? 'inset 5px 0 0 #2f80c8' : 'none',
-        borderRadius: '20px',
+        bgcolor: '#fff',
+        border: '2px solid',
+        borderColor: selected ? '#1b4f72' : 'transparent',
+        boxShadow: 'none',
+        borderRadius: '24px',
         transition: 'box-shadow 120ms, border-color 120ms',
-        ...(onClick ? { '&:hover': { borderColor: '#2f80c8', boxShadow: selected ? 'inset 5px 0 0 #2f80c8' : 3 } } : {}),
+        ...(onClick ? { '&:hover': { borderColor: selected ? '#1b4f72' : '#2f80c8', boxShadow: 3 } } : {}),
         '&:focus-visible': { outline: '3px solid #2f80c8', outlineOffset: 2 },
       }
     : {
@@ -62,13 +62,13 @@ export function ProductRow({ product, selected = false, onClick, onOwnerClick, i
         width: '100%',
         textAlign: 'left',
         p: 1.75,
-        bgcolor: selected ? 'rgba(47,128,200,0.10)' : '#fff',
-        border: '1px solid',
-        borderColor: selected ? '#2f80c8' : 'transparent',
-        boxShadow: selected ? 'inset 5px 0 0 #2f80c8' : 'none',
-        borderRadius: '20px',
+        bgcolor: '#fff',
+        border: '2px solid',
+        borderColor: selected ? '#1b4f72' : 'transparent',
+        boxShadow: 'none',
+        borderRadius: '24px',
         transition: 'box-shadow 120ms, border-color 120ms',
-        ...(onClick ? { '&:hover': { borderColor: '#2f80c8', boxShadow: selected ? 'inset 5px 0 0 #2f80c8' : 3 } } : {}),
+        ...(onClick ? { '&:hover': { borderColor: selected ? '#1b4f72' : '#2f80c8', boxShadow: 3 } } : {}),
         '&:focus-visible': { outline: '3px solid #2f80c8', outlineOffset: 2 },
       };
 
@@ -80,12 +80,12 @@ export function ProductRow({ product, selected = false, onClick, onOwnerClick, i
         {...(onClick ? { onClick, focusRipple: true, 'aria-pressed': selected } : {})}
         sx={{
           display: 'flex', alignItems: 'center', gap: small ? 1.25 : 1.5, width: '100%', height: '100%', textAlign: 'left', p: small ? 0.75 : 1.25,
-          bgcolor: selected ? 'rgba(47,128,200,0.10)' : '#fff',
-          border: '1px solid', borderColor: selected ? '#2f80c8' : 'transparent',
-          boxShadow: selected ? 'inset 4px 0 0 #2f80c8' : 'none',
-          borderRadius: '20px',
+          bgcolor: '#fff',
+          border: '2px solid', borderColor: selected ? '#1b4f72' : 'transparent',
+          boxShadow: 'none',
+          borderRadius: '24px',
           transition: 'box-shadow 120ms, border-color 120ms',
-          ...(onClick ? { '&:hover': { borderColor: '#2f80c8', boxShadow: selected ? 'inset 4px 0 0 #2f80c8' : 3 } } : {}),
+          ...(onClick ? { '&:hover': { borderColor: selected ? '#1b4f72' : '#2f80c8', boxShadow: 3 } } : {}),
           '&:focus-visible': { outline: '3px solid #2f80c8', outlineOffset: 2 },
         }}
       >
@@ -326,7 +326,7 @@ export default function ProductsTable({
       return <EmptyState icon={Inventory2Icon} title="No products here" text={emptyText} action={emptyAction} note={emptyNote} compact />;
     }
     return (
-      <Box sx={{ bgcolor: '#fff', borderRadius: '20px', border: '1px dashed', borderColor: 'divider', p: 5, textAlign: 'center' }}>
+      <Box sx={{ bgcolor: '#fff', borderRadius: '24px', border: '1px dashed', borderColor: 'divider', p: 5, textAlign: 'center' }}>
         <Typography color="text.secondary" sx={{ maxWidth: 520, mx: 'auto' }}>{emptyText}</Typography>
       </Box>
     );
@@ -361,7 +361,7 @@ export default function ProductsTable({
     const cols = showOwner ? 'minmax(0, 2.6fr) minmax(0, 1.2fr) minmax(0, 1fr) 170px 90px 90px' : 'minmax(0, 2.6fr) minmax(0, 1fr) 170px 90px 90px';
     return (
       <Box>
-        <Box sx={{ bgcolor: '#fff', border: '1px solid #dfe5ec', borderRadius: 4, overflow: 'hidden', boxShadow: '0 8px 24px rgba(31,51,97,0.08)' }}>
+        <Box sx={{ bgcolor: '#fff', border: '1px solid #dfe5ec', borderRadius: '24px', overflow: 'hidden', boxShadow: '0 8px 24px rgba(31,51,97,0.08)' }}>
           <Box sx={{ display: { xs: 'none', md: 'grid' }, gridTemplateColumns: cols, gap: 2, px: 2, py: 1.5, bgcolor: '#f2f5f9', fontWeight: 300, color: '#16324a' }}>
             <span>Product</span>{showOwner && <span>Company</span>}<span>Category</span><span>Passport</span><span>Codes</span><span>Updated</span>
           </Box>

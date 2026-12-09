@@ -7,7 +7,7 @@ import LanguageIcon from '@mui/icons-material/Language';
 import SensorsIcon from '../../components/icons/RfidIcon';
 import NfcIcon from '@mui/icons-material/Nfc';
 import ViewWeekIcon from '@mui/icons-material/ViewWeek';
-import CodeTable, { CodeEmptyState, QrThumb } from './CodeTable';
+import CodeTable, { CodeEmptyState, QrThumb, CODES_PER_PAGE } from './CodeTable';
 import AddIcon from '@mui/icons-material/Add';
 import DownloadIcon from '@mui/icons-material/Download';
 import LinkIcon from '@mui/icons-material/Link';
@@ -17,9 +17,8 @@ import CircularProgressWithLabel from '../../components/CircularProgressBar';
 import QRCode from '../../components/displayQRCode';
 import RegisterIdentifierPanel from '../../components/RegisterIdentifierPanel';
 import PrintDialog from '../../components/printModal/PrintDialog';
-import { printSecurityQRCodes } from '../../helper';
+import { printSecurityQRCodes, getProductQRcodes, getProductIdentifiers } from '../../helper';
 import PairTagsDialog from './PairTagsDialog';
-import useSmallLaptop from '../../hooks/useSmallLaptop';
 
 const SECURITY_BASE_URL = process.env.REACT_APP_SECURITY_BASE_URL || process.env.REACT_APP_WEB_BASE_URL || 'https://dpp.innosynch.com';
 
@@ -41,10 +40,10 @@ const GRID_SX = { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minma
 // Every code type's content in the same white card, with the same rows:
 // Create / Add on one line, then "Showing a–b of n" with the pages on the
 // right, then the table (client 2026-12-03: each tab looked different).
-export const CODE_CARD_SX = { p: 2, borderRadius: 3, bgcolor: '#fff', border: '1px solid', borderColor: 'divider' };
+export const CODE_CARD_SX = { p: 2, borderRadius: '24px', bgcolor: '#fff', border: '1px solid', borderColor: 'divider' };
 // The inputs and buttons above each code list on one line (client 2026-12-06).
 export const CODE_ROW_SX = { display: 'flex', alignItems: 'center', flexWrap: 'nowrap', gap: 1.25, mb: 2 };
-export const CODE_BTN_H = 48;
+export const CODE_BTN_H = 44;
 
 // Replaces the old single-section print view (ProductMintSection) with one
 // tab per identifier format. QR/Security QR keep the existing mint+print
@@ -88,8 +87,8 @@ const GenerateAndPrintPanel = ({
   // appearing instead of leaving a positional gap.
   // Five a page, so the table fits without scrolling (client 2026-12-03).
   // Codes per page: 5, small laptops 3 (client 2026-12-05).
-  const small = useSmallLaptop();
-  const PAGE_SIZE = small ? 3 : 5;
+  // 16 a page since 2026-12-09: 8 cards a row, 2 rows.
+  const PAGE_SIZE = CODES_PER_PAGE;
   const BACKEND_SIZE = 100;
   const total = Number(totalAmount) || 0;
   const [displayPage, setDisplayPage] = useState(1);
@@ -115,15 +114,30 @@ const GenerateAndPrintPanel = ({
 
   const offsetInBackend = ((displayPage - 1) * PAGE_SIZE) % BACKEND_SIZE;
   const printedCount = Number(selectedProduct?.printed_amount) || 0;
-  const pageCodes = (qrcodes || []).slice(offsetInBackend, offsetInBackend + PAGE_SIZE);
+  // A page of 16 can run over the server's batches of 100: each page loads
+  // exactly its own codes (and their tags), the batch slice showing meanwhile.
+  const [own, setOwn] = useState(null);
+  useEffect(() => {
+    const id = selectedProduct?._id;
+    const from = (displayPage - 1) * PAGE_SIZE + 1;
+    const to = Math.min(displayPage * PAGE_SIZE, total);
+    setOwn(null);
+    if (!id || total === 0 || to < from) return undefined;
+    let alive = true;
+    Promise.all([getProductQRcodes(id, 0, from, to), getProductIdentifiers(id, 0, from, to)])
+      .then(([codes, ids]) => { if (alive && Array.isArray(codes)) setOwn({ codes, ids: Array.isArray(ids) ? ids : [] }); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [selectedProduct?._id, displayPage, total, PAGE_SIZE, qrcodes]);
+  const pageCodes = own ? own.codes : (qrcodes || []).slice(offsetInBackend, offsetInBackend + PAGE_SIZE);
   const startItem = total === 0 ? 0 : (displayPage - 1) * PAGE_SIZE + 1;
   const endItem = Math.min(displayPage * PAGE_SIZE, total);
 
   // identifiers is the { qrcode_id, identifiers }[] batch for the same
   // backend page qrcodes came from — match by id, not position.
   const identifiersByQrcodeId = useMemo(
-    () => new Map((identifiers || []).map((entry) => [entry.qrcode_id, entry.identifiers])),
-    [identifiers]
+    () => new Map([...(identifiers || []), ...((own && own.ids) || [])].map((entry) => [entry.qrcode_id, entry.identifiers])),
+    [identifiers, own]
   );
 
   // Renders one PDF-ready item per Security QR code in the requested

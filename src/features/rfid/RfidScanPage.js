@@ -174,7 +174,7 @@ export default function RfidScanPage() {
             <li><span>The Yometel DPP mobile app</span> on iPhone or Android, with a handheld reader: open Record work and choose RFID.</li>
           </Box>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
-            Everything you record there appears here right away, in Work records and Product analysis.
+            Everything you record there appears here right away, in Scan records and Product analysis.
           </Typography>
         </DialogContent>
         <DialogActions>
@@ -282,7 +282,7 @@ function ScannedRow({ item, onOpen }) {
   const facts = p ? [p.color && `Color: ${p.color}`, p.size && `Size: ${p.size}`].filter(Boolean) : [];
   const price = p ? formatPrice(p.price, p.currency) : '';
   return (
-    <Paper variant="outlined" sx={{ px: 1.5, py: 1, display: 'flex', alignItems: 'center', gap: 1.5, borderRadius: 2 }}>
+    <Paper variant="outlined" sx={{ px: 1.5, py: 1, display: 'flex', alignItems: 'center', gap: 1.5, borderRadius: '24px' }}>
       <Box sx={{ width: 48, height: 48, borderRadius: 1, bgcolor: 'grey.100', overflow: 'hidden', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         {image ? (
           <img src={getFileUrl(image)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />

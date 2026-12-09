@@ -265,7 +265,7 @@ const ProfilePage = () => {
 
       <Grid container spacing={2}>
         <Grid item xs={12} md={company.qrcode && !isAppUser ? 8 : 12} lg={company.qrcode && !isAppUser ? 8 : 9}>
-          <Card sx={{ borderRadius: 2, height: '100%' }}>
+          <Card sx={{ borderRadius: '24px', height: '100%' }}>
             <CardContent>
               <Typography variant="h6" component="h2" sx={{ mb: 2 }}>
                 {isAppUser ? 'Your details' : 'Company details'}
@@ -303,7 +303,7 @@ const ProfilePage = () => {
 
         {company.qrcode && !isAppUser && (
           <Grid item xs={12} md={4}>
-            <Card sx={{ borderRadius: 2 }}>
+            <Card sx={{ borderRadius: '24px' }}>
               <CardContent sx={{ textAlign: 'center' }}>
                 <Typography variant="h6" component="h2" sx={{ mb: 1 }}>
                   Company QR code

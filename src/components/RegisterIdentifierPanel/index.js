@@ -23,12 +23,12 @@ import {
   printProductIdentifiers,
 } from '../../helper';
 import { renderEan13ToDataUrl, toValidEan13 } from '../../utils/barcodeRenderer';
-import CodeTable, { CodeEmptyState, ImageThumb, QrThumb } from '../../features/products/CodeTable';
+import CodeTable, { CodeEmptyState, ImageThumb, QrThumb, CODES_PER_PAGE } from '../../features/products/CodeTable';
+import CircularProgressWithLabel from '../CircularProgressBar';
 import ViewWeekIcon from '@mui/icons-material/ViewWeek';
 import LinkIcon from '@mui/icons-material/Link';
 import { parseIdentifierCsv } from '../../utils/parseIdentifierCsv';
 import PrintDialog from '../printModal/PrintDialog';
-import useSmallLaptop from '../../hooks/useSmallLaptop';
 import { confirmAction } from '../../utils/feedbackBus';
 
 const SOURCE_TYPES = [
@@ -40,7 +40,6 @@ const SOURCE_TYPES = [
 
 // Five a page, as the QR codes (client 2026-12-03).
 // Codes per page: 5, small laptops 3 (client 2026-12-05).
-const PAGE_SIZE_WIDE = 5;
 // The field for a code the brand already has, per type.
 const EXISTING_LABEL = {
   barcode: 'Existing barcode',
@@ -105,7 +104,8 @@ const DEFAULT_VALUE_WIDTH = 240;
 // and the list below only shows identifiers of that type, instead of a
 // mixed list with a type dropdown.
 const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, product, onProductChange, enableCsvImport = false }) => {
-  const PAGE_SIZE = useSmallLaptop() ? 3 : PAGE_SIZE_WIDE;
+  // 16 a page: 8 cards a row, 2 rows (client 2026-12-09).
+  const PAGE_SIZE = CODES_PER_PAGE;
   const [identifiers, setIdentifiers] = useState([]);
   const [sourceType, setSourceType] = useState(lockedSourceType || 'barcode');
   const [rawValue, setRawValue] = useState('');
@@ -189,6 +189,7 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
   const gtin14 = ownGtin14 || internalGtin14;
   const [genAmount, setGenAmount] = useState(10);
   const [generating, setGenerating] = useState(false);
+  const [genProgress, setGenProgress] = useState(0);
   const handleGenerate = async () => {
     const amount = Math.max(1, Math.min(MAX_GENERATE, Number(genAmount) || 0));
     if (!productId || !companyId || !amount) return;
@@ -225,15 +226,30 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
       }
     }
     if (!values.length) return;
+    // Sent in parts, so Create shows its progress as QR codes do
+    // (client 2026-12-09: progress for every code type).
     setGenerating(true);
+    setGenProgress(0);
+    const PART = 25;
+    let done = 0;
+    let any = false;
     try {
-      const result = await bulkRegisterProductIdentifiers(productId, companyId, lockedSourceType, values.map((v) => ({ raw_value: v, note: '' })));
-      if (result) {
+      for (let i = 0; i < values.length; i += PART) {
+        const part = values.slice(i, i + PART);
+        // eslint-disable-next-line no-await-in-loop
+        const result = await bulkRegisterProductIdentifiers(productId, companyId, lockedSourceType, part.map((v) => ({ raw_value: v, note: '' })));
+        if (!result) break;
+        any = true;
+        done += part.length;
+        setGenProgress(Math.round((done * 100) / values.length));
+      }
+      if (any) {
         setPage(1);
         await refresh();
       }
     } finally {
       setGenerating(false);
+      setGenProgress(0);
     }
   };
 
@@ -308,7 +324,7 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
   if (!productId) return null;
 
   return (
-    <Box sx={{ mb: 2, p: 2, borderRadius: 3, bgcolor: '#fff', border: '1px solid', borderColor: 'divider' }}>
+    <Box sx={{ mb: 2, p: 2, borderRadius: '24px', bgcolor: '#fff', border: '1px solid', borderColor: 'divider' }}>
       {!lockedSourceType && (
         <Typography variant="h6" sx={{ mb: 1, fontWeight: 300 }}>Codes you already have</Typography>
       )}
@@ -340,10 +356,11 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
               onClick={handleGenerate}
               disabled={generating || !companyId || !(Number(genAmount) > 0) || (lockedSourceType !== 'barcode' && !gtin14)}
               title={lockedSourceType !== 'barcode' && !gtin14 ? 'Save the product first.' : undefined}
-              sx={{ height: 48, whiteSpace: 'nowrap' }}
+              sx={{ whiteSpace: 'nowrap' }}
             >
               {generating ? 'Creating…' : `Create ${Number(genAmount) > 0 ? Number(genAmount) : ''} ${(CREATE_NOUN[lockedSourceType] || ['code', 'codes'])[Number(genAmount) === 1 ? 0 : 1]}`}
             </Button>
+            {generating && <CircularProgressWithLabel value={genProgress} />}
             {!lockedSourceType && <Divider orientation="vertical" flexItem sx={{ mx: 0.5 }} />}
           </>
         )}
@@ -379,7 +396,7 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
           variant="outlined"
           onClick={handleRegister}
           disabled={submitting || !rawValue.trim() || !companyId}
-          sx={{ height: 48, px: 2.5 }}
+          sx={{ px: 2.5 }}
         >
           Add
         </Button>
@@ -390,7 +407,7 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
           startIcon={<DownloadIcon />}
           onClick={() => setPrintOpen(true)}
           disabled={visibleIdentifiers.length === 0}
-          sx={{ height: 48, whiteSpace: 'nowrap' }}
+          sx={{ whiteSpace: 'nowrap' }}
         >
           Download to print
         </Button>
@@ -400,7 +417,7 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
             component="label"
             startIcon={<UploadFileIcon />}
             disabled={csvImporting || !companyId}
-            sx={{ height: 48, whiteSpace: 'nowrap' }}
+            sx={{ whiteSpace: 'nowrap' }}
           >
             {csvImporting ? 'Importing…' : 'Import CSV'}
             <input

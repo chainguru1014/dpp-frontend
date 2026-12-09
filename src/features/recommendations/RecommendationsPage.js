@@ -283,7 +283,7 @@ export default function RecommendationsPage({ company, isAdmin, isAppUser = fals
                           sx={{ flex: 1, height: 40, px: 1, whiteSpace: 'nowrap', ...(on ? { bgcolor: '#e8f1fa', borderColor: '#bcd6ee', color: '#1b4f72' } : {}) }}>
                           {on ? 'Saved' : 'Save'}
                         </Button>
-                        <Button variant="contained" onClick={() => setViewing(p)} sx={{ flex: 1, height: 40, px: 1 }}>View</Button>
+                        <Button variant="contained" onClick={() => setViewing(p)} sx={{ flex: 1, px: 1 }}>View</Button>
                       </Box>
                     </Box>
                   </Box>

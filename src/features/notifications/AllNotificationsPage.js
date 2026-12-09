@@ -98,7 +98,7 @@ const AllNotificationsPage = () => {
         actions={items.some((n) => !n.read) ? <Button variant="outlined" onClick={handleMarkAll}>Mark all as read</Button> : null}
       />
 
-      <Paper sx={{ borderRadius: 2, overflow: 'hidden' }}>
+      <Paper sx={{ borderRadius: '24px', overflow: 'hidden' }}>
         {loading ? (
           <Box sx={{ textAlign: 'center', py: 6 }}>
             <CircularProgress size={28} />

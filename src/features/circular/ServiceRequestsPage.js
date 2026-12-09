@@ -239,7 +239,7 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
       {loading && <Loader label="Loading requests…" />}
 
       {!loading && !error && rows.length === 0 && (
-        <Box sx={{ bgcolor: '#fff', borderRadius: 2, boxShadow: 1, p: 3, textAlign: 'center' }}>
+        <Box sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: 1, p: 3, textAlign: 'center' }}>
           {total === 0 && !kind ? (
             <>
               <Typography variant="h6" component="p" sx={{ mb: 0.5 }}>No requests yet</Typography>
@@ -276,9 +276,15 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
             return (
               <Box
                 key={row._id}
+                // A click anywhere on the row opens its details (client 2026-12-09).
+                role="button"
+                tabIndex={0}
+                aria-label={`Open the request ${row.ref || ''}`}
+                onClick={() => setSelected(row)}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelected(row); } }}
                 sx={{
-                  position: 'relative', display: 'grid', gridTemplateColumns: { xs: '40px 1fr', md: GRID }, gap: { xs: 1.5, md: 2 }, alignItems: 'center',
-                  px: 2.5, py: 0.75, borderTop: i ? '1px solid' : 0, borderColor: 'divider', '&:hover': { bgcolor: '#fafbfd' },
+                  position: 'relative', display: 'grid', gridTemplateColumns: { xs: '40px 1fr', md: GRID }, gap: { xs: 1.5, md: 2 }, alignItems: 'center', cursor: 'pointer',
+                  px: 2.5, py: 0.75, borderTop: i ? '1px solid' : 0, borderColor: 'divider', '&:hover': { bgcolor: '#f3f7fc' }, '&:focus-visible': { outline: '2px solid #2a78bd', outlineOffset: -2 },
                 }}
               >
                 {row.status === 'new' && <Box aria-hidden sx={{ position: 'absolute', left: 0, top: 6, bottom: 6, width: 4, borderRadius: '0 4px 4px 0', bgcolor: 'warning.main' }} />}
@@ -305,7 +311,7 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
                     <Chip size="small" color={status.color} label={status.label} />
                     <Typography variant="body2" color="text.secondary">{formatWhen(row.createdAt)}</Typography>
                   </Box>
-                  <Button size="small" variant={actionable ? 'contained' : 'outlined'} onClick={() => setSelected(row)} sx={{ minWidth: 96, height: 34 }}>
+                  <Button size="small" variant={actionable ? 'contained' : 'outlined'} onClick={(e) => { e.stopPropagation(); setSelected(row); }} sx={{ minWidth: 110 }}>
                     {actionable ? 'Answer' : 'View'}
                   </Button>
                 </Box>

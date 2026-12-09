@@ -282,7 +282,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
     color: on ? '#fff' : '#1c1c1e',
     '&:hover': { bgcolor: on ? 'transparent' : 'rgba(120,120,128,0.2)' },
   });
-  const card = { bgcolor: '#fff', borderRadius: '20px', boxShadow: '0 4px 18px rgba(31,51,97,0.06)' };
+  const card = { bgcolor: '#fff', borderRadius: '24px', boxShadow: '0 4px 18px rgba(31,51,97,0.06)' };
 
   // Numbered step badge.
   const step = (n) => (
@@ -450,7 +450,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
                     {chosen.length ? `Chosen: ${chosen.map((c) => c.label).join(', ')}` : 'Nothing chosen yet.'}
                   </Typography>
                   {chosen.length > 0 && <Button onClick={() => setPrefs(EMPTY)}>Clear all</Button>}
-                  <Button variant="contained" startIcon={<AutoAwesomeIcon />} onClick={() => setShown(true)} sx={{ height: small ? 40 : 44, px: 3, borderRadius: '999px' }}>
+                  <Button variant="contained" startIcon={<AutoAwesomeIcon />} onClick={() => setShown(true)} sx={{ px: 3 }}>
                     {chosen.length ? 'Show matching products' : 'Show the best products'}
                   </Button>
                 </Box>
@@ -495,7 +495,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
                 const img = (p.images && p.images[0]) || p.image;
                 return (
                   <Box key={p._id || i} component="button" type="button" onClick={() => { if (onViewProduct) { onViewProduct(p); return; } setViewing(p); if (onSelectProduct) onSelectProduct(p); }} aria-label={`View ${p.name || 'product'}`} aria-pressed={!!selectedId && String(p._id) === String(selectedId)}
-                    sx={{ bgcolor: '#fff', borderRadius: '14px', boxShadow: '0 2px 10px rgba(31,51,97,0.06)', overflow: 'hidden', display: 'flex', flexDirection: 'column', textAlign: 'left', border: 0, minHeight: 0, outline: selectedId && String(p._id) === String(selectedId) ? '3px solid #1b4f72' : 'none', outlineOffset: '-3px', p: 0, cursor: 'pointer', font: 'inherit', '&:hover': { boxShadow: '0 8px 20px rgba(31,51,97,0.14)' } }}>
+                    sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: '0 2px 10px rgba(31,51,97,0.06)', overflow: 'hidden', display: 'flex', flexDirection: 'column', textAlign: 'left', border: 0, minHeight: 0, outline: selectedId && String(p._id) === String(selectedId) ? '3px solid #1b4f72' : 'none', outlineOffset: '-3px', p: 0, cursor: 'pointer', font: 'inherit', '&:hover': { boxShadow: '0 8px 20px rgba(31,51,97,0.14)' } }}>
                     <Box sx={{ position: 'relative', width: '100%', overflow: 'hidden', bgcolor: '#eef1f4', ...(small ? { flex: 1, minHeight: 0 } : { height: 0, pt: '100%' }) }}>
                       {img && <Box component="img" src={getFileUrl(img)} alt="" sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
                       <Box sx={{ position: 'absolute', top: 6, left: 6, px: 0.9, height: 22, borderRadius: '11px', display: 'flex', alignItems: 'center', bgcolor: 'rgba(255,255,255,0.92)', fontSize: 12, color: '#16324a' }}>

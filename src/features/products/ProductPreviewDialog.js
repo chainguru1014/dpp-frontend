@@ -1,81 +1,77 @@
-import React, { useEffect, useState } from 'react';
-import { Box, Button, Dialog, IconButton, Typography, useMediaQuery } from '@mui/material';
+import React, { useEffect, useRef } from 'react';
+import { Box, Button, Dialog, DialogActions, DialogContent, IconButton, Typography, useMediaQuery } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import AppDraftPhone from './AppDraftPhone';
-import { APP_URL, previewQuery, usePreviewPages } from './previewPages';
+import { usePreviewFrame, usePreviewPages } from './previewPages';
 import PreviewPageTabs, { previewNote } from './PreviewPageTabs';
 
-// The pages to show (Product, Summary, Details and its tabs) and their notes
-// come from the consumer app itself (previewPages.js): when the app's pages
-// change, this follows.
-
-// The real consumer app in a phone: a 390 x 844 page drawn at the frame's size.
-// The app opens it from /preview/<product>[/<item>]?page=summary|detail and
-// then works exactly as on a phone (photo slider, gallery, tabs, back).
-function AppPhone({ productId, qrcodeId, view, section, width }) {
-  const inner = width - 20;
-  const scale = inner / 390;
-  const src = `${APP_URL}/preview/${encodeURIComponent(productId)}${qrcodeId != null && qrcodeId !== '' ? `/${encodeURIComponent(qrcodeId)}` : ''}${previewQuery(view, view === 'detail' ? section : '')}`;
-  return (
-    <Box sx={{ width, height: Math.round(844 * scale) + 20, flexShrink: 0, borderRadius: '44px', bgcolor: '#111', p: '10px', boxShadow: '0 18px 40px rgba(18,58,86,0.25)' }}>
-      <Box sx={{ width: inner, height: Math.round(844 * scale), borderRadius: '34px', overflow: 'hidden', bgcolor: '#fff', position: 'relative' }}>
-        <Box
-          component="iframe"
-          key={src}
-          title="Consumer app preview"
-          src={src}
-          sx={{ border: 0, width: 390, height: 844, transform: `scale(${scale})`, transformOrigin: '0 0', display: 'block' }}
-        />
-      </Box>
-    </Box>
-  );
-}
-
-// Preview: the consumer app's own product summary and passport for this
-// product, in a phone, with Summary / Details to jump between them, Edit
-// product and Done. A product not saved yet has no app page: the drawn
-// passport (PassportPhone) shows instead.
-// Same props as the old PreviewModal (open, setOpen, productInfo), plus onEdit.
-export default function ProductPreviewDialog({ open, setOpen, onClose, productInfo, onEdit, theme }) {
+// Preview: the consumer app's own pages for this product in a phone, with
+// the page tabs (Product, Summary, Details) beside it, Edit product and
+// Done. A product not saved yet shows the draft passport.
+// 2026-12-09 (client): the tabs follow the page on the phone, pages switch
+// without reloading the app, and the dialog stays loaded in the background
+// (keepMounted) so it opens at once. A header with the product, the phone
+// and its page on the left, the tabs and what the page shows on the right,
+// the buttons along the foot.
+// Same props as before (open, setOpen, onClose, productInfo, onEdit).
+export default function ProductPreviewDialog({ open, setOpen, onClose, productInfo, onEdit }) {
   const pages = usePreviewPages();
-  const [view, setView] = useState('product');
-  const [section, setSection] = useState('');
+  const preview = usePreviewFrame('product');
   const small = useMediaQuery('(max-width:760px)');
-  const short = useMediaQuery('(max-height:760px)');
-  useEffect(() => { if (open) { setView('product'); setSection(''); } }, [open, productInfo?._id]);
-  const close = () => { if (setOpen) setOpen(false); if (onClose) onClose(); };
-  const name = productInfo?.name || 'this product';
+  const short = useMediaQuery('(max-height:800px)');
   const productId = productInfo?._id || productInfo?.id;
   const qrcodeId = productInfo?.token_id ?? productInfo?.qrcodeId;
-  const phoneW = short ? 270 : 320;
+  const name = productInfo?.name || 'this product';
+  // Opening (again): start on the first page.
+  const wasOpen = useRef(false);
+  const { go } = preview;
+  useEffect(() => {
+    if (open && !wasOpen.current) go('product');
+    wasOpen.current = !!open;
+  }, [open, go]);
+  const close = () => { if (setOpen) setOpen(false); if (onClose) onClose(); };
+  const phoneW = short ? 260 : 300;
+  const page = pages.find((p) => p.key === preview.view);
+  const sectionLabel = page?.sections?.find((s) => s.key === preview.section)?.label;
+  // Nothing to load until there is a product.
+  if (!productInfo) return null;
   return (
-    <Dialog open={!!open} onClose={close} maxWidth="md" PaperProps={{ sx: { borderRadius: '32px', bgcolor: '#f4f6f9', p: { xs: 2, sm: 3 }, overflow: 'hidden' } }}>
-      <Box sx={{ display: 'flex', flexDirection: small ? 'column' : 'row', gap: 3, alignItems: small ? 'center' : 'stretch' }}>
-        {productId
-          ? <AppPhone productId={productId} qrcodeId={qrcodeId} view={view} section={section} width={phoneW} />
-          : <AppDraftPhone product={productInfo} view={view} onView={setView} section={section} onSection={setSection} showViews={false} width={phoneW} />}
-        <Box sx={{ width: small ? '100%' : 300, display: 'flex', flexDirection: 'column', position: 'relative' }}>
-          <IconButton onClick={close} aria-label="Close the preview" sx={{ position: 'absolute', top: -4, right: -4, bgcolor: '#fff', boxShadow: '0 1px 4px rgba(0,0,0,0.08)', '&:hover': { bgcolor: '#fff' } }}>
-            <CloseIcon />
-          </IconButton>
-          <Typography component="h2" sx={{ fontSize: 26, color: '#1c1c1e', pr: 6 }}>Preview</Typography>
-          <Typography sx={{ fontSize: 15, color: '#5f6b78', mt: 1, lineHeight: 1.45 }}>
-            {productId
-              ? <>This is what consumers see when they scan {name}. {previewNote(pages, view, section)}</>
-              : <>This is the passport consumers will see for {name}. Save the product to try it in the app.</>}
-          </Typography>
-          {!!productId && (
-            <Box sx={{ mt: 2.5 }}>
-              <PreviewPageTabs pages={pages} view={view} section={section} onView={(v) => { setView(v); setSection(''); }} onSection={setSection} />
-            </Box>
-          )}
-          <Box sx={{ flex: 1, minHeight: 24 }} />
-          <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end' }}>
-            {onEdit && <Button variant="outlined" onClick={() => { close(); onEdit(); }} sx={{ height: 44 }}>Edit product</Button>}
-            <Button variant="contained" onClick={close} sx={{ height: 44, px: 3 }}>Done</Button>
+    <Dialog open={!!open} onClose={close} keepMounted maxWidth="md" fullWidth
+      PaperProps={{ sx: { borderRadius: '24px', bgcolor: '#f4f6f9', maxWidth: 820 } }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, px: 3, pt: 2.25, pb: 1.5 }}>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography component="h2" sx={{ fontSize: 22, fontWeight: 300, color: '#1c1c1e', lineHeight: 1.25 }}>Preview</Typography>
+          <Typography noWrap sx={{ fontSize: 15, color: '#5f6b78' }}>{name}</Typography>
+        </Box>
+        <IconButton onClick={close} aria-label="Close the preview" sx={{ bgcolor: '#fff', boxShadow: '0 1px 4px rgba(0,0,0,0.08)', '&:hover': { bgcolor: '#fff' } }}>
+          <CloseIcon />
+        </IconButton>
+      </Box>
+      <DialogContent sx={{ px: 3, py: 1, display: 'flex', flexDirection: small ? 'column' : 'row', gap: 3, alignItems: small ? 'center' : 'flex-start' }}>
+        <AppDraftPhone product={productInfo} productId={productId} qrcodeId={qrcodeId} preview={preview} width={phoneW} />
+        <Box sx={{ flex: 1, minWidth: 0, width: small ? '100%' : 'auto', display: 'flex', flexDirection: 'column', gap: 2 }}>
+          {productId && <PreviewPageTabs pages={pages} view={preview.view} onView={(v) => preview.go(v)} />}
+          <Box sx={{ bgcolor: '#fff', borderRadius: '24px', p: 2.5 }}>
+            <Typography sx={{ fontSize: 18, fontWeight: 300, color: '#16324a', mb: 0.75 }}>
+              {[page?.label || 'Product', sectionLabel].filter(Boolean).join(' · ')}
+            </Typography>
+            <Typography sx={{ fontSize: 15, color: '#5f6b78', lineHeight: 1.5 }}>
+              {productId
+                ? previewNote(pages, preview.view, preview.section)
+                : `This is the passport consumers will see for ${name}. Save the product to try it in the app.`}
+            </Typography>
+            {productId && (
+              <Typography sx={{ fontSize: 14, color: '#7b8591', lineHeight: 1.5, mt: 1.5 }}>
+                The phone works as on a real phone: tap and scroll in it. The tabs above follow the page it shows.
+              </Typography>
+            )}
           </Box>
         </Box>
-      </Box>
+      </DialogContent>
+      <DialogActions sx={{ px: 3, pt: 1.5, pb: 2.5 }}>
+        {onEdit && <Button variant="outlined" onClick={() => { close(); onEdit(); }}>Edit product</Button>}
+        <Button variant="contained" onClick={close} sx={{ px: 4 }}>Done</Button>
+      </DialogActions>
     </Dialog>
   );
 }

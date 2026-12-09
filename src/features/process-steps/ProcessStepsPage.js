@@ -158,7 +158,7 @@ const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId 
           {!!error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
           <Box sx={{ display: 'flex', gap: 3, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-            <Paper variant="outlined" sx={{ flex: '999 1 560px', minWidth: 0, borderRadius: 4, overflow: 'hidden' }}>
+            <Paper variant="outlined" sx={{ flex: '999 1 560px', minWidth: 0, borderRadius: '24px', overflow: 'hidden' }}>
               {/* The card's bar: what is here and whether it is saved, then the
                   buttons. */}
               <Box sx={{

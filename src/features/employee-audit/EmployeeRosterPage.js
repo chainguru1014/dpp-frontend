@@ -201,7 +201,7 @@ const InviteDialog = ({ open, onClose, onInvited, token, restrictToWorkingEmploy
                   role="radio"
                   aria-checked={on}
                   onClick={() => setEmployeeType(key)}
-                  sx={{ textAlign: 'left', p: 1.75, borderRadius: 3, cursor: 'pointer', font: 'inherit', border: '1.5px solid', borderColor: on ? '#1b4f72' : '#dfe5ec', bgcolor: on ? '#eef5fd' : '#fff', color: '#16324a' }}
+                  sx={{ textAlign: 'left', p: 1.75, borderRadius: '24px', cursor: 'pointer', font: 'inherit', border: '1.5px solid', borderColor: on ? '#1b4f72' : '#dfe5ec', bgcolor: on ? '#eef5fd' : '#fff', color: '#16324a' }}
                 >
                   <Typography sx={{ fontWeight: 300 }}>{label}</Typography>
                   <Typography variant="body2" color="text.secondary">{sub}</Typography>
@@ -331,7 +331,7 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
   const handleRemove = async (employee) => {
     const sure = await confirmAction({
       title: 'Remove this employee?',
-      message: `${employee.name || employee.email || 'This person'} will no longer be able to sign in. Their past work records stay in Work records.`,
+      message: `${employee.name || employee.email || 'This person'} will no longer be able to sign in. Their past scan records stay in Scan records.`,
       confirmText: 'Remove',
       danger: true,
     });

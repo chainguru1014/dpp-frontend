@@ -157,7 +157,7 @@ const Stage = ({ icon: Icon, step, title, children, empty, arrow, canEdit = fals
   const small = useSmallLaptop();
   return (
     <Box sx={{ position: 'relative', height: '100%' }}>
-      <Box sx={{ height: '100%', borderRadius: '14px', bgcolor: '#fff', border: '1px solid #e3e8ef', boxShadow: '0 1px 3px rgba(22,50,74,0.05)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+      <Box sx={{ height: '100%', borderRadius: '24px', bgcolor: '#fff', border: '1px solid #e3e8ef', boxShadow: '0 1px 3px rgba(22,50,74,0.05)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: small ? 1.5 : 2, py: small ? 1 : 1.25, bgcolor: '#f4f7fb', borderBottom: '1px solid #e8edf3' }}>
           {step ? (
             <Box sx={{ width: small ? 22 : 26, height: small ? 22 : 26, borderRadius: '50%', bgcolor: '#1b4f72', color: '#fff', fontSize: small ? 12 : 13, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }} aria-label={`Step ${step}`}>{step}</Box>

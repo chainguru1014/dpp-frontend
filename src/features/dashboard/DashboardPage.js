@@ -42,7 +42,7 @@ const DashboardPage = ({
     : isAppUser
       ? 'Your products and the codes you have scanned.'
       : isWorkingEmployee
-        ? 'Your company’s scan activity and your own work records.'
+        ? 'Your company’s scan activity and your own scan records.'
         : 'How your products are being scanned, and where.';
 
   const actions = isAppUser ? (
@@ -79,13 +79,14 @@ const DashboardPage = ({
           onSetUpBrand={onSetUpBrand}
           onAddProduct={onNavigateToNewProduct}
           onCompletePassport={onCompletePassport}
-          onGenerateCodes={(product) => (product && onGenerateCodesFor ? onGenerateCodesFor(product) : onNavigateToGenerateCode())}
+          onGenerateCodes={onNavigateToGenerateCode ? (product) => (product && onGenerateCodesFor ? onGenerateCodesFor(product) : onNavigateToGenerateCode()) : undefined}
           onManageStaff={() => onNavigate('employeeAuditLog')}
         />
       )}
 
-      {/* The four big cards: the jobs people come here to do. */}
-      {!isAppUser && (
+      {/* The big link cards along the top are hidden for every role
+          (client 2026-12-09); the menu has the same pages. */}
+      {false && !isAppUser && (
         <QuickStartCards
           products={products}
           platform={isAdmin}
@@ -113,7 +114,7 @@ const DashboardPage = ({
           isAdmin={isAdmin}
           onNavigate={onNavigate}
           onCompletePassport={onCompletePassport}
-          onGenerateCodesFor={(product) => (product && onGenerateCodesFor ? onGenerateCodesFor(product) : onNavigateToGenerateCode())}
+          onGenerateCodesFor={onNavigateToGenerateCode ? (product) => (product && onGenerateCodesFor ? onGenerateCodesFor(product) : onNavigateToGenerateCode()) : undefined}
         />
         ) : null}
 

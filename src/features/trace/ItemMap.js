@@ -13,7 +13,7 @@ export const LIFECYCLE_COLOR = '#1b4f72';
 export const MAP_KINDS = {
   genuine: { color: '#6cb4e4', label: 'Genuine scan' },
   problem: { color: '#0b2545', label: 'Problem found (failed check)' },
-  staff: { color: '#2f80c8', label: 'Staff work record' },
+  staff: { color: '#2f80c8', label: 'Staff scan record' },
   transfer: { color: '#3f51b5', label: 'Ownership change' },
   mixed: { color: '#8fa3b8', label: 'Several kinds of activity' },
 };

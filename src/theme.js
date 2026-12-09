@@ -21,6 +21,25 @@ const border = '#dfe5ec';
 // 1366x768 screens fit more. Touch screens (iPads in landscape are 1024–1366
 // wide too) never shrink — they get the large touch sizes below instead.
 export const COMPACT_MAX_WIDTH = 1366;
+// The menu's chosen-item gradient, also on the chosen tab (client 2026-12-09).
+export const TAB_GRADIENT = 'linear-gradient(135deg,#2a78bd,#1b4f72)';
+// One corner for every card on every page (client 2026-12-09).
+export const CARD_RADIUS = '24px';
+// One button size everywhere (client 2026-12-09).
+export const BTN_H = 44;
+const BUTTON_BASE = {
+  borderRadius: 999,
+  textTransform: 'none',
+  fontWeight: 400,
+  fontSize: '1rem',
+  lineHeight: 1.2,
+  height: BTN_H,
+  minHeight: BTN_H,
+  paddingInline: 22,
+  paddingBlock: 0,
+  whiteSpace: 'nowrap',
+  '& .MuiButton-startIcon > *:nth-of-type(1), & .MuiButton-endIcon > *:nth-of-type(1)': { fontSize: 20 },
+};
 export const compactMediaQuery = `@media (max-width:${COMPACT_MAX_WIDTH}px) and (pointer: fine)`;
 export const touchMediaQuery = '@media (pointer: coarse)';
 
@@ -80,29 +99,11 @@ const theme = createTheme({
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: {
-        // 48px target everywhere; only a little denser on mouse-driven
-        // compact laptops.
-        root: {
-          borderRadius: 999,
-          textTransform: 'none',
-          fontWeight: 400,
-          minHeight: 46,
-          paddingInline: 22,
-          paddingBlock: 10,
-          [compactMediaQuery]: {
-            minHeight: 44,
-            paddingInline: 20,
-            paddingBlock: 8,
-            fontSize: '1rem',
-          },
-        },
-        sizeSmall: {
-          minHeight: 40,
-          paddingInline: 16,
-          fontSize: '0.97rem',
-          [compactMediaQuery]: { minHeight: 38, paddingInline: 14 },
-          [touchMediaQuery]: { minHeight: 44 },
-        },
+        // One button on every page (client 2026-12-09): the same height,
+        // round ends, type size and icon size, small or not.
+        root: BUTTON_BASE,
+        sizeSmall: BUTTON_BASE,
+        sizeLarge: BUTTON_BASE,
         // Filled buttons use the app's button gradient (GradientButton.tsx:
         // light azure to navy, top-left to bottom-right). Disabled buttons
         // drop it so MUI's grey shows.
@@ -138,11 +139,12 @@ const theme = createTheme({
         },
       },
     },
-    // Tabs are Apple segmented controls: a grey track with the chosen
-    // segment as a raised white pill (no underline).
+    // Tabs (client 2026-12-09): the menu's gradient on the chosen tab, white
+    // words, on a light grey track; bigger than before so they are easy to
+    // find. One look on every page (top bar tabs, page tabs, dialog tabs).
     MuiTabs: {
       styleOverrides: {
-        root: { minHeight: 0, display: 'inline-flex', maxWidth: '100%', flexShrink: 0, backgroundColor: 'rgba(120,120,128,0.14)', borderRadius: 20, padding: 3 },
+        root: { minHeight: 0, display: 'inline-flex', maxWidth: '100%', flexShrink: 0, backgroundColor: 'rgba(120,120,128,0.14)', borderRadius: 24, padding: 3 },
         indicator: { display: 'none' },
         flexContainer: { gap: 2 },
         scrollButtons: { width: 28, borderRadius: 14 },
@@ -152,14 +154,21 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           textTransform: 'none',
-          fontSize: '0.9375rem',
+          fontSize: '1.0625rem',
           fontWeight: 400,
-          minHeight: 34,
+          minHeight: 42,
           minWidth: 0,
-          borderRadius: 17,
-          padding: '4px 18px',
+          borderRadius: 21,
+          padding: '6px 24px',
           color: '#1c1c1e',
-          '&.Mui-selected': { backgroundColor: '#ffffff', color: '#1c1c1e', boxShadow: '0 3px 10px rgba(0,0,0,0.12)' },
+          [compactMediaQuery]: { padding: '6px 18px', minHeight: 40, fontSize: '1rem' },
+          '&:hover': { backgroundColor: 'rgba(120,120,128,0.12)' },
+          '&.Mui-selected': {
+            backgroundImage: TAB_GRADIENT,
+            color: '#ffffff',
+            boxShadow: '0 6px 16px rgba(27,79,114,0.25)',
+          },
+          '&.Mui-selected:hover': { backgroundImage: 'linear-gradient(135deg,#256aa8,#123a56)' },
           '&.Mui-disabled': { color: 'rgba(60,60,67,0.35)' },
         },
       },

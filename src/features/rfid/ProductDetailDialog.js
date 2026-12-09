@@ -63,7 +63,7 @@ function ClampedText({ text }) {
 }
 
 const Section = ({ title, children }) => (
-  <Paper variant="outlined" sx={{ p: 2, borderRadius: 2, height: '100%' }}>
+  <Paper variant="outlined" sx={{ p: 2, borderRadius: '24px', height: '100%' }}>
     {title && <Typography sx={{ fontWeight: 300, mb: 1 }}>{title}</Typography>}
     {children}
   </Paper>
@@ -247,7 +247,7 @@ function JourneyTab({ info }) {
         const shown = (details[s.key] || []).filter(([label, value]) => label && (value || listStage));
         return (
           <Grid item xs={12} sm={6} md key={s.key}>
-            <Paper variant="outlined" sx={{ p: 2, borderRadius: 2, height: '100%' }}>
+            <Paper variant="outlined" sx={{ p: 2, borderRadius: '24px', height: '100%' }}>
               <Stack direction="row" spacing={1.25} alignItems="center" sx={{ mb: 1.5 }}>
                 <Box sx={{ width: 36, height: 36, borderRadius: '50%', bgcolor: 'primary.main', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <s.Icon sx={{ fontSize: 20 }} />

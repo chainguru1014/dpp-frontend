@@ -36,7 +36,7 @@ function BigCard({ icon: Icon, title, text, onClick, wrap = false }) {
         bgcolor: '#fff',
         border: '1.5px solid',
         borderColor: 'rgba(47,128,200,0.35)',
-        borderRadius: 3,
+        borderRadius: '24px',
         boxShadow: 1,
         cursor: 'pointer',
         transition: 'box-shadow 120ms, border-color 120ms, transform 120ms',
@@ -128,7 +128,7 @@ export default function QuickStartCards({
   onAddProduct, onManageProducts, onGenerateCodes, onManageStaff, onManageWorkerSteps, onAnalyzeProduct,
   // Super admin: Manage consumers in place of employees (client 2026-12-04).
   onManageConsumers,
-  // Working employees: a Work records card of its own (client 2026-12-04).
+  // Working employees: a Scan records card of its own (client 2026-12-04).
   onWorkRecords,
 }) {
   const [dialog, setDialog] = useState('');
@@ -183,7 +183,7 @@ export default function QuickStartCards({
     },
     onWorkRecords && {
       icon: FactCheckIcon,
-      title: 'Work records',
+      title: 'Scan records',
       text: 'Your captures, record by record',
       onClick: onWorkRecords,
     },

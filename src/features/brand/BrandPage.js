@@ -323,9 +323,9 @@ export default function BrandPage({
                 {isAdmin && onOpenProducts && (
                   <Button variant="outlined" startIcon={<Inventory2Icon />} onClick={() => onOpenProducts(brand.company_id)}>Products</Button>
                 )}
-                {/* This company's work records (client 2026-12-04). */}
+                {/* This company's scan records (client 2026-12-04). */}
                 {onOpenWorkRecords && (
-                  <Button variant="outlined" startIcon={<FactCheckIcon />} onClick={() => onOpenWorkRecords(brand.company_id)}>Work records</Button>
+                  <Button variant="outlined" startIcon={<FactCheckIcon />} onClick={() => onOpenWorkRecords(brand.company_id)}>Scan records</Button>
                 )}
                 {canManageWorkflows && (
                   <Button variant="outlined" startIcon={<AccountTreeIcon />} onClick={() => setWorkflowsOpen(true)}>Workflows</Button>
@@ -344,7 +344,7 @@ export default function BrandPage({
             <Grid container spacing={small ? 2 : 2.5}>
               {/* 1. The brand: everything consumers see. */}
               <Grid item xs={12} lg={7}>
-                <Box sx={{ bgcolor: '#fff', borderRadius: 3, boxShadow: 1, p: { xs: 2, md: small ? 2 : 3 }, height: '100%' }}>
+                <Box sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: 1, p: { xs: 2, md: small ? 2 : 3 }, height: '100%' }}>
                   <Typography component="h2" sx={{ fontSize: 20, fontWeight: 300, color: '#16324a', mb: small ? 1 : 0 }}>Brand</Typography>
                   {!small && <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>What consumers see on every product of {isAdmin ? 'this company' : 'your company'}.</Typography>}
                   {!canEdit && (
@@ -401,7 +401,7 @@ export default function BrandPage({
                 {/* Save at the top of this column (client 2026-11-28), in
                     view while editing either card. */}
                 {(canEdit || isAdmin) && (
-                  <Stack direction="row" spacing={1} alignItems="center" sx={{ bgcolor: '#fff', borderRadius: 3, boxShadow: 1, px: small ? 2 : 3, py: small ? 1.25 : 1.75 }}>
+                  <Stack direction="row" spacing={1} alignItems="center" sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: 1, px: small ? 2 : 3, py: small ? 1.25 : 1.75 }}>
                     <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>
                       {profileDirty ? 'You have unsaved changes.' : 'All changes are saved.'} Saved changes reach every product page at once.
                     </Typography>
@@ -411,7 +411,7 @@ export default function BrandPage({
                     </Button>
                   </Stack>
                 )}
-                <Box sx={{ bgcolor: '#fff', borderRadius: 3, boxShadow: 1, p: { xs: 2, md: small ? 2 : 3 }, flex: 1 }}>
+                <Box sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: 1, p: { xs: 2, md: small ? 2 : 3 }, flex: 1 }}>
                   <Typography component="h2" sx={{ fontSize: 20, fontWeight: 300, color: '#16324a' }}>Company account</Typography>
                   <Typography variant="body2" color="text.secondary" sx={{ mb: small ? 1.5 : 2.5 }}>Who runs the account and who can sign in as staff.</Typography>
                   {/* Hidden on small laptops (client 2026-12-06). */}
@@ -460,7 +460,7 @@ export default function BrandPage({
           {tab === 'design' && (
             <Grid container spacing={4}>
               <Grid item xs={12} md={7}>
-                <Box sx={{ bgcolor: '#fff', borderRadius: 3, boxShadow: 1, p: { xs: 2, md: 3 } }}>
+                <Box sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: 1, p: { xs: 2, md: 3 } }}>
                   <DppThemeEditor
                     theme={theme}
                     onChange={(next) => setTheme(normalizeThemeDraft(next))}

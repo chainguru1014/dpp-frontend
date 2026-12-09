@@ -101,7 +101,7 @@ export default function NeedsAttention({
   }
 
   return (
-    <Paper variant="outlined" sx={{ px: { xs: 2, md: 2.5 }, py: { xs: 1.5, md: 1.75 }, mb: 2.5, borderRadius: 4 }}>
+    <Paper variant="outlined" sx={{ px: { xs: 2, md: 2.5 }, py: { xs: 1.5, md: 1.75 }, mb: 2.5, borderRadius: '24px' }}>
       <Typography variant="h6" component="h2" sx={{ mb: 0.25, fontSize: 18 }}>Needs your attention</Typography>
       {loading && rows.length === 0 ? (
         <Box sx={{ pt: 1 }}><Skeleton height={44} /><Skeleton height={44} /></Box>

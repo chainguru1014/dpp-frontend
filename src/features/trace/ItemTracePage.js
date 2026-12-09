@@ -417,7 +417,7 @@ export default function ItemTracePage({
                 {mapPoints.length || lifecyclePoints.length ? (
                   <Suspense fallback={<Loader label="Loading the map…" />}>
                     {/* The product's own journey (as on the app) under the
-                        recorded scans and work records. */}
+                        recorded scans and scan records. */}
                     <ItemMap points={mapPoints} lifecycle={lifecyclePoints} height={MAP_H} />
                   </Suspense>
                 ) : (

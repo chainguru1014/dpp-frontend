@@ -120,7 +120,7 @@ export default function ProductDraftCard({ product, onPreview, onTransferHistory
   const hasMedia = mediaCount > 0;
 
   return (
-    <Box sx={{ bgcolor: '#fff', borderRadius: 2, border: '2px solid', borderColor: 'primary.main', boxShadow: 1, p: 2.5, mb: 2 }}>
+    <Box sx={{ bgcolor: '#fff', borderRadius: '24px', border: '2px solid', borderColor: 'primary.main', boxShadow: 1, p: 2.5, mb: 2 }}>
       {/* 1/3 detail : 2/3 media, both stretched to the same height so the
           media fills the card's full height (not just its own content). */}
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={3} alignItems="stretch">

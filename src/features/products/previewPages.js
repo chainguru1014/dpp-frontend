@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 // The consumer app's pages that the product Preview and the editor's phone
 // can show. The app itself sends the list when a /preview/... page loads
@@ -56,3 +56,35 @@ export function usePreviewPages() {
 
 /** ?page=...[&section=...] for a preview address. */
 export const previewQuery = (view, section) => `?page=${encodeURIComponent(view)}${section ? `&section=${encodeURIComponent(section)}` : ''}`;
+
+/**
+ * A preview phone's page, kept in step with the app inside it (2026-12-09):
+ * `go(view, section)` asks the app to show a page (by message, no reload, so
+ * switching is quick), and when the shopper moves inside the phone the app
+ * says where it is ({ type: 'dpp-preview-at' }) and `view` / `section`
+ * follow, so the page tabs always show the page on the phone.
+ * `frame`: the iframe's ref. `startView`: the page the iframe address opens.
+ */
+export function usePreviewFrame(startView = 'product') {
+  const frame = useRef(null);
+  const [view, setView] = useState(startView);
+  const [section, setSection] = useState('');
+  const start = useRef(startView);
+  useEffect(() => {
+    const onMessage = (e) => {
+      if (!frame.current || e.source !== frame.current.contentWindow) return;
+      const d = e.data;
+      if (!d || d.type !== 'dpp-preview-at' || typeof d.page !== 'string') return;
+      setView(d.page);
+      setSection(typeof d.section === 'string' ? d.section : '');
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+  const go = useCallback((v, s = '') => {
+    setView(v);
+    setSection(s || '');
+    try { frame.current?.contentWindow?.postMessage({ type: 'dpp-preview-go', page: v, section: s || undefined }, APP_URL); } catch (e) { /* not loaded yet */ }
+  }, []);
+  return { frame, view, section, go, startView: start.current };
+}

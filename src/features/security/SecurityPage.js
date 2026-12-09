@@ -39,12 +39,12 @@ const formatWhen = (d) => {
   }
 };
 
-// A figure card as on Work records (client 2026-12-03): the number large
+// A figure card as on Scan records (client 2026-12-03): the number large
 // and centred, its name under it.
 // eslint-disable-next-line no-unused-vars
 function Kpi({ icon, label, value, sub, color = 'primary.main' }) {
   return (
-    <Box sx={{ bgcolor: '#fff', borderRadius: 2, boxShadow: 1, px: 2, py: 1.5, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', minWidth: 0, height: '100%' }}>
+    <Box sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: 1, px: 2, py: 1.5, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', minWidth: 0, height: '100%' }}>
       <Typography component="p" sx={{ fontSize: '1.8rem', lineHeight: 1.2, color }}>{value}</Typography>
       <Typography color="text.secondary" noWrap sx={{ maxWidth: '100%' }} title={sub ? `${label} · ${sub}` : label}>
         {label}{sub ? ` · ${sub}` : ''}
@@ -65,7 +65,7 @@ export function SecurityFigures({ totals, data, view = 'security' }) {
   const TOP = useSmallLaptop() ? 4 : 6;
   if (!totals) return null;
   // The chart on the left, the four figures as a 2 x 2 block on its right,
-  // as on Work records (client 2026-12-03).
+  // as on Scan records (client 2026-12-03).
   const wrap = { display: 'grid', gap: 2, alignItems: 'stretch', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } };
   const grid = { display: 'grid', gap: 2, gridTemplateColumns: '1fr 1fr', gridAutoRows: '1fr' };
   const countries = data?.countries || [];
@@ -197,7 +197,7 @@ function SuspectRow({ row, onDetails }) {
     row.lastScan ? `last ${formatWhen(row.lastScan)}` : '',
   ].filter(Boolean).join(' · ');
   return (
-    <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', bgcolor: '#fff', border: '1px solid', borderColor: '#e3e8ee', borderRadius: 2.5, px: 1.75, py: 1 }}>
+    <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', bgcolor: '#fff', border: '1px solid', borderColor: '#e3e8ee', borderRadius: '24px', px: 1.75, py: 1 }}>
       <Box
         component="img"
         alt=""
@@ -211,7 +211,7 @@ function SuspectRow({ row, onDetails }) {
         </Box>
         <Typography noWrap sx={{ fontSize: 13.5, color: 'text.secondary', mt: 0.25 }} title={row.reasons[0] || ''}>{facts}</Typography>
       </Box>
-      <Button variant="outlined" endIcon={<ChevronRightIcon />} onClick={onDetails} sx={{ height: 40, whiteSpace: 'nowrap', flexShrink: 0 }}>See details</Button>
+      <Button variant="outlined" endIcon={<ChevronRightIcon />} onClick={onDetails} sx={{ flexShrink: 0 }}>See details</Button>
     </Box>
   );
 }
@@ -301,7 +301,7 @@ function SuspectDialog({ row, token, canBlock, busy, onToggle, onClose, onOpenIt
 
 // `action` (e.g. the pager) sits at the right of the description line.
 const Section = ({ title, description, action, children }) => (
-  <Box sx={{ bgcolor: '#fff', borderRadius: 2, boxShadow: 1, px: 2, py: 1.5 }}>
+  <Box sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: 1, px: 2, py: 1.5 }}>
     <Typography variant="h6" component="h2" sx={{ mb: description ? 0.25 : 1 }}>{title}</Typography>
     {(description || action) && (
       <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', columnGap: 2, rowGap: 0.5, mb: 1 }}>

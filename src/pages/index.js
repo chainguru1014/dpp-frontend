@@ -129,7 +129,7 @@ import ProductImportDialog from '../features/products/ProductImportDialog';
 import { downloadCsv } from '../utils/csv';
 import { productsToCsvRows } from '../utils/productCsv';
 import { CERTIFICATE_STATUS, certificateStatus, certificateWarnings } from '../utils/certificates';
-import PassportReadinessPanel, { PassportScore } from '../features/products/PassportReadinessPanel';
+import { PassportScore } from '../features/products/PassportReadinessPanel';
 import { passportCompleteness } from '../utils/passportCompleteness';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
@@ -160,7 +160,7 @@ import DppThemeEditor from '../features/products/DppThemeEditor';
 import { normalizeDppTheme } from '../utils/dppTheme';
 import ManageCategoriesDialog from '../features/products/ManageCategoriesDialog';
 import CompanyManagementSection from '../features/admin/CompanyManagementSection';
-import PageHeader from '../components/PageHeader';
+import PageHeader, { BarTabs } from '../components/PageHeader';
 import PageHelp from '../components/PageHelp';
 import CircularityEditor from '../features/products/CircularityEditor';
 import { normalizeCircularity, disposalFromCircularity } from '../utils/circularity';
@@ -173,7 +173,7 @@ import AppDraftPhone from '../features/products/AppDraftPhone';
 import { CROP, cropFiles, cropImage } from '../components/ImageCrop';
 import ProductShowcase from '../features/products/ProductShowcase';
 import ProductPreviewDialog from '../features/products/ProductPreviewDialog';
-import { pageCompanyChoice, pageProductIn, rememberPageCompany, rememberPageProduct } from '../utils/selectionMemory';
+import { clearPageChoices, pageCompanyChoice, pageProductIn, rememberPageCompany, rememberPageProduct } from '../utils/selectionMemory';
 
 // PrintModal pulls in the heavy PDF stack (@react-pdf/renderer) — lazy-loaded
 // so that weight only downloads when a user actually opens the print dialog.
@@ -242,7 +242,7 @@ const GLASS = {
 };
 // Menu names, for pages whose header doesn't report its own title.
 const NAV_LABELS = {
-  dashboard: 'Dashboard', products: 'Products', generateCode: 'Generate codes', captureHistory: 'Work records',
+  dashboard: 'Dashboard', products: 'Products', generateCode: 'Generate codes', captureHistory: 'Scan records',
   shipmentInspection: 'Shipments', rfidScan: 'RFID scanning', history: 'Scans and security', lca: 'Sustainability',
   serviceRequests: 'Service requests', recommendations: 'AI recommendations', notifications: 'Announcements',
   companies: 'Companies', processSteps: 'Workflows', employeeAuditLog: 'Employees', users: 'Consumers', brand: 'Company profile',
@@ -303,7 +303,7 @@ const InnerPage = () => {
   // (read-only), Generate Code and their own Capture History (plus Profile
   // and their notification inbox). Transfers/Recommendations/Chat are for
   // brands and consumers and only cluttered their menu.
-  const WORKING_EMPLOYEE_ALLOWED_PAGES = ['dashboard', 'rfidScan', 'products', 'profile', 'allNotifications', 'generateCode', 'captureHistory'];
+  const WORKING_EMPLOYEE_ALLOWED_PAGES = ['dashboard', 'rfidScan', 'products', 'profile', 'allNotifications', 'captureHistory'];
   // A normal DPP (app) user: the common pages (Products read-only), plus
   // Scan History.
   const APP_USER_ALLOWED_PAGES = [...COMMON_PAGES, 'history', 'favorites', 'productView'];
@@ -314,7 +314,8 @@ const InnerPage = () => {
   // Generate Code page: super admin (every product), a company account /
   // Supervisor and a working employee (their own company's products —
   // `products` is scoped that way).
-  const canSeeGenerateCode = !isAppUser;
+  // Generate codes: only the super admin and Supervisors (client 2026-12-09).
+  const canSeeGenerateCode = isAdmin || isSupervisor;
   // Staff Management: super admin (every company), a company account or a
   // Supervisor (their own company's staff).
   const canSeeStaffManagement = isAdmin || isSupervisor || isCompanyAccount;
@@ -617,6 +618,32 @@ const InnerPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [company, isAdmin, isEmployeeActor, isWorkingEmployee, isAppUser, activePage]);
   const [previousPage, setPreviousPage] = useState(() => loadStateFromStorage('previousPage', 'dashboard'));
+  // The pages visited, in order (client 2026-12-09): every Back (the top
+  // bar's <, the editor's "<- Products") returns to the page actually
+  // visited before, never round in a loop. Coming back to the page before
+  // (also with the browser's Back) steps the list back; any other page is
+  // added. Kept for the browser tab's session.
+  const visitsRef = useRef((() => {
+    try { const v = JSON.parse(window.sessionStorage.getItem('yometel.visits') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  })());
+  useEffect(() => {
+    const v = visitsRef.current;
+    if (v[v.length - 1] !== activePage) {
+      if (v.length >= 2 && v[v.length - 2] === activePage) v.pop();
+      else v.push(activePage);
+      if (v.length > 60) v.splice(0, v.length - 60);
+      try { window.sessionStorage.setItem('yometel.visits', JSON.stringify(v)); } catch (e) { /* storage off */ }
+    }
+  }, [activePage]);
+  // Where Back goes: the last page visited before this one (the product
+  // window is not a page of its own), else `fallback`.
+  const backTarget = (fallback = 'dashboard') => {
+    const v = visitsRef.current;
+    for (let i = v.length - 1; i >= 0; i -= 1) {
+      if (v[i] !== activePage && v[i] !== 'newProduct') return v[i];
+    }
+    return fallback;
+  };
   const [selectedProduct, setSelectedProduct] = useState(() => loadStateFromStorage('selectedProduct', null));
   // Sustainability: the product chosen there, kept across Life cycle / ESG.
   const [sustainProductId, setSustainProductId] = useState('');
@@ -1271,7 +1298,7 @@ const InnerPage = () => {
     }
     resetFields();
     // Redirect to previous page (dashboard or products)
-    setActivePage(previousPage === 'newProduct' ? 'products' : (previousPage || 'products'));
+    setActivePage(backTarget('products'));
     // ...and ask what to do next with the new product.
     const added = (list || []).find((p) => p._id === ok._id);
     if (added) setAddedProduct(added);
@@ -1345,7 +1372,7 @@ const InnerPage = () => {
     }
     resetFields();
     // Close the form and go back to where we came from (same as Add).
-    setActivePage(previousPage === 'newProduct' ? 'products' : (previousPage || 'products'));
+    setActivePage(backTarget('products'));
   };
 
   useEffect(() => {
@@ -2044,7 +2071,7 @@ const InnerPage = () => {
       if (!discard) return false;
     }
     setCaptureStart([false, false, false]);
-    setActivePage(previousPage && previousPage !== 'newProduct' ? previousPage : 'products');
+    setActivePage(backTarget('products'));
     return true;
   };
 
@@ -2155,7 +2182,7 @@ const InnerPage = () => {
         ['dashboard', 'Dashboard', DashboardIcon, true],
         ['products', 'Products', Inventory2Icon, true],
         ['generateCode', 'Generate codes', QrCode2Icon, canSeeGenerateCode],
-        ['captureHistory', 'My work records', FactCheckIcon, canSeeCaptureHistory],
+        ['captureHistory', 'My scan records', FactCheckIcon, canSeeCaptureHistory],
         ['rfidScan', 'RFID scanning', RfidIcon, canSeeRfidScan],
       ],
     },
@@ -2176,7 +2203,7 @@ const InnerPage = () => {
       items: [
         ['itemSearch', 'Product analysis', TravelExploreIcon, canSeeItemSearch],
         ['history', 'Scans and security', GppMaybeIcon, true, ['security']],
-        ['captureHistory', 'Work records', FactCheckIcon, canSeeCaptureHistory],
+        ['captureHistory', 'Scan records', FactCheckIcon, canSeeCaptureHistory],
         // Only in the desktop app (Windows, Mac or Linux): a web browser can't reach the reader.
         ['rfidScan', 'RFID scanning', RfidIcon, canSeeRfidScan],
       ],
@@ -2216,7 +2243,8 @@ const InnerPage = () => {
         <ListItemButton
           selected={on}
           aria-current={on ? 'page' : undefined}
-          onClick={() => go(page)}
+          // From the menu: the page's chooser first (client 2026-12-09).
+          onClick={() => { clearPageChoices(); go(page); }}
         >
           <ListItemIcon><Icon /></ListItemIcon>
           <ListItemText primary={label} />
@@ -2369,7 +2397,7 @@ const InnerPage = () => {
             {activePage !== 'dashboard' && (
               <IconButton
                 aria-label="Back"
-                onClick={() => setActivePage(previousPage && previousPage !== activePage ? previousPage : 'dashboard')}
+                onClick={() => (activePage === 'newProduct' ? closeProductDialog(null, 'closeButton') : setActivePage(backTarget('dashboard')))}
                 sx={{ ...GLASS, width: 42, height: 42, color: '#1c1c1e', flexShrink: 0 }}
               >
                 <ChevronLeftIcon sx={{ fontSize: 28 }} />
@@ -2491,7 +2519,7 @@ const InnerPage = () => {
                 setPreviousPage(activePage);
                 editProductHandler(prod);
               }}
-              onGenerateCodesFor={(prod) => {
+              onGenerateCodesFor={!canSeeGenerateCode ? undefined : (prod) => {
                 keepGenerateSelectionRef.current = true;
                 selectGenerateCodeProduct(prod);
                 setPickingCodeProduct(false);
@@ -2624,7 +2652,7 @@ const InnerPage = () => {
               onCompanyChange={(id) => { setBrandPageTarget((t) => ({ ...(t || {}), companyId: id })); }}
               onBack={isAdmin ? () => go('companies') : undefined}
               onOpenProducts={isAdmin ? () => go('products') : undefined}
-              // Work records opens on this company (its own page memory).
+              // Scan records opens on this company (its own page memory).
               onOpenWorkRecords={canSeeCaptureHistory ? (id) => { if (isAdmin && id) rememberPageCompany('workRecords', String(id?._id || id)); go('captureHistory'); } : undefined}
               onOpenEmployees={canSeeStaffManagement ? (id) => { go('employeeAuditLog'); if (isAdmin && id) setEmployeesCompanyId(String(id)); } : undefined}
               onBrandsChanged={setBrands}
@@ -2795,7 +2823,7 @@ const InnerPage = () => {
                       </Button>
                     )}
                     {canEditProducts && !compactBar && (
-                      <ButtonGroup variant="outlined" aria-label="Spreadsheet" sx={{ height: 40, alignSelf: 'center', bgcolor: 'background.paper', borderRadius: '999px', '& .MuiButton-root': { height: 40 } }}>
+                      <ButtonGroup variant="outlined" aria-label="Spreadsheet" sx={{ alignSelf: 'center', bgcolor: 'background.paper', borderRadius: '999px' }}>
                         <Button startIcon={<UploadFileIcon />} title="Add or change many products from a spreadsheet" onClick={() => setOpenProductImport(true)}>Import</Button>
                         <Button
                           startIcon={<DownloadIcon />}
@@ -2812,7 +2840,7 @@ const InnerPage = () => {
                     )}
                     {isAdmin && (
                       <Tooltip title="The item categories every company chooses from">
-                        <Button variant="outlined" startIcon={<CategoryIcon />} onClick={() => setOpenManageCategories('page')} sx={{ height: 44, bgcolor: 'background.paper' }}>
+                        <Button variant="outlined" startIcon={<CategoryIcon />} onClick={() => setOpenManageCategories('page')} sx={{ bgcolor: 'background.paper' }}>
                           Categories
                         </Button>
                       </Tooltip>
@@ -2921,7 +2949,7 @@ const InnerPage = () => {
                     onPreview={() => setOpenPreviewModal(true)}
                     // Its Product Journey (client 2026-12-03).
                     onAnalyze={canSeeItemSearch ? () => { setItemSearchProductId(selectedProduct._id); go('itemSearch'); } : undefined}
-                    onCodes={isAppUser ? undefined : () => {
+                    onCodes={!canSeeGenerateCode ? undefined : () => {
                       keepGenerateSelectionRef.current = true;
                       selectGenerateCodeProduct(selectedProduct);
                       setPickingCodeProduct(false);
@@ -2966,7 +2994,7 @@ const InnerPage = () => {
               disableScrollLock: true,
               disableEnforceFocus: true,
               sx: { position: 'static', '& .MuiDialog-container': { display: 'block', height: 'auto' } },
-              PaperProps: { sx: { m: 0, width: '100%', maxWidth: 'none', maxHeight: 'none', height: 'calc(100vh - 120px)', borderRadius: 4, border: '1px solid #dfe5ec', boxShadow: '0 8px 24px rgba(31,51,97,0.08)' } },
+              PaperProps: { sx: { m: 0, width: '100%', maxWidth: 'none', maxHeight: 'none', height: 'calc(100vh - 120px)', borderRadius: '24px', border: '1px solid #dfe5ec', boxShadow: '0 8px 24px rgba(31,51,97,0.08)' } },
             } : {})}
           >
             <DialogTitle
@@ -2977,7 +3005,7 @@ const InnerPage = () => {
             >
               {editorAsPage && (
                 <Button startIcon={<ArrowBackIcon />} onClick={() => closeProductDialog(null, 'closeButton')} sx={{ mr: 1, flex: 'none' }}>
-                  {previousPage === 'dashboard' ? 'Dashboard' : 'Products'}
+                  {navLabelOf(backTarget('products'))}
                 </Button>
               )}
               <Box component="h2" id="product-dialog-title" sx={{ flex: 1, minWidth: 0, m: 0, font: 'inherit', color: 'inherit', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -2987,8 +3015,17 @@ const InnerPage = () => {
                 ? (productName || 'Edit product')
                 : 'New product'}
               </Box>
+              {/* Data input / DPP UI Design in the top bar beside the title,
+                  as the other pages' tabs (client 2026-12-09); the passport
+                  bar stays here. */}
               {editorAsPage && (
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flex: 'none', fontSize: '1rem' }}>{studioRail}</Box>
+                <>
+                  <BarTabs value={productPanelMode} onChange={setProductPanelMode} label="Product passport steps" tabs={STUDIO_PHASES.map(({ mode, label }) => [mode, label])} />
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flex: 'none' }}>
+                    <Typography variant="body2" color="text.secondary">Passport</Typography>
+                    <PassportScore product={formProduct} />
+                  </Box>
+                </>
               )}
               {!editorAsPage && (
                 <IconButton onClick={() => closeProductDialog(null, 'closeButton')} color="inherit" aria-label="Close">
@@ -3038,7 +3075,7 @@ const InnerPage = () => {
                 return passportMissing.some((m) => m.step === i) ? 'todo' : 'done';
               };
               return (
-                <Box component="nav" aria-label="Product steps" sx={{ flex: '0 0 240px', borderRight: 1, borderColor: 'divider', p: 1.25, overflowY: 'auto' }}>
+                <Box component="nav" aria-label="Product steps" sx={{ flex: '0 0 220px', borderRight: 1, borderColor: 'divider', p: 1.25, overflowY: 'auto' }}>
                   {PRODUCT_FORM_STEPS.map((label, i) => {
                     const state = stepState(i);
                     const on = detailTab === i;
@@ -3076,10 +3113,20 @@ const InnerPage = () => {
                 </Box>
               );
             })()}
-            <DialogContent dividers={productPanelMode === 'print'} sx={{ flex: '1 1 auto', minWidth: 0 }}>
+            <DialogContent dividers={productPanelMode === 'print'} sx={{
+              flex: '1 1 auto', minWidth: 0,
+              // A shorter form (client 2026-12-09): fields a little lower,
+              // help lines close under them, less room between sections.
+              ...(productPanelMode !== 'print' ? {
+                '& .MuiFormHelperText-root': { mt: 0.25, lineHeight: 1.35 },
+                '& .MuiOutlinedInput-input:not(.MuiInputBase-inputMultiline)': { py: '11px' },
+                '& .MuiInputLabel-outlined:not(.MuiInputLabel-shrink)': { transform: 'translate(14px, 12px) scale(1)' },
+                '& section > h3': { fontSize: 19 },
+              } : {}),
+            }}>
               <Box sx={{ pb: 1 }}>
                 {selectedProduct && productPanelMode === 'print' && (
-                  <Box sx={{ mb: 2, p: 2, borderRadius: 2, bgcolor: 'background.paper', boxShadow: 1, border: '1px solid', borderColor: 'divider' }}>
+                  <Box sx={{ mb: 2, p: 2, borderRadius: '24px', bgcolor: 'background.paper', boxShadow: 1, border: '1px solid', borderColor: 'divider' }}>
                     <ProductOwnerSection
                       company={company}
                       ownerInfo={ownerInfo}
@@ -3124,20 +3171,12 @@ const InnerPage = () => {
                     )}
                     <Grid item xs={12} md={wideEditor ? 12 : 7} sx={{ order: { md: 1 } }}>
                       <Grid container spacing={3}>
-                        {/* Design a little wider than readiness, so its tabs show whole (client 2026-12-06). */}
-                        <Grid item xs={12} lg={wideEditor ? 5 : 12}>
-                          <PassportReadinessPanel
-                            product={formProduct}
-                            onGoToStep={(step) => {
-                              setDetailTab(step);
-                              setProductPanelMode('edit');
-                            }}
-                          />
-                        </Grid>
+                        {/* Only the design here (client 2026-12-09): passport
+                            readiness is not part of the page's look. */}
                         {/* The product page design (colours, font, layout…) of
                             the product's brand: every product of the brand uses
                             it. Saved to the brand. */}
-                        <Grid item xs={12} lg={wideEditor ? 7 : 12}>
+                        <Grid item xs={12}>
                           {formBrand ? (
                             <DppThemeEditor
                               theme={designDraft || normalizeDppTheme(formBrand.dppTheme)}
@@ -3159,7 +3198,7 @@ const InnerPage = () => {
                 {productPanelMode === 'edit' && (
                 <>
                 {detailTab === 0 && (
-                  <Stack spacing={4}>
+                  <Stack spacing={3}>
                     <Box component="section">
                       <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>Basic information</Typography>
                       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
@@ -3168,28 +3207,34 @@ const InnerPage = () => {
                           : 'Fields marked with * are required. Everything else can be added later.'}
                       </Typography>
                       <Stack spacing={2}>
-                        <TextField label="Product name" fullWidth required value={productName} onChange={(e) => setProductName(e.target.value)}
-                          error={showFieldErrors && !productName.trim()} helperText={showFieldErrors && !productName.trim() ? 'Please enter the product name.' : undefined} />
-                        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-                          <TextField label="Price" placeholder="e.g. 89.90" fullWidth
+                        {/* Each field as wide as it needs (client 2026-12-09):
+                            short ones share a row, so the step is shorter. */}
+                        <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+                          <TextField label="Product name" required value={productName} onChange={(e) => setProductName(e.target.value)} sx={{ flex: '2 1 260px' }}
+                            error={showFieldErrors && !productName.trim()} helperText={showFieldErrors && !productName.trim() ? 'Please enter the product name.' : undefined} />
+                          {!quickAdd && (
+                            <TextField label="Model or short description" placeholder="e.g. Slim Fit" value={productModel} onChange={(e) => setProductModel(e.target.value)} sx={{ flex: '1 1 220px' }} />
+                          )}
+                        </Box>
+                        <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+                          <TextField label="Price" placeholder="e.g. 89.90" sx={{ width: 170, flex: 'none' }}
                             value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d.]/g, ''))}
                             inputProps={{ inputMode: 'decimal' }}
                             InputProps={{ startAdornment: <InputAdornment position="start">{currency || 'EUR'}</InputAdornment> }}
-                            helperText="Shown in the app’s cart and purchase page. Leave empty if not sold online." />
-                          <TextField label="Currency" placeholder="EUR" sx={{ width: { xs: '100%', sm: 140 }, flexShrink: 0 }}
+                            helperText="Empty: not sold online." />
+                          <TextField label="Currency" placeholder="EUR" sx={{ width: 110, flex: 'none' }}
                             value={currency} onChange={(e) => setCurrency(e.target.value.replace(/[^a-zA-Z]/g, '').slice(0, 3).toUpperCase())}
-                            helperText="e.g. EUR, USD, JPY" />
-                        </Stack>
-                        <TextField label="Buy link" placeholder="https://shop.example.com/item" fullWidth
-                          value={purchaseUrl} onChange={(e) => setPurchaseUrl(e.target.value)}
-                          helperText="Where the app’s View in shop button opens. Leave empty to use the brand website." />
+                            helperText="e.g. EUR, USD" />
+                          <TextField label="Buy link" placeholder="https://shop.example.com/item" sx={{ flex: '1 1 240px' }}
+                            value={purchaseUrl} onChange={(e) => setPurchaseUrl(e.target.value)}
+                            helperText="Empty: the brand website." />
+                        </Box>
                         {!quickAdd && (
                         <>
-                        <TextField label="Model or short description" placeholder="e.g. Slim Fit" fullWidth value={productModel} onChange={(e) => setProductModel(e.target.value)} />
                         <TextField
                           label="About this product"
                           placeholder="Design, features and intended use."
-                          fullWidth multiline minRows={3}
+                          fullWidth multiline minRows={2}
                           value={aboutProduct}
                           onChange={(e) => setAboutProduct(e.target.value)}
                           helperText="Shown to consumers under Details in the app."
@@ -3197,7 +3242,7 @@ const InnerPage = () => {
                         </>
                         )}
                         <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
-                          <TextField select label="Item category" fullWidth required
+                          <TextField select label="Item category" required sx={{ flex: '0 1 360px', minWidth: 220 }}
                             value={itemCategory} onChange={(e) => setItemCategory(e.target.value)}
                             error={showFieldErrors && !itemCategory}
                             helperText={showFieldErrors && !itemCategory ? 'Please choose a category.' : 'Used to group products on the dashboard.'}>
@@ -3264,7 +3309,7 @@ const InnerPage = () => {
                     </Box>
 
                     {formBrand || (isAdmin && !isEditing) ? (
-                      <Box component="section" sx={{ display: 'flex', alignItems: 'center', gap: 1.75, p: 2, borderRadius: 3, bgcolor: '#f5f8fc', border: '1px solid', borderColor: 'divider', flexWrap: 'wrap' }}
+                      <Box component="section" sx={{ display: 'flex', alignItems: 'center', gap: 1.75, p: 2, borderRadius: '24px', bgcolor: '#f5f8fc', border: '1px solid', borderColor: 'divider', flexWrap: 'wrap' }}
                         data-required-missing={showFieldErrors && !brandInfo.name.trim() ? 'true' : undefined}>
                         {formBrand?.logoUrl ? (
                           <Box component="img" src={getFileUrl(formBrand.logoUrl)} alt=""
@@ -3510,7 +3555,7 @@ const InnerPage = () => {
                 )}
 
                 {detailTab === 1 && (
-                  <Stack spacing={4}>
+                  <Stack spacing={3}>
                     <Box component="section">
                       <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>Materials</Typography>
                       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
@@ -3705,7 +3750,7 @@ const InnerPage = () => {
                 )}
 
                 {detailTab === 2 && (
-                  <Stack spacing={4}>
+                  <Stack spacing={3}>
                     <Box component="section">
                       <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>Care symbols</Typography>
                       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Click every symbol that applies. Click again to remove it.</Typography>
@@ -3747,7 +3792,7 @@ const InnerPage = () => {
                 )}
 
                 {detailTab === 3 && (
-                  <Stack spacing={4}>
+                  <Stack spacing={3}>
                     <CircularityEditor value={circularity} onChange={changeCircularity} />
 
                     <Box component="section">
@@ -3818,7 +3863,7 @@ const InnerPage = () => {
                 )}
 
                 {detailTab === 4 && (
-                  <Stack spacing={4}>
+                  <Stack spacing={3}>
                     <Box component="section">
                       <Typography variant="h6" component="h3" sx={{ mb: 2 }}>Where it was made</Typography>
                       <Grid container spacing={2}>
@@ -3927,7 +3972,7 @@ const InnerPage = () => {
                 )}
 
                 {detailTab === 5 && (
-                  <Stack spacing={4}>
+                  <Stack spacing={3}>
                   <Box component="section">
                     <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>Warranty</Typography>
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
@@ -3995,9 +4040,7 @@ const InnerPage = () => {
                           Next: {detailTab === lastStep ? 'DPP UI Design' : PRODUCT_FORM_STEPS[detailTab + 1]}
                         </Button>
                       </>
-                    ) : (
-                      <Button onClick={() => setProductPanelMode('edit')}>Back to Data input</Button>
-                    )}
+                    ) : null /* No "Back to Data input": the top bar's tabs (client 2026-12-09). */}
                     <Box sx={{ flexGrow: 1 }} />
                     {/* No Preview button: the phone on the right is the preview
                         (client 2026-12-06). Saving opens Generate Code with this product. */}
@@ -4141,8 +4184,10 @@ const InnerPage = () => {
           loadProductsForCurrentCompany();
         }}
       />
-      {company && openPreviewModal && (
-        <Suspense fallback={<Backdrop open sx={{ zIndex: (theme) => theme.zIndex.modal }}><CircularProgress sx={{ color: '#fff' }} /></Backdrop>}>
+      {/* Also kept (hidden) while Products shows a product, so its phone has
+          loaded before Preview product is pressed (client 2026-12-09: slow). */}
+      {company && (openPreviewModal || (activePage === 'products' && selectedProduct)) && (
+        <Suspense fallback={openPreviewModal ? <Backdrop open sx={{ zIndex: (theme) => theme.zIndex.modal }}><CircularProgress sx={{ color: '#fff' }} /></Backdrop> : null}>
         <ProductPreviewDialog
           theme={activePage === 'newProduct'
             ? (designDraft || formBrand?.dppTheme)

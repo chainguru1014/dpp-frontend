@@ -25,7 +25,7 @@ function ServiceCard({ kind, value, onChange }) {
   const ready = serviceIsReady({ ...value, steps: value.steps.filter((s) => s.trim()) });
 
   return (
-    <Box sx={{ border: '1px solid', borderColor: value.enabled ? 'primary.light' : 'divider', borderRadius: 2, bgcolor: '#fff' }}>
+    <Box sx={{ border: '1px solid', borderColor: value.enabled ? 'primary.light' : 'divider', borderRadius: '24px', bgcolor: '#fff' }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 2, flexWrap: 'wrap' }}>
         <Box sx={{ width: 44, height: 44, borderRadius: 2, bgcolor: value.enabled ? 'rgba(47,128,200,0.12)' : '#eef1f6', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
           <Icon sx={{ color: value.enabled ? 'primary.main' : 'text.disabled' }} />

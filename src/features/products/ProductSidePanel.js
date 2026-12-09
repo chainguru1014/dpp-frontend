@@ -45,7 +45,7 @@ export default function ProductSidePanel({ product, onClose, onEdit, onCodes, on
 
   return (
     <Box component="aside" aria-label={product.name}
-      sx={{ bgcolor: '#fff', borderRadius: '28px', p: 1.25, display: 'flex', flexDirection: 'column', gap: 1.25, position: { lg: 'sticky' }, top: { lg: 84 }, maxHeight: { lg: 'calc(100vh - 100px)' }, overflowY: { lg: 'auto' }, scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' }, boxShadow: '0 1px 2px rgba(18,58,86,0.04)' }}>
+      sx={{ bgcolor: '#fff', borderRadius: '24px', p: 1.25, display: 'flex', flexDirection: 'column', gap: 1.25, position: { lg: 'sticky' }, top: { lg: 84 }, maxHeight: { lg: 'calc(100vh - 100px)' }, overflowY: { lg: 'auto' }, scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' }, boxShadow: '0 1px 2px rgba(18,58,86,0.04)' }}>
       <Box sx={{ position: 'relative' }}>
         {main ? (
           <ButtonBase onClick={() => setOpenPhoto(true)} aria-label="Show the photo large" sx={{ display: 'block', width: '100%', borderRadius: '22px', overflow: 'hidden' }}>
@@ -100,9 +100,9 @@ export default function ProductSidePanel({ product, onClose, onEdit, onCodes, on
       </Box>
 
       <Box sx={{ display: 'flex', gap: 0.75 }}>
-        {onEdit && <Button variant="contained" startIcon={<EditIcon />} onClick={onEdit} sx={{ flex: 1.3, height: 42, px: 1, whiteSpace: 'nowrap' }}>Edit</Button>}
-        {onCodes && <Button variant="outlined" startIcon={<QrCode2Icon />} onClick={onCodes} sx={{ flex: 1, height: 42, px: 1, whiteSpace: 'nowrap' }}>Codes</Button>}
-        <Button variant="outlined" startIcon={<PhoneIphoneIcon />} onClick={onPreview} sx={{ flex: 1, height: 42, px: 1, whiteSpace: 'nowrap' }}>Preview</Button>
+        {onEdit && <Button variant="contained" startIcon={<EditIcon />} onClick={onEdit} sx={{ flex: 1.3, px: 1 }}>Edit</Button>}
+        {onCodes && <Button variant="outlined" startIcon={<QrCode2Icon />} onClick={onCodes} sx={{ flex: 1, px: 1 }}>Codes</Button>}
+        <Button variant="outlined" startIcon={<PhoneIphoneIcon />} onClick={onPreview} sx={{ flex: 1, px: 1 }}>Preview</Button>
       </Box>
       {/* Two separate buttons: history, and (apart from it) Remove. */}
       <Box sx={{ display: 'flex', gap: 0.75 }}>

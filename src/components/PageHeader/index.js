@@ -45,7 +45,7 @@ const PageHeader = ({ title: ownTitle, description, actions, moreActions, icon, 
         gap: 1,
         mb: wide ? 0 : 2.5,
         mt: wide ? 0 : -0.5,
-        '& .MuiButton-root': wide ? { minHeight: 40, height: 40, px: 2, whiteSpace: 'nowrap' } : {},
+        
       }}
     >
       {(actions || more.length > 0) && (
@@ -116,7 +116,7 @@ const PageHeader = ({ title: ownTitle, description, actions, moreActions, icon, 
       <Tabs
         value={shared.active}
         onChange={(e, v) => shared.onChange(v)}
-        sx={{ mb: wide ? 0 : 3, ml: wide ? 2 : 0, minHeight: 0, display: 'inline-flex', bgcolor: 'rgba(120,120,128,0.14)', borderRadius: '20px', p: '3px', '& .MuiTabs-indicator': { display: 'none' }, '& .MuiTab-root': { minHeight: 34, borderRadius: '17px', px: 2.5, py: 0.5, color: '#1c1c1e', '@media (max-width:1366px)': { px: 1.5, minWidth: 0 } }, '& .MuiTab-root.Mui-selected': { bgcolor: '#ffffff', color: '#1c1c1e', boxShadow: '0 3px 10px rgba(0,0,0,0.12)' } }}
+        sx={{ mb: wide ? 0 : 3, ml: wide ? 2 : 0 }}
       >
         {tabs.map(([page, label]) => <Tab key={page} value={page} label={label} />)}
       </Tabs>, 'tabs'
@@ -128,7 +128,8 @@ const PageHeader = ({ title: ownTitle, description, actions, moreActions, icon, 
 // A page's own segmented tabs, shown in the shell's top bar beside the title
 // on wide screens (as Sustainability's Life cycle / ESG), in the page on
 // narrow ones. tabs: [[value, label]].
-export const SEGMENT_SX = { minHeight: 0, display: 'inline-flex', bgcolor: 'rgba(120,120,128,0.14)', borderRadius: '20px', p: '3px', '& .MuiTabs-indicator': { display: 'none' }, '& .MuiTab-root': { minHeight: 34, minWidth: 0, borderRadius: '17px', px: 2, py: 0.5, color: '#1c1c1e', fontWeight: 400, textTransform: 'none' }, '& .MuiTab-root.Mui-selected': { bgcolor: '#ffffff', color: '#1c1c1e', boxShadow: '0 3px 10px rgba(0,0,0,0.12)' } };
+// The theme draws the tabs (gradient on the chosen one, client 2026-12-09).
+export const SEGMENT_SX = {};
 export function BarTabs({ value, onChange, tabs, label }) {
   const wide = useMediaQuery('(min-width:1200px)');
   const [slot, setSlot] = useState(null);

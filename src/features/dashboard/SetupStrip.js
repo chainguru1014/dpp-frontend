@@ -128,14 +128,15 @@ export default function SetupStrip({
       action: () => (best && onCompletePassport ? onCompletePassport(best.product) : onAddProduct()),
       button: 'Fill in the passport',
     },
-    {
+    // Codes: only for those who may make them (client 2026-12-09).
+    onGenerateCodes && {
       label: 'Create codes for your items',
       why: 'One code per physical item. Scanning it opens that product’s page.',
       done: !!withCodes,
       action: () => onGenerateCodes(codesProduct),
       button: 'Create codes',
     },
-    {
+    onGenerateCodes && {
       label: 'Download and print the codes',
       why: 'Download the codes as a PDF and print it on labels or hang tags. This step is ticked when you download the PDF.',
       done: products.some((p) => printedCount(p) > 0),
@@ -146,7 +147,7 @@ export default function SetupStrip({
       label: 'Test a code with your phone',
       why: 'See the page exactly as a consumer does before the items leave your hands.',
       done: scans > 0 || tried,
-      action: () => (withCodes ? setTryOpen(true) : onGenerateCodes(codesProduct)),
+      action: () => (withCodes || !onGenerateCodes ? setTryOpen(true) : onGenerateCodes(codesProduct)),
       button: 'Try it',
     },
     canManageStaff && {
@@ -163,7 +164,7 @@ export default function SetupStrip({
   const next = steps.find((s) => !s.done);
 
   return (
-    <Box sx={{ mb: 3, p: 2.5, bgcolor: '#fff', border: '1px solid', borderColor: 'primary.light', borderRadius: 3, boxShadow: 1 }}>
+    <Box sx={{ mb: 3, p: 2.5, bgcolor: '#fff', border: '1px solid', borderColor: 'primary.light', borderRadius: '24px', boxShadow: 1 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', mb: 2 }}>
         <Box sx={{ flex: '1 1 260px', minWidth: 0 }}>
           <Typography variant="h6" component="h2">Getting set up: {done} of {steps.length} done</Typography>

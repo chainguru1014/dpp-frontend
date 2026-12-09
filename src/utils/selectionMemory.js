@@ -52,3 +52,18 @@ export const pageProductIn = (page, products = []) => {
 /** null: never visited · '': left on the chooser · otherwise the company id. */
 export const pageCompanyChoice = (page) => readPage('company', page);
 export const rememberPageCompany = (page, id) => writePage('company', page, id);
+
+/** Opening a page from the menu starts on its chooser (client 2026-12-09:
+ *  "select product / select company should be the first UI"): every page's
+ *  kept choice is forgotten. A page that hands a choice to another (e.g.
+ *  Companies → Scan records for one company) still does so. */
+export const clearPageChoices = () => {
+  try {
+    const keys = [];
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const k = window.localStorage.key(i);
+      if (k && k.startsWith('yometel.page.')) keys.push(k);
+    }
+    keys.forEach((k) => window.localStorage.removeItem(k));
+  } catch (e) { /* storage off */ }
+};

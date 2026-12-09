@@ -142,13 +142,13 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
     return (
       <Box>
         <PageHeader
-          title={selfEmployee ? 'My work records' : 'Work records'}
+          title={selfEmployee ? 'My scan records' : 'Scan records'}
           description={selfEmployee
             ? 'Work steps you recorded with the mobile app.'
             : 'Work steps your employees recorded with the mobile app, per person.'}
         />
         <Box sx={{ display: 'flex', justifyContent: 'center', mt: 6 }}>
-          <CircularProgress aria-label="Loading work records" />
+          <CircularProgress aria-label="Loading scan records" />
         </Box>
       </Box>
     );
@@ -178,7 +178,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
   return (
     <Box>
       <PageHeader
-        title={selfOnly ? 'My work records' : 'Work records'}
+        title={selfOnly ? 'My scan records' : 'Scan records'}
         description={selfOnly
           ? 'Work steps you recorded with the mobile app.'
           : 'Work steps your employees recorded with the mobile app, per person.'}
@@ -186,10 +186,10 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
 
       {isAdmin && !companyFilter ? (
         <BrandPickerGrid
-          title="Choose a company to see its work records"
+          title="Choose a company to see its scan records"
           options={pickOptions.map((o) => {
             const n = docs.filter((d) => String(d.company_id) === o.id).length;
-            return { ...o, info: `${n} ${n === 1 ? 'work record' : 'work records'}` };
+            return { ...o, info: `${n} ${n === 1 ? 'scan record' : 'scan records'}` };
           })}
           selectedId=""
           onPick={(id) => { setCompanyFilter(String(id)); setWorkerFilter('all'); setTablePage(0); }}
@@ -201,7 +201,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
         return o ? (
           <BrandBar
             half
-            option={{ ...o, info: `${companyDocs.length} ${companyDocs.length === 1 ? 'work record' : 'work records'}` }}
+            option={{ ...o, info: `${companyDocs.length} ${companyDocs.length === 1 ? 'scan record' : 'scan records'}` }}
             // Same Change company button as on Employees and Company (client 2026-12-06).
             onChange={() => { setCompanyFilter(''); setWorkerFilter('all'); }}
           />
@@ -217,7 +217,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
           {/* Small laptops: one slim line per person, the top four, no scroll bar (client 2026-12-05). */}
           <Paper variant="outlined" sx={{ p: small ? 1.5 : 2, height: '100%', ...(small ? { overflow: 'hidden' } : { maxHeight: { md: 260 }, overflowY: 'auto' }) }}>
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-              <Typography variant="h6" component="h2">Work records per person</Typography>
+              <Typography variant="h6" component="h2">Scan records per person</Typography>
               {workerFilter !== 'all' && (
                 <Button size="small" onClick={() => { setWorkerFilter('all'); setTablePage(0); }}>Show everyone</Button>
               )}
@@ -292,12 +292,12 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
 
         <Grid item xs={12} md={selfOnly ? 12 : 6}>
           <Grid container spacing={2} sx={{ height: { md: 'calc(100% + 16px)' } }}>
-            <Grid item xs={6} md={selfOnly ? 4 : 6}><Stat label="All work records" value={companyDocs.length} /></Grid>
+            <Grid item xs={6} md={selfOnly ? 4 : 6}><Stat label="All scan records" value={companyDocs.length} /></Grid>
             <Grid item xs={6} md={selfOnly ? 4 : 6}><Stat label="Today" value={todayCount} /></Grid>
             {!selfOnly && (
               <Grid item xs={6} md={6}>
                 <Stat
-                  label="Employees with work records"
+                  label="Employees with scan records"
                   value={`${byWorker.filter((w) => !w.removed && w.total > 0).length} of ${byWorker.filter((w) => !w.removed).length}`}
                 />
               </Grid>
@@ -329,7 +329,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
         </Box>
       </Box>
 
-      <TopPager page={tablePage + 1} pageSize={rowsPerPage} total={rangedDocs.length} onChange={(p) => setTablePage(p - 1)} noun="work records" />
+      <TopPager page={tablePage + 1} pageSize={rowsPerPage} total={rangedDocs.length} onChange={(p) => setTablePage(p - 1)} noun="scan records" />
       <Box sx={{ ...TABLE_CARD_SX, overflowX: 'auto' }}>
         <Table>
           <TableHead>
@@ -348,8 +348,8 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
                 <TableCell colSpan={colCount}>
                   <Typography color="text.secondary" sx={{ py: 2, textAlign: 'center' }}>
                     {dateFrom || dateTo || workerFilter !== 'all'
-                      ? 'No work records match these filters.'
-                      : 'No work records yet. They appear here when employees save work in the mobile app.'}
+                      ? 'No scan records match these filters.'
+                      : 'No scan records yet. They appear here when employees save work in the mobile app.'}
                   </Typography>
                 </TableCell>
               </TableRow>

@@ -14,7 +14,7 @@ export default function ProductBar({ product, onChange, right, children }) {
   const thumb = (Array.isArray(product.images) && product.images[0]) || product.image || null;
   const line = [product.model, product.brandInfo?.name || product.brandName].filter(Boolean).join(' · ');
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', p: 1.75, mb: 2.5, bgcolor: '#fff', border: '1px solid #dfe5ec', borderRadius: 4, boxShadow: '0 8px 24px rgba(31,51,97,0.08)' }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', p: 1.75, mb: 2.5, bgcolor: '#fff', border: '2px solid #1b4f72', borderRadius: '24px', boxShadow: '0 8px 24px rgba(31,51,97,0.08)' }}>
       <Box sx={{ width: 56, height: 56, flex: 'none', borderRadius: 2, bgcolor: '#f2f5f9', border: '1px solid #e3e8ef', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', alignSelf: 'center' }}>
         {thumb && <Box component="img" src={getFileUrl(thumb)} alt="" sx={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
       </Box>
@@ -28,7 +28,9 @@ export default function ProductBar({ product, onChange, right, children }) {
         <PassportScore product={product} width={110} />
       </Box>
       {right}
-      {onChange && <Button variant="outlined" startIcon={<SwapHorizIcon />} onClick={onChange}>Change product</Button>}
+      {/* The gradient button (client 2026-12-09); the chosen product's bar
+          has a dark blue border. */}
+      {onChange && <Button variant="contained" startIcon={<SwapHorizIcon />} onClick={onChange}>Change product</Button>}
     </Box>
   );
 }

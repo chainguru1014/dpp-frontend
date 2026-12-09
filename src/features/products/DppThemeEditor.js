@@ -105,7 +105,7 @@ function OrderList({ items, labelOf, onChange, disabled }) {
     onChange(next);
   };
   return (
-    <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+    <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '24px' }}>
       {items.map((item, i) => (
         <Box key={item.key} sx={{ display: 'flex', alignItems: 'center', px: 1, borderTop: i ? '1px solid' : 0, borderColor: 'divider' }}>
           <Checkbox
@@ -144,7 +144,7 @@ function OrderList({ items, labelOf, onChange, disabled }) {
 // theme; every change is reported through `onChange` so the phone preview
 // beside it updates as the brand edits.
 // Compact buttons that fit next to the ready-made looks heading.
-const ROW_BTN = { whiteSpace: 'nowrap', minHeight: 32, height: 32, py: 0, px: 1.5, fontSize: 14, minWidth: 0 };
+const ROW_BTN = { minWidth: 0 };
 
 export default function DppThemeEditor({ theme, onChange, onSave, onReset, saving, dirty, canEdit = true }) {
   const [group, setGroup] = useState('colours');
@@ -183,9 +183,7 @@ export default function DppThemeEditor({ theme, onChange, onSave, onReset, savin
               {canEdit && (
                 <Box sx={{ display: 'flex', gap: 1, ml: 'auto', flexShrink: 0 }}>
                   {dirty && <Button size="small" onClick={onReset} sx={{ ...ROW_BTN, px: 1 }}>Undo changes</Button>}
-                  <Tooltip title="Back to the Yometel look">
-                    <Button size="small" variant="outlined" aria-label="Back to the Yometel look" onClick={() => onChange({ ...DEFAULT_DPP_THEME })} sx={ROW_BTN}>Yometel look</Button>
-                  </Tooltip>
+                  {/* No "Yometel look" button (client 2026-12-09): it is the first ready-made look. */}
                 </Box>
               )}
             </Box>
