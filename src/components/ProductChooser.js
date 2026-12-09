@@ -18,6 +18,14 @@ import useSmallLaptop from '../hooks/useSmallLaptop';
 export const matchesProduct = (p, q) => [p?.name, p?.model, p?.skuStyleNumber, p?.brandInfo?.name, p?.company_id?.name]
   .some((v) => String(v || '').toLowerCase().includes(q));
 
+// What each page's chooser is for, in one polite line (client 2026-12-09).
+const PRODUCT_NOTES = {
+  products: 'Please choose a product to see its details or edit it.',
+  generateCode: 'Please choose a product to create codes for it.',
+  lca: 'Please choose a product to see its environmental impact.',
+  itemSearch: 'Please choose a product to see where and how it was scanned.',
+};
+
 export default function ProductChooser({
   products = [],
   loading = false,
@@ -36,6 +44,8 @@ export default function ProductChooser({
   extraBelow = 0,
   emptyText = 'No products yet.',
   title = 'Choose a product',
+  // The line above the cards; by page when not given.
+  note,
   // Lines under each product's name, for the page (see ProductsTable).
   cardInfo,
 }) {
@@ -89,8 +99,11 @@ export default function ProductChooser({
       {wide && slotEl ? createPortal(box, slotEl) : <Box sx={{ mb: 1.5 }}>{box}</Box>}
       {/* Top right: how many, and the page numbers (client 2026-12-09). */}
       <Typography component="h2" sx={{ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{title}</Typography>
-      <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', minHeight: 40, mb: 1 }}>
-        <Box id={`${searchId || 'chooser'}-pager`} sx={{ display: 'flex', alignItems: 'center' }} />
+      {/* A short polite line on the left saying what to do here (client
+          2026-12-09); the count and pages on the right. */}
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, minHeight: 40, mb: 1 }}>
+        <Typography variant="body2" color="text.secondary" noWrap sx={{ minWidth: 0 }}>{note || PRODUCT_NOTES[aiPage] || 'Please choose a product.'}</Typography>
+        <Box id={`${searchId || 'chooser'}-pager`} sx={{ display: 'flex', alignItems: 'center', flexShrink: 0 }} />
       </Box>
       <ProductsTable
         extraBelow={extraBelow}

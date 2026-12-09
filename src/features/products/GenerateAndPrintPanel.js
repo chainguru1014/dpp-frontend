@@ -19,6 +19,7 @@ import RegisterIdentifierPanel from '../../components/RegisterIdentifierPanel';
 import PrintDialog from '../../components/printModal/PrintDialog';
 import { printSecurityQRCodes, getProductQRcodes, getProductIdentifiers } from '../../helper';
 import PairTagsDialog from './PairTagsDialog';
+import Loader from '../../components/Loader';
 
 const SECURITY_BASE_URL = process.env.REACT_APP_SECURITY_BASE_URL || process.env.REACT_APP_WEB_BASE_URL || 'https://dpp.innosynch.com';
 
@@ -70,6 +71,7 @@ const GenerateAndPrintPanel = ({
   onDeleteQrCode,
   onDeleteSecurityQrCode,
   canGenerate = true,
+  codesLoading = false,
 }) => {
   const [tab, setTab] = useState('qr');
   const [securityPrintOpen, setSecurityPrintOpen] = useState(false);
@@ -211,7 +213,8 @@ const GenerateAndPrintPanel = ({
               </Button>
             </Box>
           )}
-          {total === 0 && (
+          {total === 0 && codesLoading && <Loader label="Loading the codes…" />}
+          {total === 0 && !codesLoading && (
             <CodeEmptyState icon={QrCode2Icon} title="No QR codes yet" text="Enter how many you need above and press Create. Each QR code is a unique label for one item." />
           )}
           {total > 0 && (
@@ -356,6 +359,8 @@ const GenerateAndPrintPanel = ({
                 })}
               />
             </Box>
+          ) : codesLoading ? (
+            <Loader label="Loading the codes…" />
           ) : (
             <CodeEmptyState icon={VerifiedUserIcon} title="No Security QR codes yet" text="Enter how many you need above and press Create. Each one carries a check that shows whether a scan is genuine." />
           )}

@@ -318,9 +318,9 @@ const Stat = ({ icon: Icon, label, value, delta, sub, onClick, compact = false }
         <Typography sx={{ fontSize: compact ? 15 : 13.5, color: 'text.secondary', lineHeight: 1.25 }} noWrap>{label}</Typography>
         <Typography sx={{ fontSize: 24, fontWeight: 300, color: '#1c2430', lineHeight: 1.25 }} noWrap>{typeof value === 'number' ? value.toLocaleString() : value}</Typography>
         {compact ? null : delta != null ? (
-          <Typography sx={{ fontSize: 12.5, color: delta >= 0 ? 'primary.main' : 'error.main' }} noWrap>{delta === 0 ? 'No change (30 days)' : `${delta > 0 ? '+' : ''}${delta}% (30 days)`}</Typography>
+          <Typography className="stat-sub" sx={{ fontSize: 12.5, color: delta >= 0 ? 'primary.main' : 'error.main' }} noWrap>{delta === 0 ? 'No change (30 days)' : `${delta > 0 ? '+' : ''}${delta}% (30 days)`}</Typography>
         ) : sub ? (
-          <Typography sx={{ fontSize: 12.5, color: 'text.secondary' }} noWrap>{sub}</Typography>
+          <Typography className="stat-sub" sx={{ fontSize: 12.5, color: 'text.secondary' }} noWrap>{sub}</Typography>
         ) : null}
       </Box>
     </CardContent>
@@ -334,19 +334,27 @@ const Stat = ({ icon: Icon, label, value, delta, sub, onClick, compact = false }
 
 // Scans by country: name, bar, number and share on one line each.
 const CountryRows = ({ items, compact = false, limit }) => {
-  if (!items || !items.length) return <EmptyChart />;
+  // As many countries as the card's height holds, close together (client
+  // 2026-12-09); the card keeps its height.
+  const [boxRef, box] = useBoxSize();
+  if (!items || !items.length) return <Box ref={boxRef} sx={{ flex: 1 }}><EmptyChart /></Box>;
   const total = items.reduce((t, x) => t + x.count, 0) || 1;
   const max = Math.max(1, ...items.map((i) => i.count));
   const fs = compact ? 12 : 13.5;
+  const ROW = Math.round(fs * 1.55);
+  const GAP = 5;
+  const fits = box.height ? Math.max(1, Math.floor((box.height + GAP) / (ROW + GAP))) : (compact ? 5 : 6);
+  const count = Math.min(items.length, limit || fits);
   return (
+    <Box ref={boxRef} sx={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
     // One grid for every row (client 2026-12-09): the name column as wide as
     // the longest name shown, the figures as wide as their own text, and
     // the bar takes everything between (no empty band on either side).
-    <Box sx={{ flex: 1, display: 'grid', gridTemplateColumns: 'max-content minmax(0, 1fr) max-content max-content', alignItems: 'center', alignContent: 'space-around', columnGap: compact ? 1 : 1.25, rowGap: 0.75, pt: 0.25 }}>
+    <Box sx={{ display: 'grid', gridTemplateColumns: 'max-content minmax(0, 1fr) max-content max-content', gridAutoRows: `${ROW}px`, alignItems: 'center', alignContent: 'start', columnGap: compact ? 1 : 1.25, rowGap: `${GAP}px` }}>
       {/* The top six countries (client 2026-12-04). */}
       {/* Small laptops: the top five (client 2026-12-05). */}
       {/* App users: the top eight (client 2026-12-06). */}
-      {items.slice(0, limit || (compact ? 5 : 6)).map((it) => (
+      {items.slice(0, count).map((it) => (
         <React.Fragment key={it.country}>
           <Typography sx={{ fontSize: fs, whiteSpace: 'nowrap', maxWidth: 170, overflow: 'hidden', textOverflow: 'ellipsis' }} title={it.country}>{it.country}</Typography>
           <Box sx={{ height: 12, borderRadius: 1, bgcolor: '#eef1f6', overflow: 'hidden' }}>
@@ -356,6 +364,7 @@ const CountryRows = ({ items, compact = false, limit }) => {
           <Typography sx={{ fontSize: fs, textAlign: 'right', color: 'text.secondary' }}>{`${((it.count / total) * 100).toFixed(1)}%`}</Typography>
         </React.Fragment>
       ))}
+    </Box>
     </Box>
   );
 };
@@ -409,6 +418,18 @@ export default function DashboardAnalytics({
 }) {
   const [a, setA] = useState(null);
   const compact = useMediaQuery(COMPACT_QUERY);
+  const statsRef = useRef(null);
+  const [hideStatSubs, setHideStatSubs] = useState(false);
+  useLayoutEffect(() => {
+    if (hideStatSubs || !statsRef.current) return;
+    const cut = [...statsRef.current.querySelectorAll('.stat-sub')].some((el) => el.scrollWidth > el.clientWidth + 1);
+    if (cut) setHideStatSubs(true);
+  });
+  useEffect(() => {
+    const onResize = () => setHideStatSubs(false);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
   // As many overview rows as fill the window (client 2026-12-09: no empty
   // space under the table, no scroll bar).
   const [traceBodyRef, traceRows, traceRowH] = useFitRows(38, 0, 44, TRACE_PAGE_WIDE);
@@ -543,7 +564,9 @@ export default function DashboardAnalytics({
 
   return (
     <Box sx={{ '& .dash-figures': { opacity: refreshing ? 0.55 : 1, transition: 'opacity 150ms' } }} aria-busy={refreshing}>
-      <Grid container spacing={2} sx={{ mb: 1.5 }} className="dash-figures">
+      {/* If any card's bottom line would be cut with …, none shows it
+          (client 2026-12-09). */}
+      <Grid container spacing={2} sx={{ mb: 1.5, ...(hideStatSubs ? { '& .stat-sub': { display: 'none' } } : {}) }} className="dash-figures" ref={statsRef}>
         {sixStats.map((c) => (
           <Grid item key={c.key} xs={12} sm={6} md={4} lg={12 / sixStats.length}>
             <Stat {...c} compact={compact} />

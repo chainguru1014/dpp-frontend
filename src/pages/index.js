@@ -438,6 +438,8 @@ const InnerPage = () => {
   const [mintAmount, setMintAmount] = useState(10);
   const [qrcodes, setQrCodes] = useState([]);
   const [securityQRCodes, setSecurityQRCodes] = useState([]);
+  // True while the chosen product's codes load (Generate codes shows Loading, not "No … yet").
+  const [codesLoading, setCodesLoading] = useState(false);
   const [productImages, setProductImages] = useState([]);
   const [wgImages, setWGImages] = useState([]);
   const [mcImages, setMCImages] = useState([]);
@@ -1756,7 +1758,9 @@ const InnerPage = () => {
 
   useEffect(() => {
     if (!selectedProduct) return;
+    setCodesLoading(true);
     (async () => {
+      try {
       // Normal users see only the QR codes of the items they actually own.
       if (!canManageProducts) {
         const ownerId = company?._id || company?.id;
@@ -1783,6 +1787,7 @@ const InnerPage = () => {
       const identiferRes = await getProductIdentifiers(selectedProduct._id, 1);
       setIdentifiers(identiferRes);
       setPage(1);
+      } finally { setCodesLoading(false); }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedProduct]);
@@ -2863,6 +2868,7 @@ const InnerPage = () => {
                     identifiers={identifiers}
                     onOpenPrint={() => setOpenPrintModal(true)}
                     securityQRCodes={securityQRCodes}
+                    codesLoading={codesLoading}
                     onGenerateSecurityQR={generateSecurityQRHandler}
                     onDeleteQrCode={deleteQrCodeHandler}
                     onDeleteSecurityQrCode={deleteSecurityQrCodeHandler}
@@ -3230,6 +3236,7 @@ const InnerPage = () => {
                       identifiers={identifiers}
                       onOpenPrint={() => setOpenPrintModal(true)}
                       securityQRCodes={securityQRCodes}
+                    codesLoading={codesLoading}
                       onGenerateSecurityQR={generateSecurityQRHandler}
                       onDeleteQrCode={deleteQrCodeHandler}
                       onDeleteSecurityQrCode={deleteSecurityQrCodeHandler}

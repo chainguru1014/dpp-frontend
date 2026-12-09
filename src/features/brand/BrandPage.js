@@ -357,7 +357,8 @@ export default function BrandPage({
                     // minimum height made it wider than the card on small laptops (client 2026-12-05).
                     position: 'relative', borderRadius: 3, overflow: 'hidden', mb: small ? 1.5 : 2, width: '100%', height: small ? 100 : 'clamp(110px, 11vw, 160px)', // lower (client 2026-12-03)
                     background: details.coverUrl
-                      ? `url(${getFileUrl(details.coverUrl)}) center/cover no-repeat`
+                      // A soft gray under the photo while it loads (client 2026-12-09: no white gap).
+                      ? `url(${getFileUrl(details.coverUrl)}) center/cover no-repeat, linear-gradient(120deg, #cfd8e3 0%, #e4eaf1 100%)`
                       : 'linear-gradient(120deg, #2b3a4d 0%, #4a6a8a 60%, #9fb8d6 100%)',
                   }}
                   >

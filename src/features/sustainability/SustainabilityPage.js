@@ -466,8 +466,8 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
               </Grid>
               </>
               )}
-              {/* What is still missing, under the figures. */}
-              {current.missing.length > 0 && (
+              {/* What is still missing: hidden (client 2026-12-09). */}
+              {false && current.missing.length > 0 && (
                 // Only dark blue, gray, black and white (client 2026-12-03):
                 // a quiet gray line, each missing item as an outlined tag.
                 <Box sx={{ mt: small ? 1.25 : 2, px: 2, py: small ? 0.6 : 1, borderRadius: 2, bgcolor: '#f4f6f9', border: '1px solid #e3e8ee', display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: 'wrap' }}>
@@ -483,7 +483,8 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
           )}
 
           {/* No "All products" table (client 2026-12-03): the product chooser does that job. */}
-          {current && <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
+          {/* The "Figures come from" line: hidden (client 2026-12-09). */}
+          {false && current && <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
             Figures come from the information entered for each product.{' '}
             <Link href={LCA_LEARN_MORE_URL} target="_blank" rel="noopener noreferrer">
               Learn more about life-cycle data

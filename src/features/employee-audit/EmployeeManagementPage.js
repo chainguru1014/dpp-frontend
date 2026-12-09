@@ -2,8 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Box, Button, CircularProgress, Typography } from '@mui/material';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import EmployeeRosterPage from './EmployeeRosterPage';
-import EmployeeAuditLogPage from './EmployeeAuditLogPage';
-import PageHeader, { BarTabs } from '../../components/PageHeader';
+import PageHeader from '../../components/PageHeader';
 import { BrandBar, BrandPickerGrid, companyOptionsFrom } from '../../components/BrandPicker';
 import { getAdminUserData, listBrands } from '../../helper';
 
@@ -74,8 +73,7 @@ const EmployeeManagementPage = ({ token, isAdmin, companyId, chosenCompanyId = '
       ) : (
         <>
           {isAdmin && <BrandBar half option={option} onChange={() => choose('')} />}
-          {/* In the top bar, like the other pages' tabs (client 2026-12-04). */}
-          <BarTabs value={tab} onChange={setTab} label="Employees" tabs={[['roster', 'Employee list'], ['auditLog', 'Sign-in history']]} />
+          {/* Only the employee list (client 2026-12-09): no tabs. */}
           {tab === 'roster' && (
             <EmployeeRosterPage
               key={chosen || 'own'}
@@ -88,9 +86,6 @@ const EmployeeManagementPage = ({ token, isAdmin, companyId, chosenCompanyId = '
               inviteRequested={inviteRequested}
               onInviteOpened={() => setInviteRequested(false)}
             />
-          )}
-          {tab === 'auditLog' && (
-            <EmployeeAuditLogPage key={chosen || 'own'} token={token} showCompanyColumn={false} companyId={isAdmin ? chosen : undefined} />
           )}
         </>
       )}

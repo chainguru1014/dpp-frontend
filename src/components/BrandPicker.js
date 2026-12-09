@@ -48,6 +48,15 @@ export function companyOptionsFrom(companies = [], brands = []) {
 // consumer app shows (a brand not hidden, with products on show); the
 // Companies page itself lists them all.
 export const shownInApp = (o) => !!o.brand && !o.brand.hidden && Number(o.row?.productCount || 0) > 0;
+// What each page's company chooser is for, in one polite line (client 2026-12-09).
+const COMPANY_NOTES = {
+  companies: 'Please choose a company to see or edit its profile.',
+  brand: 'Please choose a company to edit its brand.',
+  captureHistory: 'Please choose a company to see its scan records.',
+  employeeAuditLog: 'Please choose a company to see its employees.',
+  processSteps: 'Please choose a company to see its workflows.',
+};
+
 export function BrandPickerGrid({ options: allOptions = [], selectedId, onPick, title = 'Choose a company', actions = null, industryFilter = false, emptyText, appBrandsOnly = true, aiPage }) {
   const options = useMemo(() => (appBrandsOnly ? allOptions.filter(shownInApp) : allOptions), [allOptions, appBrandsOnly]);
   const [query, setQuery] = useState('');
@@ -109,8 +118,10 @@ export function BrandPickerGrid({ options: allOptions = [], selectedId, onPick, 
       {wide && slotEl ? createPortal(barItems, slotEl) : <Box sx={{ mb: 1.5 }}>{barItems}</Box>}
       {/* Top right: how many, and the page numbers when there are more. */}
       <Typography component="h2" sx={{ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{title}</Typography>
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 1.5, minHeight: 40, mb: 1 }}>
-        <Typography variant="body2" color="text.secondary">{shown.length} {shown.length === 1 ? 'company' : 'companies'}</Typography>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minHeight: 40, mb: 1 }}>
+        {/* A short polite line saying what to do here (client 2026-12-09). */}
+        <Typography variant="body2" color="text.secondary" noWrap sx={{ flex: 1, minWidth: 0 }}>{COMPANY_NOTES[aiPage] || 'Please choose a company.'}</Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ flexShrink: 0 }}>{pages > 1 ? `${(page - 1) * perPage + 1}–${Math.min(page * perPage, shown.length)} of ${shown.length} companies` : `${shown.length} ${shown.length === 1 ? 'company' : 'companies'}`}</Typography>
         {pages > 1 && (
           <Pagination count={pages} page={page} onChange={(e, p) => setPage(p)} color="primary" shape="rounded" size="small" siblingCount={1} boundaryCount={1} />
         )}
@@ -176,8 +187,10 @@ export function BrandBar({ option, onChange, right, half = false, full = false }
   const small = useSmallLaptop();
   if (!option) return null;
   return (
+    // Stays at the top while the page under it scrolls (client 2026-12-09).
+    <Box sx={{ position: 'sticky', top: 0, zIndex: 6, bgcolor: 'background.default', pb: 2.5 }}>
     <Box sx={{
-      display: 'flex', alignItems: 'center', gap: small ? 1.25 : 2, flexWrap: 'nowrap', p: 1.75, mb: 2.5,
+      display: 'flex', alignItems: 'center', gap: small ? 1.25 : 2, flexWrap: 'nowrap', p: 1.75,
       // The whole width on every page (client 2026-12-09).
       width: '100%', boxSizing: 'border-box', bgcolor: '#fff', border: '2px solid #1b4f72', borderRadius: '24px', boxShadow: '0 8px 24px rgba(31,51,97,0.08)',
       // The button sizes here (a nested && selector did not apply, 2026-12-06):
@@ -202,6 +215,7 @@ export function BrandBar({ option, onChange, right, half = false, full = false }
           {onChange && <Button variant="contained" startIcon={<SwapHorizIcon />} onClick={onChange}>Change company</Button>}
         </Box>
       )}
+    </Box>
     </Box>
   );
 }

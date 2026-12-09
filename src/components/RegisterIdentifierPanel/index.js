@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import Loader from '../Loader';
 import {
   Box,
   Typography,
@@ -139,12 +140,15 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
     setPage(1);
   }, [lockedSourceType, productId]);
 
+  // Loading first, never "No … yet" while the codes are still coming (client 2026-12-09).
+  const [loadingIds, setLoadingIds] = useState(true);
   const refresh = useCallback(async () => {
     if (!productId) {
       setIdentifiers([]);
+      setLoadingIds(false);
       return;
     }
-    setIdentifiers(await listProductIdentifiers(productId));
+    try { setIdentifiers(await listProductIdentifiers(productId)); } finally { setLoadingIds(false); }
   }, [productId]);
 
   useEffect(() => {
@@ -510,6 +514,8 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
             })}
           />
         </>
+      ) : loadingIds ? (
+        <Loader label="Loading the codes…" />
       ) : (
         <CodeEmptyState {...(EMPTY[lockedSourceType] || { icon: SensorsIcon, title: 'No codes yet', text: 'Codes you add to this product are listed here.' })} />
       )}

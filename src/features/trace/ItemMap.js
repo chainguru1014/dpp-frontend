@@ -132,16 +132,55 @@ function Legend({ showLifecycle = true, showActivity = true }) {
 
 // A bubble: a click flies the map to it and zooms in, and lists what
 // happened there.
+// Bubbles that would overlap at this zoom become one, with their counts
+// added (client 2026-12-09: no circles half on top of each other); zooming
+// in separates them again.
+const bubbleSize = (count) => Math.round(Math.min(60, 30 + Math.sqrt(count) * 6));
+function ClusteredBubbles({ groups }) {
+  const map = useMap();
+  const [zoom, setZoom] = useState(map.getZoom());
+  useEffect(() => {
+    const on = () => setZoom(map.getZoom());
+    map.on('zoomend', on);
+    return () => { map.off('zoomend', on); };
+  }, [map]);
+  const clusters = useMemo(() => {
+    const list = [...groups].sort((a, b) => b.items.length - a.items.length).map((g) => ({ ...g, members: [g], pt: map.project([g.lat, g.lng], zoom) }));
+    const out = [];
+    list.forEach((g) => {
+      const near = out.find((c) => c.pt.distanceTo(g.pt) < (bubbleSize(c.items.length) + bubbleSize(g.items.length)) / 2 + 4);
+      if (!near) { out.push(g); return; }
+      const n1 = near.items.length;
+      const n2 = g.items.length;
+      near.lat = (near.lat * n1 + g.lat * n2) / (n1 + n2);
+      near.lng = (near.lng * n1 + g.lng * n2) / (n1 + n2);
+      near.items = [...near.items, ...g.items];
+      near.members = [...near.members, ...g.members];
+      near.kinds = new Set([...near.kinds, ...g.kinds]);
+      near.problem = near.problem || g.problem;
+      near.viaIp = near.viaIp && g.viaIp;
+      near.kind = near.kinds.size > 1 ? 'mixed' : [...near.kinds][0];
+      near.pt = map.project([near.lat, near.lng], zoom);
+    });
+    return out;
+  }, [groups, zoom, map]);
+  return clusters.map((c) => <Bubble key={c.members.map((m) => key(m.lat, m.lng)).join('|')} group={c} />);
+}
+
 function Bubble({ group }) {
   const map = useMap();
   return (
     <Marker
       position={[group.lat, group.lng]}
       icon={bubbleIcon(group.items.length, MAP_KINDS[group.kind].color, group.viaIp, group.problem)}
-      eventHandlers={{ click: () => map.flyTo([group.lat, group.lng], Math.max(map.getZoom() + 3, 7), { duration: 0.8 }) }}
+      eventHandlers={{ click: () => {
+        // Several places in one bubble: zoom until they come apart.
+        if (group.members && group.members.length > 1) map.flyToBounds(group.members.map((m) => [m.lat, m.lng]), { padding: [60, 60], maxZoom: Math.max(map.getZoom() + 2, 7), duration: 0.8 });
+        else map.flyTo([group.lat, group.lng], Math.max(map.getZoom() + 3, 7), { duration: 0.8 });
+      } }}
     >
       <Popup>
-        <div style={{ fontWeight: 300, marginBottom: 4 }}>{group.place || 'Here'}</div>
+        <div style={{ fontWeight: 300, marginBottom: 4 }}>{group.members && group.members.length > 1 ? `${group.members.length} places nearby` : (group.place || 'Here')}</div>
         <div style={{ maxHeight: 180, overflowY: 'auto' }}>
           {group.items.slice(0, 12).map((it, i) => <div key={i} style={{ fontSize: 12, padding: '2px 0' }}>{it.label}</div>)}
           {group.items.length > 12 && <div style={{ fontSize: 12, color: '#6b7280' }}>…and {group.items.length - 12} more</div>}
@@ -323,7 +362,7 @@ export default function ItemMap({ points = [], lifecycle = [], height = 360 }) {
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      {groups.map((g) => <Bubble key={key(g.lat, g.lng)} group={g} />)}
+      <ClusteredBubbles groups={groups} />
       <LifecycleLayer steps={lifecycle} />
       <FitToPoints points={all} resetTick={resetTick} />
       <Controls onReset={() => setResetTick((n) => n + 1)} />

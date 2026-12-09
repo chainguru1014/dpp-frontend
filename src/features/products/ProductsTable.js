@@ -355,14 +355,15 @@ export default function ProductsTable({
   const pager = !perGroup && rows.length > 0 && (slotEl
     ? createPortal(
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>{`${range} products`}</Typography>
+        {/* One page: just how many (client 2026-12-09: "16 products"). */}
+        <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>{pages > 1 ? `${range} products` : `${rows.length} ${rows.length === 1 ? 'product' : 'products'}`}</Typography>
         {pages > 1 && <Pagination count={pages} page={current} onChange={(e, p) => setPage(p)} color="primary" shape="rounded" siblingCount={0} />}
       </Box>,
       slotEl,
     )
     : (
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, mt: 2 }}>
-        <Typography variant="body2" color="text.secondary">{range} products</Typography>
+        <Typography variant="body2" color="text.secondary">{pages > 1 ? `${range} products` : `${rows.length} ${rows.length === 1 ? 'product' : 'products'}`}</Typography>
         <Pagination count={pages} page={current} onChange={(e, p) => setPage(p)} color="primary" shape="rounded" size="large" />
       </Box>
     ));

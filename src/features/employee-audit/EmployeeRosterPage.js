@@ -18,8 +18,11 @@ import {
   AccordionSummary,
   AccordionDetails,
   FormHelperText,
+  useMediaQuery,
 } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
+import { createPortal } from 'react-dom';
+import AskField from '../../components/AskField';
 import TopPager from '../../components/TopPager';
 import useFitRows from '../../hooks/useFitRows';
 import { TABLE_CARD_SX, GRID_ROW_H, GRID_HEAD_H } from '../../components/tableStyle';
@@ -256,6 +259,30 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
   const [rowError, setRowError] = useState('');
   // One search box (name, email, domain, brand) and a Role filter.
   const [query, setQuery] = useState('');
+  const wide = useMediaQuery('(min-width:1200px)');
+  const [slotEl, setSlotEl] = useState(null);
+  useEffect(() => {
+    const find = () => setSlotEl(document.getElementById('toolbar-actions'));
+    find();
+    const t1 = setTimeout(find, 60);
+    const t2 = setTimeout(find, 400);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, []);
+  const searchHint = showCompanyColumn ? 'Search by name, email, domain or company' : 'Search by name, email or domain';
+  const searchBox = (
+    <AskField
+      page="employees"
+      canNavigate={false}
+      hint="employees: names, emails, domains"
+      placeholder={searchHint}
+      ariaLabel="Search employees"
+      value={query}
+      onChange={setQuery}
+      size="small"
+      fitPlaceholder={!!(wide && slotEl)}
+      sx={{ width: '100%', maxWidth: 560, flexShrink: 0, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
+    />
+  );
   const [emailFilter] = useState('');
   const [nameFilter] = useState('');
   const [companyFilter] = useState('');
@@ -438,29 +465,17 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
           {rowError}
         </Alert>
       )}
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, mb: 2, alignItems: 'center' }}>
-        <TextField
-          placeholder={showCompanyColumn ? 'Search by name, email, domain or company' : 'Search by name, email or domain'}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          inputProps={{ 'aria-label': 'Search employees' }}
-          sx={{ flex: '1 1 300px', maxWidth: 460, bgcolor: 'background.paper', borderRadius: 2 }}
-        />
-        <FormControl sx={{ minWidth: 200, bgcolor: 'background.paper', borderRadius: 2 }}>
-          <InputLabel>Role</InputLabel>
-          <Select
-            label="Role"
-            value={employeeTypeFilter}
-            onChange={(e) => setEmployeeTypeFilter(e.target.value)}
-          >
-            <MenuItem value="all">All</MenuItem>
-            <MenuItem value="working_employee">Working employee</MenuItem>
-            <MenuItem value="supervisor">Supervisor</MenuItem>
-          </Select>
-        </FormControl>
-      </Box>
+      {/* The search in the top bar, left of the bell, like the product and
+          company choosers (client 2026-12-09); no Role filter. */}
+      {wide && slotEl ? createPortal(searchBox, slotEl) : <Box sx={{ mb: 2, maxWidth: 460 }}>{searchBox}</Box>}
       <TopPager page={rosterPage} pageSize={ROSTER_PAGE} total={filteredEmployees.length} onChange={setRosterPage} noun={filteredEmployees.length === 1 ? 'employee' : 'employees'} />
-      <Box sx={TABLE_CARD_SX} ref={rosterRef}>
+      {/* No empty white table (client 2026-12-09): a short line instead. */}
+      {!loading && filteredEmployees.length === 0 && (
+        <Box sx={{ bgcolor: '#fff', borderRadius: '24px', px: 3, py: 3, textAlign: 'center' }}>
+          <Typography color="text.secondary">{query.trim() ? 'No employee matches your search.' : 'No employees yet. Please invite one with Invite employee.'}</Typography>
+        </Box>
+      )}
+      <Box sx={{ ...TABLE_CARD_SX, ...(!loading && filteredEmployees.length === 0 ? { display: 'none' } : {}) }} ref={rosterRef}>
         <DataGrid
           loading={loading}
           columns={columns}
@@ -473,7 +488,6 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
           pageSizeOptions={[ROSTER_PAGE]}
           onPaginationModelChange={(m) => setRosterPage(m.page + 1)}
           hideFooter
-          sx={{ minHeight: 200 }}
         />
       </Box>
       <InviteDialog

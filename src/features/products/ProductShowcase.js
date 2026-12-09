@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Box, Button, ButtonBase, Chip, IconButton, MenuItem, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
@@ -49,6 +49,33 @@ const SHOW_TRANSFERS = false;
 // One height for the four buttons under the photos (client 2026-12-03).
 const BTN_H = 44;
 
+// One line of text at the largest size (up to `max`) that fits its box.
+function FitLine({ text, max = 26, min = 14, sx }) {
+  const ref = useRef(null);
+  const [size, setSize] = useState(max);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const fit = () => {
+      const w = el.clientWidth;
+      if (!w) return;
+      const cs = window.getComputedStyle(el);
+      const ctx = (fit.c || (fit.c = document.createElement('canvas'))).getContext('2d');
+      ctx.font = `${cs.fontStyle} ${cs.fontWeight} 100px ${cs.fontFamily}`;
+      const at100 = ctx.measureText(text).width + (parseFloat(cs.letterSpacing) || 0) * text.length;
+      const next = Math.max(min, Math.min(max, Math.floor(((w - 2) * 100) / Math.max(1, at100) * 10) / 10));
+      setSize((o) => (Math.abs(o - next) > 0.2 ? next : o));
+    };
+    fit();
+    if (document.fonts?.ready) document.fonts.ready.then(fit).catch(() => {});
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [text, max, min]);
+  return <Typography ref={ref} title={text} sx={{ ...sx, fontSize: size, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{text}</Typography>;
+}
+
 export default function ProductShowcase({ product, onEdit, onPreview, onCodes, onAnalyze, onRemove, onChange, onSustainability, actionsLeft = false }) {
   // Small laptops (client 2026-12-05): the text 2/5 and three photos 3/5 of
   // the card, the photos as tall as the text; Edit and Preview side by side
@@ -81,6 +108,19 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
   const step = (d) => setStart((s) => (images.length ? (s + d + images.length) % images.length : 0));
 
   const brand = product?.brandInfo || {};
+  // The text block's height, for the photos beside it.
+  const infoRef = useRef(null);
+  const [infoH, setInfoH] = useState(0);
+  useLayoutEffect(() => {
+    const el = infoRef.current;
+    if (!el) return undefined;
+    const update = () => { const h = Math.round(el.getBoundingClientRect().height); setInfoH((o) => (Math.abs(o - h) > 2 ? h : o)); };
+    update();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const facts = product?.detailFacts || {};
   const buttons = [
     // Edit Product sits in the left column under the facts (client
@@ -127,6 +167,9 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
       <Paper sx={{ p: 2.5, mb: 2, borderRadius: '20px' }}>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) minmax(0, 2fr)' }, gap: 2.5, alignItems: 'stretch' }}>
           <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+            {/* The text block: the photos beside it are as tall as it is
+                (client 2026-12-09). */}
+            <Box ref={infoRef}>
             <Stack direction="row" spacing={1.25} alignItems="center" sx={{ mb: 2 }}>
               {brand.logoUrl && <Box component="img" src={getFileUrl(brand.logoUrl)} alt="" sx={{ width: 40, height: 40, objectFit: 'contain' }} />}
               <Box>
@@ -134,7 +177,8 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
                 {!!brand.tagline && <Typography sx={{ fontSize: 10.5, letterSpacing: 1.5, color: 'primary.main' }}>{String(brand.tagline).toUpperCase()}</Typography>}
               </Box>
             </Stack>
-            <Typography sx={{ fontSize: 26, fontWeight: 300, lineHeight: 1.15, color: '#0f2a4a' }}>{String(product?.name || '').toUpperCase()}</Typography>
+            {/* One line, as large as fits (client 2026-12-09). */}
+            <FitLine text={String(product?.name || '').toUpperCase()} max={26} min={15} sx={{ fontWeight: 300, lineHeight: 1.15, color: '#0f2a4a' }} />
             <Typography sx={{ fontSize: 17, color: 'primary.main', mt: 0.5, pb: 1.5, mb: 1.5, borderBottom: '1px solid', borderColor: 'divider' }}>{product?.model || product?.productType || ''}</Typography>
             <Stack spacing={1.1}>
               {FACTS.filter(([k]) => facts[k]).map(([k, Icon, label]) => (
@@ -148,6 +192,7 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
                 <Typography sx={{ fontSize: 14.5 }}>Traceable product identity</Typography>
               </Stack>
             </Stack>
+            </Box>
             {actionsLeft && buttons.length > 0 && (
               <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1.25, mt: 2.5 }}>
                 {buttons.map((b) => (
@@ -184,18 +229,18 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
               button sits under its photo. */}
           <Box sx={{ position: 'relative', ...(small ? { display: 'flex', flexDirection: 'column' } : {}) }}>
             {/* Small laptops: the photos fill the height the text gives them. */}
-            <Box sx={small ? { flex: 1, minHeight: 140, position: 'relative' } : undefined}>
+            <Box sx={small ? { flex: 1, minHeight: 140, position: 'relative' } : { position: 'relative' }} style={!small && infoH ? { height: infoH } : undefined}>
             <Box sx={small
               ? { position: 'absolute', inset: 0, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 1.5 }
-              : { display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 1.5 }}>
+              : { display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 1.5, ...(infoH ? { position: 'absolute', inset: 0 } : {}) }}>
               {shown.map((img, k) => (
-                <Box key={`${start}-${k}`} sx={small ? { minHeight: 0 } : undefined}>
+                <Box key={`${start}-${k}`} sx={small || infoH ? { minHeight: 0 } : undefined}>
                   <Box
                     component={img ? 'button' : 'div'}
                     type={img ? 'button' : undefined}
                     onClick={img ? () => setViewAt((start + k) % images.length) : undefined}
                     aria-label={img ? `Show ${img.kind === 'video' ? 'video' : 'photo'} ${((start + k) % images.length) + 1} full screen` : undefined}
-                    sx={{ position: 'relative', width: '100%', p: 0, font: 'inherit', cursor: img ? 'zoom-in' : 'default', ...(small ? { height: '100%' } : { aspectRatio: '3 / 4.4' }), borderRadius: 2, overflow: 'hidden', border: '1px solid', borderColor: 'divider', bgcolor: '#eef1f4', display: 'block' }}>
+                    sx={{ position: 'relative', width: '100%', p: 0, font: 'inherit', cursor: img ? 'zoom-in' : 'default', ...(small || infoH ? { height: '100%' } : { aspectRatio: '3 / 4.4' }), borderRadius: 2, overflow: 'hidden', border: '1px solid', borderColor: 'divider', bgcolor: '#eef1f4', display: 'block' }}>
                     {img && img.src && <Box component="img" src={img.src} alt={`${product?.name || ''} ${k + 1}`} sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
                     {img && !img.src && img.file && <Box component="video" src={img.file} muted preload="metadata" playsInline sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', bgcolor: '#000' }} />}
                     {/* Only videos carry a badge (client 2026-12-03): a photo needs none. */}
