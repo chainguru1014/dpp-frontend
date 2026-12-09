@@ -83,28 +83,32 @@ export const completePassport = (product) => { if (passportEditor && product) pa
 export function PassportReadinessBoard({ product, onGoToStep, stepLabel = () => '' }) {
   const { percent, done, total, groups } = passportCompleteness(product);
   return (
-    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '220px minmax(0, 1fr)' }, gap: 2.5, alignItems: 'start' }}>
-      <Box sx={{ bgcolor: '#f5f8fc', borderRadius: '24px', p: 2.5, textAlign: 'center' }}>
-        <Box sx={{ position: 'relative', width: 120, height: 120, mx: 'auto', mb: 1.5 }}>
+    <Box>
+      {/* The score in one strip on top; the sections below use the whole
+          width (no scrolling on a laptop). */}
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2, px: 2, py: 1.25, bgcolor: '#f5f8fc', borderRadius: '24px' }}>
+        <Box sx={{ position: 'relative', width: 64, height: 64, flex: 'none' }}>
           <Box sx={{ position: 'absolute', inset: 0, borderRadius: '50%', background: `conic-gradient(#1b4f72 ${percent * 3.6}deg, #dfe6ee 0deg)` }} />
-          <Box sx={{ position: 'absolute', inset: 10, borderRadius: '50%', bgcolor: '#f5f8fc', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Typography sx={{ fontSize: 30, fontWeight: 300, color: '#16324a' }}>{percent}%</Typography>
+          <Box sx={{ position: 'absolute', inset: 7, borderRadius: '50%', bgcolor: '#f5f8fc', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Typography sx={{ fontSize: 17, fontWeight: 300, color: '#16324a' }}>{percent}%</Typography>
           </Box>
         </Box>
-        <Typography sx={{ fontSize: 17, fontWeight: 300, color: '#16324a' }}>Passport readiness</Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-          {percent === 100 ? 'Everything is filled in.' : `${done} of ${total} filled in. Click a missing one to add it.`}
-        </Typography>
+        <Box sx={{ minWidth: 0 }}>
+          <Typography sx={{ fontSize: 18, fontWeight: 300, color: '#16324a' }}>Passport readiness</Typography>
+          <Typography variant="body2" color="text.secondary">
+            {percent === 100 ? 'Everything is filled in.' : `${done} of ${total} filled in. Click a missing one to add it.`}
+          </Typography>
+        </Box>
       </Box>
-      <Box sx={{ columnCount: { xs: 1, sm: 2, lg: 3 }, columnGap: 2 }}>
+      <Box sx={{ columnCount: { xs: 1, sm: 2, lg: 3 }, columnGap: 1.5 }}>
         {groups.map(({ group, done: gDone, total: gTotal, rows }) => (
-          <Box key={group} sx={{ breakInside: 'avoid', mb: 2, p: 1.75, borderRadius: '24px', border: '1px solid #e3e8ef', bgcolor: '#fff' }}>
+          <Box key={group} sx={{ breakInside: 'avoid', mb: 1.5, px: 1.75, py: 1.25, borderRadius: '24px', border: '1px solid #e3e8ef', bgcolor: '#fff' }}>
             <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1, mb: 0.75 }}>
               <Typography sx={{ fontSize: 16, fontWeight: 300, color: '#16324a', flex: 1 }}>{group}</Typography>
               <Typography variant="body2" sx={{ color: gDone === gTotal ? '#1b4f72' : 'text.secondary' }}>{gDone}/{gTotal}</Typography>
             </Box>
             {rows.map((row) => (
-              <Box key={row.label} sx={{ display: 'flex', alignItems: 'center', gap: 0.75, py: 0.35 }}>
+              <Box key={row.label} sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75, py: 0.2, '& .MuiTypography-root, & .MuiLink-root': { fontSize: 13.5, lineHeight: 1.35 } }}>
                 {row.ok
                   ? <CheckCircleIcon sx={{ fontSize: 18, color: '#1b4f72' }} />
                   : <RadioButtonUncheckedIcon sx={{ fontSize: 18, color: '#9aa6b4' }} />}

@@ -138,7 +138,7 @@ export function BarTabs({ value, onChange, tabs, label, dense = false }) {
   useEffect(() => { setSlot(document.getElementById('toolbar-tabs')); }, []);
   const node = (
     <Tabs value={value} onChange={(e, v) => onChange(v)} aria-label={label} variant="scrollable" scrollButtons={false}
-      sx={{ ...SEGMENT_SX, mb: wide && slot ? 0 : 2, ml: wide && slot ? 2 : 0, maxWidth: '100%', ...(dense ? { '& .MuiTab-root': { px: 1.75, '@media (max-width:1440px)': { px: 1.25, fontSize: '0.95rem' } } } : {}) }}>
+      sx={{ ...SEGMENT_SX, mb: wide && slot ? 0 : 2, ml: wide && slot ? 2 : 0, maxWidth: '100%', ...(dense ? { '& .MuiTab-root': { px: 1.5, '@media (max-width:1440px)': { px: 1, fontSize: '0.9rem', minHeight: 38 } } } : {}) }}>
       {tabs.map(([v, l]) => <Tab key={v} value={v} label={l} />)}
     </Tabs>
   );
