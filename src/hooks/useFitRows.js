@@ -20,7 +20,7 @@ function scrollerOf(el) {
 // Loop guard (client 2026-12-09: a page once re-measured itself forever on
 // one screen, React error #185). Allows a few updates in a burst; past that
 // the hook keeps its last numbers until the window is resized.
-function useBurstGuard(limit = 8, windowMs = 1000) {
+function useBurstGuard(limit = 20, windowMs = 1000) {
   const times = useRef([]);
   const frozen = useRef(false);
   const allow = useCallback(() => {
@@ -35,6 +35,16 @@ function useBurstGuard(limit = 8, windowMs = 1000) {
   return [allow, reset];
 }
 const near = (a, b, tol = 2) => Math.abs(a - b) <= tol;
+
+// How much room is left unused at the bottom of the scroll box (its last
+// child's bottom to its inner bottom).
+function spareIn(sc) {
+  const kids = [...sc.children].filter((k) => k.getBoundingClientRect().height > 0);
+  if (!kids.length) return 0;
+  const bottom = Math.max(...kids.map((k) => k.getBoundingClientRect().bottom + (parseFloat(window.getComputedStyle(k).marginBottom) || 0)));
+  const r = sc === document.scrollingElement || sc === document.documentElement ? window.innerHeight : sc.getBoundingClientRect().bottom - (parseFloat(window.getComputedStyle(sc).paddingBottom) || 0);
+  return Math.floor(r - bottom);
+}
 
 export default function useFitRows(rowH, gap = 16, below = 24, min = 1, measureFirst = false) {
   const ref = useRef(null);
@@ -68,15 +78,24 @@ export default function useFitRows(rowH, gap = 16, below = 24, min = 1, measureF
   useLayoutEffect(() => { measure(); });
   // After the rows are drawn: if the window still scrolls, take that much
   // off the room (at most 240 px, and only while there is room to give).
+  // Checked once the page has settled (a moment after the last change), so
+  // a loading state never takes room for good; room not needed any more is
+  // given back.
   useEffect(() => {
-    if (!ref.current) return;
-    const se = scrollerOf(ref.current);
-    const over = Math.ceil(se.scrollHeight - se.clientHeight);
-    if (over > 2 && fixes.current < 3 && extra.current + over <= 240 && fit.rows > min) {
-      fixes.current += 1;
-      extra.current += over;
-      measure();
-    }
+    const t = setTimeout(() => {
+      if (!ref.current) return;
+      const se = scrollerOf(ref.current);
+      const over = Math.ceil(se.scrollHeight - se.clientHeight);
+      if (over > 2 && fixes.current < 3 && extra.current + over <= 240 && fit.rows > min) {
+        fixes.current += 1;
+        extra.current += over;
+        measure();
+      } else if (over <= 0 && extra.current > 0 && fixes.current < 6) {
+        const spare = spareIn(se);
+        if (spare > 4) { fixes.current += 1; extra.current = Math.max(0, extra.current - spare); measure(); }
+      }
+    }, 350);
+    return () => clearTimeout(t);
   });
   useEffect(() => {
     const onResize = () => { extra.current = 0; fixes.current = 0; resetGuard(); measure(); };
@@ -155,14 +174,20 @@ export function useFitGrid({ itemW, itemH, gap = 16, below = 24, minCols = 1, ma
   // If the window still scrolls (margins under the grid that `below` did
   // not count), take that much off the room, while a row can still go.
   useEffect(() => {
-    if (!ref.current) return;
-    const se = scrollerOf(ref.current);
-    const over = Math.ceil(se.scrollHeight - se.clientHeight);
-    if (over > 2 && fixes.current < 3 && extra.current + over <= 240 && (rows > minRows || box.room > itemH)) {
-      fixes.current += 1;
-      extra.current += over;
-      measure();
-    }
+    const t = setTimeout(() => {
+      if (!ref.current) return;
+      const se = scrollerOf(ref.current);
+      const over = Math.ceil(se.scrollHeight - se.clientHeight);
+      if (over > 2 && fixes.current < 3 && extra.current + over <= 240 && (rows > minRows || box.room > itemH)) {
+        fixes.current += 1;
+        extra.current += over;
+        measure();
+      } else if (over <= 0 && extra.current > 0 && fixes.current < 6) {
+        const spare = spareIn(se);
+        if (spare > 4) { fixes.current += 1; extra.current = Math.max(0, extra.current - spare); measure(); }
+      }
+    }, 350);
+    return () => clearTimeout(t);
   });
   const perPage = cols * rows;
   // Small gaps (client 2026-12-09). A full row shares the width; a full
