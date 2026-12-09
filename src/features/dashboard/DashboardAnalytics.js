@@ -1,3 +1,4 @@
+import useFitRows from '../../hooks/useFitRows';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Box, Card, CardActionArea, CardContent, Typography, Grid, Stack, TextField, MenuItem, Table,
@@ -411,7 +412,10 @@ export default function DashboardAnalytics({
 }) {
   const [a, setA] = useState(null);
   const compact = useMediaQuery(COMPACT_QUERY);
-  const TRACE_PAGE = TRACE_PAGE_WIDE;
+  // As many overview rows as fill the window (client 2026-12-09: no empty
+  // space under the table, no scroll bar).
+  const [traceBodyRef, traceRows] = useFitRows(38, 0, 44, TRACE_PAGE_WIDE);
+  const TRACE_PAGE = traceRows;
   // No Apply button: the figures follow the filters as they change, a moment
   // after the last change (client 2026-12-05).
   const [filters, setFilters] = useState(EMPTY_FILTERS);
@@ -609,7 +613,7 @@ export default function DashboardAnalytics({
                   {traceabilityColumns.map((c) => <TableCell key={c} className="dest-col" align="center" title={c}>{countryCode(c)}</TableCell>)}
                 </TableRow>
               </TableHead>
-              <TableBody>
+              <TableBody ref={traceBodyRef}>
                 {(a.traceabilityOverview || []).slice((tracePage - 1) * TRACE_PAGE, tracePage * TRACE_PAGE).map((row) => {
                   const CategoryIcon = CATEGORY_ICONS[row.itemCategory] || SellIcon;
                   return (

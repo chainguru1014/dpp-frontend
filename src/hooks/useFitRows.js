@@ -5,21 +5,25 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 // space under the items on any laptop size). `rowH`: one row's height,
 // `gap`: the space between rows, `below`: room to keep under the list
 // (page numbers, the page's bottom margin). Re-measured when the window
-// changes size. Returns [ref for the list's box, rows].
+// changes size. Returns [ref for the list's box, rows, stretched row height].
 export default function useFitRows(rowH, gap = 16, below = 24, min = 1) {
   const ref = useRef(null);
-  const [rows, setRows] = useState(min);
+  const [fit, setFit] = useState({ rows: min, room: 0 });
   const measure = useCallback(() => {
     const el = ref.current;
     if (!el) return;
     const top = el.getBoundingClientRect().top;
-    const room = window.innerHeight - top - below;
-    setRows(Math.max(min, Math.floor((room + gap) / (rowH + gap))));
+    const room = Math.floor(window.innerHeight - top - below);
+    const rows = Math.max(min, Math.floor((room + gap) / (rowH + gap)));
+    setFit((f) => (f.rows === rows && f.room === room ? f : { rows, room }));
   }, [rowH, gap, below, min]);
   useLayoutEffect(() => { measure(); });
   useEffect(() => {
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
   }, [measure]);
-  return [ref, rows];
+  // The third value: each row's height when the rows share all the room
+  // (no empty band under the last one).
+  const stretched = fit.room > 0 ? Math.max(rowH, Math.floor((fit.room + gap) / fit.rows) - gap) : rowH;
+  return [ref, fit.rows, stretched];
 }

@@ -58,7 +58,9 @@ export function BrandPickerGrid({ options = [], selectedId, onPick, title = 'Cho
   const twoCols = useMediaQuery('(min-width:900px)');
   const threeCols = useMediaQuery('(min-width:1800px)');
   const cols = threeCols ? 3 : twoCols ? 2 : 1;
-  const [gridRef, rows] = useFitRows(CARD_H, 16, 28);
+  const [gridRef, rows, stretchedH] = useFitRows(CARD_H, 16, 28);
+  // The cards share the height left, up to a little taller than usual.
+  const cardH = Math.min(CARD_H + 40, stretchedH);
   const perPage = Math.max(cols, rows * cols);
   const pages = Math.max(1, Math.ceil(shown.length / perPage));
   const [page, setPage] = useState(1);
@@ -97,7 +99,7 @@ export function BrandPickerGrid({ options = [], selectedId, onPick, title = 'Cho
       ) : (
         // Two companies a row (client 2026-11-30); each card leads with the
         // brand's logo, large, then name, tagline, industry and figures.
-        <Box ref={gridRef} sx={{ display: 'grid', gap: 2, gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridAutoRows: `${CARD_H}px` }}>
+        <Box ref={gridRef} sx={{ display: 'grid', gap: 2, gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridAutoRows: `${cardH}px` }}>
           {visible.map((o) => {
             const on = o.id === selectedId;
             const logo = o.brand?.logoUrl;
@@ -109,7 +111,7 @@ export function BrandPickerGrid({ options = [], selectedId, onPick, title = 'Cho
                 aria-pressed={on}
                 aria-label={`${o.name}${industryLabel ? `, ${industryLabel}` : ''}`}
                 sx={{
-                  display: 'flex', alignItems: 'stretch', justifyContent: 'flex-start', gap: 2, p: 1.5, textAlign: 'left', width: '100%', height: CARD_H, overflow: 'hidden',
+                  display: 'flex', alignItems: 'stretch', justifyContent: 'flex-start', gap: 2, p: 1.5, textAlign: 'left', width: '100%', height: cardH, overflow: 'hidden',
                   bgcolor: '#fff', border: '2px solid', borderColor: on ? '#1b4f72' : '#e3e8ef', borderRadius: '24px',
                   boxShadow: '0 6px 18px rgba(31,51,97,0.07)', transition: 'box-shadow .15s, border-color .15s',
                   '&:hover': { borderColor: '#1b4f72', boxShadow: '0 10px 26px rgba(31,51,97,0.12)' },

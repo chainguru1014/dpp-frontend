@@ -3075,7 +3075,7 @@ const InnerPage = () => {
                 return passportMissing.some((m) => m.step === i) ? 'todo' : 'done';
               };
               return (
-                <Box component="nav" aria-label="Product steps" sx={{ flex: '0 0 220px', borderRight: 1, borderColor: 'divider', p: 1.25, overflowY: 'auto' }}>
+                <Box component="nav" aria-label="Product steps" sx={{ flex: '0 0 232px', borderRight: 1, borderColor: 'divider', p: 1.25, overflowY: 'auto' }}>
                   {PRODUCT_FORM_STEPS.map((label, i) => {
                     const state = stepState(i);
                     const on = detailTab === i;
@@ -3088,7 +3088,7 @@ const InnerPage = () => {
                         aria-current={on ? 'step' : undefined}
                         sx={{
                           width: '100%', minHeight: 52, display: 'flex', alignItems: 'center', gap: 1.5, px: 1.5, border: 0, borderRadius: 2.5, cursor: 'pointer',
-                          bgcolor: on ? '#eaf2fc' : 'transparent', color: '#16324a', font: 'inherit', fontSize: 15.5, fontWeight: on ? 400 : 400, textAlign: 'left',
+                          bgcolor: on ? '#eaf2fc' : 'transparent', color: '#16324a', font: 'inherit', fontSize: 15, fontWeight: on ? 400 : 400, textAlign: 'left', whiteSpace: 'nowrap',
                           '&:hover': { bgcolor: on ? '#eaf2fc' : '#f2f5f9' },
                         }}
                       >
@@ -3217,15 +3217,15 @@ const InnerPage = () => {
                           )}
                         </Box>
                         <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-                          <TextField label="Price" placeholder="e.g. 89.90" sx={{ width: 170, flex: 'none' }}
+                          <TextField label="Price" placeholder="e.g. 89.90" sx={{ width: 160, flex: 'none' }}
                             value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d.]/g, ''))}
                             inputProps={{ inputMode: 'decimal' }}
                             InputProps={{ startAdornment: <InputAdornment position="start">{currency || 'EUR'}</InputAdornment> }}
                             helperText="Empty: not sold online." />
-                          <TextField label="Currency" placeholder="EUR" sx={{ width: 110, flex: 'none' }}
+                          <TextField label="Currency" placeholder="EUR" sx={{ width: 96, flex: 'none' }}
                             value={currency} onChange={(e) => setCurrency(e.target.value.replace(/[^a-zA-Z]/g, '').slice(0, 3).toUpperCase())}
-                            helperText="e.g. EUR, USD" />
-                          <TextField label="Buy link" placeholder="https://shop.example.com/item" sx={{ flex: '1 1 240px' }}
+                            helperText="e.g. EUR" />
+                          <TextField label="Buy link" placeholder="https://shop.example.com/item" sx={{ flex: '1 1 170px' }}
                             value={purchaseUrl} onChange={(e) => setPurchaseUrl(e.target.value)}
                             helperText="Empty: the brand website." />
                         </Box>
