@@ -259,14 +259,15 @@ export default function DppThemeEditor({ theme, onChange, onSave, onReset, savin
           />
           <Box>
             <Typography variant="subtitle2" sx={{ mb: 0.25 }}>Overview page</Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+            {/* Both lists start on the same line (client 2026-12-09). */}
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 1, minHeight: { md: 42 } }}>
               What shows under the product, and in what order. Untick to hide; use the arrows to move.
             </Typography>
             <OrderList items={theme.blocks} labelOf={dppBlockLabel} disabled={off} onChange={(blocks) => set({ blocks })} />
           </Box>
           <Box>
             <Typography variant="subtitle2" sx={{ mb: 0.25 }}>Lifecycle page tabs</Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 1, minHeight: { md: 42 } }}>
               Open “Lifecycle” at the bottom of the preview to see these.
             </Typography>
             <OrderList items={theme.sections} labelOf={dppSectionLabel} disabled={off} onChange={(sections) => set({ sections })} />

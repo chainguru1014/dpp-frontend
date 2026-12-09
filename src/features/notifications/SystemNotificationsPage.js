@@ -64,7 +64,7 @@ const SystemNotificationsPage = () => {
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(0);
   // As many rows as fit the window (client 2026-12-09).
-  const [tableRef, rowsPerPage, rowH] = useFitRows(56, 0, 28 + 48, 3);
+  const [tableRef, rowsPerPage, rowH, fitReady] = useFitRows(56, 0, 28 + 48, 3);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [form, setForm] = useState(emptyForm);
@@ -83,8 +83,8 @@ const SystemNotificationsPage = () => {
   }, [page, rowsPerPage]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    if (fitReady) load();
+  }, [load, fitReady]);
 
   const showToast = (message, severity = 'success') => setToast({ open: true, message, severity });
 

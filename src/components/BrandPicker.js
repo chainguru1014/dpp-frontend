@@ -45,7 +45,7 @@ export function companyOptionsFrom(companies = [], brands = []) {
 // consumer app shows (a brand not hidden, with products on show); the
 // Companies page itself lists them all.
 export const shownInApp = (o) => !!o.brand && !o.brand.hidden && Number(o.row?.productCount || 0) > 0;
-export function BrandPickerGrid({ options: allOptions = [], selectedId, onPick, title = 'Choose a company', actions = null, industryFilter = true, emptyText, appBrandsOnly = true }) {
+export function BrandPickerGrid({ options: allOptions = [], selectedId, onPick, title = 'Choose a company', actions = null, industryFilter = false, emptyText, appBrandsOnly = true }) {
   const options = useMemo(() => (appBrandsOnly ? allOptions.filter(shownInApp) : allOptions), [allOptions, appBrandsOnly]);
   const [query, setQuery] = useState('');
   const [industry, setIndustry] = useState('');

@@ -37,53 +37,62 @@ export default function VideoListEditor({ videos, onChange, title, hint }) {
     }
   };
 
+  // The title with Add / Upload on its right, then the videos as cards,
+  // four to a row (client 2026-12-09): the same on every tab.
+  const addButtons = (
+    <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
+      <Button variant="outlined" startIcon={<AddIcon />} onClick={() => onChange([...list, { url: '', description: '' }])}>
+        YouTube video
+      </Button>
+      <Button variant="outlined" component="label" startIcon={<UploadFileIcon />} disabled={uploading}>
+        {uploading ? 'Uploading…' : 'Upload a video'}
+        <input type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v" hidden onChange={handleUpload} />
+      </Button>
+    </Stack>
+  );
   return (
     <Box component="section">
-      {title && <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>{title}</Typography>}
-      {hint && <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{hint}</Typography>}
-      <Stack spacing={1.5}>
-        {list.map((video, i) => {
-          const isFile = isVideoFileUrl(video.url);
-          return (
-            <Box key={i} sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-              {isFile ? (
-                <Box sx={{ flex: '2 1 260px', display: 'flex', alignItems: 'center', gap: 1.5, p: 1, border: '1px solid', borderColor: 'divider', borderRadius: 1.5, minWidth: 0 }}>
+      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, mb: list.length ? 1.5 : 0 }}>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          {title && <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>{title}</Typography>}
+          {hint && <Typography variant="body2" color="text.secondary">{hint}</Typography>}
+        </Box>
+        {addButtons}
+      </Box>
+      {list.length > 0 && (
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }, gap: 1.5 }}>
+          {list.map((video, i) => {
+            const isFile = isVideoFileUrl(video.url);
+            return (
+              <Box key={i} sx={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1, p: 1, border: '1px solid #e3e8ef', borderRadius: '16px', bgcolor: '#fff', position: 'relative' }}>
+                {isFile ? (
                   <Box component="video" src={getFileUrl(video.url)} preload="metadata" muted
-                    sx={{ width: 96, height: 54, bgcolor: '#000', borderRadius: 1, flexShrink: 0 }} />
-                  <Box sx={{ minWidth: 0 }}>
-                    <Typography variant="body2" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                      <MovieIcon fontSize="small" color="primary" /> Uploaded video {i + 1}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary" noWrap component="div" title={String(video.url)}>
-                      {String(video.url).split('/').pop()}
-                    </Typography>
+                    sx={{ width: '100%', aspectRatio: '16 / 10', objectFit: 'cover', bgcolor: '#000', borderRadius: '10px', display: 'block' }} />
+                ) : (
+                  <Box sx={{ width: '100%', aspectRatio: '16 / 10', borderRadius: '10px', bgcolor: '#eef1f6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <MovieIcon sx={{ fontSize: 34, color: '#1b4f72' }} />
                   </Box>
-                </Box>
-              ) : (
-                <TextField label={`YouTube link ${i + 1}`} placeholder="https://www.youtube.com/watch?v=…" sx={{ flex: '2 1 260px' }}
-                  value={video.url || ''}
-                  onChange={(e) => update(i, 'url', e.target.value)} />
-              )}
-              <TextField label="Short description" sx={{ flex: '1 1 200px' }}
-                value={video.description || ''}
-                onChange={(e) => update(i, 'description', e.target.value)} />
-              <IconButton aria-label={`Remove video ${i + 1}`} sx={{ mt: 0.5 }}
-                onClick={() => onChange(list.filter((_, x) => x !== i))}>
-                <DeleteIcon color="error" />
-              </IconButton>
-            </Box>
-          );
-        })}
-      </Stack>
-      <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 1 }}>
-        <Button startIcon={<AddIcon />} onClick={() => onChange([...list, { url: '', description: '' }])}>
-          Add a YouTube video
-        </Button>
-        <Button component="label" startIcon={<UploadFileIcon />} disabled={uploading}>
-          {uploading ? 'Uploading…' : 'Upload a video'}
-          <input type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v" hidden onChange={handleUpload} />
-        </Button>
-      </Stack>
+                )}
+                <IconButton size="small" aria-label={`Remove video ${i + 1}`} onClick={() => onChange(list.filter((_, x) => x !== i))}
+                  sx={{ position: 'absolute', top: 12, right: 12, bgcolor: 'rgba(255,255,255,0.92)', '&:hover': { bgcolor: '#fff' } }}>
+                  <DeleteIcon fontSize="small" sx={{ color: '#1b4f72' }} />
+                </IconButton>
+                {isFile ? (
+                  <Typography variant="caption" color="text.secondary" noWrap title={String(video.url)}>
+                    {String(video.url).split('/').pop()}
+                  </Typography>
+                ) : (
+                  <TextField size="small" label="YouTube link" placeholder="https://www.youtube.com/watch?v=…"
+                    value={video.url || ''} onChange={(e) => update(i, 'url', e.target.value)} />
+                )}
+                <TextField size="small" label="Short description"
+                  value={video.description || ''}
+                  onChange={(e) => update(i, 'description', e.target.value)} />
+              </Box>
+            );
+          })}
+        </Box>
+      )}
     </Box>
   );
 }

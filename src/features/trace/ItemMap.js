@@ -44,13 +44,14 @@ const key = (lat, lng) => `${lat.toFixed(1)},${lng.toFixed(1)}`;
 // 2026-12-06), its size growing with the count, a ring in its colour.
 const bubbleIcon = (count, color, viaIp, problem) => {
   // Smaller than the journey's circles, noticed after them (client 2026-12-03).
-  const size = Math.round(Math.min(44, 18 + Math.sqrt(count) * 5));
+  // Bigger, with bigger numbers, so they are easy to read (client 2026-12-09).
+  const size = Math.round(Math.min(60, 30 + Math.sqrt(count) * 6));
   const text = count >= 1000 ? `${Math.round(count / 100) / 10}k` : String(count);
   return L.divIcon({
     className: '',
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
-    html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${color}44;border:${problem ? 3 : 2}px solid ${problem ? MAP_KINDS.problem.color : color};display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.2);font:400 ${size > 30 ? 11 : 10}px -apple-system,Segoe UI,Roboto,sans-serif;color:#1c2430;cursor:pointer">${text}</div>`,
+    html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${color}44;border:${problem ? 3 : 2}px solid ${problem ? MAP_KINDS.problem.color : color};display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.2);font:500 ${size > 44 ? 16 : 14}px -apple-system,Segoe UI,Roboto,sans-serif;color:#1c2430;cursor:pointer">${text}</div>`,
   });
 };
 
@@ -96,7 +97,7 @@ function Controls({ onReset }) {
   );
 }
 
-function Legend({ showLifecycle = true }) {
+function Legend({ showLifecycle = true, showActivity = true }) {
   const [open, setOpen] = useState(true);
   // Bottom left, low and wide (client 2026-12-06): the note on the title
   // line, the markers in two columns (three on wide screens), and it sits
@@ -107,14 +108,16 @@ function Legend({ showLifecycle = true }) {
   );
   const dot = small ? 12 : 14;
   const lifeIcons = showLifecycle ? JOURNEY_KEY.map(([role, label]) => marker(role, <span style={{ width: dot + 3, display: 'inline-flex', justifyContent: 'center' }} dangerouslySetInnerHTML={{ __html: roleHtml(role).replace(/width:\d+px;height:\d+px/, `width:${dot}px;height:${dot}px`).replace('border:8px', 'border:4px').replace('border:4px solid', 'border:3px solid').replace('border:3px solid #fff', 'border:2px solid #fff') }} />, label)) : [];
-  const kindIcons = Object.entries(MAP_KINDS).map(([, k]) => marker(k.label, <span style={{ width: dot + 3, display: 'inline-flex', justifyContent: 'center' }}><span style={{ width: dot - 1, height: dot - 1, borderRadius: 8, boxSizing: 'border-box', background: `${k.color}55`, border: `2px solid ${k.color}`, display: 'inline-block' }} /></span>, k.label));
+  // Each map shows only its own key (client 2026-12-09: the journey map
+  // lists the journey circles only).
+  const kindIcons = !showActivity ? [] : Object.entries(MAP_KINDS).map(([, k]) => marker(k.label, <span style={{ width: dot + 3, display: 'inline-flex', justifyContent: 'center' }}><span style={{ width: dot - 1, height: dot - 1, borderRadius: 8, boxSizing: 'border-box', background: `${k.color}55`, border: `2px solid ${k.color}`, display: 'inline-block' }} /></span>, k.label));
   return (
     <div className="leaflet-bottom leaflet-left dpp-map-ctl" style={{ pointerEvents: 'auto' }}>
       <style>{'.dpp-life-label{background:rgba(255,255,255,.95);border:0;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.25);padding:2px 8px;font:12px -apple-system,Segoe UI,Roboto,sans-serif;color:#1c2430;white-space:nowrap}.dpp-life-label:before{display:none}'}</style>
       <div style={{ margin: '0 0 22px 8px', background: 'rgba(255,255,255,0.95)', border: '1px solid #d5dbe3', borderRadius: 8, padding: open ? '4px 8px 5px' : '3px 8px', font: `${small ? 10.5 : 11.5}px -apple-system,Segoe UI,Roboto,sans-serif`, lineHeight: 1.3, color: '#333' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', whiteSpace: 'nowrap' }} onClick={() => setOpen((v) => !v)} role="button" aria-expanded={open}>
           <span>Legend</span>
-          {open && <span style={{ color: '#6b7480', fontSize: small ? 9.5 : 10.5, flex: 1 }}>Number = how many records at that place</span>}
+          {open && showActivity && <span style={{ color: '#6b7480', fontSize: small ? 9.5 : 10.5, flex: 1 }}>Number = how many records at that place</span>}
           <span style={{ marginLeft: 'auto' }}>{open ? '\u00d7' : '+'}</span>
         </div>
         {open && (
@@ -324,7 +327,7 @@ export default function ItemMap({ points = [], lifecycle = [], height = 360 }) {
       <LifecycleLayer steps={lifecycle} />
       <FitToPoints points={all} resetTick={resetTick} />
       <Controls onReset={() => setResetTick((n) => n + 1)} />
-      <Legend showLifecycle={lifecycle.length > 0} />
+      <Legend showLifecycle={lifecycle.length > 0} showActivity={groups.length > 0} />
     </MapContainer>
   );
 }

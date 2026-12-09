@@ -2881,7 +2881,7 @@ const InnerPage = () => {
                       </Button>
                     )}
                     {canEditProducts && !compactBar && (
-                      <ButtonGroup variant="outlined" aria-label="Spreadsheet" sx={{ alignSelf: 'center', bgcolor: 'background.paper', borderRadius: '999px' }}>
+                      <ButtonGroup variant="outlined" aria-label="Spreadsheet" sx={{ alignSelf: 'center', gap: 1, bgcolor: 'transparent', '& .MuiButton-root': { border: '1px solid #c9d1db !important', borderRadius: '999px !important', bgcolor: 'background.paper', ml: '0 !important' } }}>
                         <Button startIcon={<UploadFileIcon />} title="Add or change many products from a spreadsheet" onClick={() => setOpenProductImport(true)}>Import</Button>
                         <Button
                           startIcon={<DownloadIcon />}
@@ -3282,30 +3282,35 @@ const InnerPage = () => {
                           : 'Fields marked with * are required. Everything else can be added later.'}
                       </Typography>
                       <Stack spacing={2}>
-                        {/* Each field as wide as it needs (client 2026-12-09):
-                            short ones share a row, so the step is shorter. */}
-                        <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-                          <TextField label="Product name" required value={productName} onChange={(e) => setProductName(e.target.value)} sx={{ flex: '2 1 260px' }}
+                        {/* Name and model side by side, the same width; price, buy
+                            link and category on one line (client 2026-12-09). */}
+                        <Box sx={{ display: 'grid', gridTemplateColumns: quickAdd ? '1fr' : '1fr 1fr', gap: 2, alignItems: 'start' }}>
+                          <TextField label="Product name" required value={productName} onChange={(e) => setProductName(e.target.value)}
                             error={showFieldErrors && !productName.trim()} helperText={showFieldErrors && !productName.trim() ? 'Please enter the product name.' : undefined} />
                           {!quickAdd && (
-                            <TextField label="Model or short description" placeholder="e.g. Slim Fit" value={productModel} onChange={(e) => setProductModel(e.target.value)} sx={{ flex: '1 1 220px' }} />
+                            <TextField label="Model or short description" placeholder="e.g. Slim Fit" value={productModel} onChange={(e) => setProductModel(e.target.value)} />
                           )}
                         </Box>
-                        <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-                          <TextField label="Price" placeholder="e.g. 89.90" sx={{ width: 160, flex: 'none' }}
+                        <Box sx={{ display: 'grid', gridTemplateColumns: '170px minmax(0, 1.3fr) minmax(0, 1fr)', gap: 2, alignItems: 'start' }}>
+                          <TextField label="Price" placeholder="e.g. 89.90"
                             value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d.]/g, ''))}
                             inputProps={{ inputMode: 'decimal' }}
                             InputProps={{ startAdornment: <InputAdornment position="start">{currency || 'EUR'}</InputAdornment> }}
                             helperText="Empty: not sold online." />
-                          <TextField label="Currency" placeholder="EUR" sx={{ width: 96, flex: 'none' }}
-                            value={currency} onChange={(e) => setCurrency(e.target.value.replace(/[^a-zA-Z]/g, '').slice(0, 3).toUpperCase())}
-                            helperText="e.g. EUR" />
-                          <TextField label="Buy link" placeholder="https://shop.example.com/item" sx={{ flex: '1 1 170px' }}
+                          <TextField label="Buy link" placeholder="https://shop.example.com/item"
+                            InputLabelProps={{ shrink: true }}
                             value={purchaseUrl} onChange={(e) => setPurchaseUrl(e.target.value)}
                             helperText="Empty: the brand website." />
+                          <TextField select label="Item category" required
+                            value={itemCategory} onChange={(e) => setItemCategory(e.target.value)}
+                            error={showFieldErrors && !itemCategory}
+                            helperText={showFieldErrors && !itemCategory ? 'Please choose a category.' : 'Groups products on the dashboard.'}>
+                            {itemCategoryOptions.map((opt) => (
+                              <MenuItem key={opt.value} value={opt.value}>{opt.label}</MenuItem>
+                            ))}
+                          </TextField>
                         </Box>
                         {!quickAdd && (
-                        <>
                         <TextField
                           label="About this product"
                           placeholder="Design, features and intended use."
@@ -3314,22 +3319,7 @@ const InnerPage = () => {
                           onChange={(e) => setAboutProduct(e.target.value)}
                           helperText="Shown to consumers under Details in the app."
                         />
-                        </>
                         )}
-                        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
-                          <TextField select label="Item category" required sx={{ flex: '0 1 360px', minWidth: 220 }}
-                            value={itemCategory} onChange={(e) => setItemCategory(e.target.value)}
-                            error={showFieldErrors && !itemCategory}
-                            helperText={showFieldErrors && !itemCategory ? 'Please choose a category.' : 'Used to group products on the dashboard.'}>
-                            {itemCategoryOptions.map((opt) => (
-                              <MenuItem key={opt.value} value={opt.value}>{opt.label}</MenuItem>
-                            ))}
-                          </TextField>
-                          {/* Add new categories without leaving the form. */}
-                          <Button variant="outlined" onClick={() => setOpenManageCategories('form')} sx={{ flexShrink: 0, mt: 0.5 }}>
-                            Add category
-                          </Button>
-                        </Box>
                       </Stack>
                     </Box>
 
@@ -3446,45 +3436,41 @@ const InnerPage = () => {
                       <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>Product facts</Typography>
                       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Optional. Shown as a short list on the product page.</Typography>
                       <Grid container spacing={2}>
-                        <Grid item xs={12} sm={6}>
+                        <Grid item xs={12} sm={6} md={4}>
                           <TextField label="Style / SKU number" placeholder="e.g. DNM-2501-01" fullWidth
                             value={skuStyleNumber} onChange={(e) => setSkuStyleNumber(e.target.value)}
                             helperText="Leave empty to create one automatically." />
                         </Grid>
                         {/* No GTIN / GS1 link choice here (client 2026-12-09). */}
-                        <Grid item xs={12} sm={6}>
+                        <Grid item xs={12} sm={6} md={4}>
                           <TextField label="Product type" placeholder="e.g. Men’s outerwear" fullWidth
                             value={productType} onChange={(e) => setProductType(e.target.value)} />
                         </Grid>
-                        <Grid item xs={12} sm={6}>
+                        <Grid item xs={12} sm={6} md={4}>
                           <TextField label="Color" placeholder="e.g. Midnight black" fullWidth
                             value={color} onChange={(e) => setColor(e.target.value)} />
                         </Grid>
-                        <Grid item xs={12} sm={6}>
+                        <Grid item xs={12} sm={6} md={4}>
                           <TextField label="Size" placeholder="e.g. M" fullWidth
                             value={size} onChange={(e) => setSize(e.target.value)} />
                         </Grid>
-                        <Grid item xs={12} sm={6}>
+                        <Grid item xs={12} sm={6} md={4}>
                           <TextField label="Manufacture date" placeholder="YYYY-MM-DD" fullWidth
                             value={manufactureDate} onChange={(e) => setManufactureDate(e.target.value)} />
                         </Grid>
-                        <Grid item xs={12} sm={6}>
+                        <Grid item xs={12} sm={6} md={4}>
                           <TextField label="Material" placeholder="e.g. 99% cotton, 1% elastane" fullWidth
                             value={detailFacts.material} onChange={(e) => setDetailFacts((prev) => ({ ...prev, material: e.target.value }))} />
                         </Grid>
-                        <Grid item xs={12} sm={6}>
+                        <Grid item xs={12} sm={6} md={4}>
                           <TextField label="Fit" placeholder="e.g. Straight leg, mid rise" fullWidth
                             value={detailFacts.fit} onChange={(e) => setDetailFacts((prev) => ({ ...prev, fit: e.target.value }))} />
                         </Grid>
-                        <Grid item xs={12} sm={6}>
-                          <TextField label="Wash" placeholder="e.g. Medium blue, vintage fade" fullWidth
-                            value={detailFacts.wash} onChange={(e) => setDetailFacts((prev) => ({ ...prev, wash: e.target.value }))} />
-                        </Grid>
-                        <Grid item xs={12} sm={6}>
+                        <Grid item xs={12} sm={6} md={4}>
                           <TextField label="Durability" placeholder="e.g. Reinforced seams" fullWidth
                             value={detailFacts.durability} onChange={(e) => setDetailFacts((prev) => ({ ...prev, durability: e.target.value }))} />
                         </Grid>
-                        <Grid item xs={12} sm={6}>
+                        <Grid item xs={12} sm={6} md={4}>
                           <TextField label="Traceability note" placeholder="e.g. Every item has its own traceable ID" fullWidth
                             value={detailFacts.traceableIdentity} onChange={(e) => setDetailFacts((prev) => ({ ...prev, traceableIdentity: e.target.value }))} />
                         </Grid>
@@ -3544,23 +3530,28 @@ const InnerPage = () => {
                 {detailTab === 6 && (
                   <Stack spacing={3}>
                     <Box component="section">
-                      <Typography variant="h6" component="h3" sx={{ mb: 0.5 }} color={showFieldErrors && productImages.length === 0 ? 'error' : undefined}
+                      {/* Add photos / camera on the title's right (client 2026-12-09). */}
+                      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, mb: 2 }}>
+                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                          <Typography variant="h6" component="h3" sx={{ mb: 0.5 }} color={showFieldErrors && productImages.length === 0 ? 'error' : undefined}
                         data-required-missing={showFieldErrors && productImages.length === 0 ? 'true' : undefined}>Product photos *</Typography>
-                      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                        Add at least one photo. The first photo is used as the main picture.
-                      </Typography>
-                      <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap sx={{ mb: 2 }}>
-                        <Button variant="contained" component="label" startIcon={<AddPhotoAlternateIcon />} disabled={!!uploadingKeys.photos}>
-                          {uploadingKeys.photos ? 'Uploading…' : 'Add photos'}
-                          <input type="file" accept="image/*" multiple hidden onChange={handleAddProductPhotos} />
-                        </Button>
-                        <Button variant="outlined" startIcon={<PhotoCameraIcon />} onClick={productCapturePhoto} disabled={!!uploadingKeys.camera}>
-                          {uploadingKeys.camera ? 'Uploading…' : !captureStart[0] ? 'Take a photo with the camera' : 'Capture photo'}
-                        </Button>
-                        {captureStart[0] && (
-                          <Button onClick={() => setCaptureStart([false, captureStart[1], captureStart[2]])}>Close camera</Button>
-                        )}
-                      </Stack>
+                          <Typography variant="body2" color="text.secondary">
+                            Add at least one photo. The first photo is used as the main picture.
+                          </Typography>
+                        </Box>
+                        <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
+                          <Button variant="contained" component="label" startIcon={<AddPhotoAlternateIcon />} disabled={!!uploadingKeys.photos}>
+                            {uploadingKeys.photos ? 'Uploading…' : 'Add photos'}
+                            <input type="file" accept="image/*" multiple hidden onChange={handleAddProductPhotos} />
+                          </Button>
+                          <Button variant="outlined" startIcon={<PhotoCameraIcon />} onClick={productCapturePhoto} disabled={!!uploadingKeys.camera}>
+                            {uploadingKeys.camera ? 'Uploading…' : !captureStart[0] ? 'Camera' : 'Capture photo'}
+                          </Button>
+                          {captureStart[0] && (
+                            <Button onClick={() => setCaptureStart([false, captureStart[1], captureStart[2]])}>Close camera</Button>
+                          )}
+                        </Stack>
+                      </Box>
                       {captureStart[0] && (
                         <Box sx={{ mb: 2, borderRadius: 2, overflow: 'hidden', maxWidth: 520 }}>
                           <Webcam audio={false} ref={productWebcamRef} screenshotFormat="image/jpeg" width="100%" />

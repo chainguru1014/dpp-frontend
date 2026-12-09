@@ -122,22 +122,25 @@ export function Timeline({ events, showItem, onOpenItem, emptyText }) {
         const where = placeText(e.place);
         const detail = eventDetail(e);
         return (
-          <Box component="li" key={i} sx={{ display: 'flex', gap: 1.5, position: 'relative', pb: 1.5 }}>
-            {i < events.length - 1 && <Box sx={{ position: 'absolute', left: 15, top: 32, bottom: 0, width: 2, bgcolor: 'divider' }} />}
-            <Box sx={{ width: 32, height: 32, borderRadius: '50%', bgcolor: kind.color, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <kind.Icon sx={{ fontSize: 18 }} />
+          // "Open item" on the title's line and the journey list's icon
+          // colour (client 2026-12-09): lower entries, more of them a page.
+          <Box component="li" key={i} sx={{ display: 'flex', gap: 1.25, position: 'relative', pb: 1.25 }}>
+            {i < events.length - 1 && <Box sx={{ position: 'absolute', left: 16, top: 34, bottom: 0, width: 2, bgcolor: LIFECYCLE_COLOR, opacity: 0.3 }} />}
+            <Box sx={{ width: 34, height: 34, borderRadius: '50%', bgcolor: LIFECYCLE_COLOR, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <kind.Icon sx={{ fontSize: 19 }} />
             </Box>
-            <Box sx={{ minWidth: 0 }}>
-              <Typography variant="body1" sx={{ fontWeight: 300 }}>{kind.title(e)}</Typography>
-              <Typography variant="body2" color="text.secondary">
-                {formatWhen(e.at)}{where ? ` · ${where}` : ''}
+            <Box sx={{ minWidth: 0, flex: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
+                <Typography noWrap sx={{ fontWeight: 300, fontSize: 15, lineHeight: 1.35, flex: 1, minWidth: 0 }}>{kind.title(e)}</Typography>
+                {showItem && e.itemId != null && (
+                  <Link component="button" type="button" variant="body2" onClick={() => onOpenItem(e.itemId)} sx={{ flexShrink: 0 }}>
+                    Open item #{e.itemId}
+                  </Link>
+                )}
+              </Box>
+              <Typography variant="body2" color="text.secondary" noWrap sx={{ lineHeight: 1.4 }}>
+                {formatWhen(e.at)}{where ? ` · ${where}` : ''}{detail ? ` · ${detail}` : ''}
               </Typography>
-              {detail && <Typography variant="body2" color="text.secondary">{detail}</Typography>}
-              {showItem && e.itemId != null && (
-                <Link component="button" type="button" variant="body2" onClick={() => onOpenItem(e.itemId)}>
-                  Open item #{e.itemId}
-                </Link>
-              )}
             </Box>
           </Box>
         );
@@ -264,7 +267,7 @@ export default function ItemTracePage({
   // Journey / Activity as top-bar tabs (client 2026-12-09): Activity is the
   // page's own content, not a window; each map shows only its own circles.
   const [view, setView] = useState('journey');
-  const [actRef, actFit] = useFitRows(112, 0, 44, 2);
+  const [actRef, actFit] = useFitRows(52, 0, 44, 2);
   const [actPage, setActPage] = useState(1);
   // The product list shows while choosing; afterwards the product bar.
   const [pickingProduct, setPickingProduct] = useState(false);

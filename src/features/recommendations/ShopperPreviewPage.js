@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Avatar, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Pagination, TextField, Tooltip, Typography } from '@mui/material';
+import { Alert, Avatar, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Pagination, TextField, Tooltip, Typography } from '@mui/material';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import MicIcon from '@mui/icons-material/Mic';
 import StopIcon from '@mui/icons-material/Stop';
@@ -143,6 +143,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
   const [prefs, setPrefs] = useState(EMPTY);
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState([]);
+  const [aiNote, setAiNote] = useState(null);
   const [asking, setAsking] = useState(false);
   const [viewing, setViewing] = useState(null);
   // The picks open in a window once the consumer has said what they want (a
@@ -207,6 +208,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
     const text = String(raw ?? input).trim();
     if (!text || asking) return;
     setInput('');
+    setAiNote(null);
     const got = prefsFromText(text, groups, products);
     const added = Object.values(got).reduce((n, v) => n + v.length, 0);
     if (added && !isQuestion(text)) setShown(true);
@@ -222,9 +224,16 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
       const { data } = await axios.post(`${Backend_URL}chat`, { message: text, history, brandId: company?._id });
       const reply = data?.reply || data?.message || data?.data?.reply;
       setMessages((m) => [...m, { role: 'assistant', text: reply || 'Thanks for your question! Our team will get back to you shortly.' }]);
+      // A reply that asks for more (the words were not clear): a clear note
+      // with an example; otherwise the answer itself.
+      const unclear = /incomplete|jumbled|not sure|unclear|could you|can you (please )?(provide|clarify|tell)|more details|didn.t understand|do not understand|specify/i.test(String(reply || ''));
+      setAiNote(unclear
+        ? { kind: 'warning', title: 'That was not enough to find products.', text: 'Say or type what the consumer wants, for example “a warm wool coat under €700”, or tap the preferences below.' }
+        : { kind: 'info', title: '', text: reply || 'Thanks for your question! Our team will get back to you shortly.' });
     } catch (e) {
       console.error('Chat request failed:', e?.response?.status, e?.response?.data?.message || e?.message);
       setMessages((m) => [...m, { role: 'assistant', text: 'Sorry, the assistant is not available right now. Please try again in a few minutes.' }]);
+      setAiNote({ kind: 'error', title: 'The assistant is not available right now.', text: 'Please try again in a few minutes, or tap the preferences below.' });
     } finally {
       setAsking(false);
     }
@@ -240,11 +249,11 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
       if (lang) body.append('language', lang);
       const { data } = await axios.post(`${Backend_URL}chat/transcribe`, body);
       const text = String(data?.text || '').trim();
-      if (!text) notifyError('We couldn’t hear anything. Please try again a little closer to the microphone.');
+      if (!text) setAiNote({ kind: 'warning', title: 'We couldn’t hear anything.', text: 'Please try again a little closer to the microphone, or type instead.' });
       else send(text);
     } catch (e) {
       console.error('Transcription failed:', e?.response?.status, e?.response?.data?.message || e?.message);
-      notifyError('Voice isn’t available right now. Please type instead.');
+      setAiNote({ kind: 'error', title: 'Voice isn’t available right now.', text: 'Please type instead.' });
     } finally {
       setVoice('idle');
     }
@@ -257,7 +266,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (e) {
-      notifyError('Please allow microphone access in your browser to use your voice.');
+      setAiNote({ kind: 'warning', title: 'The microphone is blocked.', text: 'Please allow microphone access in your browser to use your voice, or type instead.' });
       return;
     }
     const chunks = [];
@@ -355,6 +364,18 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
               Type it or press the microphone and speak. You can also ask a question about a product.
             </Typography>
             <Box sx={{ display: 'flex', gap: 1.25, alignItems: 'center' }}>
+              <TextField
+                fullWidth
+                inputRef={inputRef}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
+                placeholder={voice === 'recording' ? 'Listening… press stop when you are done.' : voice === 'transcribing' ? 'Turning your words into text…' : 'For example: “A warm wool coat under €700”'}
+                inputProps={{ 'aria-label': forShopper ? 'What you are looking for' : 'What the consumer is looking for' }}
+                size="small"
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '999px', bgcolor: '#f6f8fb', height: 44 } }}
+              />
+              {/* The microphone on the right, beside Send (client 2026-12-09). */}
               {voiceSupported && (
                 <Tooltip title={voice === 'recording' ? 'Stop and send' : 'Speak'}>
                   <span>
@@ -376,22 +397,21 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
                   </span>
                 </Tooltip>
               )}
-              <TextField
-                fullWidth
-                inputRef={inputRef}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
-                placeholder={voice === 'recording' ? 'Listening… press stop when you are done.' : voice === 'transcribing' ? 'Turning your words into text…' : 'For example: “A warm wool coat under €700”'}
-                inputProps={{ 'aria-label': forShopper ? 'What you are looking for' : 'What the consumer is looking for' }}
-                size="small"
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '999px', bgcolor: '#f6f8fb', height: 44 } }}
-              />
               <Button variant="contained" endIcon={asking ? <CircularProgress size={16} color="inherit" /> : <SendIcon />} onClick={() => send()} disabled={!input.trim() || asking} sx={{ height: 44, px: 2.5, borderRadius: '999px', flex: 'none' }}>
                 Send
               </Button>
             </Box>
-            {messages.length === 0 ? (
+            {/* What the assistant could not work out (or its answer), right
+                under the box, easy to see (client 2026-12-09). */}
+            {!!aiNote && (
+              <Alert severity={aiNote.kind} onClose={() => setAiNote(null)} sx={{ mt: 1.25, borderRadius: '14px', alignItems: 'center' }}>
+                {aiNote.title && <Typography sx={{ fontWeight: 400, fontSize: 15 }}>{aiNote.title}</Typography>}
+                <Typography sx={{ fontSize: 14.5 }}>{aiNote.text}</Typography>
+              </Alert>
+            )}
+            {/* No conversation under the box (client 2026-12-09): the picks
+                show below; an answer to a question comes as a message. */}
+            {true ? (
               <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center', mt: small ? 1.25 : 1, ml: { md: voiceSupported && !small ? 7.25 : 0 } }}>
                 <Typography variant="body2" color="text.secondary">Examples:</Typography>
                 {EXAMPLES.map((ex) => (

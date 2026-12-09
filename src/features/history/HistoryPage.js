@@ -52,7 +52,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
   const small = useSmallLaptop();
   // As many scans a page as fit the window (client 2026-12-09): rows of one
   // height, no space under the table, no scroll bar.
-  const [gridRef, fitRows, rowH] = useFitRows(SCAN_ROW_H, 0, 28 + GRID_HEAD_H, 2);
+  const [gridRef, fitRows, rowH, fitReady] = useFitRows(SCAN_ROW_H, 0, 28 + GRID_HEAD_H, 2);
   const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 4 });
   useEffect(() => {
     setPaginationModel((m) => (m.pageSize === fitRows ? m : { page: 0, pageSize: fitRows }));
@@ -116,9 +116,10 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
   };
 
   useEffect(() => {
+    if (!fitReady || paginationModel.pageSize !== fitRows) return;
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paginationModel, filters]);
+  }, [paginationModel, filters, fitReady, fitRows]);
 
   const setF = (key) => (e) => {
     setFilters((f) => ({ ...f, [key]: e.target.value }));

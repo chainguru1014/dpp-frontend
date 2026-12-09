@@ -26,6 +26,10 @@ export function PhoneFrame({ preview, src, width, onLoad }) {
           onLoad={onLoad}
           sx={{ border: 0, width: 390, height: 844, transform: `scale(${scale})`, transformOrigin: '0 0', display: 'block' }}
         />
+        {/* The app's top bar (Back, bell) and bottom tab bar do nothing in a
+            preview (client 2026-12-09): clear covers take their clicks. */}
+        <Box aria-hidden sx={{ position: 'absolute', left: 0, right: 0, top: 0, height: Math.ceil(56 * scale), cursor: 'default' }} />
+        <Box aria-hidden sx={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: Math.ceil(64 * scale), cursor: 'default' }} />
       </Box>
     </Box>
   );

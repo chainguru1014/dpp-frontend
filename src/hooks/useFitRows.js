@@ -38,7 +38,9 @@ export default function useFitRows(rowH, gap = 16, below = 24, min = 1, measureF
   // Give it as an inline style (minHeight / height) so the next measure can
   // still find the items' own height.
   const stretched = fit.room > 0 ? Math.max(fit.h, Math.floor((fit.room + gap) / fit.rows) - gap) : fit.h;
-  return [ref, fit.rows, stretched];
+  // Fourth: true once measured (fetch a page only then: no first load of
+  // the wrong size, client 2026-12-09).
+  return [ref, fit.rows, stretched, fit.room > 0];
 }
 
 /** The height left between the top of a box and the bottom of the window

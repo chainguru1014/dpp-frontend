@@ -232,7 +232,6 @@ const CompanyManagementSection = ({ token, onOpenBrand }) => {
         <BrandPickerGrid
           title="Choose a company"
           options={options}
-          appBrandsOnly={false}
           selectedId=""
           emptyText="No companies yet. Press “Add company” to add the first one."
           onPick={(id) => {

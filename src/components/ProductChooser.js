@@ -68,12 +68,13 @@ export default function ProductChooser({
           InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment> }}
         />
         {actions}
-        <Typography variant="body2" color="text.secondary" sx={{ ml: 'auto' }}>
-          {shown.length} {shown.length === 1 ? 'product' : 'products'}
-        </Typography>
+        {/* No product count; the companies' page numbers sit here, on the
+            right of the search (client 2026-12-09). */}
+        <Box id={`${searchId || 'chooser'}-pager`} sx={{ ml: 'auto', display: 'flex', alignItems: 'center' }} />
       </Box>
       <ProductsTable
         extraBelow={extraBelow}
+        pagerSlot={`${searchId || 'chooser'}-pager`}
         products={shown}
         loading={loading}
         selectedId={selectedId}

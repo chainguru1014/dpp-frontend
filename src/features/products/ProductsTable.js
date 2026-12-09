@@ -318,7 +318,7 @@ export default function ProductsTable({
   const below = 34 + extraBelow + (pagerSlot ? 0 : 60);
   const [cardsRef, cardRows, cardH] = useFitRows(small ? 76 : 104, small ? 10 : 12, below, 1, true);
   const [tableRowsRef, tableRows] = useFitRows(73, 0, below, 3, true);
-  const [groupsRef, groupsFit, groupH] = useFitRows(160, small ? 10 : 20, 34 + 48 + extraBelow, 1, true);
+  const [groupsRef, groupsFit, groupH] = useFitRows(160, small ? 10 : 20, 34 + (pagerSlot ? 0 : 48) + extraBelow, 1, true);
   const PAGE_SIZE = layout === 'table' ? tableRows : cardRows * colsShown;
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   // Back to the first page whenever the list itself changes (a search, a reload).
@@ -370,12 +370,18 @@ export default function ProductsTable({
   const groupPageCount = Math.max(1, Math.ceil(allGroups.length / Math.max(1, groupsFit)));
   const gpCurrent = Math.min(page, groupPageCount);
   const visibleGroups = allGroups.slice((gpCurrent - 1) * groupsFit, gpCurrent * groupsFit);
-  const groupPager = perGroup && groupPageCount > 1 && (
-    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 1.5, mt: 1 }}>
-      <Typography variant="body2" color="text.secondary">{`Companies ${(gpCurrent - 1) * groupsFit + 1}–${Math.min(gpCurrent * groupsFit, allGroups.length)} of ${allGroups.length}`}</Typography>
-      <Pagination count={groupPageCount} page={gpCurrent} onChange={(e, p) => setPage(p)} color="primary" shape="rounded" size="small" />
+  // The companies' page numbers: in the chooser's header when it has a
+  // place for them, in a style of their own (client 2026-12-09: easy to
+  // find, not like a company's own pages).
+  const groupPagerNode = perGroup && groupPageCount > 1 && (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, pl: 1.75, pr: 0.75, py: 0.5, borderRadius: '999px', bgcolor: '#fff', border: '1px solid #c9d6e4', boxShadow: '0 2px 8px rgba(27,79,114,0.08)' }}>
+      <Typography variant="body2" sx={{ color: '#1b4f72', whiteSpace: 'nowrap' }}>{`Companies ${(gpCurrent - 1) * groupsFit + 1}–${Math.min(gpCurrent * groupsFit, allGroups.length)} of ${allGroups.length}`}</Typography>
+      <Pagination count={groupPageCount} page={gpCurrent} onChange={(e, p) => setPage(p)} shape="circular" siblingCount={0}
+        sx={{ '& .MuiPaginationItem-root': { minWidth: 32, height: 32, fontSize: 15 }, '& .MuiPaginationItem-root.Mui-selected': { backgroundImage: 'linear-gradient(135deg,#2a78bd,#1b4f72)', color: '#fff' } }} />
     </Box>
   );
+  const groupPager = groupPagerNode && (slotEl ? createPortal(groupPagerNode, slotEl) : <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1 }}>{groupPagerNode}</Box>);
+
 
   if (layout === 'table') {
     const updated = (p) => {
@@ -454,12 +460,13 @@ export default function ProductsTable({
                   : <StorefrontIcon sx={{ fontSize: 20, color: 'primary.main' }} />}
               </Box>
               <Typography sx={{ fontSize: 18, fontWeight: 300, color: '#16324a' }}>{g.brand}</Typography>
-              <Box sx={{ px: 1, py: 0.25, borderRadius: 999, bgcolor: '#e8f1fb', color: '#1b4f72', fontSize: 13, fontWeight: 300 }}>
-                {g.total} {g.total === 1 ? 'product' : 'products'}
-              </Box>
               <Box sx={{ flex: 1, height: '1px', bgcolor: '#e3e8ef', ml: 1 }} />
               {gPages > 1 && (
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
+                  {/* Its product count beside its own pages (client 2026-12-09). */}
+                  <Box sx={{ px: 1, py: 0.25, borderRadius: 999, bgcolor: '#e8f1fb', color: '#1b4f72', fontSize: 13, fontWeight: 300, whiteSpace: 'nowrap' }}>
+                    {g.total} {g.total === 1 ? 'product' : 'products'}
+                  </Box>
                   <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>{`${(gPage - 1) * GP + 1}–${Math.min(gPage * GP, g.total)} of ${g.total}`}</Typography>
                   <Pagination count={gPages} page={gPage} onChange={(e, p) => setGroupPages((m) => ({ ...m, [group.brand]: p }))} color="primary" shape="rounded" siblingCount={0} />
                 </Box>
