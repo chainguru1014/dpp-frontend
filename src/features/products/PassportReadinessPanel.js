@@ -113,7 +113,7 @@ export function PassportReadinessBoard({ product, onGoToStep, stepLabel = () => 
         {cols.map((col, ci) => (
           <Box key={ci} sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, minHeight: 0 }}>
             {col.map(({ group, done: gDone, total: gTotal, rows }) => (
-              <Box key={group} sx={{ flex: `${rows.length + 1} 1 0`, minHeight: 0, px: 1.75, py: 1.25, borderRadius: '24px', border: '1px solid #e3e8ef', bgcolor: '#fff', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+              <Box key={group} sx={{ flex: '1 1 auto', px: 1.75, py: 1.25, borderRadius: '24px', border: '1px solid #e3e8ef', bgcolor: '#fff', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                 <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1, mb: 0.75 }}>
                   <Typography sx={{ fontSize: 16, fontWeight: 300, color: '#16324a', flex: 1 }}>{group}</Typography>
                   <Typography variant="body2" sx={{ color: gDone === gTotal ? '#1b4f72' : 'text.secondary' }}>{gDone}/{gTotal}</Typography>
