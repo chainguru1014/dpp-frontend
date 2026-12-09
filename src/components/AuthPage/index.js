@@ -349,10 +349,12 @@ const AuthPage = ({
               fullWidth
               disabled={!!previewBusy}
               onClick={() => choose(role)}
-              sx={{ ...bigButtonSx, flexDirection: 'column', alignItems: 'center', py: 1 }}
+              // Two lines: tall enough that the space above the title equals the
+              // space under the line below it (client 2026-12-09).
+              sx={{ ...bigButtonSx, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: 'auto', minHeight: 60, py: 1.25, lineHeight: 1.3, [compactMediaQuery]: { minHeight: 56, height: 'auto', py: 1, fontSize: '1.05rem' } }}
             >
               <span>{previewBusy === role ? 'Signing in…' : label}</span>
-              <Box component="span" sx={{ fontSize: '0.85rem', opacity: 0.85 }}>{sub}</Box>
+              <Box component="span" sx={{ fontSize: '0.85rem', lineHeight: 1.3, opacity: 0.85 }}>{sub}</Box>
             </Button>
           ))}
           {!!previewError && <Alert severity="error">{previewError}</Alert>}
