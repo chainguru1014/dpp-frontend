@@ -165,6 +165,10 @@ export default function ItemTracePage({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
+  // A product opened straight from elsewhere (a dashboard row, client
+  // 2026-12-10): no product chooser meanwhile, only the loader, then the
+  // product. Set from the first render so the chooser never flashes.
+  const [directOpen, setDirectOpen] = useState(!!productId);
   // The product result we came from, so an item opened from it can go back.
   const [parent, setParent] = useState(null);
   const resultRef = useRef(null);
@@ -177,6 +181,7 @@ export default function ItemTracePage({
     setError('');
     const res = await request;
     setLoading(false);
+    setDirectOpen(false);
     if (!res.ok) {
       setError(res.message);
       return;
@@ -209,6 +214,7 @@ export default function ItemTracePage({
   useEffect(() => {
     if (!productId) return;
     setInput('');
+    setDirectOpen(true);
     openProduct(productId);
     if (onProductHandled) onProductHandled();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -295,7 +301,7 @@ export default function ItemTracePage({
 
       {/* The same product chooser as on every page; its box also looks a
           code up (Find code). Hidden once a product is chosen. */}
-      {selectedId && !pickingProduct ? null : (
+      {(selectedId && !pickingProduct) || directOpen ? null : (
         <ProductChooser
           searchId="activity-search"
           query={input}
@@ -319,9 +325,9 @@ export default function ItemTracePage({
         />
       )}
 
-      <Box ref={resultRef} sx={{ mt: selectedId && !pickingProduct ? 0 : 2.5, scrollMarginTop: 16 }}>
+      <Box ref={resultRef} sx={{ mt: (selectedId && !pickingProduct) || directOpen ? 0 : 2.5, scrollMarginTop: 16 }}>
         {error && <Alert severity="warning" sx={{ mb: 2 }}>{error}</Alert>}
-        {loading && <Loader label="Loading the activity…" />}
+        {(loading || directOpen) && <Loader label="Loading the activity…" />}
 
         {!loading && result?.type === 'list' && (
           <Alert severity="info">
