@@ -266,6 +266,7 @@ export default function ItemTracePage({
     // the loader, no chooser with the code in its box, and no scrolling
     // that would push the top bar away (client 2026-12-10).
     setDirectOpen(true);
+    openingRef.current = true; // handed over by another page: not a Back step
     findCode(query, { scroll: false });
     if (onQueryHandled) onQueryHandled();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -274,6 +275,7 @@ export default function ItemTracePage({
     if (!productId) return;
     setInput('');
     setDirectOpen(true);
+    openingRef.current = true; // handed over by another page: not a Back step
     openProduct(productId);
     if (onProductHandled) onProductHandled();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -290,6 +292,7 @@ export default function ItemTracePage({
     const id = (carried && products.some((p) => String(p._id) === carried) && carried) || (carried == null && products.length === 1 && products[0]._id);
     if (!id) return;
     autoOpened.current = true;
+    openingRef.current = true; // the page as it was left: not a Back step
     load(() => getTraceProduct(token, id), { scroll: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [products, productsLoading]);
@@ -385,6 +388,13 @@ export default function ItemTracePage({
   // chooser and an item opened from the product undo in the order made.
   useBackTrail(view, setView, !openingRef.current);
   useEffect(() => { openingRef.current = false; }, [view, result]);
+  // (Before the chooser's step, so 'Change product' then a pick undoes to the
+  // chooser first.) The product shown (not while one item is open): Back returns to the
+  // product before, or to the chooser when there was none.
+  useBackTrail(result?.type === 'item' ? null : (selectedId || ''), (old) => {
+    setPickingProduct(false);
+    if (old) openProduct(old); else setResult(null);
+  }, result?.type !== 'item' && !parent && !openingRef.current, (v) => (v == null ? '__item' : v));
   useBackTrail(pickingProduct, setPickingProduct);
   // An item opened from another page (e.g. Suspected copies): back there.
   usePageBack(result?.type === 'item' && !parent && onReturn ? () => { setInput(''); onReturn(); } : null);
