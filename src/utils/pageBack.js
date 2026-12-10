@@ -10,8 +10,14 @@ import { useEffect, useRef } from 'react';
 // company or product) is not a step: Back then returns to that page.
 
 let currentPage = '';
+let pageOpenedAt = 0;
 /** The page on screen; set by the admin shell while it renders. */
-export const noteBackPage = (page) => { currentPage = page; };
+export const noteBackPage = (page) => {
+  if (page !== currentPage) { currentPage = page; pageOpenedAt = Date.now(); }
+};
+// A page setting itself up right after it opens (its remembered product,
+// its chooser) is not a step of the user's.
+const OPENING_MS = 700;
 
 // The steps, oldest first: { owner, page, run }. Back uses the newest step
 // made on the page on screen; a step whose component has gone is dropped.
@@ -50,7 +56,7 @@ export function useBackTrail(value, restore, enabled = true, keyOf = (v) => v) {
     if (o.skip !== undefined && Object.is(o.skip, key)) { o.skip = undefined; return; }
     o.skip = undefined;
     // Handed over with a page change: not a step.
-    if (!enabled || pageBefore.current !== currentPage) return;
+    if (!enabled || pageBefore.current !== currentPage || Date.now() - pageOpenedAt < OPENING_MS) return;
     trail.push({ owner: o, page: currentPage, run: () => { o.skip = before.key; restoreRef.current(before.value); } });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
