@@ -1,3 +1,4 @@
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Accordion,
@@ -487,6 +488,9 @@ const InnerPage = () => {
   const [page, setPage] = useState(1);
 
   const [isMinting, setIsMinting] = useState(false);
+  // Read inside the live-update handler (which keeps its first render's state).
+  const isMintingRef = useRef(false);
+  useEffect(() => { isMintingRef.current = isMinting; }, [isMinting]);
   const [startAmount, setStartAmount] = useState(0);
   const [mintingProgress, setMintingProgress] = useState(0);
 
@@ -902,6 +906,10 @@ const InnerPage = () => {
         setSelectedProduct(null);
         setTotalAmount(0);
       }
+      // While codes are being created only the progress moves; the new
+      // codes appear together once all are made (client 2026-12-10: half a
+      // batch showing first looked unfinished).
+      if (isMintingRef.current) return;
       const res = await getProductQRcodes(selectedProduct._id, 1);
       setQrCodes(res);
       const identiferRes = await getProductIdentifiers(selectedProduct._id, 1);
@@ -1338,7 +1346,8 @@ const InnerPage = () => {
     if (added) setAddedProduct(added);
   };
 
-  const updateProductHandler = async ({ thenCodes = false } = {}) => {
+  // stay: save and stay on this part (a video card's Save, client 2026-12-10).
+  const updateProductHandler = async ({ thenCodes = false, stay = false } = {}) => {
     if (!validateRequiredProductFields()) return;
     // The DPP UI Design changes (the brand's design) are saved too.
     if (!(await saveDesign())) return;
@@ -1401,6 +1410,7 @@ const InnerPage = () => {
     const savedEdit = (list || []).find((p) => p._id === isEditing);
     if (savedEdit) {
       productFormSnapshotRef.current = productFormSignature;
+      if (stay) { notifySuccess('Your changes have been saved.'); return true; }
       openCodesFor(savedEdit);
       return;
     }
@@ -3619,7 +3629,7 @@ const InnerPage = () => {
                               <Box component="img" src={getFileUrl(img)} alt={`Product photo ${idx + 1}`}
                                 sx={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', borderRadius: 2, border: '1px solid', borderColor: idx === 0 ? 'primary.main' : 'divider', display: 'block' }} />
                               {idx === 0 && (
-                                <Typography variant="caption" sx={{ position: 'absolute', left: 6, bottom: 6, bgcolor: 'primary.main', color: '#fff', px: 0.75, borderRadius: 1 }}>Main</Typography>
+                                <Typography variant="caption" sx={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', bottom: 6, bgcolor: 'primary.main', color: '#fff', px: 1, borderRadius: '999px' }}>Main</Typography>
                               )}
                               <IconButton
                                 size="small"
@@ -3639,7 +3649,7 @@ const InnerPage = () => {
                       )}
                     </Box>
 
-                    <VideoListEditor title="Product videos" hint="Optional. A YouTube link or a video file you upload, shown with the photos in the app." videos={productVideos} onChange={setProductVideos} />
+                    <VideoListEditor title="Product videos" hint="Optional. A YouTube link or a video file you upload, shown with the photos in the app." videos={productVideos} onChange={setProductVideos} onSave={isEditing ? () => updateProductHandler({ stay: true }) : undefined} />
                   </Stack>
                 )}
 
@@ -3766,8 +3776,11 @@ const InnerPage = () => {
                             <TextField label="Valid until" type="date" sx={{ width: 165, flex: 'none' }} value={c.validUntil || ''}
                               InputLabelProps={{ shrink: true }}
                               onChange={(e) => { const next = [...certifications]; next[i] = { ...next[i], validUntil: e.target.value }; setCertifications(next); }} />
-                            <Button variant="outlined" component="label" sx={{ flex: 'none' }} disabled={!!uploadingKeys[`certFile${i}`]}>
-                              {uploadingKeys[`certFile${i}`] ? 'Uploading…' : c.fileUrl ? 'File ✓' : 'Add file'}
+                            {/* "Add file" either way (client 2026-12-10); a tick and the
+                                file's name when one is attached. */}
+                            <Button variant="outlined" component="label" sx={{ flex: 'none' }} disabled={!!uploadingKeys[`certFile${i}`]}
+                              startIcon={c.fileUrl && !uploadingKeys[`certFile${i}`] ? <CheckCircleOutlineIcon /> : undefined} title={c.fileUrl ? `Attached: ${String(c.fileUrl).split('/').pop()}. Choose another file to replace it.` : undefined}>
+                              {uploadingKeys[`certFile${i}`] ? 'Uploading…' : 'Add file'}
                               <input type="file" accept=".pdf,application/pdf,image/*" hidden onChange={(e) => uploadRowIcon(e, (url) => {
                                 setCertifications((prev) => { const next = [...prev]; next[i] = { ...next[i], fileUrl: url }; return next; });
                               }, `certFile${i}`)} />
@@ -3812,8 +3825,9 @@ const InnerPage = () => {
                                 onChange={(e) => setDoc({ date: e.target.value })} />
                               <TextField label="Short note (optional)" placeholder="e.g. Washing, drying and storage" sx={{ flex: '2 1 0', minWidth: 0 }} value={d.note || ''}
                                 onChange={(e) => setDoc({ note: e.target.value })} />
-                              <Button variant="outlined" component="label" sx={{ flex: 'none' }} color={missingFile ? 'warning' : 'primary'} disabled={!!uploadingKeys[`docFile${i}`]}>
-                                {uploadingKeys[`docFile${i}`] ? 'Uploading…' : d.fileUrl ? 'File ✓' : 'Add file'}
+                              <Button variant="outlined" component="label" sx={{ flex: 'none' }} color={missingFile ? 'warning' : 'primary'} disabled={!!uploadingKeys[`docFile${i}`]}
+                                startIcon={d.fileUrl && !uploadingKeys[`docFile${i}`] ? <CheckCircleOutlineIcon /> : undefined} title={d.fileUrl ? `Attached: ${String(d.fileUrl).split('/').pop()}. Choose another file to replace it.` : undefined}>
+                                {uploadingKeys[`docFile${i}`] ? 'Uploading…' : 'Add file'}
                                 <input type="file" accept=".pdf,application/pdf,image/*" hidden onChange={(e) => uploadRowIcon(e, (url) => setDoc({ fileUrl: url }), `docFile${i}`)} />
                               </Button>
                               <IconButton aria-label={`Remove document ${i + 1}`} sx={{ flex: 'none' }}
@@ -3836,6 +3850,7 @@ const InnerPage = () => {
                       hint="Optional. A YouTube link or a video file you upload, shown on the app's Materials tab."
                       videos={tabVideos.materials}
                       onChange={setTabVideoList('materials')}
+                      onSave={isEditing ? () => updateProductHandler({ stay: true }) : undefined}
                     />
                   </Stack>
                 )}
@@ -3878,6 +3893,7 @@ const InnerPage = () => {
                       hint="Optional. A YouTube link or a video file you upload, shown on the app's Care tab."
                       videos={tabVideos.care}
                       onChange={setTabVideoList('care')}
+                      onSave={isEditing ? () => updateProductHandler({ stay: true }) : undefined}
                     />
                   </Stack>
                 )}
@@ -3902,6 +3918,7 @@ const InnerPage = () => {
                       hint={`Optional. A YouTube link or a video file you upload, shown on the app's ${(SECOND_LIFE_TABS.find(([k]) => k === lifeTab) || [])[1] || ''} page.`}
                       videos={tabVideos[lifeTab] || []}
                       onChange={setTabVideoList(lifeTab)}
+                      onSave={isEditing ? () => updateProductHandler({ stay: true }) : undefined}
                     />
                   </Stack>
                 )}
@@ -3995,6 +4012,7 @@ const InnerPage = () => {
                       hint="Optional. A YouTube link or a video file you upload, shown on the app's Traceability tab."
                       videos={tabVideos.traceability}
                       onChange={setTabVideoList('traceability')}
+                      onSave={isEditing ? () => updateProductHandler({ stay: true }) : undefined}
                     />
                   </Stack>
                 )}
@@ -4142,6 +4160,7 @@ const InnerPage = () => {
                       variant="contained"
                       onClick={() => (isEditing ? updateProductHandler : addProductHandler)()}
                       disabled={savingProduct}
+                      startIcon={savingProduct ? <CircularProgress size={16} sx={{ color: '#fff' }} /> : undefined}
                     >
                       {savingProduct ? 'Saving…' : addLabel}
                     </Button>

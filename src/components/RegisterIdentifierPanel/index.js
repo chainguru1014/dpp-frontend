@@ -10,6 +10,7 @@ import {
   Pagination,
 } from '@mui/material';
 import DownloadIcon from '@mui/icons-material/Download';
+import PrintIcon from '@mui/icons-material/Print';
 import AddIcon from '@mui/icons-material/Add';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import SensorsIcon from '../icons/RfidIcon';
@@ -340,7 +341,7 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
       {/* One line above the table:
           - GS1 Digital Link / Barcode: Create N new codes (like QR codes);
           - a code you already have: its number, a note, Add;
-          - at the right: Download to print, Import CSV (RFID). */}
+          - at the right: Print, Import CSV (RFID). */}
       {/* One line (client 2026-12-06); the type tabs no longer show a field
           to type in a code you already have — use Import CSV instead. */}
       <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: lockedSourceType ? 'nowrap' : 'wrap', gap: 1.25, mb: 2 }}>
@@ -408,12 +409,12 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
         <Box sx={{ flexGrow: 1 }} />
         <Button
           variant="outlined"
-          startIcon={<DownloadIcon />}
+          startIcon={<PrintIcon />}
           onClick={() => setPrintOpen(true)}
           disabled={visibleIdentifiers.length === 0}
           sx={{ whiteSpace: 'nowrap' }}
         >
-          Download to print
+          Print
         </Button>
         {enableCsvImport && (
           <Button

@@ -43,6 +43,7 @@ import PageHeader from '../../components/PageHeader';
 import { passportCompleteness } from '../../utils/passportCompleteness';
 import Loader from '../../components/Loader';
 import { getFileUrl } from '../../helper';
+import { readyServices } from '../../utils/circularity';
 import lcaImage from '../../assets/LCA.png';
 import esgImage from '../../assets/ESG.png';
 import { pageProductChoice, rememberPageProduct } from '../../utils/selectionMemory';
@@ -85,7 +86,10 @@ const summarise = (p) => {
   const impact = p.sustainabilityImpact || {};
   const impactItems = Array.isArray(impact.items) ? impact.items.filter((i) => i && (i.value || i.label)) : [];
   const disposal = p.disposal || {};
-  const endOfLife = DISPOSAL_LINKS.filter((d) => disposal[d.key]);
+  // The second-life services the brand set up (repair, resell, rent,
+  // recycle), not only the old web links (client 2026-12-10: it said "Not
+  // added yet" for products with every service filled in).
+  const endOfLife = readyServices(p).map((sv) => ({ key: sv.kind, label: sv.meta?.title || sv.kind, url: sv.url || (DISPOSAL_LINKS.find((d) => d.key === ({ repair: 'repairUrl', resell: 'reuseUrl', rent: 'rentalUrl', recycle: 'disposeUrl' })[sv.kind]) && disposal[({ repair: 'repairUrl', resell: 'reuseUrl', rent: 'rentalUrl', recycle: 'disposeUrl' })[sv.kind]]) || '', how: sv.acceptRequests ? 'Requests in the app' : sv.email ? 'By email' : sv.phone ? 'By phone' : '' }));
   const co2Production = parseKg(esg.co2Production);
   const co2Transport = parseKg(esg.co2Transportation) ?? parseKg(route.emissions);
   const co2Total = co2Production == null && co2Transport == null ? null : (co2Production || 0) + (co2Transport || 0);
@@ -102,7 +106,7 @@ const summarise = (p) => {
     ['Shipping route', !!(route.origin || route.destination || esg.shippingLog)],
     ['Certifications', certs.length > 0],
     ['Care instructions', careCount > 0],
-    ['Repair / reuse / recycling links', endOfLife.length > 0],
+    ['Second-life services (repair, resale, rental, recycling)', endOfLife.length > 0],
     ['Impact figures', impactItems.length > 0 || !!(impact.co2Avoided || impact.waterSaved || impact.energySaved)],
   ];
   const passport = passportCompleteness(p);
@@ -412,12 +416,16 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
                   <Stage canEdit={canEdit && !!onEditProduct} icon={RecyclingIcon} step={5} title="End of life" empty={!current.endOfLife.length}>
                     {/* One link a line, with the "opens elsewhere" icon. */}
                     <Stack spacing={0.75}>
-                      {current.endOfLife.map((d) => (
-                        <Link key={d.key} href={current.disposal[d.key]} target="_blank" rel="noopener noreferrer" underline="hover"
+                      {current.endOfLife.map((d) => (d.url ? (
+                        <Link key={d.key} href={d.url} target="_blank" rel="noopener noreferrer" underline="hover"
                           sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, fontSize: 14.5, color: '#1c2430' }}>
                           {d.label}<OpenInNewIcon sx={{ fontSize: 16, color: 'text.secondary' }} />
                         </Link>
-                      ))}
+                      ) : (
+                        <Typography key={d.key} sx={{ fontSize: 14.5, color: '#1c2430' }}>
+                          {d.label}{d.how ? <Box component="span" sx={{ color: 'text.secondary' }}>{` · ${d.how}`}</Box> : null}
+                        </Typography>
+                      )))}
                     </Stack>
                   </Stage>
                 </Grid>

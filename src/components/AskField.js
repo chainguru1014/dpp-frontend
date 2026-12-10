@@ -50,6 +50,12 @@ export default function AskField({
   // As wide as its placeholder needs on this screen, and no wider (client
   // 2026-12-09: the hint shows in full, no empty space after it).
   fitPlaceholder = false,
+  // A list's filters from one request (client 2026-12-10, as the app's scan
+  // history): filterFields [{ key, label, type: 'daterange' | 'choice' |
+  // 'text', options?: [{ key, label }], hint? }]; onFilters(filters, words)
+  // gets { from, to, <choice key>: option key or '', <text key>: words }.
+  filterFields = null,
+  onFilters,
 }) {
   const rootRef = useRef(null);
   const inputRef = useRef(null);
@@ -99,6 +105,26 @@ export default function AskField({
     if (text.length < 2 || busy) return;
     setNote('');
     setBusy(true);
+    if (filterFields && onFilters) {
+      const d = new Date();
+      const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const textKey = (filterFields.find((f) => f.type === 'text') || {}).key;
+      try {
+        const { data } = await axios.post(`${Backend_URL}chat/interpret`, { text, kind: 'filters', today, choices: { fields: filterFields } });
+        const r = data?.data || {};
+        if (r.understood === false) {
+          show(`Not sure which entries “${text}” means. Try for example “last week”, “consumers in Germany” or “failed checks”.`);
+        } else {
+          onFilters(r, text);
+        }
+      } catch (e) {
+        // The AI is not reachable: search the words as they are.
+        onFilters(textKey ? { [textKey]: text } : {}, text);
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     try {
       const { data } = await axios.post(`${Backend_URL}chat/interpret`, {
         text,

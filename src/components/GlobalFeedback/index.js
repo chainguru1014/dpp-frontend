@@ -1,3 +1,6 @@
+import MessageDialog from '../MessageDialog';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import React, { useEffect, useState } from 'react';
 import DialogClose from '../DialogClose';
 import {
@@ -58,23 +61,18 @@ const GlobalFeedback = () => {
         ) : undefined}
       </Snackbar>
 
-      <Dialog open={!!confirm} onClose={() => answer(false)} maxWidth="xs" fullWidth>
-        <DialogTitle>{opts.title || 'Please confirm'}<DialogClose onClick={() => answer(false)} /></DialogTitle>
-        <DialogContent>
-          <Typography sx={{ whiteSpace: 'pre-line' }}>{opts.message}</Typography>
-        </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => answer(false)}>{opts.cancelText || 'Cancel'}</Button>
-          <Button
-            variant="contained"
-            color={opts.danger ? 'error' : 'primary'}
-            onClick={() => answer(true)}
-            autoFocus
-          >
-            {opts.confirmText || 'OK'}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      {/* The standard message look (components/MessageDialog). */}
+      <MessageDialog
+        open={!!confirm}
+        onClose={() => answer(false)}
+        title={opts.title || 'Please confirm'}
+        message={opts.message}
+        icon={opts.danger ? DeleteOutlineIcon : HelpOutlineIcon}
+        actions={[
+          { label: opts.cancelText || 'Cancel', onClick: () => answer(false) },
+          { label: opts.confirmText || 'OK', onClick: () => answer(true), primary: true, danger: !!opts.danger },
+        ]}
+      />
     </>
   );
 };

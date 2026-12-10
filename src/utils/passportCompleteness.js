@@ -23,12 +23,7 @@ export const PASSPORT_CHECKS = [
   { group: 'Product details', label: 'Color', step: 0, test: (p) => !!text(p.color) },
   { group: 'Product details', label: 'Size', step: 0, test: (p) => !!text(p.size) },
   { group: 'Product details', label: 'Manufacture date', step: 0, test: (p) => !!text(p.manufactureDate) },
-  {
-    group: 'Product details',
-    label: 'Brand name, logo and website',
-    step: 0,
-    test: (p) => !!text(p.brandInfo?.name) && !!text(p.brandInfo?.logoUrl) && !!text(p.brandInfo?.websiteUrl),
-  },
+  // (No brand item: the brand is set once on the Company page, client 2026-12-10.)
   {
     group: 'Materials',
     label: 'Material composition',

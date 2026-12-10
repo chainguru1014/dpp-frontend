@@ -10,6 +10,7 @@ import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import { getAdminUserData, getProcessSteps, listBrands, updateProcessSteps } from '../../helper';
 import { PROCESS_STEP_TYPES as TYPE_OPTIONS, processStepTypeLabel } from '../../utils/processStepTypes';
 import PageHeader from '../../components/PageHeader';
+import Loader from '../../components/Loader';
 import { BrandBar, BrandPickerGrid, companyOptionsFrom } from '../../components/BrandPicker';
 import { confirmAction, notifySuccess } from '../../utils/feedbackBus';
 import { pageCompanyChoice, rememberPageCompany } from '../../utils/selectionMemory';
@@ -38,7 +39,8 @@ const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId 
   useEffect(() => { if (!embedded) rememberPageCompany('workflows', picking ? '' : companyId); }, [embedded, picking, companyId]);
   const [brandOptions, setBrandOptions] = useState([]);
   const [steps, setSteps] = useState([emptyStep()]);
-  const [loading, setLoading] = useState(false);
+  // Loading from the start, so no empty step shows first (client 2026-12-10).
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const savedRef = useRef(JSON.stringify([emptyStep()]));
@@ -54,7 +56,7 @@ const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId 
   }, [isAdmin, token]);
 
   const reload = () => {
-    if (isAdmin && !companyId) return;
+    if (isAdmin && !companyId) { setLoading(false); return; }
     setLoading(true);
     getProcessSteps(token, isAdmin ? companyId : undefined)
       .then((data) => {
@@ -172,11 +174,12 @@ const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId 
               >
                 <Box sx={{ flex: '1 1 220px', minWidth: 0 }}>
                   <Typography sx={{ fontSize: 18, fontWeight: 300, color: '#16324a' }}>
-                    Steps <Box component="span" sx={{ color: 'text.secondary', fontWeight: 300 }}>({steps.length} of {MAX_STEPS})</Box>
+                    Steps {!loading && <Box component="span" sx={{ color: 'text.secondary', fontWeight: 300 }}>({steps.length} of up to {MAX_STEPS})</Box>}
                   </Typography>
                   <Chip
                     size="small"
                     label={loading ? 'Loading…' : dirty ? 'Not saved yet' : 'All changes saved'}
+                    style={loading ? { display: 'none' } : undefined}
                     color={dirty ? 'warning' : 'success'}
                     variant={dirty ? 'filled' : 'outlined'}
                     sx={{ mt: 0.5, fontWeight: 300 }}
@@ -195,7 +198,8 @@ const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId 
 
               {/* One card per step: its number, place, type, and move / remove. */}
               <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1.25 }}>
-                {steps.map((step, index) => (
+                {loading && <Loader label="Loading the workflows…" />}
+                {!loading && steps.map((step, index) => (
                   <Box
                     key={index}
                     sx={{

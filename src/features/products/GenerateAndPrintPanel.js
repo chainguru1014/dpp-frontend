@@ -10,6 +10,8 @@ import ViewWeekIcon from '@mui/icons-material/ViewWeek';
 import CodeTable, { CodeEmptyState, QrThumb, useCodesPerPage } from './CodeTable';
 import AddIcon from '@mui/icons-material/Add';
 import DownloadIcon from '@mui/icons-material/Download';
+import PrintIcon from '@mui/icons-material/Print';
+import MessageDialog from '../../components/MessageDialog';
 import LinkIcon from '@mui/icons-material/Link';
 import qrcode from 'qrcode';
 import { QR_PRINT_OPTIONS } from '../../components/printModal/qrPrintOptions';
@@ -205,11 +207,12 @@ const GenerateAndPrintPanel = ({
               {isMinting && <CircularProgressWithLabel value={mintingProgress} />}
               <Box sx={{ flexGrow: 1 }} />
               {/* Tie RFID / NFC tags to individual items (one tag per QR code). */}
-              <Button variant="outlined" startIcon={<LinkIcon />} onClick={() => setPairOpen(true)} disabled={total === 0} sx={{ height: CODE_BTN_H, whiteSpace: 'nowrap' }}>
+              {/* Pair tags with items: hidden (client 2026-12-10). */}
+              {false && <Button variant="outlined" startIcon={<LinkIcon />} onClick={() => setPairOpen(true)} disabled={total === 0} sx={{ height: CODE_BTN_H, whiteSpace: 'nowrap' }}>
                 Pair tags with items
-              </Button>
-              <Button variant="outlined" startIcon={<DownloadIcon />} onClick={onOpenPrint} disabled={total === 0} sx={{ height: CODE_BTN_H, whiteSpace: 'nowrap' }}>
-                Download to print
+              </Button>}
+              <Button variant="outlined" startIcon={<PrintIcon />} onClick={onOpenPrint} disabled={total === 0} sx={{ height: CODE_BTN_H, whiteSpace: 'nowrap' }}>
+                Print
               </Button>
             </Box>
           )}
@@ -307,12 +310,12 @@ const GenerateAndPrintPanel = ({
               <Box sx={{ flexGrow: 1 }} />
               <Button
                 variant="outlined"
-                startIcon={<DownloadIcon />}
+                startIcon={<PrintIcon />}
                 onClick={() => setSecurityPrintOpen(true)}
                 disabled={securityTotal === 0}
                 sx={{ height: CODE_BTN_H, whiteSpace: 'nowrap' }}
               >
-                Download to print
+                Print
               </Button>
             </Box>
           )}
@@ -364,17 +367,13 @@ const GenerateAndPrintPanel = ({
           ) : (
             <CodeEmptyState icon={VerifiedUserIcon} title="No Security QR codes yet" text="Enter how many you need above and press Create. Each one carries a check that shows whether a scan is genuine." />
           )}
-          <Dialog open={securitySoonOpen} onClose={() => setSecuritySoonOpen(false)} maxWidth="xs" fullWidth>
-            <DialogTitle sx={{ fontWeight: 300 }}>Under construction</DialogTitle>
-            <DialogContent>
-              <Typography sx={{ fontWeight: 300 }}>
-                Creating Security QR codes is not available yet. We are finishing this feature. Please use QR codes or GS1 Digital Links for now.
-              </Typography>
-            </DialogContent>
-            <DialogActions>
-              <Button variant="contained" onClick={() => setSecuritySoonOpen(false)}>OK</Button>
-            </DialogActions>
-          </Dialog>
+          <MessageDialog
+            open={securitySoonOpen}
+            onClose={() => setSecuritySoonOpen(false)}
+            icon={VerifiedUserIcon}
+            title="Security QR codes are coming soon"
+            message="We are finishing this feature. Until then, please use QR codes for this product — they already open its passport. We will let you know as soon as Security QR codes are ready."
+          />
           <PrintDialog
             open={securityPrintOpen}
             setOpen={setSecurityPrintOpen}

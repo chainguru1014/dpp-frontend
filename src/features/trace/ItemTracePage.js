@@ -16,6 +16,18 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import SpaIcon from '@mui/icons-material/Spa';
 import PrecisionManufacturingIcon from '@mui/icons-material/PrecisionManufacturing';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
+import TextureIcon from '@mui/icons-material/Texture';
+import ContentCutIcon from '@mui/icons-material/ContentCut';
+import FactoryIcon from '@mui/icons-material/Factory';
+import WarehouseIcon from '@mui/icons-material/Warehouse';
+import QrCode2Icon from '@mui/icons-material/QrCode2';
+import ViewWeekIcon from '@mui/icons-material/ViewWeek';
+import NfcIcon from '@mui/icons-material/Nfc';
+import SensorsIcon from '@mui/icons-material/Sensors';
+import LinkIcon from '@mui/icons-material/Link';
+import OpenInBrowserIcon from '@mui/icons-material/OpenInBrowser';
+import NewLabelIcon from '@mui/icons-material/PostAdd';
+import AskField from '../../components/AskField';
 import PageHeader, { BarTabs } from '../../components/PageHeader';
 import ProductBar from '../../components/ProductBar';
 import ProductChooser from '../../components/ProductChooser';
@@ -31,7 +43,21 @@ const USE_GOOGLE_MAPS = !!process.env.REACT_APP_GOOGLE_MAPS_KEY;
 const ItemMap = React.lazy(() => (USE_GOOGLE_MAPS ? import('./GoogleItemMap') : import('./ItemMap')));
 // Same green as the lifecycle line and dots on the map.
 const LIFECYCLE_COLOR = '#1b4f72';
-const LIFECYCLE_ICONS = { materials: SpaIcon, manufacturing: PrecisionManufacturingIcon, transport: LocalShippingIcon };
+// A lifecycle step's icon by what it is (client 2026-12-10): a cloth for a
+// material, scissors for trims (zips, buttons, studs), a factory where it was
+// made, a lorry when it left and a warehouse where it arrived.
+const lifecycleIcon = (s) => {
+  if (s.stage === 'materials') return /zip|button|trim|stud|chain|buckle|hardware|rivet|press|lace|sole/i.test(s.title || '') ? ContentCutIcon : TextureIcon;
+  if (s.stage === 'manufacturing') return FactoryIcon;
+  if (s.stage === 'transport') return /^arriv/i.test(s.title || '') ? WarehouseIcon : LocalShippingIcon;
+  return SpaIcon;
+};
+// Each code type its own icon (client 2026-12-10).
+const SCAN_ICONS = { qr: QrCode2Icon, barcode: ViewWeekIcon, nfc: NfcIcon, rfid: SensorsIcon, gs1dl: LinkIcon };
+const eventIcon = (e) => {
+  if (e.kind !== 'scan') return (EVENT_KINDS[e.kind] || EVENT_KINDS.scan).Icon;
+  return e.source === 'visit' ? OpenInBrowserIcon : SCAN_ICONS[e.identifierType] || QrCode2Icon;
+};
 
 // The panels under the product, and the map's height: what the window leaves
 // under the top bar and the product card.
@@ -47,7 +73,7 @@ const IDENTIFIER_LABELS = { qr: 'QR code', barcode: 'Barcode', nfc: 'NFC tag', r
 // One entry per kind of event: its icon, colour (also the map dot) and how
 // to say it in a sentence.
 const EVENT_KINDS = {
-  created: { Icon: AddCircleOutlineIcon, color: '#5c6b84', title: () => 'Code created' },
+  created: { Icon: NewLabelIcon, color: '#5c6b84', title: () => 'Code created' },
   scan: {
     Icon: QrCodeScannerIcon,
     color: '#2f80c8',
@@ -88,7 +114,21 @@ const eventDetail = (e) => {
 // date range, who it was and what came of it. Everything shows by default.
 const WHO = [['all', 'All user types'], ['consumer', 'Consumers (signed in)'], ['visitor', 'Visitors (not signed in)'], ['staff', 'Staff (work steps)']];
 const OUTCOME = [['all', 'All results'], ['genuine', 'Genuine scans'], ['failed', 'Security check failed'], ['work', 'Work steps'], ['transfer', 'Ownership transfers']];
-const NO_FILTER = { from: '', to: '', who: 'all', outcome: 'all' };
+const NO_FILTER = { from: '', to: '', who: 'all', outcome: 'all', q: '' };
+// The one voice / text box's fields (client 2026-12-10: as the app's scan
+// history), read by the AI into the filters above.
+const ACTIVITY_FIELDS = [
+  { key: 'dates', label: 'When', type: 'daterange' },
+  { key: 'who', label: 'Who', type: 'choice', options: WHO.filter(([k]) => k !== 'all').map(([key, label]) => ({ key, label })) },
+  { key: 'outcome', label: 'What happened', type: 'choice', options: OUTCOME.filter(([k]) => k !== 'all').map(([key, label]) => ({ key, label })) },
+  { key: 'q', label: 'Place or item', type: 'text', hint: 'a city, region, country or item number' },
+];
+const filterSummary = (flt) => [
+  flt.from || flt.to ? (flt.from && flt.to ? (flt.from === flt.to ? flt.from : `${flt.from} – ${flt.to}`) : flt.from ? `from ${flt.from}` : `until ${flt.to}`) : '',
+  flt.who !== 'all' ? (WHO.find(([k]) => k === flt.who) || [])[1] : '',
+  flt.outcome !== 'all' ? (OUTCOME.find(([k]) => k === flt.outcome) || [])[1] : '',
+  flt.q ? `“${flt.q}”` : '',
+].filter(Boolean).join(' · ');
 const whoOf = (e) => (e.kind === 'capture' ? 'staff' : e.kind === 'transfer' ? 'consumer' : e.kind === 'created' ? '' : e.byAppUser ? 'consumer' : 'visitor');
 const outcomeOf = (e) => ({ scan: 'genuine', security_pass: 'genuine', security_fail: 'failed', capture: 'work', transfer: 'transfer' }[e.kind] || '');
 const passes = (e, flt) => {
@@ -97,6 +137,10 @@ const passes = (e, flt) => {
   if (flt.to && !(t <= new Date(`${flt.to}T23:59:59.999`).getTime())) return false;
   if (flt.who !== 'all' && whoOf(e) !== flt.who) return false;
   if (flt.outcome !== 'all' && outcomeOf(e) !== flt.outcome) return false;
+  if (flt.q) {
+    const hay = `${placeText(e.place)} ${e.itemId != null ? `item ${e.itemId} #${e.itemId}` : ''} ${e.identifierType || ''} ${e.step || ''} ${e.worker || ''}`.toLowerCase();
+    if (!String(flt.q).toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w))) return false;
+  }
   return true;
 };
 
@@ -111,7 +155,7 @@ function CodeLine({ label, value }) {
   );
 }
 
-export function Timeline({ events, showItem, onOpenItem, emptyText }) {
+export function Timeline({ events, showItem, onOpenItem, emptyText, onSelect, selected }) {
   if (!events.length) {
     return <Typography color="text.secondary">{emptyText || <>Nothing has been recorded yet. Scans, recorded work steps and ownership transfers appear here as they happen.</>}</Typography>;
   }
@@ -124,18 +168,27 @@ export function Timeline({ events, showItem, onOpenItem, emptyText }) {
         return (
           // "Open item" on the title's line and the journey list's icon
           // colour (client 2026-12-09): lower entries, more of them a page.
-          <Box component="li" key={i} sx={{ display: 'flex', gap: 1.25, position: 'relative', pb: 1.25 }}>
+          // A click on the entry centres the map on its place (client 2026-12-10).
+          <Box component="li" key={i} onClick={onSelect ? () => onSelect(e) : undefined}
+            sx={{ display: 'flex', gap: 1.25, position: 'relative', pb: 1.25, cursor: onSelect && e.place?.latitude != null ? 'pointer' : 'default', borderRadius: 2, '&:hover .tl-title': onSelect ? { color: 'primary.main' } : undefined, ...(selected === e ? { '& .tl-title': { color: 'primary.main', fontWeight: 400 } } : {}) }}>
             {i < events.length - 1 && <Box sx={{ position: 'absolute', left: 16, top: 34, bottom: 0, width: 2, bgcolor: LIFECYCLE_COLOR, opacity: 0.3 }} />}
             <Box sx={{ width: 34, height: 34, borderRadius: '50%', bgcolor: LIFECYCLE_COLOR, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <kind.Icon sx={{ fontSize: 19 }} />
+              {React.createElement(eventIcon(e), { sx: { fontSize: 19 } })}
             </Box>
             <Box sx={{ minWidth: 0, flex: 1 }}>
               <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
-                <Typography noWrap sx={{ fontWeight: 300, fontSize: 15, lineHeight: 1.35, flex: 1, minWidth: 0 }}>{kind.title(e)}</Typography>
+                <Typography className="tl-title" noWrap sx={{ fontWeight: 300, fontSize: 15, lineHeight: 1.35, flex: 1, minWidth: 0 }}>{kind.title(e)}</Typography>
                 {showItem && e.itemId != null && (
-                  <Link component="button" type="button" variant="body2" onClick={() => onOpenItem(e.itemId)} sx={{ flexShrink: 0 }}>
+                  <Link component="button" type="button" variant="body2" onClick={(ev) => { ev.stopPropagation(); onOpenItem(e.itemId); }} sx={{ flexShrink: 0 }}>
                     Open item #{e.itemId}
                   </Link>
+                )}
+                {/* A barcode (EAN-13) names the product, not one item, so
+                    there is no single item to open (client 2026-12-10). */}
+                {showItem && e.itemId == null && e.identifierType === 'barcode' && (
+                  <Tooltip title="A barcode identifies the product model, not one item, so there is no single item history to open.">
+                    <Typography variant="body2" color="text.secondary" sx={{ flexShrink: 0 }}>Whole product</Typography>
+                  </Tooltip>
                 )}
               </Box>
               <Typography variant="body2" color="text.secondary" noWrap sx={{ lineHeight: 1.4 }}>
@@ -235,9 +288,22 @@ export default function ItemTracePage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [products, productsLoading]);
 
+  // Opening one item keeps where the product's activity was (page, tab,
+  // filters), so Back returns there exactly (client 2026-12-10).
+  const savedRef = useRef(null);
   const openItem = (id, itemId) => {
-    if (result?.type === 'product') setParent(result);
-    load(() => getTraceItem(token, id, itemId), { keepParent: true });
+    if (result?.type === 'product') {
+      setParent(result);
+      savedRef.current = { actPage, view, flt, ask };
+    }
+    setActPage(1); setFlt(NO_FILTER); setAsk(''); setFocus(null); setView('activity');
+    load(() => getTraceItem(token, id, itemId), { keepParent: true, scroll: false });
+  };
+  const backToProduct = () => {
+    const sv = savedRef.current;
+    setResult(parent); setParent(null); setFocus(null);
+    if (sv) { setActPage(sv.actPage); setView(sv.view); setFlt(sv.flt); setAsk(sv.ask); }
+    savedRef.current = null;
   };
 
   // The box narrows the list by product name, model, brand or style number.
@@ -250,6 +316,16 @@ export default function ItemTracePage({
 
   const allEvents = result?.timeline || [];
   const [flt, setFlt] = useState(NO_FILTER);
+  const [ask, setAsk] = useState('');
+  // The entry clicked in the list: the map centres on it.
+  const [focus, setFocus] = useState(null);
+  const [selectedEvent, setSelectedEvent] = useState(null);
+  const applyAsk = (r) => {
+    const pick = (list, v) => (list.some(([k]) => k === v) ? v : 'all');
+    setActPage(1); setFocus(null);
+    setFlt({ from: /^\d{4}-\d{2}-\d{2}$/.test(r.from || '') ? r.from : '', to: /^\d{4}-\d{2}-\d{2}$/.test(r.to || '') ? r.to : '', who: pick(WHO, r.who), outcome: pick(OUTCOME, r.outcome), q: String(r.q || '').trim() });
+  };
+  const clearAsk = () => { setActPage(1); setFlt(NO_FILTER); setAsk(''); setFocus(null); };
   const filtered = flt.from || flt.to || flt.who !== 'all' || flt.outcome !== 'all';
   const events = useMemo(() => (filtered ? allEvents.filter((e) => passes(e, flt)) : allEvents), [allEvents, flt, filtered]);
   const refresh = () => { if (lastLoad.current) show(lastLoad.current(), { keepParent: true, scroll: false }); };
@@ -284,10 +360,14 @@ export default function ItemTracePage({
     if (h > 20 && Math.abs(h - actRowH) > 1) setActRowH(h);
   });
   const [actPage, setActPage] = useState(1);
+  // One item (opened from the list or found by its code) shows its history.
+  useEffect(() => { if (result?.type === 'item' && view !== 'activity') setView('activity'); }, [result, view]);
   // The product list shows while choosing; afterwards the product bar.
   const [pickingProduct, setPickingProduct] = useState(false);
   // Back in the top bar: from a product to Choose a product (client 2026-12-09).
-  usePageBack(selectedId && !pickingProduct ? () => setPickingProduct(true) : null);
+  // From one item: back to the product's activity as it was; from a
+  // product: to Choose a product.
+  usePageBack(result?.type === 'item' && parent ? backToProduct : selectedId && !pickingProduct ? () => setPickingProduct(true) : null);
   // This page's own choice (client 2026-12-04): the product shown, or ''
   // when it was left on the products to choose from.
   useEffect(() => {
@@ -350,12 +430,9 @@ export default function ItemTracePage({
             product's bar, tabs and map stay hidden until one is picked. */}
         {!loading && result && result.type !== 'list' && !(selectedId && pickingProduct) && (
           <Box>
-            {result.type === 'item' && parent && (
-              <Button startIcon={<ArrowBackIcon />} onClick={() => { setResult(parent); setParent(null); }} sx={{ mb: 1 }}>
-                Back to all items of {parent.product.name || 'the product'}
-              </Button>
-            )}
-            <ProductBar
+            {/* One item: no product card and no tabs (client 2026-12-10);
+                its codes sit in the history panel, Back returns. */}
+            {result.type !== 'item' && <ProductBar
               product={{ ...((products || []).find((p) => p._id === result.product?._id) || {}), ...result.product }}
               onChange={selectedId && !pickingProduct ? () => {
                 setPickingProduct(true);
@@ -364,7 +441,7 @@ export default function ItemTracePage({
               } : undefined}
             >
               <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mt: 0.75 }}>
-                <Chip size="small" color="primary" label={result.type === 'item' ? `Item #${result.item.qrcodeId}` : `All items (${result.product.totalCodes} codes)`} />
+                <Chip size="small" color="primary" label={result.type === 'item' ? `Item #${result.item.qrcodeId}` : `Showing all ${result.product.totalCodes} items`} />
                 {result.type === 'item' && <Chip size="small" variant="outlined" label={`Found by: ${result.matchedBy}`} />}
                 {result.type === 'item' && result.item.blocked && (
                   <Chip size="small" color="error" label="Marked as suspected copy" title={result.item.blockedNote || undefined} />
@@ -381,10 +458,10 @@ export default function ItemTracePage({
                   ))}
                 </Box>
               )}
-            </ProductBar>
+            </ProductBar>}
 
-            <BarTabs value={view} onChange={(v) => { setActPage(1); setView(v); }} label="Journey or activity"
-              tabs={[['journey', 'Journey'], ['activity', `${result.type === 'item' ? 'Item history' : 'Activity'} (${filtered ? `${events.length} of ${allEvents.length}` : allEvents.length})`]]} />
+            {result.type !== 'item' && <BarTabs value={view} onChange={(v) => { setActPage(1); setView(v); }} label="Journey or activity"
+              tabs={[['journey', 'Journey'], ['activity', `Activity (${filtered ? `${events.length} of ${allEvents.length}` : allEvents.length})`]]} />}
             {/* Under the product: its journey as a list (a third) and the
                 map (two thirds), both as tall as the window leaves, so the
                 page needs no scrolling (client 2026-12-03). */}
@@ -392,24 +469,45 @@ export default function ItemTracePage({
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: view === 'activity' ? 'minmax(0, 1.25fr) minmax(0, 1.75fr)' : 'minmax(0, 1fr) minmax(0, 2fr)' }, '@media (min-width:1200px) and (max-width:1366px)': { gridTemplateColumns: view === 'activity' ? 'minmax(0, 1.4fr) minmax(0, 1.6fr)' : 'minmax(0, 1.3fr) minmax(0, 1.7fr)' }, gap: 2, alignItems: 'stretch' }}>
               {view === 'activity' ? (
               <Box sx={{ ...PANEL_SX, display: 'flex', flexDirection: 'column', minHeight: 0, maxHeight: { lg: MAP_PANEL_H } }}>
-                <Typography variant="h6" component="h3">{result.type === 'item' ? `History of item #${result.item.qrcodeId}` : 'Activity'}</Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 1.25 }}>
-                  {result.type === 'item' ? 'This item only, newest first.' : `All its ${result.product?.totalCodes ?? ''} codes, newest first.`.replace('All its  codes', 'All its codes')}
-                </Typography>
-                <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1, mb: 1.25 }}>
-                  <TextField type="date" size="small" label="From" value={flt.from} onChange={(e) => { setActPage(1); setFlt((v) => ({ ...v, from: e.target.value })); }} InputLabelProps={{ shrink: true }} inputProps={{ max: flt.to || undefined }} />
-                  <TextField type="date" size="small" label="To" value={flt.to} onChange={(e) => { setActPage(1); setFlt((v) => ({ ...v, to: e.target.value })); }} InputLabelProps={{ shrink: true }} inputProps={{ min: flt.from || undefined }} />
-                  <TextField select size="small" value={flt.who} onChange={(e) => { setActPage(1); setFlt((v) => ({ ...v, who: e.target.value })); }} inputProps={{ 'aria-label': 'User type' }}>
-                    {WHO.map(([k, l]) => <MenuItem key={k} value={k}>{l}</MenuItem>)}
-                  </TextField>
-                  <TextField select size="small" value={flt.outcome} onChange={(e) => { setActPage(1); setFlt((v) => ({ ...v, outcome: e.target.value })); }} inputProps={{ 'aria-label': 'Result' }}>
-                    {OUTCOME.map(([k, l]) => <MenuItem key={k} value={k}>{l}</MenuItem>)}
-                  </TextField>
-                </Box>
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1, mb: 1 }}>
-                  {filtered && <Button size="small" startIcon={<RestartAltIcon />} onClick={() => { setActPage(1); setFlt(NO_FILTER); }} sx={{ mr: 'auto' }}>Reset</Button>}
+                <Typography variant="h6" component="h3">{result.type === 'item' ? `${result.product?.name || 'Item'} · item #${result.item.qrcodeId}` : 'Activity'}</Typography>
+                {result.type === 'item' ? (
+                  <Box sx={{ mb: 1.25 }}>
+                    <Typography variant="body2" color="text.secondary">This item only, newest first.</Typography>
+                    <CodeLine label="Passport ID" value={result.item.pmcCode} />
+                    {result.item.identifiers.map((id, i) => (
+                      <CodeLine key={`i${i}`} label={IDENTIFIER_LABELS[id.type] || id.type} value={id.value} />
+                    ))}
+                    {result.item.blocked && <Chip size="small" color="error" label="Marked as suspected copy" title={result.item.blockedNote || undefined} sx={{ mt: 0.5 }} />}
+                  </Box>
+                ) : (
+                  <Typography variant="body2" color="text.secondary" sx={{ mb: 1.25 }}>
+                    {`All ${result.product?.totalCodes ?? ''} items, newest first.`.replace('All  items', 'All items')}
+                  </Typography>
+                )}
+                {/* One box to type or say what to show (client 2026-12-10,
+                    as the app's scan history): dates, who, what happened,
+                    a place or an item. */}
+                <AskField
+                  value={ask}
+                  onChange={setAsk}
+                  placeholder="For example: last week in Germany, failed checks"
+                  ariaLabel="Filter the activity"
+                  canNavigate={false}
+                  size="small"
+                  filterFields={ACTIVITY_FIELDS}
+                  onFilters={(r) => applyAsk(r)}
+                  sx={{ mb: 1, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
+                />
+                <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 1, minHeight: 32 }}>
+                  {filtered ? (
+                    <>
+                      <Typography variant="body2" color="text.secondary" noWrap sx={{ minWidth: 0, flexShrink: 1 }} title={filterSummary(flt)}>{filterSummary(flt)}</Typography>
+                      <Button size="small" startIcon={<RestartAltIcon />} onClick={clearAsk} sx={{ mr: 'auto', flexShrink: 0 }}>Show all</Button>
+                    </>
+                  ) : <Box sx={{ mr: 'auto' }} />}
+                  {/* The count alone when it all fits on one page (client 2026-12-09). */}
                   <Typography variant="body2" color="text.secondary">
-                    {events.length ? `${(actPage - 1) * actFit + 1}–${Math.min(actPage * actFit, events.length)} of ${events.length}` : ''}
+                    {!events.length ? '' : events.length > actFit ? `${(actPage - 1) * actFit + 1}–${Math.min(actPage * actFit, events.length)} of ${events.length}` : `${events.length} ${events.length === 1 ? 'entry' : 'entries'}`}
                   </Typography>
                   {events.length > actFit && (
                     <Pagination count={Math.ceil(events.length / actFit)} page={Math.min(actPage, Math.ceil(events.length / actFit))} onChange={(e, p) => setActPage(p)} color="primary" shape="rounded" size="small" siblingCount={0} />
@@ -420,7 +518,9 @@ export default function ItemTracePage({
                     events={events.slice((actPage - 1) * actFit, actPage * actFit)}
                     showItem={result.type === 'product'}
                     onOpenItem={(itemId) => openItem(result.product._id, itemId)}
-                    emptyText={filtered ? 'No activity matches these filters.' : undefined}
+                    onSelect={(ev) => { setSelectedEvent(ev); if (typeof ev.place?.latitude === 'number' && typeof ev.place?.longitude === 'number') setFocus({ lat: ev.place.latitude, lng: ev.place.longitude, t: Date.now() }); }}
+                    selected={selectedEvent}
+                    emptyText={filtered ? 'Nothing matches this. Please try other words, or show everything.' : undefined}
                   />
                 </Box>
               </Box>
@@ -437,7 +537,7 @@ export default function ItemTracePage({
                 ) : (
                   <Box component="ol" sx={{ listStyle: 'none', m: 0, p: 0, overflowY: 'auto', minHeight: 0 }}>
                     {lifecycle.map((s, i) => {
-                      const StepIcon = LIFECYCLE_ICONS[s.stage] || SpaIcon;
+                      const StepIcon = lifecycleIcon(s);
                       return (
                         <Box component="li" key={i} sx={{ display: 'flex', gap: 1.25, position: 'relative', pb: i < lifecycle.length - 1 ? 1.5 : 0 }}>
                           {i < lifecycle.length - 1 && <Box sx={{ position: 'absolute', left: 16, top: 34, bottom: 0, width: 2, bgcolor: LIFECYCLE_COLOR, opacity: 0.3 }} />}
@@ -472,13 +572,13 @@ export default function ItemTracePage({
                     <Box sx={{ width: 14, height: 14, borderRadius: '50%', bgcolor: '#2f80c8', border: '2px solid #fff', boxShadow: '0 0 0 1px #c5cbd6' }} />
                     <Typography variant="body2" color="text.secondary">Recorded activity ({mapPoints.length} with a place{filtered ? ', filtered' : ''})</Typography>
                   </Box>}
-                  {view === 'activity' && filtered && <Button size="small" startIcon={<RestartAltIcon />} onClick={() => setFlt(NO_FILTER)}>Show all</Button>}
+
                 </Box>
                 {(view === 'activity' ? mapPoints.length : lifecyclePoints.length) ? (
                   <Suspense fallback={<Loader label="Loading the map…" />}>
                     {/* Journey: its journey only; Activity: the recorded
                         activity only (client 2026-12-09). */}
-                    <ItemMap key={view} points={view === 'activity' ? mapPoints : []} lifecycle={view === 'journey' ? lifecyclePoints : []} height={MAP_H} />
+                    <ItemMap key={view} points={view === 'activity' ? mapPoints : []} lifecycle={view === 'journey' ? lifecyclePoints : []} height={MAP_H} focus={view === 'activity' ? focus : null} />
                   </Suspense>
                 ) : (
                   <Typography color="text.secondary">{view === 'journey' ? 'No journey places entered yet. Add them in the product’s Journey part.' : filtered ? 'No activity with a place matches these filters.' : 'No activity with a place yet. Located scans, work steps and transfers of this product appear here.'}</Typography>

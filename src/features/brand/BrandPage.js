@@ -321,21 +321,22 @@ export default function BrandPage({
             full={isAdmin}
             right={(
               <>
+                {/* Line one: Products, Employees, Workflows; line two, at the
+                    right: Scan records and Change company. No Remove here
+                    (client 2026-12-10). */}
                 {isAdmin && onOpenProducts && (
                   <Button variant="outlined" startIcon={<Inventory2Icon />} onClick={() => onOpenProducts(brand.company_id)}>Products</Button>
-                )}
-                {/* This company's scan records (client 2026-12-04). */}
-                {onOpenWorkRecords && (
-                  <Button variant="outlined" startIcon={<FactCheckIcon />} onClick={() => onOpenWorkRecords(brand.company_id)}>Scan records</Button>
-                )}
-                {canManageWorkflows && (
-                  <Button variant="outlined" startIcon={<AccountTreeIcon />} onClick={() => setWorkflowsOpen(true)}>Workflows</Button>
                 )}
                 {onOpenEmployees && (
                   <Button variant="outlined" startIcon={<GroupsIcon />} onClick={() => onOpenEmployees(brand.company_id)}>Employees</Button>
                 )}
-                {isAdmin && (
-                  <Button variant="outlined" startIcon={<DeleteOutlineIcon />} onClick={removeThisCompany}>Remove</Button>
+                {canManageWorkflows && (
+                  <Button variant="outlined" startIcon={<AccountTreeIcon />} onClick={() => setWorkflowsOpen(true)}>Workflows</Button>
+                )}
+                {isAdmin && onBack && <Box aria-hidden />}
+                {/* This company's scan records (client 2026-12-04). */}
+                {onOpenWorkRecords && (
+                  <Button variant="outlined" startIcon={<FactCheckIcon />} onClick={() => onOpenWorkRecords(brand.company_id)}>Scan records</Button>
                 )}
               </>
             )}

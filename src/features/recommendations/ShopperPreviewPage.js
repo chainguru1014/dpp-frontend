@@ -356,17 +356,22 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
           <Box ref={roomRef} style={roomH ? { minHeight: roomH } : undefined} sx={small ? { display: 'grid', gridTemplateColumns: 'minmax(0, 5fr) minmax(0, 7fr)', gap: 1.5, alignItems: 'stretch' } : { display: 'flex', flexDirection: 'column' }}>
           {/* 1. Describe it: one box, typed or said; questions answered too. */}
           <Box sx={{ ...card, px: { xs: 2, md: small ? 2 : 2.5 }, py: { xs: 1.75, md: small ? 1.5 : 2 }, mb: small ? 0 : 1.5, flex: '1 1 auto', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+            {/* The heading and its line on the left, the box on their right
+                (client 2026-12-10). */}
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2.5, flexWrap: small ? 'wrap' : { xs: 'wrap', md: 'nowrap' } }}>
+            <Box sx={{ flex: '0 1 auto', minWidth: 0 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 0.5 }}>
               {step(1)}
               <Typography sx={{ fontSize: small ? 17 : 19, color: '#16324a' }}>{forShopper ? 'Describe what you are looking for' : 'Describe what the consumer is looking for'}</Typography>
             </Box>
-            <Typography variant="body2" color="text.secondary" sx={{ ml: 5.25, mb: small ? 1 : 1.25 }}>
+            <Typography variant="body2" color="text.secondary" sx={{ ml: 5.25 }}>
               Type it or press the microphone and speak. You can also ask a question about a product.
             </Typography>
+            </Box>
             {/* One box, half the width: the microphone and then Send inside
                 it on the right, as every ask box in the app and admin
                 (client 2026-12-09). */}
-            <Box sx={small ? { width: '100%' } : { width: { xs: '100%', md: '50%' }, minWidth: { md: 420 } }}>
+            <Box sx={small ? { width: '100%' } : { flex: '1 1 380px', minWidth: { md: 380 }, maxWidth: 620 }}>
               <TextField
                 fullWidth
                 inputRef={inputRef}
@@ -403,6 +408,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
                   ),
                 }}
               />
+            </Box>
             </Box>
             {/* What the assistant could not work out (or its answer), right
                 under the box, easy to see (client 2026-12-09). */}
@@ -509,6 +515,10 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
               </Box>
             )}
           </Box>
+          {/* The pages next to the close button (client 2026-12-10). */}
+          {results.length > PICKS_PAGE && (
+            <Pagination count={Math.ceil(results.length / PICKS_PAGE)} page={Math.min(pickPage, Math.ceil(results.length / PICKS_PAGE))} onChange={(e, n) => setPickPage(n)} color="primary" shape="rounded" size="small" sx={{ alignSelf: 'center', mr: 0.5 }} />
+          )}
           <IconButton onClick={() => setShown(false)} aria-label="Close"><CloseIcon /></IconButton>
         </DialogTitle>
         {/* Small laptops: two rows that fill the dialog, so it needs no
@@ -517,26 +527,22 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
           {results.length === 0 ? (
             <Typography color="text.secondary">No products yet. Add products on the Products page first.</Typography>
           ) : (
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0,1fr))', sm: 'repeat(3, minmax(0,1fr))', md: 'repeat(4, minmax(0,1fr))' }, gap: 1, ...(small ? { flex: 1, minHeight: 0, gridTemplateRows: 'repeat(2, minmax(0,1fr))' } : {}) }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0,1fr))', sm: 'repeat(3, minmax(0,1fr))', md: 'repeat(4, minmax(0,1fr))' }, gap: 0.75, ...(small ? { flex: 1, minHeight: 0, gridTemplateRows: 'repeat(2, minmax(0,1fr))' } : {}) }}>
               {results.slice((pickPage - 1) * PICKS_PAGE, pickPage * PICKS_PAGE).map(({ p, score, why }, i) => {
                 const img = (p.images && p.images[0]) || p.image;
                 return (
-                  <Box key={p._id || i} component="button" type="button" onClick={() => { if (onViewProduct) { onViewProduct(p); return; } setViewing(p); if (onSelectProduct) onSelectProduct(p); }} aria-label={`View ${p.name || 'product'}`} aria-pressed={!!selectedId && String(p._id) === String(selectedId)}
-                    sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: '0 2px 10px rgba(31,51,97,0.06)', overflow: 'hidden', display: 'flex', flexDirection: 'column', textAlign: 'left', border: 0, minHeight: 0, outline: selectedId && String(p._id) === String(selectedId) ? '3px solid #1b4f72' : 'none', outlineOffset: '-3px', p: 0, cursor: 'pointer', font: 'inherit', '&:hover': { boxShadow: '0 8px 20px rgba(31,51,97,0.14)' } }}>
-                    <Box sx={{ position: 'relative', width: '100%', overflow: 'hidden', bgcolor: '#eef1f4', ...(small ? { flex: 1, minHeight: 0 } : { height: 0, pt: '100%' }) }}>
-                      {img && <Box component="img" src={getFileUrl(img)} alt="" sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
-                      <Box sx={{ position: 'absolute', top: 6, left: 6, px: 0.9, height: 22, borderRadius: '11px', display: 'flex', alignItems: 'center', bgcolor: 'rgba(255,255,255,0.92)', fontSize: 12, color: '#16324a' }}>
-                        {score}% match
-                      </Box>
-                    </Box>
-                    <Box sx={{ p: 1, width: '100%', boxSizing: 'border-box' }}>
-                      <Typography sx={{ fontSize: 14, color: '#1c2430' }} noWrap title={p.name}>{p.name || 'Unnamed product'}</Typography>
-                      <Typography color="text.secondary" sx={{ fontSize: 13 }}>{priceText(p)}</Typography>
-                      {why.length > 0 && (
-                        <Typography noWrap sx={{ fontSize: 12, color: '#1b5b91', mt: 0.25 }} title={why.join(' · ')}>{why.join(' · ')}</Typography>
-                      )}
+                  // Picture tiles as the app's category tiles (client 2026-12-10):
+                  // a small gap, no text under the picture, the match at the
+                  // top right; the name shows on hover.
+                  <Tooltip key={p._id || i} title={`${p.name || 'Product'} · ${priceText(p)}${why.length ? ` · ${why.join(' · ')}` : ''}`} placement="top">
+                  <Box component="button" type="button" onClick={() => { if (onViewProduct) { onViewProduct(p); return; } setViewing(p); if (onSelectProduct) onSelectProduct(p); }} aria-label={`View ${p.name || 'product'}, ${score}% match`} aria-pressed={!!selectedId && String(p._id) === String(selectedId)}
+                    sx={{ position: 'relative', bgcolor: '#eef1f4', borderRadius: '14px', boxShadow: '0 2px 8px rgba(31,51,97,0.06)', overflow: 'hidden', border: 0, minHeight: 0, outline: selectedId && String(p._id) === String(selectedId) ? '3px solid #1b4f72' : 'none', outlineOffset: '-3px', p: 0, cursor: 'pointer', font: 'inherit', '&:hover': { boxShadow: '0 8px 20px rgba(31,51,97,0.16)' }, ...(small ? {} : { aspectRatio: '4 / 5' }) }}>
+                    {img && <Box component="img" src={getFileUrl(img)} alt="" sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
+                    <Box sx={{ position: 'absolute', top: 8, right: 8, px: 1, height: 24, borderRadius: '12px', display: 'flex', alignItems: 'center', bgcolor: 'rgba(255,255,255,0.94)', fontSize: 12.5, color: '#16324a', boxShadow: '0 1px 3px rgba(0,0,0,0.08)' }}>
+                      {score}% match
                     </Box>
                   </Box>
+                  </Tooltip>
                 );
               })}
             </Box>
@@ -544,10 +550,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 1.5 }}>
           <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>{forShopper ? 'Click a product to see its details.' : 'Click a product to see its page as the consumer sees it.'}</Typography>
-          {results.length > PICKS_PAGE && (
-            <Pagination count={Math.ceil(results.length / PICKS_PAGE)} page={Math.min(pickPage, Math.ceil(results.length / PICKS_PAGE))} onChange={(e, n) => setPickPage(n)} color="primary" shape="rounded" size="small" sx={{ mr: 1 }} />
-          )}
-          <Button variant="outlined" onClick={() => setShown(false)}>Change preferences</Button>
+          <Button variant="outlined" onClick={() => setShown(false)}>Close</Button>
         </DialogActions>
       </Dialog>
 

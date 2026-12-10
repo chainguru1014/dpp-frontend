@@ -1,4 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import CircularProgress from '@mui/material/CircularProgress';
+import Tooltip from '@mui/material/Tooltip';
+import SaveIcon from '@mui/icons-material/Save';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
@@ -15,8 +18,27 @@ import MediaSourceDialog from '../MediaSourceDialog';
 // A product's video list: each entry is { url, description }, where url is a
 // YouTube link typed in, or an uploaded video file (MP4/WebM/MOV). The app
 // and the preview play both kinds.
-export default function VideoListEditor({ videos, onChange, title, hint }) {
+// onSave (optional): saves the product; each card with a change (a new
+// YouTube link, an edited description) shows a Save button at once (client
+// 2026-12-10).
+export default function VideoListEditor({ videos, onChange, title, hint, onSave }) {
   const list = Array.isArray(videos) ? videos : [];
+  // What was last saved, to tell which cards changed since.
+  const savedRef = useRef(null);
+  if (savedRef.current == null) savedRef.current = list.map((v) => JSON.stringify({ url: v.url || '', description: v.description || '' }));
+  const [savingAt, setSavingAt] = useState(-1);
+  const [, force] = useState(0);
+  const sigOf = (v) => JSON.stringify({ url: v.url || '', description: v.description || '' });
+  const changed = (v, i) => !!onSave && !!String(v.url || '').trim() && savedRef.current[i] !== sigOf(v);
+  const saveCard = async (i) => {
+    setSavingAt(i);
+    const ok = await onSave();
+    setSavingAt(-1);
+    if (ok !== false && ok != null) { savedRef.current = list.map(sigOf); force((n) => n + 1); }
+  };
+  // A video removed or uploaded counts as saved when the product is saved
+  // elsewhere; a new product (no onSave) never shows the button.
+  useEffect(() => { if (!onSave) savedRef.current = list.map(sigOf); });
   const [uploading, setUploading] = useState(false);
   const [pick, setPick] = useState(false);
 
@@ -84,6 +106,16 @@ export default function VideoListEditor({ videos, onChange, title, hint }) {
                   <Box sx={{ width: '100%', aspectRatio: '16 / 10', borderRadius: '10px', bgcolor: '#eef1f6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <MovieIcon sx={{ fontSize: 34, color: '#1b4f72' }} />
                   </Box>
+                )}
+                {changed(video, i) && (
+                  <Tooltip title="Save this video">
+                    <span style={{ position: 'absolute', top: 12, left: 12 }}>
+                      <IconButton size="small" aria-label={`Save video ${i + 1}`} onClick={() => saveCard(i)} disabled={savingAt >= 0}
+                        sx={{ bgcolor: '#1b4f72', color: '#fff', '&:hover': { bgcolor: '#123a56' }, '&.Mui-disabled': { bgcolor: '#9fb3c6', color: '#fff' } }}>
+                        {savingAt === i ? <CircularProgress size={16} sx={{ color: '#fff' }} /> : <SaveIcon fontSize="small" />}
+                      </IconButton>
+                    </span>
+                  </Tooltip>
                 )}
                 <IconButton size="small" aria-label={`Remove video ${i + 1}`} onClick={() => onChange(list.filter((_, x) => x !== i))}
                   sx={{ position: 'absolute', top: 12, right: 12, bgcolor: 'rgba(255,255,255,0.92)', '&:hover': { bgcolor: '#fff' } }}>

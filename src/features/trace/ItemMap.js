@@ -339,7 +339,18 @@ function LifecycleLayer({ steps }) {
 // the lifecycle the
 // brand entered is a numbered line of navy dots. Each point:
 // { lat, lng, label, kind?, viaIp?, place }.
-export default function ItemMap({ points = [], lifecycle = [], height = 360 }) {
+// The place of the entry clicked in the list (client 2026-12-10): the map
+// flies there and zooms in far enough that its circle stands on its own.
+function FocusOn({ focus }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!focus || typeof focus.lat !== 'number' || typeof focus.lng !== 'number') return;
+    map.flyTo([focus.lat, focus.lng], Math.max(map.getZoom(), 9), { duration: 0.8 });
+  }, [focus, map]);
+  return null;
+}
+
+export default function ItemMap({ points = [], lifecycle = [], height = 360, focus = null }) {
   const [resetTick, setResetTick] = useState(0);
   const groups = useMemo(() => {
     const m = new Map();
@@ -365,6 +376,7 @@ export default function ItemMap({ points = [], lifecycle = [], height = 360 }) {
       <ClusteredBubbles groups={groups} />
       <LifecycleLayer steps={lifecycle} />
       <FitToPoints points={all} resetTick={resetTick} />
+      <FocusOn focus={focus} />
       <Controls onReset={() => setResetTick((n) => n + 1)} />
       <Legend showLifecycle={lifecycle.length > 0} showActivity={groups.length > 0} />
     </MapContainer>
