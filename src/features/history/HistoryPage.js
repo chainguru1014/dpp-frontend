@@ -310,7 +310,9 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
         <DataGrid
           autoHeight
           columnHeaderHeight={GRID_HEAD_H}
-          rows={rows}
+          // No rows until they have loaded (client 2026-12-10): only the
+          // loader shows, and the page never grows a scroll bar meanwhile.
+          rows={loading ? [] : rows}
           columns={columns}
           loading={loading}
           rowCount={total}

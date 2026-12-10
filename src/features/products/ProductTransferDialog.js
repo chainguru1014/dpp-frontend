@@ -165,7 +165,7 @@ export default function ProductTransferDialog({ open, onClose, product, actor, o
               size="small"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="recipient@example.com"
+              placeholder='e.g. "anna@example.com"'
             />
           </Box>
         </DialogContent>

@@ -232,8 +232,8 @@ const normalizeTabVideos = (raw) => Object.fromEntries(
 // The product window's two steps; codes are made on Generate Code, which
 // opens with the product selected once it is saved.
 const STUDIO_PHASES = [
-  { mode: 'edit', label: 'Data input' },
-  { mode: 'experience', label: 'DPP UI Design' },
+  { mode: 'edit', label: 'Product details' },
+  { mode: 'experience', label: 'Page design' },
 ];
 // Default item categories — only used until the managed list (super admin,
 // Products > Manage Categories) loads from the backend.
@@ -315,6 +315,8 @@ const InnerPage = () => {
   // browser; other accounts only in the desktop app.
   const canSeeRfidScan = isDesktopApp || isEmployeeActor;
   const isWorkingEmployee = isEmployeeActor && !isSupervisor;
+  // My profile is the company's own page: not for its Supervisor or staff.
+  useEffect(() => { if (isEmployeeActor && activePage === 'profile') setActivePage('dashboard'); });
   // A working employee: only what their job needs — Dashboard, Products
   // (read-only), Generate Code and their own Capture History (plus Profile
   // and their notification inbox). Transfers/Recommendations/Chat are for
@@ -1708,9 +1710,9 @@ const InnerPage = () => {
   // page — cheaper, and getQRcodesWithProductId/getSerials only return
   // still-existing ids anyway so a re-fetch would show the same result.
   const confirmDeleteCode = (label) => confirmAction({
-    title: 'Delete this code?',
+    title: 'Remove this code?',
     message: `${label} will stop working. Any label already printed with it will no longer open the product page.`,
-    confirmText: 'Delete code',
+    confirmText: 'Remove code',
     danger: true,
   });
 
@@ -2622,6 +2624,8 @@ const InnerPage = () => {
               </Box>
             </Box>
             <Divider sx={{ my: 0.5 }} />
+            {/* Not for a company's Supervisor or employees (client 2026-12-10). */}
+            {!isEmployeeActor && (
             <MenuItem
               onClick={() => {
                 setActivePage('profile');
@@ -2631,6 +2635,7 @@ const InnerPage = () => {
               <ListItemIcon><AccountCircleIcon fontSize="small" /></ListItemIcon>
               My profile
             </MenuItem>
+            )}
             <MenuItem
               onClick={() => {
                 setProfileMenuAnchor(null);
@@ -2686,7 +2691,7 @@ const InnerPage = () => {
             />
           )}
 
-          {activePage === 'profile' && <ProfilePage />}
+          {activePage === 'profile' && !isEmployeeActor && <ProfilePage />}
 
           <PageHeaderContext.Provider value={sharedHeader}>
           {/* Staff and super admin: Consumer Preview, one page (choices, typing,
@@ -3183,7 +3188,7 @@ const InnerPage = () => {
               </Box>
             )}
 
-            {productPanelMode === 'edit' && !quickAdd && !wideEditor && (
+            {productPanelMode === 'edit' && !quickAdd && !wideEditor && !editorAsPage && ( /* the page has its tabs in the top bar */
               <Box sx={{ px: { xs: 1, sm: 3 }, pt: 2, pb: 1.5, borderBottom: 1, borderColor: 'divider', overflowX: 'auto', flexShrink: 0 }}>
                 <Stepper nonLinear activeStep={detailTab} alternativeLabel sx={{ minWidth: 640 }}>
                   {PRODUCT_FORM_STEPS.map((label, i) => (
@@ -3716,7 +3721,7 @@ const InnerPage = () => {
                                 next[i] = { ...next[i], percent: Number(e.target.value) || 0 };
                                 setMaterialSize((prev) => ({ ...prev, materials: next }));
                               }} />
-                            <TextField label="From" placeholder="e.g. India" sx={{ flex: '1.1 1 0', minWidth: 0 }} value={row.origin || ''}
+                            <TextField label="From" placeholder="e.g. Italy" sx={{ flex: '1.1 1 0', minWidth: 0 }} value={row.origin || ''}
                               onChange={(e) => {
                                 const next = [...materialSize.materials];
                                 next[i] = { ...next[i], origin: e.target.value };
@@ -3774,7 +3779,7 @@ const InnerPage = () => {
                       <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>Size details</Typography>
                       <TextField
                         label="Size details"
-                        placeholder="e.g. EU 38 / US 8, length 102 cm"
+                        placeholder="e.g. IT 40 (EU 36), length 102 cm"
                         fullWidth
                         value={materialSize.size}
                         onChange={(e) => setMaterialSize((prev) => ({ ...prev, size: e.target.value }))}
@@ -4017,17 +4022,17 @@ const InnerPage = () => {
                       <Typography variant="h6" component="h3" sx={{ mb: 1.25 }}>Shipping and emissions</Typography>
                       <Stack spacing={1.5}>
                         <Box sx={{ display: 'flex', gap: 1.5 }}>
-                          <TextField label="Shipped from" placeholder="e.g. Colombo" sx={{ flex: '1 1 0', minWidth: 0 }} value={traceabilityEsg.route.origin}
+                          <TextField label="Shipped from" placeholder="e.g. Florence" sx={{ flex: '1 1 0', minWidth: 0 }} value={traceabilityEsg.route.origin}
                             onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, route: { ...prev.route, origin: e.target.value } }))} />
-                          <TextField label="Shipped to" placeholder="e.g. Milan" sx={{ flex: '1 1 0', minWidth: 0 }} value={traceabilityEsg.route.destination}
+                          <TextField label="Shipped to" placeholder="e.g. Frankfurt" sx={{ flex: '1 1 0', minWidth: 0 }} value={traceabilityEsg.route.destination}
                             onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, route: { ...prev.route, destination: e.target.value } }))} />
-                          <TextField label="Transport" placeholder="e.g. Ship" sx={{ flex: '0.6 1 0', minWidth: 0 }} value={traceabilityEsg.route.mode}
+                          <TextField label="Transport" placeholder="e.g. Road" sx={{ flex: '0.6 1 0', minWidth: 0 }} value={traceabilityEsg.route.mode}
                             onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, route: { ...prev.route, mode: e.target.value } }))} />
-                          <TextField label="Distance" placeholder="e.g. 7,300 km" sx={{ flex: '0.6 1 0', minWidth: 0 }} value={traceabilityEsg.distance}
+                          <TextField label="Distance" placeholder="e.g. 690 km" sx={{ flex: '0.6 1 0', minWidth: 0 }} value={traceabilityEsg.distance}
                             onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, distance: e.target.value }))} />
                         </Box>
                         <Box sx={{ display: 'flex', gap: 1.5 }}>
-                          <TextField label="Shipping summary" placeholder="e.g. Sri Lanka to Italy by sea" sx={{ flex: '1.6 1 0', minWidth: 0 }} value={traceabilityEsg.shippingLog}
+                          <TextField label="Shipping summary" placeholder="e.g. Italy to Germany by road" sx={{ flex: '1.6 1 0', minWidth: 0 }} value={traceabilityEsg.shippingLog}
                             onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, shippingLog: e.target.value }))} />
                           <TextField label="CO₂ production" placeholder="e.g. 25 kg" sx={{ flex: '0.7 1 0', minWidth: 0 }} value={traceabilityEsg.co2Production}
                             onChange={(e) => setTraceabilityEsg((prev) => ({ ...prev, co2Production: e.target.value }))} />

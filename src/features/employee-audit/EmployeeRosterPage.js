@@ -145,19 +145,28 @@ const InviteDialog = ({ open, onClose, onInvited, token, restrictToWorkingEmploy
         <IconButton onClick={onClose} color="inherit" aria-label="Close"><CloseIcon /></IconButton>
       </DialogTitle>
       <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        {/* The company is already chosen (the Employees page, or your own):
+            shown as text, not a field (client 2026-12-10). Only the platform
+            admin without a company chosen picks one here. */}
+        {(!isAdmin || fixedCompanyId) ? (
+          <Box sx={{ px: 1.75, py: 1.25, borderRadius: '14px', bgcolor: '#f4f7fb' }}>
+            <Typography variant="caption" color="text.secondary">Company</Typography>
+            <Typography sx={{ fontSize: 16, color: '#16324a' }}>
+              {selectedCompany ? selectedCompany.name : '—'}
+              {selectedCompany && (selectedCompany.allowedEmailDomains || []).length ? (
+                <Typography component="span" color="text.secondary" sx={{ fontSize: 14 }}>{`  ·  @${selectedCompany.allowedEmailDomains.join(', @')}`}</Typography>
+              ) : null}
+            </Typography>
+          </Box>
+        ) : (
         <TextField
           select
           label="Company"
           required
           value={selectedCompanyId}
           onChange={(e) => setSelectedCompanyId(e.target.value)}
-          // The platform admin can pick any company (client 2026-12-10); a
-          // company's own staff only invite to their own company.
-          disabled={!isAdmin}
           error={triedSave && !selectedCompany}
-          helperText={isAdmin && fixedCompanyId ? 'The company chosen on the Employees page. You can choose another.' : isAdmin
-            ? (companies.length ? 'The company this person works for.' : 'No companies yet. Create one on the Companies page first.')
-            : 'Employees you add here belong to your company.'}
+          helperText={companies.length ? 'The company this person works for.' : 'No companies yet. Please add one on the Companies page first.'}
           fullWidth
           SelectProps={{ displayEmpty: true }}
           InputLabelProps={{ shrink: true }}
@@ -169,6 +178,7 @@ const InviteDialog = ({ open, onClose, onInvited, token, restrictToWorkingEmploy
             </MenuItem>
           ))}
         </TextField>
+        )}
         <TextField
           label="Work email"
           required
@@ -184,7 +194,7 @@ const InviteDialog = ({ open, onClose, onInvited, token, restrictToWorkingEmploy
         <TextField
           label="Name"
           required
-          placeholder="Jane Doe"
+          placeholder='e.g. "Anna Müller"'
           value={name}
           onChange={(e) => setName(e.target.value)}
           helperText="Shown on the work steps they record in the mobile app."

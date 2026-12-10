@@ -86,8 +86,8 @@ export const SERVICE_ICON = { repair: BuildIcon, resell: StorefrontIcon, rent: E
 // Mirrors ProductLifecycleScreen's JOURNEY_STAGES in the app.
 export const JOURNEY_STAGES = [
   { key: 'materials', label: 'Materials', Icon: SpaIcon },
-  { key: 'manufacturing', label: 'Manufacturing', Icon: PrecisionManufacturingIcon },
-  { key: 'transportation', label: 'Transportation', Icon: LocalShippingIcon },
+  { key: 'manufacturing', label: 'Manufacture', Icon: PrecisionManufacturingIcon },
+  { key: 'transportation', label: 'Transport', Icon: LocalShippingIcon },
   { key: 'use', label: 'Use', Icon: VolunteerActivismIcon },
   { key: 'endOfLife', label: 'Reuse & recycling', Icon: RecyclingIcon },
 ];

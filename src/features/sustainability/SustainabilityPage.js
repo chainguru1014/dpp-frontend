@@ -387,7 +387,7 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
                   </Stage>
                 </Grid>
                 <Grid item xs={12} sm={6} lg={2.4}>
-                  <Stage canEdit={canEdit && !!onEditProduct} icon={FactoryIcon} step={2} title="Manufacturing" arrow empty={!current.madeIn && current.co2Production == null && !current.p.manufactureDate}>
+                  <Stage canEdit={canEdit && !!onEditProduct} icon={FactoryIcon} step={2} title="Manufacture" arrow empty={!current.madeIn && current.co2Production == null && !current.p.manufactureDate}>
                     <Line label="Made in" value={current.madeIn} />
                     <Line label="Date" value={current.p.manufactureDate} />
                     <Line label="CO₂" value={current.co2Production != null ? formatKg(current.co2Production) : ''} />

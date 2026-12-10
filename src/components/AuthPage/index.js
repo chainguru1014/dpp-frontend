@@ -291,7 +291,7 @@ const AuthPage = ({
                 <TextField label="City" required fullWidth value={registerData.addressCity} onChange={setReg('addressCity')} sx={fieldSx} autoComplete="address-level2" />
               </Grid>
               <Grid item xs={12} sm={6}>
-                <TextField label="State / prefecture" required fullWidth value={registerData.addressState} onChange={setReg('addressState')} sx={fieldSx} autoComplete="address-level1" />
+                <TextField label="Region or province" required fullWidth value={registerData.addressState} onChange={setReg('addressState')} sx={fieldSx} autoComplete="address-level1" />
               </Grid>
               <Grid item xs={12} sm={6}>
                 <TextField label="Postal code" required fullWidth value={registerData.addressZipCode} onChange={setReg('addressZipCode')} sx={fieldSx} autoComplete="postal-code" />

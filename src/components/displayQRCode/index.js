@@ -86,8 +86,8 @@ const QRCode = ({ data, identifer, onDelete }) => {
                     </Tooltip>
                 )}
                 {onDelete && (
-                    <Tooltip title="Delete this code">
-                        <IconButton size="small" aria-label="Delete this code" color="error" onClick={onDelete}>
+                    <Tooltip title="Remove this code">
+                        <IconButton size="small" aria-label="Remove this code" color="error" onClick={onDelete}>
                             <DeleteIcon fontSize="small" />
                         </IconButton>
                     </Tooltip>

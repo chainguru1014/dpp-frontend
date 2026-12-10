@@ -52,15 +52,15 @@ export default function ShipmentInspectionPage({ token, products }) {
 
   const handleDelete = async (manifest) => {
     const sure = await confirmAction({
-      title: 'Delete this shipment manifest?',
+      title: 'Remove this shipment manifest?',
       message: `“${manifest.label || manifest.manifest_code}” and its inspection history will be removed. This cannot be undone.`,
-      confirmText: 'Delete',
+      confirmText: 'Remove',
       danger: true,
     });
     if (!sure) return;
     const res = await deleteShipmentManifest(token, manifest._id);
     if (res.ok) {
-      notifySuccess('Shipment manifest deleted.');
+      notifySuccess('The shipment manifest has been removed.');
       refresh();
     } else {
       notifyError(res.message);

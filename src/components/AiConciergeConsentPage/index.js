@@ -20,7 +20,7 @@ const SERIF = 'Georgia, "Times New Roman", serif';
 const FEATURES = [
   { icon: QrCodeScannerIcon, title: 'Personalized just for you', text: 'Your AI Concierge learns from your scans, favorites, and browsing habits to recommend products and brands you’ll love.' },
   { icon: VerifiedUserOutlinedIcon, title: 'Your privacy is our priority', text: 'Your real identity is never saved. Your scans and preferences are linked only to your unique profile, and to what you ask or need help.' },
-  { icon: GroupsOutlinedIcon, title: 'Smarter recommendations', text: 'From styling trends to care tips, you’ll receive relevant information about your closet and preferences to improve product recommendations and services.' },
+  { icon: GroupsOutlinedIcon, title: 'Smarter recommendations', text: 'From styling trends to care tips, you’ll receive relevant information about your wardrobe and preferences to improve product recommendations and services.' },
   { icon: LockOutlinedIcon, title: 'You’re in control', text: 'You can update your preferences and manage data permissions anytime in your account settings.' },
 ];
 

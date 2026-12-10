@@ -399,7 +399,9 @@ export default function SecurityPage({ token, canBlock, onOpenItem, reopenKey, o
       notifyError(res.message);
       return;
     }
-    notifySuccess(blocking ? 'Code marked. Consumers who scan it now see a warning.' : 'Warning removed.');
+    // Done: the code's window closes by itself (client 2026-12-10).
+    setDetailKey('');
+    notifySuccess(blocking ? 'The code is marked. Consumers who scan it now see a warning.' : 'The warning has been removed.');
     load(days);
   };
 

@@ -172,18 +172,18 @@ const SystemNotificationsPage = () => {
 
   const handleDelete = async (row) => {
     const sure = await confirmAction({
-      title: 'Delete this announcement?',
+      title: 'Remove this announcement?',
       message: `“${row.title}” will be removed for everyone. This cannot be undone.`,
-      confirmText: 'Delete',
+      confirmText: 'Remove',
       danger: true,
     });
     if (!sure) return;
     const ok = await deleteSystemNotification(row._id);
     if (ok) {
-      showToast('Announcement deleted.');
+      showToast('The announcement has been removed.');
       load();
     } else {
-      showToast('The announcement could not be deleted. Please try again.', 'error');
+      showToast('The announcement could not be removed. Please try again.', 'error');
     }
   };
 

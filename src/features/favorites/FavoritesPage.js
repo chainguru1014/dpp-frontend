@@ -63,7 +63,7 @@ export default function FavoritesPage({ company, onOpenRecommendations, onOpenPr
                 ariaLabel="Search favorites"
                 canNavigate={false}
                 size="small"
-                filterFields={[{ key: 'q', label: 'Product, brand, category or colour', type: 'text' }]}
+                filterFields={[{ key: 'q', label: 'Product, brand, category or color', type: 'text' }]}
                 onFilters={(r, words) => setQuery(String(r.q || words || ''))}
                 sx={{ width: { xs: '100%', md: 340 }, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
               />

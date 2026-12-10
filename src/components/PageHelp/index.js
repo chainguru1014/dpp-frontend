@@ -9,7 +9,7 @@ import CloseIcon from '@mui/icons-material/Close';
 const PAGE_HELP = {
   dashboard: {
     title: 'Dashboard',
-    text: 'The large cards are the things most people come here to do: click one to start. Below them are your main figures; “More analytics” opens the rest.',
+    text: 'Your main figures at a glance: scans, products, countries and where your products are scanned. Type or say what to show in the box at the top, for example “knitwear in Germany”.',
     appUser: 'Your products and the codes you have scanned, at a glance.',
   },
   products: {
@@ -28,7 +28,7 @@ const PAGE_HELP = {
   },
   generateCode: {
     title: 'Generate codes',
-    text: 'Choose a product, pick a code type, say how many you need and press Create. Then download the codes as a PDF to print. Each code is unique and opens that product’s page when scanned.',
+    text: 'Choose a product, pick a code type, say how many you need and press Create. Then press Print to download them as a PDF. Each code is unique and opens that product’s page when scanned.',
   },
   itemSearch: {
     title: 'Product analysis',
@@ -44,16 +44,16 @@ const PAGE_HELP = {
   },
   history: {
     title: 'Scans and security',
-    text: '“All scans” lists every scan of your product codes, newest first; narrow it with the filter row (person, product, dates) or “More filters”. “Suspected copies” shows codes that behave like copies.',
+    text: '“All scans” lists every scan of your product codes, newest first; type or say what to show in the box at the top, for example “failed checks in Germany”. “Suspected copies” shows codes that behave like copies.',
     appUser: 'Every product code you have scanned, newest first.',
   },
   captureHistory: {
     title: 'Scan records',
-    text: 'The work steps your employees recorded in the mobile app (receiving, packing and so on), per person. Narrow the list by date or person; a flagged entry is one the app marked for review.',
+    text: 'The work steps your employees recorded in the mobile app (receiving, packing and so on), per person. Type or say a person or dates in the box at the top; a flagged entry is one the app marked for review.',
   },
   lca: {
     title: 'Sustainability: life cycle',
-    text: 'Life Cycle Assessment: each product along its five stages — materials, manufacturing, transport, use and end of life. Click a product in the list to see its stages; “Add missing information” opens the product to fill the gaps.',
+    text: 'Life Cycle Assessment: each product along its five stages — materials, manufacture, transport, use and end of life. Choose a product to see its stages; “Add missing information” opens the product to fill the gaps.',
   },
   esg: {
     title: 'Sustainability: ESG',
