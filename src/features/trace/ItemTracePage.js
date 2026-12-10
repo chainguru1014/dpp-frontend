@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { usePageBack } from '../../utils/pageBack';
 import useFitRows from '../../hooks/useFitRows';
 import { Alert, Box, Button, Chip, Dialog, DialogContent, DialogTitle, IconButton, Link, MenuItem, Pagination, Stack, TextField, Tooltip, Typography } from '@mui/material';
@@ -273,7 +273,16 @@ export default function ItemTracePage({
   // Journey / Activity as top-bar tabs (client 2026-12-09): Activity is the
   // page's own content, not a window; each map shows only its own circles.
   const [view, setView] = useState('journey');
-  const [actRef, actFit] = useFitRows(52, 0, 44, 2);
+  // Only whole entries in the Activity list (client 2026-12-10: the last
+  // one showed half cut): the height of a drawn entry, measured, not a guess.
+  const [actRowH, setActRowH] = useState(58);
+  const [actRef, actFit] = useFitRows(actRowH, 0, 48, 2);
+  useLayoutEffect(() => {
+    const li = actRef.current?.querySelector('li');
+    if (!li) return;
+    const h = Math.ceil(li.getBoundingClientRect().height);
+    if (h > 20 && Math.abs(h - actRowH) > 1) setActRowH(h);
+  });
   const [actPage, setActPage] = useState(1);
   // The product list shows while choosing; afterwards the product bar.
   const [pickingProduct, setPickingProduct] = useState(false);
