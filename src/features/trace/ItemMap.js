@@ -2,8 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { renderToStaticMarkup } from 'react-dom/server';
-import TextureIcon from '@mui/icons-material/Texture';
-import ContentCutIcon from '@mui/icons-material/ContentCut';
+import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
 import FactoryIcon from '@mui/icons-material/Factory';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import WarehouseIcon from '@mui/icons-material/Warehouse';
@@ -36,7 +35,7 @@ const ROLE_SIZE = { mat: 30, made: 34, dest: 34, mid: 30 };
 // The lifecycle list's icon for a step (ItemTracePage lifecycleIcon).
 const stepIcon = (p) => {
   const title = String(p.label || '').split(':')[0];
-  if (p.stage === 'materials') return /zip|button|trim|stud|chain|buckle|hardware|rivet|press|lace|sole/i.test(title) ? ContentCutIcon : TextureIcon;
+  if (p.stage === 'materials') return Inventory2OutlinedIcon;
   if (p.stage === 'manufacturing') return FactoryIcon;
   if (p.stage === 'transport') return /^arriv/i.test(title) ? WarehouseIcon : LocalShippingIcon;
   return SpaIcon;
@@ -45,12 +44,12 @@ const iconCache = new Map();
 const iconSvg = (Icon, size) => {
   if (!iconCache.has(Icon)) iconCache.set(Icon, new Map());
   const bySize = iconCache.get(Icon);
-  if (!bySize.has(size)) bySize.set(size, renderToStaticMarkup(<Icon style={{ color: '#ffffff', fontSize: size, display: 'block' }} />));
+  if (!bySize.has(size)) bySize.set(size, renderToStaticMarkup(<Icon style={{ color: LIFECYCLE_COLOR, fontSize: size, display: 'block' }} />));
   return bySize.get(size);
 };
 const roleHtml = (role, Icon) => {
   const z = ROLE_SIZE[role];
-  return `<div style="box-sizing:border-box;width:${z}px;height:${z}px;border-radius:50%;background:${LIFECYCLE_COLOR};border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;cursor:pointer">${iconSvg(Icon, Math.round(z * 0.55))}</div>`;
+  return `<div style="box-sizing:border-box;width:${z}px;height:${z}px;border-radius:50%;background:#ffffff;border:2px solid ${LIFECYCLE_COLOR};box-shadow:0 1px 4px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;cursor:pointer">${iconSvg(Icon, Math.round(z * 0.5))}</div>`;
 };
 export const JOURNEY_KEY = [['mat', 'Materials'], ['made', 'Made'], ['dest', 'Delivered']];
 
@@ -124,7 +123,7 @@ export function Legend({ showLifecycle = true, showActivity = true }) {
     <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap' }}>{icon}{label}</div>
   );
   const dot = small ? 12 : 14;
-  const lifeIcons = showLifecycle ? JOURNEY_KEY.map(([role, label]) => marker(role, <span style={{ width: dot + 3, display: 'inline-flex', justifyContent: 'center' }} dangerouslySetInnerHTML={{ __html: roleHtml(role, { mat: TextureIcon, made: FactoryIcon, dest: WarehouseIcon }[role]).replace(/width:\d+px;height:\d+px/, `width:${dot}px;height:${dot}px`).replace('border:8px', 'border:4px').replace('border:4px solid', 'border:3px solid').replace('border:3px solid #fff', 'border:2px solid #fff') }} />, label)) : [];
+  const lifeIcons = showLifecycle ? JOURNEY_KEY.map(([role, label]) => marker(role, <span style={{ width: dot + 3, display: 'inline-flex', justifyContent: 'center' }} dangerouslySetInnerHTML={{ __html: roleHtml(role, { mat: Inventory2OutlinedIcon, made: FactoryIcon, dest: WarehouseIcon }[role]).replace(/width:\d+px;height:\d+px/, `width:${dot}px;height:${dot}px`).replace('border:8px', 'border:4px').replace('border:4px solid', 'border:3px solid').replace('border:3px solid #fff', 'border:2px solid #fff') }} />, label)) : [];
   // Each map shows only its own key (client 2026-12-09: the journey map
   // lists the journey circles only).
   const kindIcons = !showActivity ? [] : Object.entries(MAP_KINDS).map(([, k]) => marker(k.label, <span style={{ width: dot + 3, display: 'inline-flex', justifyContent: 'center' }}><span style={{ width: dot - 1, height: dot - 1, borderRadius: 8, boxSizing: 'border-box', background: `${k.color}55`, border: `2px solid ${k.color}`, display: 'inline-block' }} /></span>, k.label));

@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Box, Typography, Button, TextField, IconButton, Alert, Paper, Tooltip } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
 import SaveIcon from '@mui/icons-material/Save';
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import { getConsumerLocationSteps, updateConsumerLocationSteps } from '../../helper';
 import PageHeader from '../../components/PageHeader';
 import { notifySuccess } from '../../utils/feedbackBus';
+import RemoveButton from '../../components/RemoveButton';
 
 const MIN_STEPS = 1;
 const MAX_STEPS = 6;
@@ -134,13 +134,7 @@ const ConsumerLocationStepsPage = ({ token }) => {
                   </IconButton>
                 </span>
               </Tooltip>
-              <Tooltip title="Remove step">
-                <span>
-                  <IconButton aria-label={`Remove step ${index + 1}`} color="error" onClick={() => handleRemove(index)} disabled={steps.length <= MIN_STEPS}>
-                    <DeleteIcon />
-                  </IconButton>
-                </span>
-              </Tooltip>
+              <RemoveButton what={`step ${index + 1}`} size="medium" iconSize={22} onRemove={() => handleRemove(index)} disabled={steps.length <= MIN_STEPS} />
             </Box>
           </Box>
         ))}

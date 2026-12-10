@@ -11,12 +11,13 @@ import { createPortal } from 'react-dom';
 import AskField from '../../components/AskField';
 import { DataGrid } from '@mui/x-data-grid';
 import TopPager from '../../components/TopPager';
-import { Delete, Edit, Refresh } from '@mui/icons-material';
+import { Edit, Refresh } from '@mui/icons-material';
 import UserEditDialog from '../../components/UserEditDialog';
 import { getAdminUserData, removeUser, updateUserProfile } from '../../helper';
 import useFitRows from '../../hooks/useFitRows';
 import { GRID_ROW_H, GRID_HEAD_H } from '../../components/tableStyle';
 import { confirmAction, notifySuccess } from '../../utils/feedbackBus';
+import RemoveButton from '../../components/RemoveButton';
 
 const AdminLoadingOverlay = () => (
   <Box
@@ -66,11 +67,8 @@ const NormalUsersTable = ({ users, loading, onEdit, onRemove }) => {
               <Edit />
             </IconButton>
           </Tooltip>
-          <Tooltip title="Remove">
-            <IconButton aria-label={`Remove ${data.row.name || 'user'}`} color="error" onClick={() => onRemove(data.row)}>
-              <Delete />
-            </IconButton>
-          </Tooltip>
+          {/* onRemove asks first. */}
+          <RemoveButton what={data.row.name || 'this consumer'} confirm={false} size="medium" iconSize={22} onRemove={() => onRemove(data.row)} />
         </Box>
       ),
     },
@@ -175,7 +173,7 @@ const AdminUsersPage = () => {
             page="consumers"
             canNavigate={false}
             hint="consumers: names, emails, countries, phone numbers"
-            placeholder="Search by name, email, country or phone"
+            placeholder='e.g. "Anna in Germany"'
             ariaLabel="Search consumers"
             value={usernameFilter}
             onChange={setUsernameFilter}

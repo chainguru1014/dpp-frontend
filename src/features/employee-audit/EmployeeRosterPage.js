@@ -29,11 +29,11 @@ import { TABLE_CARD_SX, GRID_ROW_H, GRID_HEAD_H } from '../../components/tableSt
 import EditIcon from '@mui/icons-material/Edit';
 import SaveIcon from '@mui/icons-material/Save';
 import CloseIcon from '@mui/icons-material/Close';
-import DeleteIcon from '@mui/icons-material/Delete';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import { confirmAction } from '../../utils/feedbackBus';
 import { listEmployees, inviteEmployee, updateEmployee, deleteEmployee, getAdminUserData, getCompanyById } from '../../helper';
+import RemoveButton from '../../components/RemoveButton';
 
 // Admin-provisioning UI for the employee/staff route (backend/controllers/employeeController.ts).
 // This is the only place a staff account gets created — employeeAuthController.otpRequest
@@ -268,7 +268,7 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
     const t2 = setTimeout(find, 400);
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, []);
-  const searchHint = showCompanyColumn ? 'Search by name, email, domain or company' : 'Search by name, email or domain';
+  const searchHint = showCompanyColumn ? 'e.g. "Anna at Vellacorte"' : 'e.g. "Anna"';
   const searchBox = (
     <AskField
       page="employees"
@@ -450,9 +450,8 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
             <IconButton size="small" onClick={() => startEdit(p.row)} aria-label="Edit">
               <EditIcon fontSize="small" />
             </IconButton>
-            <IconButton size="small" onClick={() => handleRemove(p.row)} aria-label="Remove">
-              <DeleteIcon fontSize="small" />
-            </IconButton>
+            {/* handleRemove asks first. */}
+            <RemoveButton what="this employee" confirm={false} onRemove={() => handleRemove(p.row)} />
           </>
         ),
     },

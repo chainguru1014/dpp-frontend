@@ -54,7 +54,7 @@ export default function ProductChooser({
   // Small laptops: three products a page per company (client 2026-12-05).
   const small = useSmallLaptop();
   // One wording on every product chooser (client 2026-12-09).
-  const hint = 'Search by product or company';
+  const hint = 'e.g. "wool coat"';
   const [ownQuery, setOwnQuery] = useState('');
   const controlled = query !== undefined;
   const q = controlled ? query : ownQuery;

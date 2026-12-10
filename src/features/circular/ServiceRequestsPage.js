@@ -7,6 +7,7 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import CloseIcon from '@mui/icons-material/Close';
 import PageHeader, { BarTabs } from '../../components/PageHeader';
 import AskField from '../../components/AskField';
+import { useBackTrail } from '../../utils/pageBack';
 import Loader from '../../components/Loader';
 import { getFileUrl, getServiceRequests, updateServiceRequest } from '../../helper';
 import { notifyError, notifySuccess } from '../../utils/feedbackBus';
@@ -199,6 +200,7 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
   const [rowsRef, fitRows, rowH] = useFitRows(ROW_H, 0, 24, 3);
   const PAGE_SIZE = fitRows;
   const [tab, setTab] = useState('open');
+  useBackTrail(tab, setTab);
   const [kind, setKind] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -279,7 +281,7 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
           <AskField
             value={ask}
             onChange={setAsk}
-            placeholder="For example: repairs last month"
+            placeholder='e.g. "repairs last month"'
             ariaLabel="Filter the requests"
             canNavigate={false}
             size="small"

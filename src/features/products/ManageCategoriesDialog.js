@@ -15,10 +15,10 @@ import {
   Typography,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import { addItemCategory, getItemCategories, saveItemCategories } from '../../helper';
+import RemoveButton from '../../components/RemoveButton';
 
 const FALLBACK_KEY = 'others';
 
@@ -160,11 +160,9 @@ const ManageCategoriesDialog = ({ open, onClose, token, onSaved, canManageAll = 
                     </>
                   )}
                   {!locked && (
-                  <Tooltip title={isFallback ? '“Others” is the fallback category and can’t be removed.' : 'Remove'}>
+                  <Tooltip title={isFallback ? '“Others” is the fallback category and cannot be removed.' : ''}>
                     <span>
-                      <IconButton size="small" color="error" aria-label="Remove category" disabled={isFallback} onClick={() => remove(index)}>
-                        <DeleteIcon fontSize="small" />
-                      </IconButton>
+                      <RemoveButton what="this category" message="Its products move to “Others” when you save." disabled={isFallback} onRemove={() => remove(index)} />
                     </span>
                   </Tooltip>
                   )}

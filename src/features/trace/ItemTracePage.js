@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { usePageBack } from '../../utils/pageBack';
+import { useBackStep, useBackTrail, usePageBack } from '../../utils/pageBack';
 import useFitRows from '../../hooks/useFitRows';
 import { Alert, Box, Button, Chip, Dialog, DialogContent, DialogTitle, IconButton, Link, MenuItem, Pagination, Stack, TextField, Tooltip, Typography } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
@@ -16,8 +16,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import SpaIcon from '@mui/icons-material/Spa';
 import PrecisionManufacturingIcon from '@mui/icons-material/PrecisionManufacturing';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
-import TextureIcon from '@mui/icons-material/Texture';
-import ContentCutIcon from '@mui/icons-material/ContentCut';
+import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
 import FactoryIcon from '@mui/icons-material/Factory';
 import WarehouseIcon from '@mui/icons-material/Warehouse';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
@@ -44,11 +43,11 @@ const USE_GOOGLE_MAPS = !!process.env.REACT_APP_GOOGLE_MAPS_KEY;
 const ItemMap = React.lazy(() => (USE_GOOGLE_MAPS ? import('./GoogleItemMap') : import('./ItemMap')));
 // Same green as the lifecycle line and dots on the map.
 const LIFECYCLE_COLOR = '#1b4f72';
-// A lifecycle step's icon by what it is (client 2026-12-10): a cloth for a
-// material, scissors for trims (zips, buttons, studs), a factory where it was
-// made, a lorry when it left and a warehouse where it arrived.
-const lifecycleIcon = (s) => {
-  if (s.stage === 'materials') return /zip|button|trim|stud|chain|buckle|hardware|rivet|press|lace|sole/i.test(s.title || '') ? ContentCutIcon : TextureIcon;
+// A lifecycle step's icon by what it is (client 2026-12-10): one box for
+// every material or trim that was sourced, a factory where it was made, a
+// lorry when it left and a warehouse where it arrived. Shared with the map.
+export const lifecycleIcon = (s) => {
+  if (s.stage === 'materials') return Inventory2OutlinedIcon;
   if (s.stage === 'manufacturing') return FactoryIcon;
   if (s.stage === 'transport') return /^arriv/i.test(s.title || '') ? WarehouseIcon : LocalShippingIcon;
   return SpaIcon;
@@ -173,8 +172,8 @@ export function Timeline({ events, showItem, onOpenItem, emptyText, onSelect, se
           <Box component="li" key={i} onClick={onSelect ? () => onSelect(e) : undefined}
             sx={{ display: 'flex', gap: 1.25, position: 'relative', pb: 1.25, cursor: onSelect && e.place?.latitude != null ? 'pointer' : 'default', borderRadius: 2, '&:hover .tl-title': onSelect ? { color: 'primary.main' } : undefined, ...(selected === e ? { '& .tl-title': { color: 'primary.main', fontWeight: 400 } } : {}) }}>
             {i < events.length - 1 && <Box sx={{ position: 'absolute', left: 16, top: 34, bottom: 0, width: 2, bgcolor: LIFECYCLE_COLOR, opacity: 0.3 }} />}
-            <Box sx={{ width: 34, height: 34, borderRadius: '50%', bgcolor: LIFECYCLE_COLOR, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              {React.createElement(eventIcon(e), { sx: { fontSize: 19 } })}
+            <Box sx={{ width: 34, height: 34, borderRadius: '50%', bgcolor: '#fff', border: `1.5px solid ${LIFECYCLE_COLOR}`, boxSizing: 'border-box', color: LIFECYCLE_COLOR, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, position: 'relative', zIndex: 1 }}>
+              {React.createElement(eventIcon(e), { sx: { fontSize: 17 } })}
             </Box>
             <Box sx={{ minWidth: 0, flex: 1 }}>
               <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
@@ -302,6 +301,9 @@ export default function ItemTracePage({
     if (result?.type === 'product') {
       setParent(result);
       savedRef.current = { actPage, view, flt, ask };
+      // Back: to the product's activity, as it was (one step).
+      openingRef.current = true;
+      pushBackStep(() => { openingRef.current = true; backToProduct(); });
     }
     setActPage(1); setFlt(NO_FILTER); setAsk(''); setFocus(null); setView('activity');
     load(() => getTraceItem(token, id, itemId), { keepParent: true, scroll: false });
@@ -356,6 +358,9 @@ export default function ItemTracePage({
   // Journey / Activity as top-bar tabs (client 2026-12-09): Activity is the
   // page's own content, not a window; each map shows only its own circles.
   const [view, setView] = useState('journey');
+  // Set while an item opens or closes: its view change is part of that step.
+  const openingRef = useRef(false);
+  const pushBackStep = useBackStep();
   // Only whole entries in the Activity list (client 2026-12-10: the last
   // one showed half cut): the height of a drawn entry, measured, not a guess.
   const [actRowH, setActRowH] = useState(58);
@@ -376,7 +381,13 @@ export default function ItemTracePage({
   // product: to Choose a product.
   // An item found from another page (e.g. Suspected copies): back there,
   // as it was (onReturn).
-  usePageBack(result?.type === 'item' && parent ? backToProduct : result?.type === 'item' && onReturn ? () => { setInput(''); onReturn(); } : selectedId && !pickingProduct ? () => setPickingProduct(true) : null);
+  // Steps on this page (client 2026-12-10): Journey / Activity, the product
+  // chooser and an item opened from the product undo in the order made.
+  useBackTrail(view, setView, !openingRef.current);
+  useEffect(() => { openingRef.current = false; }, [view, result]);
+  useBackTrail(pickingProduct, setPickingProduct);
+  // An item opened from another page (e.g. Suspected copies): back there.
+  usePageBack(result?.type === 'item' && !parent && onReturn ? () => { setInput(''); onReturn(); } : null);
   // This page's own choice (client 2026-12-04): the product shown, or ''
   // when it was left on the products to choose from.
   useEffect(() => {
@@ -400,7 +411,7 @@ export default function ItemTracePage({
           <AskField
             value={ask}
             onChange={setAsk}
-            placeholder="For example: last week in Germany, failed checks"
+            placeholder='e.g. "last week in Germany"'
             ariaLabel="Filter the activity"
             canNavigate={false}
             size="small"
@@ -419,7 +430,7 @@ export default function ItemTracePage({
           searchId="activity-search"
           query={input}
           onQueryChange={(v) => { setInput(v); setError(''); }}
-          placeholder="Search by product or company name, or a code"
+          placeholder='e.g. "wool coat" or a code'
           onSubmit={(q) => findCode(typeof q === 'string' ? q : input)}
           aiPage="itemSearch"
           actions={(
@@ -551,8 +562,8 @@ export default function ItemTracePage({
                       return (
                         <Box component="li" key={i} sx={{ display: 'flex', gap: 1.25, position: 'relative', pb: i < lifecycle.length - 1 ? 1.5 : 0 }}>
                           {i < lifecycle.length - 1 && <Box sx={{ position: 'absolute', left: 16, top: 34, bottom: 0, width: 2, bgcolor: LIFECYCLE_COLOR, opacity: 0.3 }} />}
-                          <Box sx={{ width: 34, height: 34, borderRadius: '50%', bgcolor: LIFECYCLE_COLOR, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                            <StepIcon sx={{ fontSize: 20 }} />
+                          <Box sx={{ width: 34, height: 34, borderRadius: '50%', bgcolor: '#fff', border: `1.5px solid ${LIFECYCLE_COLOR}`, boxSizing: 'border-box', color: LIFECYCLE_COLOR, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, position: 'relative', zIndex: 1 }}>
+                            <StepIcon sx={{ fontSize: 17 }} />
                           </Box>
                           <Box sx={{ minWidth: 0 }}>
                             <Typography sx={{ fontWeight: 300, fontSize: 15, lineHeight: 1.35 }}>{s.title}</Typography>

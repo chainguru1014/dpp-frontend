@@ -27,6 +27,7 @@ const periodLabel = (d) => (d >= 365 ? 'Last 12 months' : d % 30 === 0 && d >= 6
 // Without the AI: a number and a unit in the words ("30 days", "3 months").
 const daysFromWords = (text) => {
   const t = String(text || '').toLowerCase();
+  if (/all|any ?time|ever|everything|no limit/.test(t)) return 0;
   const m = /(\d+)\s*(day|week|month|year)/.exec(t);
   if (m) return clampDays(Number(m[1]) * ({ day: 1, week: 7, month: 30, year: 365 })[m[2]]);
   if (/year|12 months/.test(t)) return 365;
@@ -332,8 +333,9 @@ const Section = ({ title, description, action, children }) => (
 // do with a flagged label — blocking it warns every consumer who scans it.
 export default function SecurityPage({ token, canBlock, onOpenItem, reopenKey, onReopened }) {
   const SUSPECT_PAGE = useSmallLaptop() ? 2 : SUSPECT_PAGE_WIDE;
-  const [days, setDays] = useState(90);
-  const [periodText, setPeriodText] = useState(periodLabel(90));
+  // All scans until a period is asked for (client 2026-12-10).
+  const [days, setDays] = useState(0);
+  const [periodText, setPeriodText] = useState('');
   const [data, setData] = useState(() => insightsCache.get(90) || null);
   // Loading only shows when there is nothing to show yet (first visit).
   const [loading, setLoading] = useState(!insightsCache.get(90));
@@ -413,7 +415,7 @@ export default function SecurityPage({ token, canBlock, onOpenItem, reopenKey, o
             <AskField
               value={periodText}
               onChange={setPeriodText}
-              placeholder="Period, e.g. last 30 days"
+              placeholder='e.g. "last 30 days"'
               ariaLabel="Period"
               filterFields={PERIOD_FIELDS}
               onFilters={(r, words) => {
@@ -422,10 +424,12 @@ export default function SecurityPage({ token, canBlock, onOpenItem, reopenKey, o
                   const from = new Date(r.from);
                   if (!Number.isNaN(from.getTime())) next = clampDays((Date.now() - from.getTime()) / 86400000);
                 }
-                if (next == null) next = daysFromWords(words);
+                const said = daysFromWords(words);
+                if (said === 0) next = 0;
+                if (next == null) next = said;
                 if (next == null) { notifyError('Please give a period, for example “last 30 days” or “last 6 months”.'); return; }
                 setDays(next);
-                setPeriodText(periodLabel(next));
+                setPeriodText(next ? periodLabel(next) : 'All time');
               }}
             />
           </>

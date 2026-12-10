@@ -9,11 +9,11 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import MovieIcon from '@mui/icons-material/Movie';
 import { getFileUrl, getYoutubeVideoId, isVideoFileUrl, uploadVideo } from '../../helper';
 import MediaSourceDialog from '../MediaSourceDialog';
+import RemoveButton from '../RemoveButton';
 
 // A product's video list: each entry is { url, description }, where url is a
 // YouTube link typed in, or an uploaded video file (MP4/WebM/MOV). The app
@@ -29,7 +29,11 @@ export default function VideoListEditor({ videos, onChange, title, hint, onSave 
   const [savingAt, setSavingAt] = useState(-1);
   const [, force] = useState(0);
   const sigOf = (v) => JSON.stringify({ url: v.url || '', description: v.description || '' });
-  const changed = (v, i) => !!onSave && !!String(v.url || '').trim() && savedRef.current[i] !== sigOf(v);
+  // A typed link must be a YouTube video's address (client 2026-12-10).
+  const linkOk = (v) => isVideoFileUrl(v.url) || !!getYoutubeVideoId(v.url);
+  const changed = (v, i) => !!onSave && !!String(v.url || '').trim() && linkOk(v) && savedRef.current[i] !== sigOf(v);
+  // Thumbnails that could not load (e.g. a removed YouTube video).
+  const [badThumb, setBadThumb] = useState({});
   const saveCard = async (i) => {
     setSavingAt(i);
     const ok = await onSave();
@@ -100,8 +104,8 @@ export default function VideoListEditor({ videos, onChange, title, hint, onSave 
                     ? <Box component="img" src={getFileUrl(video.poster)} alt="" sx={{ width: '100%', aspectRatio: '16 / 10', objectFit: 'cover', bgcolor: '#eef1f6', borderRadius: '10px', display: 'block' }} />
                     : <Box component="video" src={`${getFileUrl(video.url)}#t=0.5`} preload="metadata" muted playsInline
                       sx={{ width: '100%', aspectRatio: '16 / 10', objectFit: 'cover', bgcolor: '#eef1f6', borderRadius: '10px', display: 'block' }} />
-                ) : getYoutubeVideoId(video.url) ? (
-                  <Box component="img" src={`https://img.youtube.com/vi/${getYoutubeVideoId(video.url)}/hqdefault.jpg`} alt="" sx={{ width: '100%', aspectRatio: '16 / 10', objectFit: 'cover', borderRadius: '10px', display: 'block' }} />
+                ) : getYoutubeVideoId(video.url) && !badThumb[getYoutubeVideoId(video.url)] ? (
+                  <Box component="img" src={`https://img.youtube.com/vi/${getYoutubeVideoId(video.url)}/hqdefault.jpg`} alt="" onError={() => setBadThumb((m) => ({ ...m, [getYoutubeVideoId(video.url)]: true }))} sx={{ width: '100%', aspectRatio: '16 / 10', objectFit: 'cover', borderRadius: '10px', display: 'block', bgcolor: '#eef1f6' }} />
                 ) : (
                   <Box sx={{ width: '100%', aspectRatio: '16 / 10', borderRadius: '10px', bgcolor: '#eef1f6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <MovieIcon sx={{ fontSize: 34, color: '#1b4f72' }} />
@@ -117,17 +121,19 @@ export default function VideoListEditor({ videos, onChange, title, hint, onSave 
                     </span>
                   </Tooltip>
                 )}
-                <IconButton size="small" aria-label={`Remove video ${i + 1}`} onClick={() => onChange(list.filter((_, x) => x !== i))}
-                  sx={{ position: 'absolute', top: 12, right: 12, bgcolor: 'rgba(255,255,255,0.92)', '&:hover': { bgcolor: '#fff' } }}>
-                  <DeleteIcon fontSize="small" sx={{ color: '#1b4f72' }} />
-                </IconButton>
+                <Box sx={{ position: 'absolute', top: 12, right: 12 }}>
+                  <RemoveButton what={`video ${i + 1}`} message="It is taken off this product when you save." onRemove={() => onChange(list.filter((_, x) => x !== i))}
+                    sx={{ bgcolor: 'rgba(255,255,255,0.92)', '&:hover': { bgcolor: '#fff' } }} />
+                </Box>
                 {isFile ? (
                   <Typography variant="caption" color="text.secondary" noWrap title={String(video.url)}>
                     {String(video.url).split('/').pop()}
                   </Typography>
                 ) : (
                   <TextField size="small" label="YouTube link" placeholder="https://www.youtube.com/watch?v=…"
-                    value={video.url || ''} onChange={(e) => update(i, 'url', e.target.value)} />
+                    value={video.url || ''} onChange={(e) => update(i, 'url', e.target.value.trim())}
+                    error={!!String(video.url || '').trim() && !linkOk(video)}
+                    helperText={String(video.url || '').trim() && !linkOk(video) ? 'Please paste a YouTube video’s address.' : undefined} />
                 )}
                 <TextField size="small" label="Short description"
                   value={video.description || ''}

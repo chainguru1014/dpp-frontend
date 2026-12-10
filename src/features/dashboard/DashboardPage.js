@@ -61,7 +61,7 @@ const DashboardPage = ({
     <AskField
       value={ask}
       onChange={setAsk}
-      placeholder="For example: knitwear scanned in Germany last month"
+      placeholder='e.g. "knitwear in Germany"'
       ariaLabel="Filter the dashboard"
       canNavigate={false}
       size="small"

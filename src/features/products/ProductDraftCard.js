@@ -205,7 +205,7 @@ export default function ProductDraftCard({ product, onPreview, onTransferHistory
         {/* Omitted for read-only roles (no handler passed). */}
         {onEdit && <Button variant="outlined" color="primary" startIcon={<EditIcon />} onClick={onEdit}>Edit product</Button>}
         <Button variant="outlined" color="primary" startIcon={<HistoryIcon />} onClick={onTransferHistory}>Ownership history</Button>
-        {onRemove && <Button variant="outlined" color="error" startIcon={<DeleteIcon />} onClick={onRemove}>Remove product</Button>}
+        {onRemove && <Button variant="outlined" startIcon={<DeleteIcon />} onClick={onRemove} sx={{ color: '#1b4f72', borderColor: '#1b4f72' }}>Remove product</Button>}
       </Stack>
     </Box>
   );

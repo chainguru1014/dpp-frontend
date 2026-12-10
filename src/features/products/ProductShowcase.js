@@ -270,8 +270,8 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
                     onClick={b.onClick}
                     sx={{
                       width: '100%', height: BTN_H, borderRadius: `${BTN_H / 2}px`, gap: 0.6, fontSize: 14.5, '& .MuiSvgIcon-root': { fontSize: 18 },
-                      // Remove in red (client 2026-12-03).
-                      border: '1px solid', borderColor: b.danger ? '#e5484d' : 'primary.main', color: b.danger ? '#c62828' : 'primary.main', bgcolor: 'transparent', '&:hover': { bgcolor: b.danger ? '#fdf1f1' : '#eef5fd' },
+                      // Remove in the same dark blue as every remove control (client 2026-12-10).
+                      border: '1px solid', borderColor: 'primary.main', color: 'primary.main', bgcolor: 'transparent', '&:hover': { bgcolor: '#eef5fd' },
                     }}
                   >
                     {b.icon}{b.label}

@@ -7,8 +7,8 @@ import StorefrontIcon from '@mui/icons-material/Storefront';
 import EventRepeatIcon from '@mui/icons-material/EventRepeat';
 import RecyclingIcon from '@mui/icons-material/Recycling';
 import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
 import { MAX_STEPS, SERVICE_KINDS, SERVICE_META, serviceIsReady } from '../../utils/circularity';
+import RemoveButton from '../../components/RemoveButton';
 
 export const SERVICE_ICONS = { repair: BuildIcon, resell: StorefrontIcon, rent: EventRepeatIcon, recycle: RecyclingIcon };
 
@@ -84,9 +84,7 @@ function ServiceCard({ kind, value, onChange, plain = false }) {
                     inputProps={{ 'aria-label': `${meta.title} step ${i + 1}`, maxLength: 240 }}
                     onChange={(e) => setSteps(value.steps.map((s, j) => (j === i ? e.target.value : s)))}
                   />
-                  <Tooltip title="Remove this step">
-                    <IconButton color="error" aria-label={`Remove step ${i + 1}`} onClick={() => setSteps(value.steps.filter((_, j) => j !== i))}><DeleteIcon /></IconButton>
-                  </Tooltip>
+                  <RemoveButton what={`step ${i + 1}`} size="medium" iconSize={22} onRemove={() => setSteps(value.steps.filter((_, j) => j !== i))} />
                 </Box>
               ))}
             </Stack>

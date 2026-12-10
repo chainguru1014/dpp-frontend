@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useState, useRef } from 'react';
 import {
   Avatar,
   Box,
@@ -12,11 +12,9 @@ import {
   TextField,
   Tooltip,
   Typography,
-  Chip,
 } from '@mui/material';
 import PhotoCameraIcon from '@mui/icons-material/PhotoCamera';
 import SaveIcon from '@mui/icons-material/Save';
-import VerifiedIcon from '@mui/icons-material/Verified';
 import DownloadIcon from '@mui/icons-material/Download';
 import { uploadFile, updateCompany, updateUserProfile, getFileUrl } from '../../helper';
 import { useAuth } from '../auth/AuthContext';
@@ -86,8 +84,23 @@ const ProfilePage = () => {
   const [saving, setSaving] = useState(false);
   // The About box: the window's room under its top, less the Save row (16 +
   // 44), the card padding (24) and the page margin (24): 23 px a line.
-  const [aboutRef, aboutRoom] = useRoomHeight(116);
-  const aboutRows = aboutRoom ? Math.max(2, Math.min(8, Math.floor((aboutRoom - 34) / 23))) : 3;
+  // About: at most 5 lines (client 2026-12-10: smaller), fewer when the
+  // window is short. After each layout, any overflow of the page's
+  // scrolling box is taken off the box's lines, so the page never scrolls
+  // at any window size.
+  const [aboutRef, aboutRoom] = useRoomHeight(150);
+  const [trim, setTrim] = useState(0);
+  useEffect(() => { setTrim(0); }, [aboutRoom]);
+  const aboutRows = Math.max(2, Math.min(5, (aboutRoom ? Math.floor((aboutRoom - 34) / 23) : 3) - trim));
+  useLayoutEffect(() => {
+    let el = aboutRef.current?.parentElement;
+    while (el && el !== document.body) {
+      if (/(auto|scroll)/.test(getComputedStyle(el).overflowY)) break;
+      el = el.parentElement;
+    }
+    const over = el && el !== document.body ? el.scrollHeight - el.clientHeight : document.documentElement.scrollHeight - window.innerHeight;
+    if (over > 1 && aboutRows > 2) setTrim((t) => t + Math.max(1, Math.ceil(over / 23)));
+  }, [aboutRef, aboutRows, aboutRoom]);
   const [uploading, setUploading] = useState(null); // 'avatar' | 'cover' | null
   const [coverFile, setCoverFile] = useState(null);
 
@@ -251,9 +264,7 @@ const ProfilePage = () => {
                 <Typography variant="h6" sx={isAppUser ? undefined : { color: '#fff', textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}>
                   {form.name || (isAppUser ? 'Your name' : 'Company')}
                 </Typography>
-                {!isAppUser && company.isVerified && (
-                  <Chip size="small" color="success" icon={<VerifiedIcon />} label="Verified" />
-                )}
+                {/* No Verified badge here (client 2026-12-10). */}
               </Box>
               <Typography sx={isAppUser ? { color: 'text.secondary' } : { color: 'rgba(255,255,255,0.92)', textShadow: '0 1px 3px rgba(0,0,0,0.5)' }}>
                 {isAppUser ? form.email : (form.title || form.email)}

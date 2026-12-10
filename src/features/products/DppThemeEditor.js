@@ -10,6 +10,7 @@ import {
   DEFAULT_DPP_THEME, DPP_CHOICES, DPP_FONTS, dppDetailTabLabel,
 } from '../../utils/dppTheme';
 import { requestPreviewPage } from './previewPages';
+import { useBackTrail } from '../../utils/pageBack';
 
 // Where in the app each setting can be seen: the preview phone goes there
 // when it changes (client 2026-12-10). Details: '' = any of its tabs.
@@ -192,6 +193,7 @@ const ROW_BTN = { minWidth: 0 };
 
 export default function DppThemeEditor({ theme, onChange, onSave, onReset, saving, dirty, canEdit = true }) {
   const [group, setGroup] = useState('colours');
+  useBackTrail(group, setGroup);
   // Every change shows on the preview at once, on the page where it can be seen.
   const set = (patch) => { onChange({ ...theme, ...patch }); showChange(Object.keys(patch)); };
   const off = !canEdit;

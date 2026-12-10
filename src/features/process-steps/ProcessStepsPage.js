@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { usePageBack } from '../../utils/pageBack';
+import { useBackTrail } from '../../utils/pageBack';
 import { Box, Typography, Button, TextField, MenuItem, IconButton, Alert, Paper, Tooltip, Chip } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
 import SaveIcon from '@mui/icons-material/Save';
 import UndoIcon from '@mui/icons-material/Undo';
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
@@ -14,6 +13,7 @@ import Loader from '../../components/Loader';
 import { BrandBar, BrandPickerGrid, companyOptionsFrom } from '../../components/BrandPicker';
 import { confirmAction, notifySuccess } from '../../utils/feedbackBus';
 import { pageCompanyChoice, rememberPageCompany } from '../../utils/selectionMemory';
+import RemoveButton from '../../components/RemoveButton';
 
 const MIN_STEPS = 1;
 const MAX_STEPS = 18;
@@ -35,7 +35,8 @@ const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId 
   const [companyId, setCompanyId] = useState(initialCompanyId || (embedded ? '' : pageCompanyChoice('workflows') || ''));
   const [picking, setPicking] = useState(false);
   // Back in the top bar: from a company to Choose a company (client 2026-12-09).
-  usePageBack(!embedded && isAdmin && companyId && !picking ? () => setPicking(true) : null);
+  useBackTrail(picking, setPicking, !embedded);
+  useBackTrail(companyId, setCompanyId, !embedded);
   useEffect(() => { if (!embedded) rememberPageCompany('workflows', picking ? '' : companyId); }, [embedded, picking, companyId]);
   const [brandOptions, setBrandOptions] = useState([]);
   const [steps, setSteps] = useState([emptyStep()]);
@@ -246,13 +247,7 @@ const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId 
                           </IconButton>
                         </span>
                       </Tooltip>
-                      <Tooltip title="Remove step">
-                        <span>
-                          <IconButton size="small" aria-label={`Remove step ${index + 1}`} color="error" onClick={() => handleRemove(index)} disabled={steps.length <= MIN_STEPS}>
-                            <DeleteIcon />
-                          </IconButton>
-                        </span>
-                      </Tooltip>
+                      <RemoveButton what={`step ${index + 1}`} message="It is taken off this workflow when you save." onRemove={() => handleRemove(index)} disabled={steps.length <= MIN_STEPS} />
                     </Box>
                   </Box>
                 ))}

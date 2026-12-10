@@ -1,9 +1,76 @@
 import { useEffect, useRef } from 'react';
 
-// The top bar's Back first steps back inside the page (client 2026-12-09:
-// "back to the previous UI or page"): e.g. from a chosen company to Choose
-// a company. A page registers how, while it has a step to go back to;
-// runPageBack() uses the latest one and says whether it did.
+// The top bar's Back (client 2026-12-10: "Back means really the previous
+// one"): it undoes the last step taken inside the page — a tab switched, a
+// company or product chosen, a chooser opened, an item opened — in the order
+// they happened, and only then goes to the page visited before.
+//
+// A step is recorded when the user makes it on the page. A change that
+// arrives together with a page change (another page handing over its
+// company or product) is not a step: Back then returns to that page.
+
+let currentPage = '';
+/** The page on screen; set by the admin shell while it renders. */
+export const noteBackPage = (page) => { currentPage = page; };
+
+// The steps, oldest first: { owner, page, run }. Back uses the newest step
+// made on the page on screen; a step whose component has gone is dropped.
+const trail = [];
+
+/** Opening a page from the menu starts it fresh: its old steps are dropped. */
+export const clearBackSteps = (page) => {
+  for (let i = trail.length - 1; i >= 0; i -= 1) if (trail[i].page === page) trail.splice(i, 1);
+};
+
+/**
+ * Records changes of `value` as steps Back can undo.
+ *   useBackTrail(tab, setTab)
+ *   useBackTrail(target, setTarget, true, (t) => t?.companyId || '')
+ * `restore(oldValue)` puts the earlier value back. `keyOf` turns the value
+ * into something comparable (default: the value itself).
+ */
+export function useBackTrail(value, restore, enabled = true, keyOf = (v) => v) {
+  const key = keyOf(value);
+  const owner = useRef({ alive: true, skip: undefined });
+  const last = useRef({ key, value });
+  const pageBefore = useRef(currentPage);
+  const restoreRef = useRef(restore);
+  restoreRef.current = restore;
+  useEffect(() => {
+    const o = owner.current;
+    o.alive = true;
+    return () => { o.alive = false; };
+  }, []);
+  useEffect(() => {
+    const o = owner.current;
+    const before = last.current;
+    if (Object.is(before.key, key)) return;
+    last.current = { key, value };
+    // Back itself put this value back: not a new step.
+    if (o.skip !== undefined && Object.is(o.skip, key)) { o.skip = undefined; return; }
+    o.skip = undefined;
+    // Handed over with a page change: not a step.
+    if (!enabled || pageBefore.current !== currentPage) return;
+    trail.push({ owner: o, page: currentPage, run: () => { o.skip = before.key; restoreRef.current(before.value); } });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  // After the effect above: the page this commit was made on.
+  useEffect(() => { pageBefore.current = currentPage; });
+}
+
+/** For a step made by an action (e.g. opening an item): push(undo). */
+export function useBackStep() {
+  const owner = useRef({ alive: true });
+  useEffect(() => {
+    const o = owner.current;
+    o.alive = true;
+    return () => { o.alive = false; };
+  }, []);
+  return (undo) => trail.push({ owner: owner.current, page: currentPage, run: undo });
+}
+
+// Older special cases a page still registers (e.g. back to the page an item
+// was opened from): used when there is no step left.
 const handlers = [];
 
 export function usePageBack(handler) {
@@ -22,6 +89,14 @@ export function usePageBack(handler) {
 }
 
 export function runPageBack() {
+  for (let i = trail.length - 1; i >= 0; i -= 1) {
+    const step = trail[i];
+    if (!step.owner.alive) { trail.splice(i, 1); continue; }
+    if (step.page !== currentPage) continue;
+    trail.splice(i, 1);
+    step.run();
+    return true;
+  }
   for (let i = handlers.length - 1; i >= 0; i -= 1) {
     if (handlers[i]()) return true;
   }

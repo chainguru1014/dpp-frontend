@@ -284,7 +284,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
           <AskField
             value={ask}
             onChange={setAsk}
-            placeholder={isAppUser ? 'For example: coats I scanned last month' : 'For example: failed checks in Germany last week'}
+            placeholder={isAppUser ? 'e.g. "coats last month"' : 'e.g. "failed checks in Germany"'}
             ariaLabel="Filter the scans"
             canNavigate={false}
             size="small"

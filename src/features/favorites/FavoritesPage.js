@@ -59,7 +59,7 @@ export default function FavoritesPage({ company, onOpenRecommendations, onOpenPr
               <AskField
                 value={query}
                 onChange={setQuery}
-                placeholder="Search favorites"
+                placeholder='e.g. "black coat"'
                 ariaLabel="Search favorites"
                 canNavigate={false}
                 size="small"

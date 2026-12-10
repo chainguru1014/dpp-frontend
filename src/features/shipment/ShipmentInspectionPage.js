@@ -7,7 +7,6 @@ import {
   TextField, Typography,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
 import DownloadIcon from '@mui/icons-material/Download';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import qrcode from 'qrcode';
@@ -19,6 +18,7 @@ import {
 import { notifyError, notifySuccess, confirmAction } from '../../utils/feedbackBus';
 import { TABLE_CARD_SX } from '../../components/tableStyle';
 import { fmtDate, fmtDateTime } from '../../utils/euDate';
+import RemoveButton from '../../components/RemoveButton';
 
 const STATUS_META = {
   pending: { label: 'Pending', color: 'default' },
@@ -110,9 +110,8 @@ export default function ShipmentInspectionPage({ token, products }) {
                     <TableCell><Chip size="small" label={status.label} color={status.color} /></TableCell>
                     <TableCell>{m.createdAt ? fmtDate(m.createdAt) : '—'}</TableCell>
                     <TableCell align="right">
-                      <IconButton size="small" onClick={(e) => { e.stopPropagation(); handleDelete(m); }}>
-                        <DeleteIcon fontSize="small" />
-                      </IconButton>
+                      {/* handleDelete asks first. */}
+                      <RemoveButton what="this manifest" confirm={false} onRemove={() => handleDelete(m)} />
                     </TableCell>
                   </TableRow>
                 );

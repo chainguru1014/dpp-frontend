@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { usePageBack } from '../../utils/pageBack';
+import { useBackTrail } from '../../utils/pageBack';
 import TopPager from '../../components/TopPager';
 import { TABLE_CARD_SX } from '../../components/tableStyle';
 import {
@@ -56,7 +56,9 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
   const [companyFilter, setCompanyFilter] = useState(isAdmin ? (pageCompanyChoice('workRecords') || '') : 'all');
   useEffect(() => { if (isAdmin) rememberPageCompany('workRecords', companyFilter); }, [isAdmin, companyFilter]);
   // Back in the top bar: from a company to Choose a company (client 2026-12-09).
-  usePageBack(isAdmin && companyFilter && companyFilter !== 'all' ? () => setCompanyFilter('') : null);
+  // A company chosen here: Back returns to the chooser; one handed over by
+  // another page (e.g. a company's Scan records): Back returns there.
+  useBackTrail(companyFilter, setCompanyFilter, isAdmin);
   const [pickOptions, setPickOptions] = useState([]);
   useEffect(() => {
     if (!isAdmin) return;
@@ -214,7 +216,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
           <AskField
             value={ask}
             onChange={setAsk}
-            placeholder={selfOnly ? 'For example: last week' : 'For example: Anna, last week'}
+            placeholder={selfOnly ? 'e.g. "last week"' : 'e.g. "Anna, last week"'}
             ariaLabel="Filter the scan records"
             canNavigate={false}
             size="small"

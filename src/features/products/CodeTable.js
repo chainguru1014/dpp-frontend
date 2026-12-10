@@ -4,12 +4,12 @@ import BadgeOutlinedIcon from '@mui/icons-material/BadgeOutlined';
 import { Box, Dialog, DialogContent, IconButton, Tooltip, Typography } from '@mui/material';
 import { useFitGrid } from '../../hooks/useFitRows';
 import CloseIcon from '@mui/icons-material/Close';
-import DeleteIcon from '@mui/icons-material/Delete';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import DownloadIcon from '@mui/icons-material/Download';
 import qrcode from 'qrcode';
 import { notifySuccess } from '../../utils/feedbackBus';
 import { downloadQrImage } from './CodeList';
+import RemoveButton from '../../components/RemoveButton';
 
 // The code pictures on the cards (client 2026-12-09: 8 cards a row).
 const THUMB = 64;
@@ -102,11 +102,6 @@ export function useCodesPerPage() {
 // (QR, Security QR, GS1 Digital Link, RFID, NFC, Barcode; client
 // 2026-12-09, as the original pictures): the code's picture (click: large),
 // the code with Copy, its number, printed or not, Download and Remove.
-// A long link with its middle left out: "https://dpp.inno…/21/12".
-const middleEllipsis = (text, head = 16, tail = 10) => {
-  const t = String(text || '');
-  return t.length > head + tail + 1 ? `${t.slice(0, head)}…${t.slice(-tail)}` : t;
-};
 
 export default function CodeTable({ rows = [], copyNoun = 'code', listRef, fit }) {
   const [preview, setPreview] = useState(null);
@@ -148,7 +143,16 @@ export default function CodeTable({ rows = [], copyNoun = 'code', listRef, fit }
           {/* The code itself; a link shortened in the middle, its start and
               end kept (client 2026-12-10: "https://sss...sss"). */}
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 0 }}>
-            <Typography noWrap sx={{ fontFamily: 'Consolas, monospace', fontSize: 11.5, color: '#1c2430', minWidth: 0 }} title={row.code}>{isLink ? middleEllipsis(row.code) : row.code}</Typography>
+            {isLink ? (
+              // The address's real start and end, "…" in the middle only when
+              // the card is too narrow (client 2026-12-10).
+              <Box title={row.code} sx={{ display: 'flex', minWidth: 0, maxWidth: '100%', fontFamily: 'Consolas, monospace', fontSize: 11.5, color: '#1c2430', lineHeight: 1.5 }}>
+                <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>{String(row.code).slice(0, -10)}</Box>
+                <Box component="span" sx={{ flex: 'none', whiteSpace: 'nowrap' }}>{String(row.code).slice(-10)}</Box>
+              </Box>
+            ) : (
+              <Typography noWrap sx={{ fontFamily: 'Consolas, monospace', fontSize: 11.5, color: '#1c2430', minWidth: 0 }} title={row.code}>{row.code}</Typography>
+            )}
           </Box>
           {!!row.pmc && (
             <Typography noWrap sx={{ fontFamily: 'Consolas, monospace', fontSize: 11.5, color: '#5f6b78', textAlign: 'center', minWidth: 0 }} title={`Passport ID ${row.pmc}`}>{row.pmc}</Typography>
@@ -167,9 +171,7 @@ export default function CodeTable({ rows = [], copyNoun = 'code', listRef, fit }
               </Tooltip>
             )}
             {row.onDelete && (
-              <Tooltip title="Remove this code">
-                <IconButton size="small" aria-label={`Remove ${row.code}`} onClick={row.onDelete} sx={{ p: 0.5, color: '#5f6b78' }}><DeleteIcon sx={{ fontSize: 18 }} /></IconButton>
-              </Tooltip>
+              <RemoveButton what="this code" label="Remove this code" confirm={false} iconSize={18} sx={{ p: 0.5 }} onRemove={row.onDelete} />
             )}
           </Box>
         </Box>

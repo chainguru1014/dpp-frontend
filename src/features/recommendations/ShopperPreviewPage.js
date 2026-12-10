@@ -378,7 +378,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
-                placeholder={voice === 'recording' ? 'Listening… press stop when you are done.' : voice === 'transcribing' ? 'Turning your words into text…' : 'For example: “A warm wool coat under €700”'}
+                placeholder={voice === 'recording' ? 'Listening… press stop when you are done.' : voice === 'transcribing' ? 'Turning your words into text…' : 'e.g. "warm wool coat under €700"'}
                 inputProps={{ 'aria-label': forShopper ? 'What you are looking for' : 'What the consumer is looking for' }}
                 sx={{ bgcolor: 'background.paper', borderRadius: '999px', '& .MuiOutlinedInput-root': { borderRadius: '999px', pr: 0.75 } }}
                 InputProps={{
@@ -421,7 +421,8 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
             {/* No conversation under the box (client 2026-12-09): the picks
                 show below; an answer to a question comes as a message. */}
             {true ? (
-              <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center', mt: small ? 1.25 : 1 }}>
+              // In line with the heading's words, after the step number (client 2026-12-10).
+              <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center', mt: small ? 1.25 : 1, ml: 5.25 }}>
                 <Typography variant="body2" color="text.secondary">Examples:</Typography>
                 {EXAMPLES.map((ex) => (
                   <Button key={ex} size="small" onClick={() => send(ex)} sx={{ ...pill(false), '&&': { minHeight: small ? 28 : 30, height: small ? 28 : 30, py: 0, px: small ? 1.1 : 1.5, fontSize: small ? '0.82rem' : '0.88rem' } }}>{ex}</Button>
@@ -466,7 +467,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
                 {small ? (
                   // Small laptops: two stacked columns, balanced by size, so no
                   // short group gets a row of its own (client 2026-12-05).
-                  <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', columnGap: 2, alignItems: 'start' }}>
+                  <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', columnGap: 2, alignItems: 'start', ml: 5.25 }}>
                     {balanced.map((col, ci) => (
                       <Box key={ci} sx={{ display: 'flex', flexDirection: 'column', gap: 0.75, minWidth: 0 }}>
                         {col.map(renderGroup)}
@@ -474,7 +475,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
                     ))}
                   </Box>
                 ) : (
-                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0,1fr))' }, columnGap: 4, rowGap: 1.25 }}>
+                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0,1fr))' }, columnGap: 4, rowGap: 1.25, ml: 5.25 }}>
                   {groups.map(renderGroup)}
                 </Box>
                 )}

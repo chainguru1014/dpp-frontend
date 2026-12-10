@@ -31,7 +31,6 @@ import {
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
-import DeleteIcon from '@mui/icons-material/Delete';
 import CampaignIcon from '@mui/icons-material/Campaign';
 import PhotoLibraryIcon from '@mui/icons-material/PhotoLibrary';
 import { useAuth } from '../auth/AuthContext';
@@ -47,6 +46,7 @@ import PageHeader from '../../components/PageHeader';
 import { confirmAction } from '../../utils/feedbackBus';
 import { CROP, cropFiles } from '../../components/ImageCrop';
 import { fmtDate } from '../../utils/euDate';
+import RemoveButton from '../../components/RemoveButton';
 
 const LEVELS = [
   { value: 'info', label: 'Info', color: 'info' },
@@ -266,11 +266,8 @@ const SystemNotificationsPage = () => {
                             <EditIcon fontSize="small" />
                           </IconButton>
                         </Tooltip>
-                        <Tooltip title="Delete">
-                          <IconButton aria-label={`Delete ${row.title}`} color="error" onClick={() => handleDelete(row)}>
-                            <DeleteIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
+                        {/* handleDelete asks first. */}
+                        <RemoveButton what={`“${row.title}”`} confirm={false} onRemove={() => handleDelete(row)} />
                       </TableCell>
                     </TableRow>
                   );
@@ -331,14 +328,10 @@ const SystemNotificationsPage = () => {
                       alt="attachment"
                       sx={{ width: 72, height: 72, objectFit: 'cover', borderRadius: 1, border: '1px solid', borderColor: 'divider' }}
                     />
-                    <IconButton
-                      size="small"
-                      aria-label="Remove picture"
-                      onClick={() => removeImage(img)}
-                      sx={{ position: 'absolute', top: -8, right: -8, bgcolor: 'background.paper', boxShadow: 1, '&:hover': { bgcolor: 'background.paper' } }}
-                    >
-                      <DeleteIcon fontSize="inherit" color="error" />
-                    </IconButton>
+                    <Box sx={{ position: 'absolute', top: -8, right: -8 }}>
+                      <RemoveButton what="this picture" iconSize={16} onRemove={() => removeImage(img)}
+                        sx={{ bgcolor: 'background.paper', boxShadow: 1, '&:hover': { bgcolor: 'background.paper' } }} />
+                    </Box>
                   </Box>
                 ))}
               </Box>

@@ -1,5 +1,6 @@
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import MessageDialog from '../components/MessageDialog';
+import RemoveButton from '../components/RemoveButton';
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Accordion,
@@ -50,7 +51,6 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import SearchIcon from '@mui/icons-material/Search';
-import DeleteIcon from '@mui/icons-material/Delete';
 import MenuIcon from '@mui/icons-material/Menu';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import RfidIcon from '../components/icons/RfidIcon';
@@ -118,7 +118,7 @@ import AuthPage from '../components/AuthPage';
 import AiConciergeConsentPage from '../components/AiConciergeConsentPage';
 import { useAuthBackgroundSlide } from '../components/AuthShell';
 import yometelLogoWhite from '../assets/yometel-logo-white.png';
-import yometelLogoBlue from '../assets/yometel-logo-trans.png';
+import yometelLogoBlue from '../assets/yometel-logo-darkblue.png'; // the app's dark blue #1b4f72 (client 2026-12-10)
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import { onBarTitle } from '../components/PageHeader/barTitle';
 import ProfilePage from '../features/profile/ProfilePage';
@@ -158,7 +158,7 @@ import SystemNotificationsPage from '../features/notifications/SystemNotificatio
 import AllNotificationsPage from '../features/notifications/AllNotificationsPage';
 import ProductHistoryDialog from '../features/products/ProductHistoryDialog';
 import ProductTransferDialog from '../features/products/ProductTransferDialog';
-import { getFileUrl, getItemCategories, updateBrandById } from '../helper';
+import { getFileUrl, getItemCategories, getYoutubeVideoId, isVideoFileUrl, updateBrandById } from '../helper';
 import DppThemeEditor from '../features/products/DppThemeEditor';
 import { normalizeDppTheme } from '../utils/dppTheme';
 import ManageCategoriesDialog from '../features/products/ManageCategoriesDialog';
@@ -178,7 +178,7 @@ import AppDraftPhone from '../features/products/AppDraftPhone';
 import { CROP, cropFiles, cropImage } from '../components/ImageCrop';
 import ProductShowcase from '../features/products/ProductShowcase';
 import ProductPreviewDialog from '../features/products/ProductPreviewDialog';
-import { runPageBack } from '../utils/pageBack';
+import { clearBackSteps, noteBackPage, runPageBack, useBackTrail } from '../utils/pageBack';
 import { clearPageChoices, pageCompanyChoice, pageProductIn, rememberPageCompany, rememberPageProduct } from '../utils/selectionMemory';
 
 // PrintModal pulls in the heavy PDF stack (@react-pdf/renderer) — lazy-loaded
@@ -582,6 +582,8 @@ const InnerPage = () => {
   const [activePage, setActivePage] = useState(
     () => pageFromPath(location.pathname) || loadStateFromStorage('activePage', 'dashboard')
   );
+  // The page on screen, for Back's steps (utils/pageBack).
+  noteBackPage(activePage);
 
   // Keep the address bar in step with the page (push, so Back works). The
   // product dialog ('newProduct') is an overlay on Products, not a page of
@@ -686,6 +688,7 @@ const InnerPage = () => {
     return fallback;
   };
   const [selectedProduct, setSelectedProduct] = useState(() => loadStateFromStorage('selectedProduct', null));
+  useBackTrail(selectedProduct, setSelectedProduct, true, (p) => p?._id || '');
   // Sustainability: the product chosen there, kept across Life cycle / ESG.
   const [sustainProductId, setSustainProductId] = useState('');
   // Consumers: the product opened from Favorites or Recommendations.
@@ -751,6 +754,12 @@ const InnerPage = () => {
   const [brandPageTarget, setBrandPageTarget] = useState(null);
   // Super admin: the company chosen on the Employees page.
   const [employeesCompanyId, setEmployeesCompanyId] = useState(() => pageCompanyChoice('employees') || '');
+  // Back undoes these choices in the order they were made on their page
+  // (client 2026-12-10); one handed over from another page is not undone.
+  useBackTrail(employeesCompanyId, setEmployeesCompanyId);
+  useBackTrail(brandPageTarget, (old) => setBrandPageTarget((t) => ({ ...(t || {}), companyId: old?.companyId || '' })), true, (t) => t?.companyId || '');
+  useBackTrail(sustainProductId, setSustainProductId);
+  useBackTrail(pickingCodeProduct, setPickingCodeProduct);
   // Super admin: the brand company a new product is added to.
   const [productCompanyId, setProductCompanyId] = useState('');
   // The product just added, while the "What next?" window is open.
@@ -1278,7 +1287,18 @@ const InnerPage = () => {
     setTimeout(toTop, 300);
   };
 
+  // Every YouTube link must be a real YouTube video address (client
+  // 2026-12-10); uploaded files are fine as they are.
+  const youtubeLinksOk = () => {
+    const lists = [productVideos, ...Object.values(tabVideos || {})].filter(Array.isArray);
+    const bad = lists.flat().find((v) => v && String(v.url || '').trim() && !isVideoFileUrl(v.url) && !getYoutubeVideoId(v.url));
+    if (!bad) return true;
+    notify(`“${String(bad.url).trim()}” is not a YouTube video link. Please paste the address of the video, e.g. https://www.youtube.com/watch?v=…`, 'warning');
+    return false;
+  };
+
   const addProductHandler = async ({ thenCodes = false } = {}) => {
+    if (!youtubeLinksOk()) return;
     if (!validateRequiredProductFields()) return;
     // The DPP UI Design changes (the brand's design) are saved too.
     if (!(await saveDesign())) return;
@@ -1354,6 +1374,7 @@ const InnerPage = () => {
   // stay: save and stay on this part (a video card's Save, client 2026-12-10).
   const updateProductHandler = async ({ thenCodes = false, stay = false } = {}) => {
     if (!validateRequiredProductFields()) return;
+    if (!youtubeLinksOk()) return;
     // The DPP UI Design changes (the brand's design) are saved too.
     if (!(await saveDesign())) return;
     setSavingProduct(true);
@@ -1409,13 +1430,16 @@ const InnerPage = () => {
       parent: parentProduct,
       parentCount: parentProductCount,
     });
-    setSavingProduct(false);
-    if (!ok) return;
+    if (!ok) { setSavingProduct(false); return; }
+    // Saved, and the lists are fresh: only then the spinner stops and the
+    // message shows (client 2026-12-10: no "saved" while still loading).
     const list = await loadProductsForCurrentCompany();
+    setSavingProduct(false);
+    notifySuccess('Your changes have been saved.');
     const savedEdit = (list || []).find((p) => p._id === isEditing);
     if (savedEdit) {
       productFormSnapshotRef.current = productFormSignature;
-      if (stay) { notifySuccess('Your changes have been saved.'); return true; }
+      if (stay) return true;
       openCodesFor(savedEdit);
       return;
     }
@@ -2158,6 +2182,8 @@ const InnerPage = () => {
     // Employees opens on the company last chosen on any page (super admin), else the cards.
     if (page === 'employeeAuditLog') setEmployeesCompanyId(pageCompanyChoice('employees') || '');
     if (page === 'brand') setBrandPageTarget((t) => (t?.companyId ? t : { ...(t || {}), companyId: pageCompanyChoice('brand') || '' }));
+    // From the menu the page starts fresh: Back leaves it.
+    clearBackSteps(page);
     setActivePage(page);
     setMobileNavOpen(false);
     // Any other page from the menu: Product analysis no longer returns.
@@ -2199,17 +2225,16 @@ const InnerPage = () => {
     if (activePage === 'newProduct') {
       // Inside the product window: back to the step / part seen before,
       // then out of it (client 2026-12-09: one Back, previous UI first).
+      // A step inside the current part first (e.g. the design's tabs).
+      if (runPageBack()) return;
       const prev = editorHistoryRef.current.pop();
       if (prev) { setProductPanelMode(prev.mode); setDetailTab(prev.step); return; }
       closeProductDialog(null, 'closeButton');
       return;
     }
+    // The last step made on this page (a tab, a choice, a chooser), then
+    // the page before (client 2026-12-10: Back is really the previous one).
     if (runPageBack()) return;
-    if (activePage === 'products' && selectedProduct) { setSelectedProduct(null); return; }
-    if (activePage === 'generateCode' && !pickingCodeProduct && canSeeGenerateCode) { setPickingCodeProduct(true); return; }
-    if ((activePage === 'lca' || activePage === 'esg') && sustainProductId) { setSustainProductId(''); return; }
-    if (activePage === 'employeeAuditLog' && isAdmin && employeesCompanyId) { setEmployeesCompanyId(''); return; }
-    if (activePage === 'brand' && isAdmin && brandPageTarget?.companyId) { setBrandPageTarget((t) => ({ ...(t || {}), companyId: '' })); return; }
     setActivePage(backTarget('dashboard'));
   };
 
@@ -2283,7 +2308,7 @@ const InnerPage = () => {
         ['recommendations', 'Recommendations', AutoAwesomeIcon, true],
       ] : [
         ['dashboard', 'Dashboard', DashboardIcon, true],
-        ['products', 'Products', Inventory2Icon, true],
+        ['products', 'Products', Inventory2Icon, true, ['newProduct']],
         ['generateCode', 'Generate codes', QrCode2Icon, canSeeGenerateCode],
         ['captureHistory', 'My scan records', FactCheckIcon, canSeeCaptureHistory],
         ['rfidScan', 'RFID scanning', RfidIcon, canSeeRfidScan],
@@ -2295,7 +2320,7 @@ const InnerPage = () => {
       key: 'products',
       title: 'Products',
       items: [
-        ['products', 'Products', Inventory2Icon, true],
+        ['products', 'Products', Inventory2Icon, true, ['newProduct']],
         ['generateCode', 'Generate codes', QrCode2Icon, canSeeGenerateCode],
         ['lca', 'Sustainability', EnergySavingsLeafIcon, true, ['esg']],
       ],
@@ -2538,7 +2563,7 @@ const InnerPage = () => {
                 size="small"
                 page={activePage}
                 hint="find an item by any of its codes, or ask for anything in the admin"
-                placeholder="Find or ask"
+                placeholder='e.g. "PMC-…" or a question'
                 ariaLabel="Find an item by any of its codes, or ask"
                 value={headerSearch}
                 onChange={setHeaderSearch}
@@ -3003,7 +3028,7 @@ const InnerPage = () => {
                 searchId="product-search"
                 query={productNameFilter}
                 onQueryChange={setProductNameFilter}
-                placeholder="Search by product or company name"
+                placeholder='e.g. "wool coat"'
                 products={filteredProducts}
                 loading={productsLoading}
                 selectedId={selectedProduct?._id}
@@ -3646,14 +3671,10 @@ const InnerPage = () => {
                               {idx === 0 && (
                                 <Typography variant="caption" sx={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', bottom: 6, bgcolor: 'primary.main', color: '#fff', px: 1, borderRadius: '999px' }}>Main</Typography>
                               )}
-                              <IconButton
-                                size="small"
-                                aria-label={`Remove photo ${idx + 1}`}
-                                onClick={() => removeProductPhoto(img)}
-                                sx={{ position: 'absolute', top: 4, right: 4, bgcolor: 'rgba(255,255,255,0.92)', '&:hover': { bgcolor: '#fff' } }}
-                              >
-                                <DeleteIcon fontSize="small" color="error" />
-                              </IconButton>
+                              <Box sx={{ position: 'absolute', top: 4, right: 4 }}>
+                                <RemoveButton what={`photo ${idx + 1}`} message="It is taken off this product when you save." onRemove={() => removeProductPhoto(img)}
+                                  sx={{ bgcolor: 'rgba(255,255,255,0.92)', '&:hover': { bgcolor: '#fff' } }} />
+                              </Box>
                             </Box>
                           ))}
                         </Box>
@@ -3726,10 +3747,8 @@ const InnerPage = () => {
                                 />
                               )}
                             />
-                            <IconButton aria-label={`Remove material ${i + 1}`} sx={{ flex: 'none', p: 0.75 }}
-                              onClick={() => setMaterialSize((prev) => ({ ...prev, materials: prev.materials.filter((_, x) => x !== i) }))}>
-                              <DeleteIcon color="error" />
-                            </IconButton>
+                            <RemoveButton what={`material ${i + 1}`} size="medium" iconSize={22} sx={{ flex: 'none', p: 0.75 }}
+                              onRemove={() => setMaterialSize((prev) => ({ ...prev, materials: prev.materials.filter((_, x) => x !== i) }))} />
                           </Box>
                         ))}
                       </Stack>
@@ -3800,10 +3819,8 @@ const InnerPage = () => {
                                 setCertifications((prev) => { const next = [...prev]; next[i] = { ...next[i], fileUrl: url }; return next; });
                               }, `certFile${i}`)} />
                             </Button>
-                            <IconButton aria-label={`Remove certification ${i + 1}`} sx={{ flex: 'none' }}
-                              onClick={() => setCertifications(certifications.filter((_, x) => x !== i))}>
-                              <DeleteIcon color="error" />
-                            </IconButton>
+                            <RemoveButton what={`certification ${i + 1}`} size="medium" iconSize={22} sx={{ flex: 'none' }}
+                              onRemove={() => setCertifications(certifications.filter((_, x) => x !== i))} />
                             </Box>
                           </Box>
                         ))}
@@ -3845,10 +3862,8 @@ const InnerPage = () => {
                                 {uploadingKeys[`docFile${i}`] ? 'Uploading…' : 'Add file'}
                                 <input type="file" accept=".pdf,application/pdf,image/*" hidden onChange={(e) => uploadRowIcon(e, (url) => setDoc({ fileUrl: url }), `docFile${i}`)} />
                               </Button>
-                              <IconButton aria-label={`Remove document ${i + 1}`} sx={{ flex: 'none' }}
-                                onClick={() => setProductDocuments((prev) => prev.filter((_, x) => x !== i))}>
-                                <DeleteIcon color="error" />
-                              </IconButton>
+                              <RemoveButton what={`document ${i + 1}`} size="medium" iconSize={22} sx={{ flex: 'none' }}
+                                onRemove={() => setProductDocuments((prev) => prev.filter((_, x) => x !== i))} />
                               </Box>
                               {missingFile && <Typography variant="body2" color="warning.main">Add the file — consumers only see documents they can open.</Typography>}
                             </Box>
@@ -3984,10 +3999,8 @@ const InnerPage = () => {
                                 });
                               }, `supplierIcon${i}`)} />
                             </Button>
-                            <IconButton aria-label={`Remove supplier ${i + 1}`} sx={{ flex: 'none' }}
-                              onClick={() => setTraceabilityEsg((prev) => ({ ...prev, materialOrigins: prev.materialOrigins.filter((_, x) => x !== i) }))}>
-                              <DeleteIcon color="error" />
-                            </IconButton>
+                            <RemoveButton what={`supplier ${i + 1}`} size="medium" iconSize={22} sx={{ flex: 'none' }}
+                              onRemove={() => setTraceabilityEsg((prev) => ({ ...prev, materialOrigins: prev.materialOrigins.filter((_, x) => x !== i) }))} />
                           </Box>
                         ))}
                       </Stack>
@@ -4074,10 +4087,8 @@ const InnerPage = () => {
                               onChange={(e) => { const next = [...sustainabilityImpact.items]; next[i] = { ...next[i], label: e.target.value }; setSustainabilityImpact((prev) => ({ ...prev, items: next })); }} />
                             <TextField label="Explanation" sx={{ flex: '2 1 220px' }} value={it.description || ''}
                               onChange={(e) => { const next = [...sustainabilityImpact.items]; next[i] = { ...next[i], description: e.target.value }; setSustainabilityImpact((prev) => ({ ...prev, items: next })); }} />
-                            <IconButton aria-label={`Remove impact figure ${i + 1}`} sx={{ mt: 0.5 }}
-                              onClick={() => setSustainabilityImpact((prev) => ({ ...prev, items: prev.items.filter((_, x) => x !== i) }))}>
-                              <DeleteIcon color="error" />
-                            </IconButton>
+                            <RemoveButton what={`impact figure ${i + 1}`} size="medium" iconSize={22} sx={{ mt: 0.5 }}
+                              onRemove={() => setSustainabilityImpact((prev) => ({ ...prev, items: prev.items.filter((_, x) => x !== i) }))} />
                           </Box>
                         ))}
                       </Stack>

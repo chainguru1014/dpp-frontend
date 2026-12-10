@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useBackTrail } from '../../utils/pageBack';
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField, Typography, Pagination } from '@mui/material';
 import { BarTabs } from '../../components/PageHeader';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
@@ -79,6 +80,7 @@ const GenerateAndPrintPanel = ({
   codesLoading = false,
 }) => {
   const [tab, setTab] = useState('qr');
+  useBackTrail(tab, setTab);
   const [securityPrintOpen, setSecurityPrintOpen] = useState(false);
   const [pairOpen, setPairOpen] = useState(false);
   // Security QR codes can't be created yet: Create says so (client 2026-12-06).

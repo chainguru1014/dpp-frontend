@@ -405,7 +405,7 @@ export const addProduct = async (data) => {
 export const updateProduct = async (data) => {
     try {
         await axios.put(`${Backend_URL}product/${data._id}`, data);
-        notifySuccess('Product saved.');
+        // The caller says "saved" once everything has reloaded.
         return true;
     } catch(err) {
         console.log(err);

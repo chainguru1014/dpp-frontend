@@ -21,7 +21,10 @@ export default function MediaSourceDialog({ open, onClose, kind = 'photo', multi
         // so the same file can be chosen again).
         const files = Array.from(e.target.files || []);
         e.target.value = '';
-        if (files.length) onFiles({ target: { files, value: '' }, currentTarget: { files } });
+        // A full event shape: handlers call stopPropagation / preventDefault
+        // (a missing one threw and nothing was uploaded, 2026-12-10).
+        const noop = () => {};
+        if (files.length) onFiles({ target: { files, value: '' }, currentTarget: { files }, stopPropagation: noop, preventDefault: noop, persist: noop });
       }} />
   );
 }
