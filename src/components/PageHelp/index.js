@@ -19,7 +19,7 @@ const PAGE_HELP = {
   },
   brand: {
     title: 'Company profile',
-    text: 'Your company on Yometel. “Brand” is what consumers see on every product: the name, tagline, description, website, logo and cover photo; a change reaches every product page when you save. “Company account” shows your industry, Supervisor email and staff email domain (Yometel sets those). The buttons at the top open your Workflows (the steps your staff choose from in the app, for example “Receiving: Tokyo DC”) and your Employees.',
+    text: 'Your company on Yometel. “Brand” is what consumers see on every product: the name, tagline, description, website, logo and cover photo; a change reaches every product page when you save. “Company account” shows your industry, Supervisor email and staff email domain (Yometel sets those). The buttons at the top open your Workflows (the steps your staff choose from in the app, for example “Receiving: Frankfurt DC”) and your Employees.',
     admin: 'One company. “Brand” is what its consumers see on every product: the name, tagline, description, website, logo and cover photo. “Company account” is its industry, Supervisor email and staff email domain. The buttons at the top open its Products, Workflows and Employees; “Change company” goes back to all companies.',
   },
   newProduct: {
@@ -70,7 +70,7 @@ const PAGE_HELP = {
   },
   processSteps: {
     title: 'Workflows',
-    text: 'The steps staff choose from when they open the app (Select workflow), for example “Receiving: Tokyo DC”. Each has a place and a step type; you can have 1 to 18, in the order shown. Open them with the Workflows button on the Company profile page (the Yometel admin opens the company on Companies first).',
+    text: 'The steps staff choose from when they open the app (Select workflow), for example “Receiving: Frankfurt DC”. Each has a place and a step type; you can have 1 to 18, in the order shown. Open them with the Workflows button on the Company profile page (the Yometel admin opens the company on Companies first).',
   },
   shipmentInspection: {
     title: 'Shipments',

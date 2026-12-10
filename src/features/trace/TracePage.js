@@ -17,6 +17,7 @@ import { DataGrid } from '@mui/x-data-grid';
 import { getAllTransfers } from '../../helper';
 import PageHeader from '../../components/PageHeader';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import { fmtDateTime } from '../../utils/euDate';
 
 const LCA_BANNER_URL =
   'https://www.greenstory.io/blogs/how-leo-workwear-uses-verified-data-to-showcase-sustainability-with-green-story';
@@ -24,7 +25,7 @@ const LCA_BANNER_URL =
 const fmt = (d) => {
   if (!d) return '';
   try {
-    return new Date(d).toLocaleString();
+    return fmtDateTime(d);
   } catch (e) {
     return '';
   }

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import DialogClose from '../../components/DialogClose';
+import MessageDialog from '../../components/MessageDialog';
 import {
   Alert, Box, Button, Checkbox, Chip, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle,
   FormControlLabel, IconButton, MenuItem, Paper, Stack, Switch, TextField, Tooltip, Typography,
@@ -160,27 +161,21 @@ export default function RfidScanPage() {
         title="RFID scanning"
       />
 
-      <Dialog open={webOnlyOpen} onClose={() => setWebOnlyOpen(false)} maxWidth="xs" fullWidth aria-labelledby="rfid-web-title">
-        <DialogTitle id="rfid-web-title">RFID scanning needs the Yometel app</DialogTitle>
-        <DialogContent>
-          <Typography sx={{ mb: 1.5 }}>
-            For security, a web browser can’t connect to RFID readers on your network or over Bluetooth.
-          </Typography>
-          <Typography sx={{ mb: 1.5 }}>
-            To scan RFID tags, please use one of these:
-          </Typography>
-          <Box component="ul" sx={{ m: 0, pl: 2.5, '& li': { mb: 0.75 } }}>
-            <li><span>Yometel DPP Manager</span> for Windows, Mac or Linux, with a fixed reader such as the Impinj R700.</li>
-            <li><span>The Yometel DPP mobile app</span> on iPhone or Android, with a handheld reader: open Record work and choose RFID.</li>
-          </Box>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
-            Everything you record there appears here right away, in Scan records and Product analysis.
-          </Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button variant="contained" onClick={() => setWebOnlyOpen(false)}>OK</Button>
-        </DialogActions>
-      </Dialog>
+      <MessageDialog
+        open={webOnlyOpen}
+        onClose={() => setWebOnlyOpen(false)}
+        icon={RfidIcon}
+        title="RFID scanning needs the Yometel app"
+        message="For security, a web browser cannot connect to RFID readers on your network or over Bluetooth. Please use one of these:"
+      >
+        <Box component="ul" sx={{ textAlign: 'left', mt: 1.5, mb: 0, pl: 2.5, color: '#4a5563', fontSize: 15, fontWeight: 300, '& li': { mb: 0.75 } }}>
+          <li>Yometel DPP Manager for Windows, Mac or Linux, with a fixed reader such as the Impinj R700.</li>
+          <li>The Yometel DPP mobile app on iPhone or Android, with a handheld reader: open Record work and choose RFID.</li>
+        </Box>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+          Everything you record there appears here right away, in Scan records and Product analysis.
+        </Typography>
+      </MessageDialog>
 
       {/* Count and reader controls (2/5) beside the scanned products (3/5). */}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '2fr 3fr' }, gap: 2, alignItems: 'start' }}>
@@ -263,15 +258,12 @@ export default function RfidScanPage() {
         onClose={() => setDetail(null)}
       />
       <ReaderSettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
-      <Dialog open={!!noticeReader} onClose={() => setNoticeReader(null)} maxWidth="xs" fullWidth>
-        <DialogTitle>{noticeReader?.label}<DialogClose onClick={() => setNoticeReader(null)} /></DialogTitle>
-        <DialogContent>
-          <Typography sx={TEXT}>The {noticeReader?.label} isn’t available yet. Please use the Impinj fixed reader for now.</Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button variant="contained" onClick={() => setNoticeReader(null)}>OK</Button>
-        </DialogActions>
-      </Dialog>
+      <MessageDialog
+        open={!!noticeReader}
+        onClose={() => setNoticeReader(null)}
+        title={`${noticeReader?.label || 'This reader'} is coming soon`}
+        message="Please use the Impinj fixed reader for now. We will let you know when this reader can be used."
+      />
     </Box>
   );
 }

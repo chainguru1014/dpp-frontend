@@ -46,6 +46,7 @@ import {
 import PageHeader from '../../components/PageHeader';
 import { confirmAction } from '../../utils/feedbackBus';
 import { CROP, cropFiles } from '../../components/ImageCrop';
+import { fmtDate } from '../../utils/euDate';
 
 const LEVELS = [
   { value: 'info', label: 'Info', color: 'info' },
@@ -250,7 +251,7 @@ const SystemNotificationsPage = () => {
                       </TableCell>
                       <TableCell align="center">{row.readCount ?? 0}</TableCell>
                       <TableCell sx={{ color: 'text.secondary', whiteSpace: 'nowrap' }}>
-                        {row.createdAt ? new Date(row.createdAt).toLocaleDateString() : ''}
+                        {row.createdAt ? fmtDate(row.createdAt) : ''}
                       </TableCell>
                       <TableCell align="right">
                         <Tooltip title={row.is_active ? 'Hide from consumers' : 'Show to consumers'}>

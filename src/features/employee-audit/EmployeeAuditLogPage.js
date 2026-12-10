@@ -5,6 +5,7 @@ import TopPager from '../../components/TopPager';
 import { TABLE_CARD_SX, GRID_ROW_H, GRID_HEAD_H } from '../../components/tableStyle';
 import useFitRows from '../../hooks/useFitRows';
 import { getEmployeeAuditLog } from '../../helper';
+import { fmtDateTime } from '../../utils/euDate';
 
 // Read-only view of the tamper-evident employee audit trail (see
 // backend/models/employeeAuditLogModel.ts). Scoped server-side to the
@@ -43,7 +44,7 @@ const EmployeeAuditLogPage = ({ token, showCompanyColumn, companyId }) => {
       field: 'createdAt',
       headerName: 'When',
       flex: 1.12, minWidth: 110,
-      valueGetter: (p) => (p.row.createdAt ? new Date(p.row.createdAt).toLocaleString() : ''),
+      valueGetter: (p) => (p.row.createdAt ? fmtDateTime(p.row.createdAt) : ''),
     },
     {
       field: 'action',

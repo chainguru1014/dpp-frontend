@@ -1,4 +1,5 @@
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import MessageDialog from '../components/MessageDialog';
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Accordion,
@@ -4195,46 +4196,40 @@ const InnerPage = () => {
         </Box>
       </Box>
 
-      {/* "What next?" — right after a product is added. */}
-      <Dialog open={!!addedProduct} onClose={() => setAddedProduct(null)} fullWidth maxWidth="sm">
-        <DialogTitle>
-          “{addedProduct?.name}” has been added. What would you like to do next?
-          <IconButton onClick={() => setAddedProduct(null)} color="inherit" aria-label="Close"><CloseIcon /></IconButton>
-        </DialogTitle>
-        <DialogContent>
-          <Stack spacing={1.5} sx={{ pb: 1 }}>
-            <Button
-              variant="contained"
-              size="large"
-              startIcon={<QrCode2Icon />}
-              onClick={() => {
-                const prod = addedProduct;
-                setAddedProduct(null);
-                keepGenerateSelectionRef.current = true;
-                selectGenerateCodeProduct(prod);
-                setPickingCodeProduct(false);
-                go('generateCode');
-              }}
-            >
-              Create its codes
-            </Button>
-            <Button
-              variant="outlined"
-              size="large"
-              onClick={() => {
-                const prod = addedProduct;
-                setAddedProduct(null);
-                setProductPanelMode('edit');
-                setPreviousPage('products');
-                editProductHandler(prod);
-              }}
-            >
-              Add more details to its passport
-            </Button>
-            <Button size="large" onClick={() => setAddedProduct(null)}>Done for now</Button>
-          </Stack>
-        </DialogContent>
-      </Dialog>
+      {/* "What next?" — right after a product is added; the standard
+          message popup (client 2026-12-10). */}
+      <MessageDialog
+        open={!!addedProduct}
+        onClose={() => setAddedProduct(null)}
+        icon={CheckCircleOutlineIcon}
+        title={`“${addedProduct?.name || ''}” has been added`}
+        message="What would you like to do next?"
+        actions={[
+          {
+            label: 'Create its codes',
+            primary: true,
+            onClick: () => {
+              const prod = addedProduct;
+              setAddedProduct(null);
+              keepGenerateSelectionRef.current = true;
+              selectGenerateCodeProduct(prod);
+              setPickingCodeProduct(false);
+              go('generateCode');
+            },
+          },
+          {
+            label: 'Add more details',
+            onClick: () => {
+              const prod = addedProduct;
+              setAddedProduct(null);
+              setProductPanelMode('edit');
+              setPreviousPage('products');
+              editProductHandler(prod);
+            },
+          },
+          { label: 'Done for now', onClick: () => setAddedProduct(null) },
+        ]}
+      />
 
       {/* Manage Categories — opened from the Products page (super admin: full
           management) or from the product form's Manage button (add new

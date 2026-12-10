@@ -26,13 +26,14 @@ import AskField from '../../components/AskField';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import useSmallLaptop from '../../hooks/useSmallLaptop';
 import { getScanHistory, getProductsByUser, getOwnedProducts } from '../../helper';
+import { fmtDateTime } from '../../utils/euDate';
 
 // One scan row's height (two lines).
 const SCAN_ROW_H = 72;
 
 const fmtShort = (d) => {
   try {
-    return new Date(d).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+    return fmtDateTime(d);
   } catch (e) {
     return '';
   }

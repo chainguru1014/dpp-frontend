@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Box, Button } from '@mui/material';
 import HistoryIcon from '@mui/icons-material/History';
 import PageHeader from '../../components/PageHeader';
+import AskField from '../../components/AskField';
 import DashboardAnalytics from './DashboardAnalytics';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import QuickStartCards from './QuickStartCards';
@@ -36,6 +37,17 @@ const DashboardPage = ({
   // The filters always shown, no button for them (client 2026-12-02).
   const filtersOpen = true;
   const [activeFilters, setActiveFilters] = useState(0);
+  // One box in the top bar to type or say what to show (client 2026-12-10):
+  // dates, category, where it was made, where it was scanned, a city.
+  const [ask, setAsk] = useState('');
+  const [askFilters, setAskFilters] = useState(null);
+  const ASK_FIELDS = [
+    { key: 'dates', label: 'Date range', type: 'daterange' },
+    { key: 'category', label: 'Product category, e.g. coats, knitwear, shirts', type: 'text' },
+    { key: 'made_in', label: 'Country where the product was made', type: 'text' },
+    { key: 'destination', label: 'Country where it was scanned', type: 'text' },
+    { key: 'city', label: 'City where it was scanned', type: 'text' },
+  ];
 
   const description = isAdmin
     ? 'Activity across every company on the platform.'
@@ -45,13 +57,26 @@ const DashboardPage = ({
         ? 'Your company’s scan activity and your own scan records.'
         : 'How your products are being scanned, and where.';
 
+  const askBox = (
+    <AskField
+      value={ask}
+      onChange={setAsk}
+      placeholder="For example: knitwear scanned in Germany last month"
+      ariaLabel="Filter the dashboard"
+      canNavigate={false}
+      size="small"
+      filterFields={ASK_FIELDS}
+      onFilters={(r) => setAskFilters({ ...r, at: Date.now() })}
+      sx={{ width: { xs: '100%', md: 400 }, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
+    />
+  );
   const actions = isAppUser ? (
     <>
       {onNavigateToFavorites && <Button variant="contained" startIcon={<FavoriteIcon />} onClick={onNavigateToFavorites}>Favorites</Button>}
       {/* No My products button (client 2026-12-04). */}
       <Button variant="outlined" startIcon={<HistoryIcon />} onClick={onNavigateToScanHistory}>My scans</Button>
     </>
-  ) : null; // No "New product" here: "Add and manage products" below has it (client 2026-12-02).
+  ) : askBox; // No "New product" here: "Add and manage products" below has it (client 2026-12-02).
 
   return (
     <Box>
@@ -133,6 +158,8 @@ const DashboardPage = ({
         moreOpen={moreOpen}
         onToggleMore={toggleMore}
         onActiveFilterCountChange={setActiveFilters}
+        askFilters={askFilters}
+        onClearAsk={() => { setAsk(''); setAskFilters({ at: Date.now() }); }}
       />
     </Box>
   );

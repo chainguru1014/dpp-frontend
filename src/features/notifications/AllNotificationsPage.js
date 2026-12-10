@@ -22,6 +22,7 @@ import { getNotifications, markAllNotificationsRead, markNotificationRead } from
 import { subscribeNotificationCount } from '../../utils/notificationSocket';
 import NotificationDetailDialog from './NotificationDetailDialog';
 import PageHeader from '../../components/PageHeader';
+import { fmtDateTime } from '../../utils/euDate';
 
 const LEVEL_COLOR = {
   info: '#4a96dd',
@@ -140,7 +141,7 @@ const AllNotificationsPage = () => {
                             {n.message}
                           </Typography>
                           <Typography variant="caption" color="text.secondary">
-                            {n.createdAt ? new Date(n.createdAt).toLocaleString() : ''}
+                            {n.createdAt ? fmtDateTime(n.createdAt) : ''}
                           </Typography>
                         </>
                       }

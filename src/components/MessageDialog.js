@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Button, Dialog, DialogContent, Typography } from '@mui/material';
+import { Box, Button, CircularProgress, Dialog, DialogContent, Typography } from '@mui/material';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import DialogClose from './DialogClose';
 
@@ -7,7 +7,7 @@ import DialogClose from './DialogClose';
 // 2026-12-10): an icon in a soft circle, a short title, the message in a
 // sentence or two, and the buttons centred under it. Calm colours only.
 //   <MessageDialog open title message icon={SomeIcon} onClose
-//     actions={[{ label, onClick, primary?, danger? }]} />
+//     actions={[{ label, onClick, primary?, danger?, busy?, disabled? }]} />
 // Without `actions` there is one "OK" that closes it.
 export default function MessageDialog({ open, onClose, title, message, icon: Icon = InfoOutlinedIcon, actions, children }) {
   const buttons = actions && actions.length ? actions : [{ label: 'OK', onClick: onClose, primary: true }];
@@ -24,6 +24,8 @@ export default function MessageDialog({ open, onClose, title, message, icon: Ico
         <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1.5, mt: 3, flexWrap: 'wrap' }}>
           {buttons.map((b, i) => (
             <Button key={b.label} variant={b.primary ? 'contained' : 'outlined'} onClick={b.onClick} autoFocus={b.primary}
+              disabled={!!b.disabled || !!b.busy}
+              startIcon={b.busy ? <CircularProgress size={16} color="inherit" /> : undefined}
               sx={{ minWidth: 140, ...(b.danger ? { borderColor: '#1b4f72' } : {}) }}>
               {b.label}
             </Button>

@@ -1,7 +1,7 @@
 import useFitRows from '../../hooks/useFitRows';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
-  Box, Card, CardActionArea, CardContent, Typography, Grid, Stack, TextField, MenuItem, Table,
+  Box, Button, Card, CardActionArea, CardContent, Typography, Grid, Stack, TextField, MenuItem, Table,
   TableHead, TableRow, TableCell, TableBody, Paper, Collapse, Pagination, IconButton, Tooltip, useMediaQuery,
 } from '@mui/material';
 import FilterAltOffOutlinedIcon from '@mui/icons-material/FilterAltOffOutlined';
@@ -22,6 +22,7 @@ import axios from 'axios';
 import { getAnalytics, getCaptureStats, Backend_URL } from '../../helper';
 import { useAuth } from '../auth/AuthContext';
 import Loader from '../../components/Loader';
+import { fmtDayMonth } from '../../utils/euDate';
 
 // Clearly different hues (was five similar blue-greys, hard to tell apart,
 // especially for older eyes or colour-blind users). Navy/blue lead so the
@@ -199,7 +200,7 @@ const niceStep = (max) => {
 const formatShort = (n) => (n >= 1000 ? `${Math.round(n / 100) / 10}K` : `${Math.round(n)}`);
 const formatDay = (iso) => {
   const d = new Date(`${iso}T00:00:00`);
-  return Number.isNaN(d.getTime()) ? String(iso).slice(5) : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return Number.isNaN(d.getTime()) ? String(iso).slice(5) : fmtDayMonth(d);
 };
 
 // The size of a box on screen, kept up to date as the window changes.
@@ -411,7 +412,7 @@ const activeFilterCount = (f) => Object.values(f).filter(Boolean).length;
 export default function DashboardAnalytics({
   ownerKind = null, ownerId = null,
   onNavigateToScanHistory, onNavigateToCaptureHistory, onNavigateToProducts, onNavigateToGenerateCode, onNavigateToFavorites,
-  filtersOpen = false, onActiveFilterCountChange,
+  filtersOpen = false, onActiveFilterCountChange, askFilters = null, onClearAsk,
   // The dashboard has two layers: four figures and two charts, then
   // everything else once "More analytics" is opened.
   moreOpen = false, onToggleMore,
@@ -450,8 +451,6 @@ export default function DashboardAnalytics({
     const id = setTimeout(() => setAppliedFilters(filters), 350);
     return () => clearTimeout(id);
   }, [filters]);
-  // No filter card on small laptops: no hidden filters either.
-  useEffect(() => { if (compact) setFilters(EMPTY_FILTERS); }, [compact]);
   // While new figures load, the old ones stay (dimmed), so the filter
   // being changed stays on screen.
   const [refreshing, setRefreshing] = useState(false);
@@ -502,7 +501,38 @@ export default function DashboardAnalytics({
   // built-in names as a fallback for older backends.
   const categoryLabels = { ...CATEGORY_LABELS, ...(a?.filterOptions?.itemCategoryLabels || {}) };
 
+  // The top bar's box (client 2026-12-10): the AI's reading of the words,
+  // matched to the choices this dashboard has.
+  useEffect(() => {
+    if (!askFilters) return;
+    const opts = a?.filterOptions || {};
+    const pick = (text, list, labelOf = (x) => x) => {
+      const t = String(text || '').trim().toLowerCase();
+      if (!t) return '';
+      const words = t.replace(/s$/, '');
+      return (list || []).find((o) => String(labelOf(o)).toLowerCase() === t || String(o).toLowerCase() === t)
+        || (list || []).find((o) => String(labelOf(o)).toLowerCase().includes(words) || words.includes(String(labelOf(o)).toLowerCase().replace(/s$/, '')))
+        || '';
+    };
+    setFilters({
+      date_from: askFilters.from || '',
+      date_to: askFilters.to || '',
+      item_category: pick(askFilters.category, opts.itemCategories, (k) => categoryLabels[k] || k),
+      origin_country: pick(askFilters.made_in, opts.originCountries),
+      destination_country: pick(askFilters.destination, opts.destinationCountries),
+      city: pick(askFilters.city, opts.cities),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [askFilters]);
   const appliedCount = activeFilterCount(appliedFilters);
+  const fmtDay = (d) => { const x = new Date(`${d}T12:00:00`); return Number.isNaN(x.getTime()) ? d : x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+  const askSummary = [
+    appliedFilters.item_category ? (categoryLabels[appliedFilters.item_category] || appliedFilters.item_category) : '',
+    appliedFilters.origin_country ? `made in ${appliedFilters.origin_country}` : '',
+    appliedFilters.destination_country ? `scanned in ${appliedFilters.destination_country}` : '',
+    appliedFilters.city || '',
+    appliedFilters.date_from && appliedFilters.date_to ? `${fmtDay(appliedFilters.date_from)} – ${fmtDay(appliedFilters.date_to)}` : appliedFilters.date_from ? `from ${fmtDay(appliedFilters.date_from)}` : appliedFilters.date_to ? `until ${fmtDay(appliedFilters.date_to)}` : '',
+  ].filter(Boolean).join(' · ');
   useEffect(() => {
     onActiveFilterCountChange?.(appliedCount);
   }, [appliedCount, onActiveFilterCountChange]);
@@ -572,6 +602,13 @@ export default function DashboardAnalytics({
 
   return (
     <Box sx={{ '& .dash-figures': { opacity: refreshing ? 0.55 : 1, transition: 'opacity 150ms' } }} aria-busy={refreshing}>
+      {/* What the top bar's box is showing, with Show all. */}
+      {appliedCount > 0 && (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
+          <Typography variant="body2" color="text.secondary" noWrap sx={{ minWidth: 0 }} title={askSummary}>{`Showing ${askSummary}`}</Typography>
+          <Button size="small" onClick={() => { setFilters(EMPTY_FILTERS); onClearAsk?.(); }}>Show all</Button>
+        </Box>
+      )}
       {/* If any card's bottom line would be cut with …, none shows it
           (client 2026-12-09). */}
       <Grid container spacing={2} sx={{ mb: 1.5, ...(hideStatSubs ? { '& .stat-sub': { display: 'none' } } : {}) }} className="dash-figures" ref={statsRef}>

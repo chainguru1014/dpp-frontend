@@ -18,6 +18,7 @@ import {
 } from '../../helper';
 import { notifyError, notifySuccess, confirmAction } from '../../utils/feedbackBus';
 import { TABLE_CARD_SX } from '../../components/tableStyle';
+import { fmtDate, fmtDateTime } from '../../utils/euDate';
 
 const STATUS_META = {
   pending: { label: 'Pending', color: 'default' },
@@ -107,7 +108,7 @@ export default function ShipmentInspectionPage({ token, products }) {
                     <TableCell>{m.label || '—'}</TableCell>
                     <TableCell align="right">{m.expected_qrcode_ids?.length ?? 0}</TableCell>
                     <TableCell><Chip size="small" label={status.label} color={status.color} /></TableCell>
-                    <TableCell>{m.createdAt ? new Date(m.createdAt).toLocaleDateString() : '—'}</TableCell>
+                    <TableCell>{m.createdAt ? fmtDate(m.createdAt) : '—'}</TableCell>
                     <TableCell align="right">
                       <IconButton size="small" onClick={(e) => { e.stopPropagation(); handleDelete(m); }}>
                         <DeleteIcon fontSize="small" />
@@ -310,7 +311,7 @@ function ManifestDetailDialog({ manifest, token, onClose }) {
                         color={record.result === 'pass' ? 'success' : 'error'}
                       />
                       <Typography variant="caption" color="text.secondary">
-                        {record.createdAt ? new Date(record.createdAt).toLocaleString() : ''}
+                        {record.createdAt ? fmtDateTime(record.createdAt) : ''}
                       </Typography>
                     </Stack>
                     {record.missing_qrcode_ids?.length > 0 && (

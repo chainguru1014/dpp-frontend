@@ -37,6 +37,7 @@ import { getTraceItem, getTraceProduct, searchTrace } from '../../helper';
 import { processStepTypeLabel } from '../../utils/processStepTypes';
 import { METHOD_LABELS } from './TracePage';
 import { pageProductChoice, rememberPageProduct } from '../../utils/selectionMemory';
+import { fmtDateTime } from '../../utils/euDate';
 
 // Google Maps when a key is configured (REACT_APP_GOOGLE_MAPS_KEY), otherwise OpenStreetMap.
 const USE_GOOGLE_MAPS = !!process.env.REACT_APP_GOOGLE_MAPS_KEY;
@@ -95,7 +96,7 @@ const EVENT_KINDS = {
 
 const formatWhen = (d) => {
   try {
-    return new Date(d).toLocaleString();
+    return fmtDateTime(d);
   } catch (e) {
     return '';
   }

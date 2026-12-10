@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import DialogClose from '../../components/DialogClose';
+import MessageDialog from '../../components/MessageDialog';
+import MailOutlineIcon from '@mui/icons-material/MailOutline';
 import {
   Dialog,
   DialogTitle,
@@ -180,22 +182,19 @@ export default function ProductTransferDialog({ open, onClose, product, actor, o
       </Dialog>
 
       {/* Confirm an unregistered recipient before sending the invite. */}
-      <Dialog open={open && confirmNew} onClose={loading ? undefined : () => setConfirmNew(false)} maxWidth="xs" fullWidth>
-        <DialogTitle>Confirm recipient email<DialogClose onClick={() => setConfirmNew(false)} /></DialogTitle>
-        <DialogContent dividers>
-          <Typography variant="body2">
-            <span>{email}</span> is not registered yet. Please confirm this email is correct.
-            We’ll assign ownership to this email and send them an invitation to register and claim it.
-          </Typography>
-          {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setConfirmNew(false)} disabled={loading}>Edit email</Button>
-          <Button onClick={doTransfer} variant="contained" disabled={loading}>
-            {loading ? <CircularProgress size={20} /> : 'Confirm and send invite'}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <MessageDialog
+        open={open && confirmNew}
+        onClose={loading ? undefined : () => setConfirmNew(false)}
+        icon={MailOutlineIcon}
+        title="Please check the email address"
+        message={`${email} does not have an account yet. If the address is correct, we will transfer the product to it and invite the person to sign up and claim it.`}
+        actions={[
+          { label: 'Change the email', onClick: () => setConfirmNew(false), disabled: loading },
+          { label: 'Transfer and invite', primary: true, onClick: doTransfer, busy: loading },
+        ]}
+      >
+        {error && <Alert severity="error" sx={{ mt: 2, textAlign: 'left' }}>{error}</Alert>}
+      </MessageDialog>
     </>
   );
 }

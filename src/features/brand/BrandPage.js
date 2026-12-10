@@ -450,7 +450,7 @@ export default function BrandPage({
               <Box sx={{ flex: 1 }}>
                 Workflows
                 <Typography variant="body2" color="text.secondary">
-                  The steps {isAdmin ? 'this company’s' : 'your company’s'} staff choose from in the app before they capture items, for example “Receiving: Tokyo DC”.
+                  The steps {isAdmin ? 'this company’s' : 'your company’s'} staff choose from in the app before they capture items, for example “Receiving: Frankfurt DC”.
                 </Typography>
               </Box>
               <IconButton onClick={() => setWorkflowsOpen(false)} aria-label="Close"><CloseIcon /></IconButton>

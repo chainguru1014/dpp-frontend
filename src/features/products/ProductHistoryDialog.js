@@ -14,11 +14,12 @@ import { DataGrid } from '@mui/x-data-grid';
 import TopPager from '../../components/TopPager';
 import { getProductTransfers } from '../../helper';
 import { METHOD_LABELS, StatusChip } from '../trace/TracePage';
+import { fmtDateTime } from '../../utils/euDate';
 
 const fmt = (d) => {
   if (!d) return '';
   try {
-    return new Date(d).toLocaleString();
+    return fmtDateTime(d);
   } catch (e) {
     return '';
   }

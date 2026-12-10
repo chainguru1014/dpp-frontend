@@ -26,6 +26,7 @@ import useSmallLaptop from '../../hooks/useSmallLaptop';
 import useFitRows from '../../hooks/useFitRows';
 import { processStepTypeLabel } from '../../utils/processStepTypes';
 import { pageCompanyChoice, rememberPageCompany } from '../../utils/selectionMemory';
+import { fmtDateTime } from '../../utils/euDate';
 
 const dateKeyForToday = () => {
   const d = new Date();
@@ -390,7 +391,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
                   <TableCell>{doc.workerLabel || '—'}</TableCell>
                   <TableCell>{[doc.stepEntity, processStepTypeLabel(doc.stepType)].filter(Boolean).join(' · ') || '—'}</TableCell>
                   <TableCell>{doc.terminalId ? `No. ${doc.terminalId}` : (doc.device?.model || '—')}</TableCell>
-                  <TableCell>{new Date(doc.capturedAt).toLocaleString()}</TableCell>
+                  <TableCell>{fmtDateTime(doc.capturedAt)}</TableCell>
                   <TableCell>{doc.flagged ? <Chip size="small" color="warning" label="Flagged" /> : '—'}</TableCell>
                 </TableRow>
               ))

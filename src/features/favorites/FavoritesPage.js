@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Box, Typography, IconButton, TextField, InputAdornment, CircularProgress, Button } from '@mui/material';
+import { Box, Typography, IconButton, CircularProgress, Button } from '@mui/material';
 import FavoriteIcon from '@mui/icons-material/Favorite';
-import SearchIcon from '@mui/icons-material/Search';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import axios from 'axios';
 import { Backend_URL, getFileUrl } from '../../helper';
 import PageHeader from '../../components/PageHeader';
+import AskField from '../../components/AskField';
 
 // A consumer's Favorites (design WEB_ConsumerFavorites): photo cards with a
 // heart to take a product out, a search box, and a way to recommendations.
@@ -52,17 +52,26 @@ export default function FavoritesPage({ company, onOpenRecommendations, onOpenPr
     <Box>
       <PageHeader
         title="Favorites"
-        actions={onOpenRecommendations ? <Button variant="outlined" startIcon={<AutoAwesomeIcon />} onClick={onOpenRecommendations}>Find more like these</Button> : null}
+        // The search box in the top bar, typed or said (client 2026-12-10).
+        actions={(
+          <>
+            {items.length > 0 && (
+              <AskField
+                value={query}
+                onChange={setQuery}
+                placeholder="Search favorites"
+                ariaLabel="Search favorites"
+                canNavigate={false}
+                size="small"
+                filterFields={[{ key: 'q', label: 'Product, brand, category or colour', type: 'text' }]}
+                onFilters={(r, words) => setQuery(String(r.q || words || ''))}
+                sx={{ width: { xs: '100%', md: 340 }, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
+              />
+            )}
+            {onOpenRecommendations && <Button variant="outlined" startIcon={<AutoAwesomeIcon />} onClick={onOpenRecommendations}>Find more like these</Button>}
+          </>
+        )}
       />
-      {items.length > 0 && (
-        <TextField
-          placeholder="Search favorites"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          sx={{ mb: 3, width: { xs: '100%', md: 420 } }}
-          InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment> }}
-        />
-      )}
       {loading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}><CircularProgress /></Box>
       ) : items.length === 0 ? (

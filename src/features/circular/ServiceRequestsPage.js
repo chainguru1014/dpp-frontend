@@ -6,6 +6,7 @@ import {
 import RefreshIcon from '@mui/icons-material/Refresh';
 import CloseIcon from '@mui/icons-material/Close';
 import PageHeader, { BarTabs } from '../../components/PageHeader';
+import AskField from '../../components/AskField';
 import Loader from '../../components/Loader';
 import { getFileUrl, getServiceRequests, updateServiceRequest } from '../../helper';
 import { notifyError, notifySuccess } from '../../utils/feedbackBus';
@@ -206,9 +207,36 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
   const [canWrite, setCanWrite] = useState(false);
   const [selected, setSelected] = useState(null);
   const [page, setPage] = useState(1);
-  useEffect(() => { setPage(1); }, [tab, kind]);
-  const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
-  const shown = rows.slice((Math.min(page, pages) - 1) * PAGE_SIZE, Math.min(page, pages) * PAGE_SIZE);
+  // The top bar's box (client 2026-12-10): dates, the service and words
+  // (product, consumer or reference), read by the AI.
+  const [ask, setAsk] = useState('');
+  const [flt, setFlt] = useState({ from: '', to: '', q: '' });
+  const ASK_FIELDS = [
+    { key: 'dates', label: 'Date range', type: 'daterange' },
+    { key: 'kind', label: 'Service', type: 'choice', options: SERVICE_KINDS.map((k) => ({ key: k, label: SERVICE_META[k].title })) },
+    { key: 'q', label: 'Product name, consumer name or request reference', type: 'text' },
+  ];
+  const applyAsk = (r) => {
+    setKind(r.kind && SERVICE_KINDS.includes(r.kind) ? r.kind : '');
+    setFlt({ from: r.from || '', to: r.to || '', q: String(r.q || '').trim() });
+  };
+  const clearAsk = () => { setAsk(''); setKind(''); setFlt({ from: '', to: '', q: '' }); };
+  const asked = !!(kind || flt.from || flt.to || flt.q);
+  const dayOf = (d) => { const x = new Date(d); return Number.isNaN(x.getTime()) ? '' : `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+  const listed = rows.filter((row) => {
+    const day = dayOf(row.createdAt);
+    if (flt.from && day < flt.from) return false;
+    if (flt.to && day > flt.to) return false;
+    if (flt.q) {
+      const words = flt.q.toLowerCase();
+      const hay = [row.product_id?.name, row.productName, row.contact?.name, row.contact?.email, row.ref, row.message].filter(Boolean).join(' ').toLowerCase();
+      if (!hay.includes(words)) return false;
+    }
+    return true;
+  });
+  useEffect(() => { setPage(1); }, [tab, kind, flt]);
+  const pages = Math.max(1, Math.ceil(listed.length / PAGE_SIZE));
+  const shown = listed.slice((Math.min(page, pages) - 1) * PAGE_SIZE, Math.min(page, pages) * PAGE_SIZE);
 
   const load = async () => {
     setLoading(true);
@@ -247,6 +275,19 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
       <PageHeader
         title="Service requests"
         description="Repair, resale, rental and recycling requests consumers sent from the app."
+        actions={(
+          <AskField
+            value={ask}
+            onChange={setAsk}
+            placeholder="For example: repairs last month"
+            ariaLabel="Filter the requests"
+            canNavigate={false}
+            size="small"
+            filterFields={ASK_FIELDS}
+            onFilters={applyAsk}
+            sx={{ width: { xs: '100%', md: 360 }, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
+          />
+        )}
         moreActions={[{ label: 'Reload', icon: RefreshIcon, onClick: load }]}
       />
 
@@ -256,9 +297,9 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
       {loading && <Loader label="Loading requests…" />}
 
-      {!loading && !error && rows.length === 0 && (
+      {!loading && !error && listed.length === 0 && (
         <Box sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: 1, p: 3, textAlign: 'center' }}>
-          {total === 0 && !kind ? (
+          {total === 0 && !asked ? (
             <>
               <Typography variant="h6" component="p" sx={{ mb: 0.5 }}>No requests yet</Typography>
               <Typography color="text.secondary" sx={{ maxWidth: 560, mx: 'auto', mb: 2 }}>
@@ -268,16 +309,24 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
             </>
           ) : (
             <>
-              <Typography color="text.secondary">No requests{kind ? ` for ${SERVICE_META[kind].title.toLowerCase()}` : ''} yet.</Typography>
-              {kind && <Button size="small" onClick={() => setKind('')} sx={{ mt: 1 }}>Show all services</Button>}
+              <Typography color="text.secondary">{asked ? 'No requests match what you asked for.' : 'No requests here yet.'}</Typography>
+              {asked && <Button size="small" onClick={clearAsk} sx={{ mt: 1 }}>Show all requests</Button>}
             </>
           )}
         </Box>
       )}
 
-      {!loading && rows.length > 0 && (
+      {!loading && listed.length > 0 && (
         <>
-        <TopPager page={Math.min(page, pages)} pageSize={PAGE_SIZE} total={rows.length} onChange={setPage} noun="requests" />
+        {asked && (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
+            <Typography variant="body2" color="text.secondary" noWrap sx={{ minWidth: 0 }}>
+              {['Showing', kind ? SERVICE_META[kind].title.toLowerCase() : 'all services', flt.q ? `matching “${flt.q}”` : '', flt.from || flt.to ? `${flt.from || '…'} to ${flt.to || 'today'}` : ''].filter(Boolean).join(' · ').replace('Showing · ', 'Showing ')}
+            </Typography>
+            <Button size="small" onClick={clearAsk}>Show all</Button>
+          </Box>
+        )}
+        <TopPager page={Math.min(page, pages)} pageSize={PAGE_SIZE} total={listed.length} onChange={setPage} noun="requests" />
         <Box sx={TABLE_CARD_SX}>
           {/* Column names (wide screens) */}
           <Box sx={{ ...TABLE_HEAD_SX, display: { xs: 'none', md: 'grid' }, gridTemplateColumns: GRID, gap: 2, px: 2.5 }}>

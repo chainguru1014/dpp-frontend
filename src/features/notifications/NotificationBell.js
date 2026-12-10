@@ -27,6 +27,7 @@ import {
 } from '../../helper';
 import NotificationDetailDialog from './NotificationDetailDialog';
 import { subscribeNotificationCount } from '../../utils/notificationSocket';
+import { fmtDateTime } from '../../utils/euDate';
 
 const LEVEL_COLOR = {
   info: '#4a96dd',
@@ -52,7 +53,7 @@ const typeIcon = (type, color) => {
 const formatWhen = (value) => {
   if (!value) return '';
   try {
-    return new Date(value).toLocaleString();
+    return fmtDateTime(value);
   } catch (e) {
     return '';
   }

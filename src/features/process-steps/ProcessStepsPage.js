@@ -21,7 +21,7 @@ const MAX_STEPS = 18;
 const emptyStep = () => ({ entity: '', type: 'general' });
 
 // Workflows: the steps a brand's staff choose from in the app (Select
-// workflow, "Receiving: Tokyo DC"). A Supervisor or the brand account edits
+// workflow, "Receiving: Frankfurt DC"). A Supervisor or the brand account edits
 // its own; the super admin picks a brand first, the same way a product is
 // picked on Product Journey (cards, then "Change brand").
 //
@@ -214,7 +214,7 @@ const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId 
                     <TextField
                       size="small"
                       label="Place"
-                      placeholder="e.g. Tokyo DC"
+                      placeholder="e.g. Frankfurt DC"
                       value={step.entity}
                       onChange={(e) => handleChange(index, 'entity', e.target.value)}
                       sx={{ flex: '1 1 200px' }}

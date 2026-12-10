@@ -13,6 +13,7 @@ import useSmallLaptop from '../../hooks/useSmallLaptop';
 import useFitRows, { useFitGrid } from '../../hooks/useFitRows';
 import { PassportScore } from './PassportReadinessPanel';
 import { passportCompleteness } from '../../utils/passportCompleteness';
+import { fmtDayMonth } from '../../utils/euDate';
 
 // Per page; with brand groups more fit, since the headings split the grid.
 
@@ -397,7 +398,7 @@ export default function ProductsTable({
     const updated = (p) => {
       const iso = p.updatedAt || p.createdAt;
       const d = iso ? new Date(iso) : (p._id && /^[0-9a-f]{24}$/i.test(p._id) ? new Date(parseInt(p._id.slice(0, 8), 16) * 1000) : null);
-      return d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '—';
+      return d && !Number.isNaN(d.getTime()) ? fmtDayMonth(d) : '—';
     };
     const category = (p) => (p.itemCategory ? String(p.itemCategory).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (c) => c.toUpperCase()) : '—');
     const cols = showOwner ? 'minmax(0, 2.6fr) minmax(0, 1.2fr) minmax(0, 1fr) 170px 90px 90px' : 'minmax(0, 2.6fr) minmax(0, 1fr) 170px 90px 90px';
