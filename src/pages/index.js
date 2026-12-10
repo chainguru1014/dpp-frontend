@@ -347,6 +347,10 @@ const InnerPage = () => {
   // A code typed into the top bar, handed to the Product Journey page.
   const [headerSearch, setHeaderSearch] = useState('');
   const [itemSearchQuery, setItemSearchQuery] = useState('');
+  // Where Product analysis was opened from, to go back there as it was
+  // (client 2026-12-10: Suspected copies with the same code's window open).
+  const [itemSearchReturn, setItemSearchReturn] = useState('');
+  const [securityReopen, setSecurityReopen] = useState('');
   // A product picked on the dashboard ("Analyze products") to open there.
   const [itemSearchProductId, setItemSearchProductId] = useState('');
   // "Analyze a product" on the dashboard: Product Journey opens on its
@@ -1285,7 +1289,7 @@ const InnerPage = () => {
       aboutProduct,
       productType, color, size, manufactureDate, warrantyStatus, warrantyValidYears,
       itemCategory, skuStyleNumber: skuStyleNumber.trim(),
-      gtin: gtin.trim(), gs1DigitalLink: gs1DigitalLink && !!gtin.trim(),
+      gtin: gtin.trim(), gs1DigitalLink: !!gtin.trim(),
       price: price === '' ? null : Number(price), currency: currency.trim().toUpperCase() || 'EUR', purchaseUrl: purchaseUrl.trim(),
       detailFacts,
       brandInfo,
@@ -1360,7 +1364,7 @@ const InnerPage = () => {
       aboutProduct,
       productType, color, size, manufactureDate, warrantyStatus, warrantyValidYears,
       itemCategory, skuStyleNumber: skuStyleNumber.trim(),
-      gtin: gtin.trim(), gs1DigitalLink: gs1DigitalLink && !!gtin.trim(),
+      gtin: gtin.trim(), gs1DigitalLink: !!gtin.trim(),
       price: price === '' ? null : Number(price), currency: currency.trim().toUpperCase() || 'EUR', purchaseUrl: purchaseUrl.trim(),
       detailFacts,
       brandInfo,
@@ -2155,6 +2159,8 @@ const InnerPage = () => {
     if (page === 'brand') setBrandPageTarget((t) => (t?.companyId ? t : { ...(t || {}), companyId: pageCompanyChoice('brand') || '' }));
     setActivePage(page);
     setMobileNavOpen(false);
+    // Any other page from the menu: Product analysis no longer returns.
+    if (page !== 'itemSearch') setItemSearchReturn('');
   };
   // "Add missing information" (client 2026-12-09): the product editor on its
   // Readiness part, for those who may edit products.
@@ -2729,6 +2735,7 @@ const InnerPage = () => {
               onReloadProducts={loadProductsForCurrentCompany}
               query={itemSearchQuery}
               onQueryHandled={() => setItemSearchQuery('')}
+              onReturn={itemSearchReturn ? () => { const back = itemSearchReturn; setItemSearchReturn(''); go(back); } : undefined}
               productId={itemSearchProductId}
               onProductHandled={() => setItemSearchProductId('')}
               startPicking={itemSearchPick}
@@ -2761,9 +2768,13 @@ const InnerPage = () => {
               // Marking a label as a copy: the company account or a Supervisor.
               canBlock={!isEmployeeActor || isSupervisor}
               onOpenItem={(row) => {
+                setSecurityReopen(`${row.productId}:${row.qrcodeId}`);
                 setItemSearchQuery(row.pmcCode || `${window.location.origin}/product/${row.productId}/${row.qrcodeId}`);
                 go('itemSearch');
+                setItemSearchReturn('security');
               }}
+              reopenKey={securityReopen}
+              onReopened={() => setSecurityReopen('')}
             />
           )}
 

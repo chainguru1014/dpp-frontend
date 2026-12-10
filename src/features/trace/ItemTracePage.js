@@ -213,6 +213,8 @@ export default function ItemTracePage({
   query, onQueryHandled, productId, onProductHandled,
   // From the dashboard's "Analyze a product": start on the product list.
   startPicking = false, onPickingHandled,
+  // Back from an item that was opened from another page.
+  onReturn,
 }) {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -244,14 +246,14 @@ export default function ItemTracePage({
     if (scroll) setTimeout(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   };
 
-  const findCode = (q) => {
+  const findCode = (q, opts) => {
     const value = String(q || '').trim();
     if (value.length < 2) {
       setError('Type at least 2 characters, then press Find.');
       return;
     }
     setInput(value);
-    load(() => searchTrace(token, value));
+    load(() => searchTrace(token, value), opts);
   };
 
   const openProduct = (id) => load(() => getTraceProduct(token, id));
@@ -260,7 +262,11 @@ export default function ItemTracePage({
   // elsewhere (the dashboard's "Analyze products") through `productId`.
   useEffect(() => {
     if (!query) return;
-    findCode(query);
+    // A code handed over from another page (e.g. Suspected copies): only
+    // the loader, no chooser with the code in its box, and no scrolling
+    // that would push the top bar away (client 2026-12-10).
+    setDirectOpen(true);
+    findCode(query, { scroll: false });
     if (onQueryHandled) onQueryHandled();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query]);
@@ -367,7 +373,9 @@ export default function ItemTracePage({
   // Back in the top bar: from a product to Choose a product (client 2026-12-09).
   // From one item: back to the product's activity as it was; from a
   // product: to Choose a product.
-  usePageBack(result?.type === 'item' && parent ? backToProduct : selectedId && !pickingProduct ? () => setPickingProduct(true) : null);
+  // An item found from another page (e.g. Suspected copies): back there,
+  // as it was (onReturn).
+  usePageBack(result?.type === 'item' && parent ? backToProduct : result?.type === 'item' && onReturn ? () => { setInput(''); onReturn(); } : selectedId && !pickingProduct ? () => setPickingProduct(true) : null);
   // This page's own choice (client 2026-12-04): the product shown, or ''
   // when it was left on the products to choose from.
   useEffect(() => {

@@ -469,7 +469,9 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
         <>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, mb: 1.5 }}>
             <Typography variant="body2" color="text.secondary">
-              Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, visibleIdentifiers.length)} of {visibleIdentifiers.length} {PLURAL[lockedSourceType] || 'codes'}
+              {totalPages > 1
+                ? `Showing ${(page - 1) * PAGE_SIZE + 1}–${Math.min(page * PAGE_SIZE, visibleIdentifiers.length)} of ${visibleIdentifiers.length} ${PLURAL[lockedSourceType] || 'codes'}`
+                : `${visibleIdentifiers.length} ${PLURAL[lockedSourceType] || 'codes'}`}
             </Typography>
             {totalPages > 1 && (
               <Pagination

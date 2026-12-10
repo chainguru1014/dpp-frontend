@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import LinkIcon from '@mui/icons-material/Link';
+import BadgeOutlinedIcon from '@mui/icons-material/BadgeOutlined';
 import { Box, Chip, Dialog, DialogContent, IconButton, Tooltip, Typography } from '@mui/material';
 import { useFitGrid } from '../../hooks/useFitRows';
 import CloseIcon from '@mui/icons-material/Close';
@@ -61,10 +63,10 @@ function CodePreview({ open, onClose, qr, src, title, onCopy }) {
 }
 
 // A small copy button after a value.
-const CopyBtn = ({ text, label, onCopy }) => (
+const CopyBtn = ({ text, label, onCopy, icon: Icon = ContentCopyIcon }) => (
   <Tooltip title={`Copy ${label}`}>
-    <IconButton size="small" aria-label={`Copy ${label}`} onClick={(e) => { e.stopPropagation(); onCopy(text); }} sx={{ ml: 0.25, p: 0.25, flex: 'none' }}>
-      <ContentCopyIcon sx={{ fontSize: 14 }} />
+    <IconButton size="small" aria-label={`Copy ${label}`} onClick={(e) => { e.stopPropagation(); onCopy(text); }} sx={{ p: 0.5, flex: 'none', color: '#1b4f72' }}>
+      <Icon sx={{ fontSize: 18 }} />
     </IconButton>
   </Tooltip>
 );
@@ -111,43 +113,62 @@ export default function CodeTable({ rows = [], copyNoun = 'code', listRef, fit }
   };
   return (
     <Box ref={listRef} sx={fit ? fit.gridSx(rows.length) : { display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(4, minmax(0, 1fr))', md: 'repeat(8, minmax(0, 1fr))' }, gap: 1.25 }}>
-      {rows.map((row) => (
-        <Box key={row.key} sx={{ minWidth: 0, overflow: 'hidden', ...(fit ? {} : { aspectRatio: '1 / 1' }), display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 0.5, p: 1, pt: 1.25, bgcolor: '#fff', border: '1px solid #e3e8ef', borderRadius: '16px' }}>
-          {(row.previewQr || row.previewSrc) ? (
-            <Box component="button" type="button" onClick={() => setPreview(row)} aria-label={`Show the code for ${row.code}`} sx={{ p: 0, border: 0, bgcolor: 'transparent', cursor: 'zoom-in', borderRadius: '8px', '&:hover': { boxShadow: '0 0 0 2px #2f80c8' } }}>
-              {row.thumb}
-            </Box>
-          ) : row.thumb}
-          <Box sx={{ display: 'flex', alignItems: 'center', width: '100%', minWidth: 0, justifyContent: 'center' }}>
-            <Typography noWrap sx={{ fontFamily: 'Consolas, monospace', fontSize: 12, minWidth: 0 }} title={row.code}>{row.code}</Typography>
-            <CopyBtn text={row.code} label={`the ${copyNoun}`} onCopy={copy} />
-          </Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', width: '100%', minWidth: 0, justifyContent: 'center', mt: -0.5 }}>
-            <Typography variant="body2" color="text.secondary" noWrap sx={{ fontSize: 12, minWidth: 0 }} title={row.number}>{row.number}</Typography>
-            {!!row.pmc && <CopyBtn text={row.pmc} label="the Passport ID" onCopy={copy} />}
-          </Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0, width: '100%', minWidth: 0 }}>
+      {rows.map((row) => {
+        // One clear card for every code type (client 2026-12-10): the item
+        // number and whether it is printed on top, the code's picture, the
+        // Passport ID (and the code itself for tags and barcodes), then the
+        // actions under a fine line.
+        const parts = String(row.number || '').split(' · ');
+        const itemNo = parts[0] && parts[0].startsWith('#') ? parts[0] : '';
+        const isLink = !!row.previewQr;
+        return (
+        <Box key={row.key} sx={{ minWidth: 0, overflow: 'hidden', ...(fit ? {} : { aspectRatio: '1 / 1' }), display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 0.4, p: 1, pb: 0.5, bgcolor: '#fff', border: '1px solid #e3e8ef', borderRadius: '16px', transition: 'box-shadow .15s', '&:hover': { boxShadow: '0 6px 18px rgba(31,51,97,0.10)' } }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, minHeight: 20 }}>
+            <Typography sx={{ fontSize: 13, color: '#16324a', fontWeight: 400 }}>{itemNo || ' '}</Typography>
             {row.printed != null && (
-              <Chip size="small" label={row.printed ? 'Printed' : 'Not printed'} sx={{ bgcolor: '#eef3f9', color: '#1b4f72', fontWeight: 400, fontSize: 11, height: 22, minWidth: 0, '& .MuiChip-label': { px: 0.75 } }} />
+              <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center', gap: 0.5 }} title={row.printed ? 'This code has been printed' : 'Not printed yet'}>
+                <Box sx={{ width: 7, height: 7, borderRadius: '50%', ...(row.printed ? { bgcolor: '#1b4f72' } : { border: '1.5px solid #9aa6b2' }) }} />
+                <Typography sx={{ fontSize: 11.5, color: row.printed ? '#1b4f72' : '#7a8794' }}>{row.printed ? 'Printed' : 'Not printed'}</Typography>
+              </Box>
             )}
+          </Box>
+          <Box sx={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            {(row.previewQr || row.previewSrc) ? (
+              <Box component="button" type="button" onClick={() => setPreview(row)} aria-label={`Show the code for ${row.code}`} sx={{ p: 0, border: 0, bgcolor: 'transparent', cursor: 'zoom-in', borderRadius: '8px', '&:hover': { boxShadow: '0 0 0 2px #2f80c8' } }}>
+                {row.thumb}
+              </Box>
+            ) : row.thumb}
+          </Box>
+          {!isLink && (
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 0 }}>
+              <Typography noWrap sx={{ fontFamily: 'Consolas, monospace', fontSize: 11.5, color: '#1c2430', minWidth: 0 }} title={row.code}>{row.code}</Typography>
+            </Box>
+          )}
+          {!!row.pmc && (
+            <Typography noWrap sx={{ fontFamily: 'Consolas, monospace', fontSize: 11.5, color: '#5f6b78', textAlign: 'center', minWidth: 0 }} title={`Passport ID ${row.pmc}`}>{row.pmc}</Typography>
+          )}
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.25, borderTop: '1px solid #eef1f5', pt: 0.25, mt: 0.25 }}>
+            <CopyBtn text={row.code} label={`the ${copyNoun}`} onCopy={copy} icon={isLink ? LinkIcon : ContentCopyIcon} />
+            {!!row.pmc && <CopyBtn text={row.pmc} label="the Passport ID" onCopy={copy} icon={BadgeOutlinedIcon} />}
             {row.downloadUrl && (
               <Tooltip title="Download the picture">
-                <IconButton size="small" component="a" href={row.downloadUrl} download={row.downloadName || 'code.png'} aria-label={`Download the picture of ${row.code}`} sx={{ p: 0.5 }}><DownloadIcon sx={{ fontSize: 19 }} /></IconButton>
+                <IconButton size="small" component="a" href={row.downloadUrl} download={row.downloadName || 'code.png'} aria-label={`Download the picture of ${row.code}`} sx={{ p: 0.5, color: '#1b4f72' }}><DownloadIcon sx={{ fontSize: 18 }} /></IconButton>
               </Tooltip>
             )}
             {!row.downloadUrl && row.downloadQr && (
               <Tooltip title="Download the picture">
-                <IconButton size="small" onClick={() => downloadQrImage(row.downloadQr, row.downloadName || 'qr-code.png')} aria-label={`Download the picture of ${row.code}`} sx={{ p: 0.5 }}><DownloadIcon sx={{ fontSize: 19 }} /></IconButton>
+                <IconButton size="small" onClick={() => downloadQrImage(row.downloadQr, row.downloadName || 'qr-code.png')} aria-label={`Download the picture of ${row.code}`} sx={{ p: 0.5, color: '#1b4f72' }}><DownloadIcon sx={{ fontSize: 18 }} /></IconButton>
               </Tooltip>
             )}
             {row.onDelete && (
               <Tooltip title="Remove this code">
-                <IconButton size="small" aria-label={`Remove ${row.code}`} onClick={row.onDelete} sx={{ p: 0.5, color: '#5f6b78' }}><DeleteIcon sx={{ fontSize: 19 }} /></IconButton>
+                <IconButton size="small" aria-label={`Remove ${row.code}`} onClick={row.onDelete} sx={{ p: 0.5, color: '#5f6b78' }}><DeleteIcon sx={{ fontSize: 18 }} /></IconButton>
               </Tooltip>
             )}
           </Box>
         </Box>
-      ))}
+        );
+      })}
       <CodePreview
         open={!!preview}
         onClose={() => setPreview(null)}

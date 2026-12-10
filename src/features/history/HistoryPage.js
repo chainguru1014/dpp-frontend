@@ -22,6 +22,8 @@ import { DataGrid } from '@mui/x-data-grid';
 import TopPager from '../../components/TopPager';
 import { TABLE_CARD_SX, GRID_HEAD_H } from '../../components/tableStyle';
 import useFitRows from '../../hooks/useFitRows';
+import AskField from '../../components/AskField';
+import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import useSmallLaptop from '../../hooks/useSmallLaptop';
 import { getScanHistory, getProductsByUser, getOwnedProducts } from '../../helper';
 
@@ -128,8 +130,39 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
 
   // userType is stored as 'client' (consumer) / 'agent' (business account).
   const ACCOUNT_TYPE_LABEL = { client: 'Consumer', agent: 'Business', user: 'Consumer', guest: 'Guest' };
-  const moreFilterCount = ['source', 'security', 'reaction', 'location'].filter((k) => filters[k] || (k === 'location' && locationInput)).length;
-  const [showMore, setShowMore] = useState(false);
+  // The AI box: its fields and what it found (client 2026-12-10).
+  const [ask, setAsk] = useState('');
+  const SOURCES = [['scan', 'Scanned with the camera'], ['visit', 'Opened from a link']];
+  const SECURITY = [['verified', 'Security check passed'], ['failed', 'Security check failed'], ['na', 'Not a Security QR code']];
+  const REACTIONS = [['like', 'Liked'], ['dislike', 'Disliked'], ['buy', 'Bought']];
+  const scanFields = [
+    { key: 'dates', label: 'When', type: 'daterange' },
+    { key: 'product_id', label: 'Product', type: 'choice', options: productOptions.map((p) => ({ key: String(p._id), label: p.name || String(p._id) })) },
+    ...(isAppUser ? [] : [{ key: 'username', label: 'Scanned by', type: 'text', hint: 'a person’s name or email' }]),
+    { key: 'source', label: 'How it was opened', type: 'choice', options: SOURCES.map(([key, label]) => ({ key, label })) },
+    { key: 'security', label: 'Security check', type: 'choice', options: SECURITY.map(([key, label]) => ({ key, label })) },
+    { key: 'reaction', label: 'Reaction', type: 'choice', options: REACTIONS.map(([key, label]) => ({ key, label })) },
+    { key: 'location', label: 'Place', type: 'text', hint: 'a country or city' },
+  ];
+  const day = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? v : '');
+  const oneOf = (list, v) => (list.some(([k]) => k === v) ? v : '');
+  const applyAsk = (r) => {
+    setUsernameInput(String(r.username || '').trim());
+    setLocationInput(String(r.location || '').trim());
+    setFilters({
+      from: day(r.from), to: day(r.to),
+      product_id: productOptions.some((p) => String(p._id) === String(r.product_id)) ? String(r.product_id) : '',
+      source: oneOf(SOURCES, r.source), security: oneOf(SECURITY, r.security), reaction: oneOf(REACTIONS, r.reaction),
+      username: String(r.username || '').trim(), location: String(r.location || '').trim(),
+    });
+    setPaginationModel((m) => ({ ...m, page: 0 }));
+  };
+  const clearAsk = () => {
+    setAsk(''); setUsernameInput(''); setLocationInput('');
+    setFilters({ from: '', to: '', source: '', security: '', reaction: '', username: '', location: '', product_id: '' });
+    setPaginationModel((m) => ({ ...m, page: 0 }));
+  };
+  const labelOf = (list, v) => (list.find(([k]) => k === v) || [])[1];
 
   // Small laptops: narrower columns so the table fits without a sideways
   // scroll bar (client 2026-12-06).
@@ -228,7 +261,14 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
   );
 
   // How many filters are on (shown on the Filters button).
-  const activeFilterCount = Object.values(filters).filter(Boolean).length + (usernameInput ? 1 : 0) + (locationInput ? 1 : 0);
+  const activeFilterCount = Object.values(filters).filter(Boolean).length;
+  const summary = [
+    filters.from || filters.to ? (filters.from && filters.to ? (filters.from === filters.to ? filters.from : `${filters.from} – ${filters.to}`) : filters.from ? `from ${filters.from}` : `until ${filters.to}`) : '',
+    filters.product_id ? (productOptions.find((p) => String(p._id) === filters.product_id) || {}).name : '',
+    filters.username ? `by “${filters.username}”` : '',
+    labelOf(SOURCES, filters.source), labelOf(SECURITY, filters.security), labelOf(REACTIONS, filters.reaction),
+    filters.location ? `in “${filters.location}”` : '',
+  ].filter(Boolean).join(' · ');
 
   return (
     <Box>
@@ -241,81 +281,28 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
         // Scans & Security: the same four figures as on Suspected copies.
         aboveTabs={!isAppUser ? <SecurityFiguresLive /> : null}
       />
-      {/* One filter row above the list (design); the rarer filters under
-          "More filters". */}
-      <Collapse in>
-      <Paper elevation={0} sx={{ p: 0, mb: 2, bgcolor: 'transparent' }} aria-label={`Filters${activeFilterCount ? ` (${activeFilterCount} on)` : ''}`}>
-        <Grid container spacing={2} alignItems="center">
-          <Grid item xs={12} sm={6} md={3} lg={2}>
-            <TextField size="small" label="From date" type="date" fullWidth InputLabelProps={{ shrink: true }} value={filters.from} onChange={setF('from')} />
-          </Grid>
-          <Grid item xs={12} sm={6} md={3} lg={2}>
-            <TextField size="small" label="To date" type="date" fullWidth InputLabelProps={{ shrink: true }} value={filters.to} onChange={setF('to')} />
-          </Grid>
-          <Grid item xs={12} sm={6} md={3} lg={3}>
-            <TextField size="small" select label="Product" fullWidth value={filters.product_id} onChange={setF('product_id')}>
-              <MenuItem value="">All products</MenuItem>
-              {productOptions.map((p) => (
-                <MenuItem key={p._id} value={p._id}>{p.name || p._id}</MenuItem>
-              ))}
-            </TextField>
-          </Grid>
-          {!isAppUser && (
-            <Grid item xs={12} sm={6} md={3} lg={3}>
-              <TextField
-                size="small"
-                label="Scanned by"
-                placeholder="Name or email"
-                fullWidth
-                value={usernameInput}
-                onChange={(e) => setUsernameInput(e.target.value)}
-              />
-            </Grid>
-          )}
-          <Grid item xs={12} lg={isAppUser ? 5 : 2} sx={{ display: 'flex', gap: 1, justifyContent: { xs: 'flex-start', lg: 'flex-end' } }}>
-            <Button variant="outlined" startIcon={<FilterListIcon />} onClick={() => setShowMore((v) => !v)} aria-expanded={showMore} sx={{ whiteSpace: 'nowrap' }}>
-              {showMore ? 'Fewer filters' : `More filters${moreFilterCount ? ` (${moreFilterCount})` : ''}`}
-            </Button>
-          </Grid>
-        </Grid>
-        <Collapse in={showMore}>
-          <Grid container spacing={2} sx={{ mt: 0.5 }}>
-            <Grid item xs={12} sm={6} md={3}>
-              <TextField select label="How it was opened" fullWidth value={filters.source} onChange={setF('source')}>
-                <MenuItem value="">Any</MenuItem>
-                <MenuItem value="scan">Scanned with the camera</MenuItem>
-                <MenuItem value="visit">Opened from a link</MenuItem>
-              </TextField>
-            </Grid>
-            <Grid item xs={12} sm={6} md={3}>
-              <TextField select label="Security check" fullWidth value={filters.security} onChange={setF('security')}>
-                <MenuItem value="">Any</MenuItem>
-                <MenuItem value="verified">Passed</MenuItem>
-                <MenuItem value="failed">Failed</MenuItem>
-                <MenuItem value="na">Not a Security QR code</MenuItem>
-              </TextField>
-            </Grid>
-            <Grid item xs={12} sm={6} md={3}>
-              <TextField select label="Reaction" fullWidth value={filters.reaction} onChange={setF('reaction')}>
-                <MenuItem value="">Any</MenuItem>
-                <MenuItem value="like">Liked</MenuItem>
-                <MenuItem value="dislike">Disliked</MenuItem>
-                <MenuItem value="buy">Bought</MenuItem>
-              </TextField>
-            </Grid>
-            <Grid item xs={12} sm={6} md={3}>
-              <TextField
-                label="Place"
-                placeholder="Country or city"
-                fullWidth
-                value={locationInput}
-                onChange={(e) => setLocationInput(e.target.value)}
-              />
-            </Grid>
-          </Grid>
-        </Collapse>
-      </Paper>
-      </Collapse>
+      {/* One box to type or say what to show (client 2026-12-10, as the
+          app's scan history): dates, product, who, how it was opened, the
+          security check, reaction and place, all read by the AI. */}
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', mb: 2 }}>
+        <AskField
+          value={ask}
+          onChange={setAsk}
+          placeholder={isAppUser ? 'For example: coats I scanned last month' : 'For example: failed checks in Germany last week'}
+          ariaLabel="Filter the scans"
+          canNavigate={false}
+          size="small"
+          filterFields={scanFields}
+          onFilters={applyAsk}
+          sx={{ flex: '1 1 420px', maxWidth: 640, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
+        />
+        {activeFilterCount > 0 && (
+          <>
+            <Typography variant="body2" color="text.secondary" noWrap sx={{ minWidth: 0, flexShrink: 1 }} title={summary}>{summary}</Typography>
+            <Button size="small" startIcon={<RestartAltIcon />} onClick={clearAsk}>Show all</Button>
+          </>
+        )}
+      </Box>
 
       <TopPager page={paginationModel.page + 1} pageSize={paginationModel.pageSize} total={total} onChange={(p) => setPaginationModel((m) => ({ ...m, page: p - 1 }))} noun="scans" />
       <Box sx={TABLE_CARD_SX} ref={gridRef}>

@@ -13,7 +13,8 @@ export default function TopPager({ page, pageSize, total, onChange, noun = 'item
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, mb: 1.5, minHeight: 32, ...sx }}>
       <Typography variant="body2" color="text.secondary">
-        {`Showing ${first}–${last} of ${total.toLocaleString()} ${noun}`}
+        {/* The count alone when it all fits on one page (client 2026-12-10). */}
+        {pages > 1 ? `Showing ${first}–${last} of ${total.toLocaleString()} ${noun}` : `${total.toLocaleString()} ${total === 1 ? noun.replace(/s$/, '') : noun}`}
       </Typography>
       {pages > 1 && (
         <Pagination

@@ -197,7 +197,9 @@ function SuspectRow({ row, onDetails }) {
     row.lastScan ? `last ${formatWhen(row.lastScan)}` : '',
   ].filter(Boolean).join(' · ');
   return (
-    <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', bgcolor: '#fff', border: '1px solid', borderColor: '#e3e8ee', borderRadius: '24px', px: 1.75, py: 1 }}>
+    // The whole row opens the details (client 2026-12-10).
+    <Box role="button" tabIndex={0} onClick={onDetails} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onDetails(); } }}
+      sx={{ display: 'flex', gap: 1.5, alignItems: 'center', bgcolor: '#fff', border: '1px solid', borderColor: '#e3e8ee', borderRadius: '24px', px: 1.75, py: 1, cursor: 'pointer', '&:hover': { borderColor: '#9fb6cf', boxShadow: '0 4px 14px rgba(31,51,97,0.08)' }, '&:focus-visible': { outline: '2px solid #1b4f72', outlineOffset: 2 } }}>
       <Box
         component="img"
         alt=""
@@ -211,7 +213,7 @@ function SuspectRow({ row, onDetails }) {
         </Box>
         <Typography noWrap sx={{ fontSize: 13.5, color: 'text.secondary', mt: 0.25 }} title={row.reasons[0] || ''}>{facts}</Typography>
       </Box>
-      <Button variant="outlined" endIcon={<ChevronRightIcon />} onClick={onDetails} sx={{ flexShrink: 0 }}>See details</Button>
+      <Button variant="outlined" endIcon={<ChevronRightIcon />} onClick={(e) => { e.stopPropagation(); onDetails(); }} sx={{ flexShrink: 0 }}>See details</Button>
     </Box>
   );
 }
@@ -317,7 +319,7 @@ const Section = ({ title, description, action, children }) => (
 // like copies. A genuine label is on one item; a copied one turns up in
 // places the item could not have reached in time. The brand decides what to
 // do with a flagged label — blocking it warns every consumer who scans it.
-export default function SecurityPage({ token, canBlock, onOpenItem }) {
+export default function SecurityPage({ token, canBlock, onOpenItem, reopenKey, onReopened }) {
   const SUSPECT_PAGE = useSmallLaptop() ? 2 : SUSPECT_PAGE_WIDE;
   const [days, setDays] = useState(90);
   const [data, setData] = useState(() => insightsCache.get(90) || null);
@@ -330,6 +332,16 @@ export default function SecurityPage({ token, canBlock, onOpenItem }) {
   // The code whose details are open (its row is read fresh from the data,
   // so marking it updates the window).
   const [detailKey, setDetailKey] = useState('');
+  // Back from Product analysis: the same code's window opens again, on its
+  // page of the list (client 2026-12-10).
+  useEffect(() => {
+    if (!reopenKey || !data?.suspects) return;
+    const at = data.suspects.findIndex((r) => `${r.productId}:${r.qrcodeId}` === reopenKey);
+    if (at >= 0) setPage(Math.floor(at / SUSPECT_PAGE) + 1);
+    setDetailKey(reopenKey);
+    if (onReopened) onReopened();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reopenKey, data]);
   const detailRow = (data?.suspects || []).find((r) => `${r.productId}:${r.qrcodeId}` === detailKey) || null;
 
   const load = async (period = days) => {

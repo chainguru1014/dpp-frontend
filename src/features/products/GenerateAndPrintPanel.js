@@ -27,13 +27,16 @@ const SECURITY_BASE_URL = process.env.REACT_APP_SECURITY_BASE_URL || process.env
 
 // `help` is one plain sentence under the tabs so a first-time user knows
 // which code type to pick.
+// Every code follows GS1 (client 2026-12-10, for the EU Digital Product
+// Passport): a QR code IS the GS1 Digital Link (GTIN + item number), an
+// RFID tag carries the same item as an SGTIN-96 EPC, the barcode is the
+// GTIN as EAN-13. So there is no separate "GS1 Link" type any more.
 const TABS = [
-  { key: 'qr', tab: 'QR', label: 'QR code', icon: QrCode2Icon, short: 'The usual choice: one label per item', help: 'The usual choice. Each QR code is a unique label; scanning it with a phone opens this product\u2019s page.' },
+  { key: 'qr', tab: 'QR', label: 'QR code', icon: QrCode2Icon, short: 'The usual choice: one label per item', help: 'The usual choice. Each QR code is a GS1 Digital Link for one item (its GTIN and item number), the standard the EU Digital Product Passport expects. Scanning it with a phone opens this product’s passport.' },
   { key: 'securityQr', tab: 'Security QR', label: 'Security QR code', icon: VerifiedUserIcon, short: 'Consumers can check it is genuine', help: 'A QR code with a hidden security key, so consumers can check the product is genuine. Use it for valuable items.' },
-  { key: 'gs1dl', tab: 'GS1 Link', label: 'GS1 Digital Link', icon: LanguageIcon, short: 'Your GTIN as a link', help: 'Your product\u2019s GS1 number (GTIN) as a link that phones can open. Create new links, or import the links you already use from a CSV file.' },
-  { key: 'rfid', tab: 'RFID', label: 'RFID tag', icon: SensorsIcon, short: 'Tags sewn in or attached', help: 'For RFID tags sewn into or attached to the product. Create tag numbers to write onto tags, or import a list of tag numbers (EPC) from a CSV file.' },
-  { key: 'nfc', tab: 'NFC', label: 'NFC tag', icon: NfcIcon, short: 'Phones read it by touch', help: 'For NFC tags that phones read by touching them. Import the tag IDs from a CSV file.' },
-  { key: 'barcode', tab: 'Barcode', label: 'Barcode', icon: ViewWeekIcon, short: 'An existing EAN-13 barcode', help: 'EAN-13 barcodes for this product. Create new barcodes, or import the 13-digit numbers already printed on your packaging from a CSV file.' },
+  { key: 'rfid', tab: 'RFID', label: 'RFID tag', icon: SensorsIcon, short: 'Tags sewn in or attached', help: 'For RFID tags sewn into or attached to the product. Each tag carries the item’s GS1 SGTIN-96 number (EPC), built from the product’s GTIN and the item number. You can also import tag numbers from a CSV file.' },
+  { key: 'nfc', tab: 'NFC', label: 'NFC tag', icon: NfcIcon, short: 'Phones read it by touch', help: 'For NFC tags that phones read by touching them. Write the item’s GS1 Digital Link onto the tag, then import the tag IDs from a CSV file.' },
+  { key: 'barcode', tab: 'Barcode', label: 'Barcode', icon: ViewWeekIcon, short: 'The product’s GTIN as EAN-13', help: 'The product’s GTIN as an EAN-13 barcode, as printed on packaging and care labels. It names the product model, not one item.' },
 ];
 
 // 5 per row, filling the dialog's full width — same sizing for every tab
@@ -223,7 +226,7 @@ const GenerateAndPrintPanel = ({
           {total > 0 && (
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, mb: 1.5 }}>
             <Typography variant="body2" color="text.secondary">
-              {`Showing ${startItem}–${endItem} of ${total} QR codes · ${Math.min(total, Number(selectedProduct?.printed_amount) || 0)} printed`}
+              {`${total > PAGE_SIZE ? `Showing ${startItem}–${endItem} of ${total}` : total} QR code${total === 1 ? '' : 's'} · ${Math.min(total, Number(selectedProduct?.printed_amount) || 0)} printed`}
             </Typography>
             {/* No All / Not printed / Printed filter (client 2026-12-04). */}
             {total > PAGE_SIZE && (
@@ -323,7 +326,7 @@ const GenerateAndPrintPanel = ({
             <Box>
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, mb: 1.5 }}>
                 <Typography variant="body2" color="text.secondary">
-                  Showing {securityOffset + 1}–{Math.min(securityOffset + PAGE_SIZE, securityTotal)} of {securityTotal} Security QR codes
+                  {securityTotal > PAGE_SIZE ? `Showing ${securityOffset + 1}–${Math.min(securityOffset + PAGE_SIZE, securityTotal)} of ${securityTotal} Security QR codes` : `${securityTotal} Security QR code${securityTotal === 1 ? '' : 's'}`}
                 </Typography>
                 {securityTotal > PAGE_SIZE && (
                   <Pagination
