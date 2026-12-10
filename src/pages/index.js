@@ -3282,7 +3282,7 @@ const InnerPage = () => {
                     <Grid item xs={12} md={5} sx={{ order: { md: 2 } }}>
                       <Box sx={{ position: { md: 'sticky' }, top: { md: 0 } }}>
                       <Suspense fallback={<Box sx={{ height: 620, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1.5 }}><CircularProgress size={28} /><Typography variant="body2" color="text.secondary">Loading the preview…</Typography></Box>}>
-                        <AppDraftPhone product={{ ...formProduct, price: Number(price) || 0, currency }} width={300} />
+                        <AppDraftPhone product={{ ...formProduct, price: Number(price) || 0, currency, ...(formBrand ? { dppTheme: normalizeDppTheme(designDraft || formBrand.dppTheme) } : {}) }} width={300} />
                       </Suspense>
                       </Box>
                     </Grid>
@@ -4183,7 +4183,7 @@ const InnerPage = () => {
             {(productPanelMode === 'edit' || productPanelMode === 'experience' || productPanelMode === 'readiness') && !quickAdd && wideEditor && (
               <Box component="aside" aria-label="What consumers see" sx={{ flex: compactBar ? '0 0 300px' : '0 0 360px', borderLeft: 1, borderColor: 'divider', p: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1, overflowY: 'auto', bgcolor: '#f8fafc' }}>
                 <Suspense fallback={<Box sx={{ height: 620, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><CircularProgress size={28} /></Box>}>
-                  <AppDraftPhone product={{ ...formProduct, price: Number(price) || 0, currency }} width={compactBar ? 250 : 300} />
+                  <AppDraftPhone product={{ ...formProduct, price: Number(price) || 0, currency, ...(formBrand ? { dppTheme: normalizeDppTheme(designDraft || formBrand.dppTheme) } : {}) }} width={compactBar ? 250 : 300} />
                 </Suspense>
               </Box>
             )}

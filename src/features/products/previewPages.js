@@ -88,3 +88,14 @@ export function usePreviewFrame(startView = 'product') {
   }, []);
   return { frame, view, section, go, startView: start.current };
 }
+
+// The design editor asks the preview phone beside it to show the page where
+// a setting it just changed can be seen (2026-12-10): (view, section).
+const pageRequests = new Set();
+export function requestPreviewPage(view, section = '') {
+  pageRequests.forEach((fn) => fn(view, section));
+}
+export function onPreviewPageRequest(fn) {
+  pageRequests.add(fn);
+  return () => { pageRequests.delete(fn); };
+}

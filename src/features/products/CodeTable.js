@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import LinkIcon from '@mui/icons-material/Link';
 import BadgeOutlinedIcon from '@mui/icons-material/BadgeOutlined';
-import { Box, Chip, Dialog, DialogContent, IconButton, Tooltip, Typography } from '@mui/material';
+import { Box, Dialog, DialogContent, IconButton, Tooltip, Typography } from '@mui/material';
 import { useFitGrid } from '../../hooks/useFitRows';
 import CloseIcon from '@mui/icons-material/Close';
 import DeleteIcon from '@mui/icons-material/Delete';

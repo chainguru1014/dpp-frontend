@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { Box } from '@mui/material';
-import { APP_URL, previewQuery, usePreviewFrame, usePreviewPages } from './previewPages';
+import { APP_URL, onPreviewPageRequest, previewQuery, usePreviewFrame, usePreviewPages } from './previewPages';
 import PreviewPageTabs from './PreviewPageTabs';
 
 // The real consumer app in a phone frame. With `productId` it shows that
@@ -62,6 +62,16 @@ export default function AppDraftPhone({ product, productId, qrcodeId, width = 30
       preview.frame.current?.contentWindow?.postMessage({ type: 'dpp-draft', product: JSON.parse(JSON.stringify(product || {})) }, APP_URL);
     } catch (e) { /* frame not ready yet */ }
   }, [product, productId, preview.frame]);
+
+  // The design editor's "show this page" (only when the phone is elsewhere,
+  // so a slider drag does not reload the page on every step).
+  const at = useRef({ view: preview.view, section: preview.section });
+  at.current = { view: preview.view, section: preview.section };
+  const { go } = preview;
+  useEffect(() => onPreviewPageRequest((view, section) => {
+    if (at.current.view === view && (!section || at.current.section === section)) return;
+    go(view, section);
+  }), [go]);
 
   // On every change, and whenever the app (re)loads and asks for it.
   useEffect(() => { send(); }, [send]);
