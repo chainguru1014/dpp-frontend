@@ -87,7 +87,7 @@ const UserEditDialog = ({ user, onChange, onClose, onSave }) => {
                 />
                 <TextField
                   label="Staff email domain"
-                  placeholder="e.g. "hm.com, hm.de""
+                  placeholder='e.g. "hm.com, hm.de"'
                   helperText="Employee emails must end with this domain. Separate several domains with commas."
                   value={(user.allowedEmailDomains || []).join(', ')}
                   onChange={(e) =>
