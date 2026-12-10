@@ -387,7 +387,9 @@ export default function ItemTracePage({
   // Steps on this page (client 2026-12-10): Journey / Activity, the product
   // chooser and an item opened from the product undo in the order made.
   useBackTrail(view, setView, !openingRef.current);
-  useEffect(() => { openingRef.current = false; }, [view, result]);
+  // Cleared once the opened product or item is on screen (not on mount,
+  // where a handed-over product is still loading).
+  useEffect(() => { if (result) openingRef.current = false; }, [view, result]);
   // (Before the chooser's step, so 'Change product' then a pick undoes to the
   // chooser first.) The product shown (not while one item is open): Back returns to the
   // product before, or to the chooser when there was none.
