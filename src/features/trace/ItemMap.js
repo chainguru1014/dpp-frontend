@@ -1,6 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
+import { renderToStaticMarkup } from 'react-dom/server';
+import TextureIcon from '@mui/icons-material/Texture';
+import ContentCutIcon from '@mui/icons-material/ContentCut';
+import FactoryIcon from '@mui/icons-material/Factory';
+import LocalShippingIcon from '@mui/icons-material/LocalShipping';
+import WarehouseIcon from '@mui/icons-material/Warehouse';
+import SpaIcon from '@mui/icons-material/Spa';
 import useSmallLaptop from '../../hooks/useSmallLaptop';
 import 'leaflet/dist/leaflet.css';
 
@@ -23,17 +30,27 @@ export const MAP_KINDS = {
 // it was made = filled circle, where it went = ring; other stops = dot.
 // Bigger than the activity bubbles, so the journey is seen first (client
 // 2026-12-03).
-const ROLE_SIZE = { mat: 20, made: 26, dest: 28, mid: 16 };
-const roleHtml = (role) => {
-  const c = LIFECYCLE_COLOR;
+// Since 2026-12-10 every place is a dark blue circle with the same white
+// icon as its step in the Product lifecycle list beside the map.
+const ROLE_SIZE = { mat: 30, made: 34, dest: 34, mid: 30 };
+// The lifecycle list's icon for a step (ItemTracePage lifecycleIcon).
+const stepIcon = (p) => {
+  const title = String(p.label || '').split(':')[0];
+  if (p.stage === 'materials') return /zip|button|trim|stud|chain|buckle|hardware|rivet|press|lace|sole/i.test(title) ? ContentCutIcon : TextureIcon;
+  if (p.stage === 'manufacturing') return FactoryIcon;
+  if (p.stage === 'transport') return /^arriv/i.test(title) ? WarehouseIcon : LocalShippingIcon;
+  return SpaIcon;
+};
+const iconCache = new Map();
+const iconSvg = (Icon, size) => {
+  if (!iconCache.has(Icon)) iconCache.set(Icon, new Map());
+  const bySize = iconCache.get(Icon);
+  if (!bySize.has(size)) bySize.set(size, renderToStaticMarkup(<Icon style={{ color: '#ffffff', fontSize: size, display: 'block' }} />));
+  return bySize.get(size);
+};
+const roleHtml = (role, Icon) => {
   const z = ROLE_SIZE[role];
-  const style = {
-    mat: `background:#fff;border:4px solid ${c}`,
-    made: `background:${c};border:3px solid #fff`,
-    dest: `background:#fff;border:8px solid ${c}`,
-    mid: `background:${c};border:2px solid #fff`,
-  }[role];
-  return `<div style="box-sizing:border-box;width:${z}px;height:${z}px;border-radius:50%;${style};box-shadow:0 1px 5px rgba(0,0,0,.4);cursor:pointer"></div>`;
+  return `<div style="box-sizing:border-box;width:${z}px;height:${z}px;border-radius:50%;background:${LIFECYCLE_COLOR};border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;cursor:pointer">${iconSvg(Icon, Math.round(z * 0.55))}</div>`;
 };
 export const JOURNEY_KEY = [['mat', 'Materials'], ['made', 'Made'], ['dest', 'Delivered']];
 
@@ -97,7 +114,7 @@ function Controls({ onReset }) {
   );
 }
 
-function Legend({ showLifecycle = true, showActivity = true }) {
+export function Legend({ showLifecycle = true, showActivity = true }) {
   const [open, setOpen] = useState(true);
   // Bottom left, low and wide (client 2026-12-06): the note on the title
   // line, the markers in two columns (three on wide screens), and it sits
@@ -107,7 +124,7 @@ function Legend({ showLifecycle = true, showActivity = true }) {
     <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap' }}>{icon}{label}</div>
   );
   const dot = small ? 12 : 14;
-  const lifeIcons = showLifecycle ? JOURNEY_KEY.map(([role, label]) => marker(role, <span style={{ width: dot + 3, display: 'inline-flex', justifyContent: 'center' }} dangerouslySetInnerHTML={{ __html: roleHtml(role).replace(/width:\d+px;height:\d+px/, `width:${dot}px;height:${dot}px`).replace('border:8px', 'border:4px').replace('border:4px solid', 'border:3px solid').replace('border:3px solid #fff', 'border:2px solid #fff') }} />, label)) : [];
+  const lifeIcons = showLifecycle ? JOURNEY_KEY.map(([role, label]) => marker(role, <span style={{ width: dot + 3, display: 'inline-flex', justifyContent: 'center' }} dangerouslySetInnerHTML={{ __html: roleHtml(role, { mat: TextureIcon, made: FactoryIcon, dest: WarehouseIcon }[role]).replace(/width:\d+px;height:\d+px/, `width:${dot}px;height:${dot}px`).replace('border:8px', 'border:4px').replace('border:4px solid', 'border:3px solid').replace('border:3px solid #fff', 'border:2px solid #fff') }} />, label)) : [];
   // Each map shows only its own key (client 2026-12-09: the journey map
   // lists the journey circles only).
   const kindIcons = !showActivity ? [] : Object.entries(MAP_KINDS).map(([, k]) => marker(k.label, <span style={{ width: dot + 3, display: 'inline-flex', justifyContent: 'center' }}><span style={{ width: dot - 1, height: dot - 1, borderRadius: 8, boxSizing: 'border-box', background: `${k.color}55`, border: `2px solid ${k.color}`, display: 'inline-block' }} /></span>, k.label));
@@ -236,16 +253,25 @@ function LifecycleLayer({ steps }) {
     const byKey = {};
     steps.forEach((p) => {
       const k = `${p.lat.toFixed(3)},${p.lng.toFixed(3)}`;
-      if (!byKey[k]) { byKey[k] = { k, lat: p.lat, lng: p.lng, n: places.length + 1, place: p.place, labels: [], mat: true }; places.push(byKey[k]); }
+      if (!byKey[k]) { byKey[k] = { k, lat: p.lat, lng: p.lng, n: places.length + 1, place: p.place, labels: [], steps: [], mat: true }; places.push(byKey[k]); }
       byKey[k].labels.push(p.label);
+      byKey[k].steps.push(p);
       if (p.stage !== 'materials') byKey[k].mat = false;
     });
+    // A place's icon: where it was made shows the factory, where it arrived
+    // the warehouse; else its first step's own icon.
+    const placeIcon = (s, role) => {
+      if (role === 'made') return FactoryIcon;
+      const arrival = s.steps.find((x) => x.stage === 'transport' && /^arriv/i.test(String(x.label || '')));
+      if (role === 'dest' && arrival) return WarehouseIcon;
+      return stepIcon(s.steps[s.steps.length - 1] || {});
+    };
     const markers = places.map((s) => {
       const role = s.k === destK ? 'dest' : s.k === madeK ? 'made' : s.mat ? 'mat' : 'mid';
       const z = ROLE_SIZE[role];
       const m = L.marker([s.lat, s.lng], {
         zIndexOffset: role === 'dest' || role === 'made' ? 1100 : 1000,
-        icon: L.divIcon({ className: '', iconSize: [z, z], iconAnchor: [z / 2, z / 2], html: roleHtml(role) }),
+        icon: L.divIcon({ className: '', iconSize: [z, z], iconAnchor: [z / 2, z / 2], html: roleHtml(role, placeIcon(s, role)) }),
       }).addTo(group);
       if (s.place) m.bindTooltip(escHtml(s.place), { permanent: true, direction: 'right', offset: [z / 2 + 3, 0], className: 'dpp-life-label' });
       m.bindPopup(`<span>${escHtml(s.place || '')}</span><br>${s.labels.map(escHtml).join('<br>')}`);
@@ -378,7 +404,7 @@ export default function ItemMap({ points = [], lifecycle = [], height = 360, foc
       <FitToPoints points={all} resetTick={resetTick} />
       <FocusOn focus={focus} />
       <Controls onReset={() => setResetTick((n) => n + 1)} />
-      <Legend showLifecycle={lifecycle.length > 0} showActivity={groups.length > 0} />
+      {/* No legend card (client 2026-12-10): the circles carry the lifecycle list's icons. */}
     </MapContainer>
   );
 }

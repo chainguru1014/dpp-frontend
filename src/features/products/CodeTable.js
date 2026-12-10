@@ -102,6 +102,12 @@ export function useCodesPerPage() {
 // (QR, Security QR, GS1 Digital Link, RFID, NFC, Barcode; client
 // 2026-12-09, as the original pictures): the code's picture (click: large),
 // the code with Copy, its number, printed or not, Download and Remove.
+// A long link with its middle left out: "https://dpp.inno…/21/12".
+const middleEllipsis = (text, head = 16, tail = 10) => {
+  const t = String(text || '');
+  return t.length > head + tail + 1 ? `${t.slice(0, head)}…${t.slice(-tail)}` : t;
+};
+
 export default function CodeTable({ rows = [], copyNoun = 'code', listRef, fit }) {
   const [preview, setPreview] = useState(null);
   if (!rows.length) return null;
@@ -139,11 +145,11 @@ export default function CodeTable({ rows = [], copyNoun = 'code', listRef, fit }
               </Box>
             ) : row.thumb}
           </Box>
-          {!isLink && (
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 0 }}>
-              <Typography noWrap sx={{ fontFamily: 'Consolas, monospace', fontSize: 11.5, color: '#1c2430', minWidth: 0 }} title={row.code}>{row.code}</Typography>
-            </Box>
-          )}
+          {/* The code itself; a link shortened in the middle, its start and
+              end kept (client 2026-12-10: "https://sss...sss"). */}
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 0 }}>
+            <Typography noWrap sx={{ fontFamily: 'Consolas, monospace', fontSize: 11.5, color: '#1c2430', minWidth: 0 }} title={row.code}>{isLink ? middleEllipsis(row.code) : row.code}</Typography>
+          </Box>
           {!!row.pmc && (
             <Typography noWrap sx={{ fontFamily: 'Consolas, monospace', fontSize: 11.5, color: '#5f6b78', textAlign: 'center', minWidth: 0 }} title={`Passport ID ${row.pmc}`}>{row.pmc}</Typography>
           )}

@@ -67,3 +67,8 @@ export const clearPageChoices = () => {
     keys.forEach((k) => window.localStorage.removeItem(k));
   } catch (e) { /* storage off */ }
 };
+
+// Reloading the website starts every page on its chooser too (client
+// 2026-12-10: "when I refresh, why is this product selected?"), as opening
+// a page from the menu does. This runs once per page load.
+if (typeof window !== 'undefined') clearPageChoices();

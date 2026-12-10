@@ -277,32 +277,32 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
         description={isAppUser
           ? 'Every product code you have scanned, newest first.'
           : 'Every time someone scanned one of your product codes, newest first.'}
+        // The box to type or say what to show sits in the top bar (client
+        // 2026-12-10), as the period box on Suspected copies.
+        actions={(
+          <AskField
+            value={ask}
+            onChange={setAsk}
+            placeholder={isAppUser ? 'For example: coats I scanned last month' : 'For example: failed checks in Germany last week'}
+            ariaLabel="Filter the scans"
+            canNavigate={false}
+            size="small"
+            filterFields={scanFields}
+            onFilters={applyAsk}
+            sx={{ width: { xs: '100%', md: 420 }, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
+          />
+        )}
         moreActions={[{ label: 'Reload', icon: RefreshIcon, onClick: fetchData }]}
         // Scans & Security: the same four figures as on Suspected copies.
         aboveTabs={!isAppUser ? <SecurityFiguresLive /> : null}
       />
-      {/* One box to type or say what to show (client 2026-12-10, as the
-          app's scan history): dates, product, who, how it was opened, the
-          security check, reaction and place, all read by the AI. */}
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', mb: 2 }}>
-        <AskField
-          value={ask}
-          onChange={setAsk}
-          placeholder={isAppUser ? 'For example: coats I scanned last month' : 'For example: failed checks in Germany last week'}
-          ariaLabel="Filter the scans"
-          canNavigate={false}
-          size="small"
-          filterFields={scanFields}
-          onFilters={applyAsk}
-          sx={{ flex: '1 1 420px', maxWidth: 640, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
-        />
-        {activeFilterCount > 0 && (
-          <>
-            <Typography variant="body2" color="text.secondary" noWrap sx={{ minWidth: 0, flexShrink: 1 }} title={summary}>{summary}</Typography>
-            <Button size="small" startIcon={<RestartAltIcon />} onClick={clearAsk}>Show all</Button>
-          </>
-        )}
-      </Box>
+      {/* What the box is showing, with Show all, only while it filters. */}
+      {activeFilterCount > 0 && (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
+          <Typography variant="body2" color="text.secondary" noWrap sx={{ minWidth: 0, flexShrink: 1 }} title={summary}>{summary}</Typography>
+          <Button size="small" startIcon={<RestartAltIcon />} onClick={clearAsk}>Show all</Button>
+        </Box>
+      )}
 
       <TopPager page={paginationModel.page + 1} pageSize={paginationModel.pageSize} total={total} onChange={(p) => setPaginationModel((m) => ({ ...m, page: p - 1 }))} noun="scans" />
       <Box sx={TABLE_CARD_SX} ref={gridRef}>

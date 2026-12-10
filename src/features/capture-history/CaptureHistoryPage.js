@@ -7,8 +7,6 @@ import {
   Typography,
   Paper,
   Grid,
-  Select,
-  MenuItem,
   Table,
   TableHead,
   TableBody,
@@ -16,13 +14,14 @@ import {
   TableCell,
   Chip,
   CircularProgress,
-  TextField,
   Button,
   ButtonBase,
 } from '@mui/material';
 import { getAdminUserData, getCaptures, listBrands, listEmployees } from '../../helper';
 import { BrandBar, BrandPickerGrid, companyOptionsFrom } from '../../components/BrandPicker';
 import PageHeader from '../../components/PageHeader';
+import AskField from '../../components/AskField';
+import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import useSmallLaptop from '../../hooks/useSmallLaptop';
 import useFitRows from '../../hooks/useFitRows';
 import { processStepTypeLabel } from '../../utils/processStepTypes';
@@ -67,6 +66,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [tablePage, setTablePage] = useState(0);
+  const [ask, setAsk] = useState('');
   // Small laptops: two a page and shorter cards above (client 2026-12-05).
   const small = useSmallLaptop();
   // As many rows as fit the window (client 2026-12-09): no space under the
@@ -182,6 +182,24 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
     </Paper>
   );
 
+  // The top bar box: dates and the person (choices = the people listed).
+  const askFields = [
+    { key: 'dates', label: 'Date range', type: 'daterange' },
+    ...(selfOnly ? [] : [{ key: 'person', label: 'Person', type: 'choice', options: byWorker.map((w) => ({ key: w.id, label: w.label })) }]),
+  ];
+  const applyAsk = (r) => {
+    setDateFrom(r.from || '');
+    setDateTo(r.to || '');
+    if (!selfOnly) setWorkerFilter(r.person && byWorker.some((w) => w.id === r.person) ? r.person : 'all');
+    setTablePage(0);
+  };
+  const clearAsk = () => { setAsk(''); setDateFrom(''); setDateTo(''); setWorkerFilter('all'); setTablePage(0); };
+  const personName = workerFilter !== 'all' ? (byWorker.find((w) => w.id === workerFilter)?.label || '') : '';
+  const filterSummary = [
+    personName,
+    dateFrom && dateTo ? `${dateFrom} to ${dateTo}` : dateFrom ? `from ${dateFrom}` : dateTo ? `until ${dateTo}` : '',
+  ].filter(Boolean).join(' · ');
+
   return (
     <Box>
       <PageHeader
@@ -189,6 +207,21 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
         description={selfOnly
           ? 'Work steps you recorded with the mobile app.'
           : 'Work steps your employees recorded with the mobile app, per person.'}
+        // One box in the top bar, typed or said (client 2026-12-10): the
+        // dates and the person, read by the AI.
+        actions={isAdmin && !companyFilter ? null : (
+          <AskField
+            value={ask}
+            onChange={setAsk}
+            placeholder={selfOnly ? 'For example: last week' : 'For example: Anna, last week'}
+            ariaLabel="Filter the scan records"
+            canNavigate={false}
+            size="small"
+            filterFields={askFields}
+            onFilters={applyAsk}
+            sx={{ width: { xs: '100%', md: 380 }, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
+          />
+        )}
       />
 
       {isAdmin && !companyFilter ? (
@@ -261,7 +294,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
                 })}
                 {byWorker.length > 4 && (
                   <Typography variant="body2" color="text.secondary" sx={{ px: 1, pt: 0.25 }}>
-                    {`and ${byWorker.length - 4} more — choose them under Everyone below.`}
+                    {`and ${byWorker.length - 4} more — type a name in the box at the top.`}
                   </Typography>
                 )}
               </>
@@ -315,29 +348,18 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
         </Grid>
       </Grid>
 
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5, gap: 2, flexWrap: 'wrap' }}>
+      {/* The heading and, on its right, the pages (client 2026-12-10);
+          the filters are one box in the top bar. */}
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1.5, flexWrap: 'wrap' }}>
         <Typography variant="h6" component="h2">All recorded steps</Typography>
-        <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
-          <TextField label="From date" type="date" InputLabelProps={{ shrink: true }} value={dateFrom}
-            onChange={(e) => { setDateFrom(e.target.value); setTablePage(0); }} />
-          <TextField label="To date" type="date" InputLabelProps={{ shrink: true }} value={dateTo}
-            onChange={(e) => { setDateTo(e.target.value); setTablePage(0); }} />
-          {/* A working employee only ever sees their own captures — no filter. */}
-          {!selfOnly && (
-            <Select value={workerFilter} onChange={(e) => { setWorkerFilter(e.target.value); setTablePage(0); }}
-              inputProps={{ 'aria-label': 'Person' }} sx={{ minWidth: 200 }}>
-              <MenuItem value="all">Everyone</MenuItem>
-              {byWorker.map((w) => (
-                <MenuItem key={w.id} value={w.id}>
-                  {w.label}{isAdmin && w.companyName ? ` (${w.companyName})` : ''}
-                </MenuItem>
-              ))}
-            </Select>
-          )}
-        </Box>
+        {filterSummary && (
+          <>
+            <Typography variant="body2" color="text.secondary" noWrap sx={{ minWidth: 0, flexShrink: 1 }} title={filterSummary}>{filterSummary}</Typography>
+            <Button size="small" startIcon={<RestartAltIcon />} onClick={clearAsk}>Show all</Button>
+          </>
+        )}
+        <TopPager page={tablePage + 1} pageSize={rowsPerPage} total={rangedDocs.length} onChange={(p) => setTablePage(p - 1)} noun="scan records" sx={{ ml: 'auto', mb: 0 }} />
       </Box>
-
-      <TopPager page={tablePage + 1} pageSize={rowsPerPage} total={rangedDocs.length} onChange={(p) => setTablePage(p - 1)} noun="scan records" />
       <Box sx={{ ...TABLE_CARD_SX, '& .MuiTableCell-root': { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 260 } }} ref={tableRef}>
         <Table sx={{ tableLayout: 'fixed', '& .MuiTableBody-root .MuiTableRow-root': { height: rowH }, '& .MuiTableHead-root .MuiTableRow-root': { height: 46 }, '& .MuiTableCell-root': { py: 0 } }}>
           <TableHead>
@@ -367,7 +389,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
                   <TableCell>{doc.refNumber}</TableCell>
                   <TableCell>{doc.workerLabel || '—'}</TableCell>
                   <TableCell>{[doc.stepEntity, processStepTypeLabel(doc.stepType)].filter(Boolean).join(' · ') || '—'}</TableCell>
-                  <TableCell>{doc.terminalId ? `No. ${doc.terminalId}` : '—'}</TableCell>
+                  <TableCell>{doc.terminalId ? `No. ${doc.terminalId}` : (doc.device?.model || '—')}</TableCell>
                   <TableCell>{new Date(doc.capturedAt).toLocaleString()}</TableCell>
                   <TableCell>{doc.flagged ? <Chip size="small" color="warning" label="Flagged" /> : '—'}</TableCell>
                 </TableRow>

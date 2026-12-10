@@ -393,6 +393,21 @@ export default function ItemTracePage({
       <PageHeader
         title="Product analysis"
         description="Click a product to see where and when it was scanned, handled by your employees or changed owner."
+        // One box to type or say what to show, in the top bar (client
+        // 2026-12-10): dates, who, what happened, a place or an item.
+        actions={result && result.type !== 'list' && view === 'activity' ? (
+          <AskField
+            value={ask}
+            onChange={setAsk}
+            placeholder="For example: last week in Germany, failed checks"
+            ariaLabel="Filter the activity"
+            canNavigate={false}
+            size="small"
+            filterFields={ACTIVITY_FIELDS}
+            onFilters={(r) => applyAsk(r)}
+            sx={{ width: { xs: '100%', md: 400 }, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
+          />
+        ) : undefined}
         moreActions={result && result.type !== 'list' ? [{ label: 'Reload', icon: RefreshIcon, onClick: refresh }] : undefined}
       />
 
@@ -492,20 +507,6 @@ export default function ItemTracePage({
                     {`All ${result.product?.totalCodes ?? ''} items, newest first.`.replace('All  items', 'All items')}
                   </Typography>
                 )}
-                {/* One box to type or say what to show (client 2026-12-10,
-                    as the app's scan history): dates, who, what happened,
-                    a place or an item. */}
-                <AskField
-                  value={ask}
-                  onChange={setAsk}
-                  placeholder="For example: last week in Germany, failed checks"
-                  ariaLabel="Filter the activity"
-                  canNavigate={false}
-                  size="small"
-                  filterFields={ACTIVITY_FIELDS}
-                  onFilters={(r) => applyAsk(r)}
-                  sx={{ mb: 1, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
-                />
                 <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 1, minHeight: 32 }}>
                   {filtered ? (
                     <>
