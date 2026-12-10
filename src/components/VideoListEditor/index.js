@@ -11,6 +11,7 @@ import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import MovieIcon from '@mui/icons-material/Movie';
+import YouTubeIcon from '@mui/icons-material/YouTube';
 import { getFileUrl, getYoutubeVideoId, isVideoFileUrl, uploadVideo } from '../../helper';
 import MediaSourceDialog from '../MediaSourceDialog';
 import RemoveButton from '../RemoveButton';
@@ -44,6 +45,15 @@ export default function VideoListEditor({ videos, onChange, title, hint, onSave 
   // elsewhere; a new product (no onSave) never shows the button.
   useEffect(() => { if (!onSave) savedRef.current = list.map(sigOf); });
   const [uploading, setUploading] = useState(false);
+  // After an upload: save with the new list (the parent's onSave of the
+  // next render sees it).
+  const autoSaveRef = useRef(false);
+  useEffect(() => {
+    if (!autoSaveRef.current || !onSave) return;
+    autoSaveRef.current = false;
+    saveCard(list.length - 1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [list.length]);
   const [pick, setPick] = useState(false);
 
   const update = (index, field, value) => {
@@ -59,7 +69,9 @@ export default function VideoListEditor({ videos, onChange, title, hint, onSave 
       const body = new FormData();
       body.append('file', file);
       const url = await uploadVideo(body);
-      if (url) onChange([...list, { url, description: file.name.replace(/\.[^.]+$/, '') }]);
+      // An uploaded video is saved at once (client 2026-12-10): no Save
+      // button for it; one appears only when its description is changed.
+      if (url) { autoSaveRef.current = !!onSave; onChange([...list, { url, description: file.name.replace(/\.[^.]+$/, '') }]); }
     } finally {
       setUploading(false);
     }
@@ -105,10 +117,15 @@ export default function VideoListEditor({ videos, onChange, title, hint, onSave 
                     : <Box component="video" src={`${getFileUrl(video.url)}#t=0.5`} preload="metadata" muted playsInline
                       sx={{ width: '100%', aspectRatio: '16 / 10', objectFit: 'cover', bgcolor: '#eef1f6', borderRadius: '10px', display: 'block' }} />
                 ) : getYoutubeVideoId(video.url) && !badThumb[getYoutubeVideoId(video.url)] ? (
-                  <Box component="img" src={`https://img.youtube.com/vi/${getYoutubeVideoId(video.url)}/hqdefault.jpg`} alt="" onError={() => setBadThumb((m) => ({ ...m, [getYoutubeVideoId(video.url)]: true }))} sx={{ width: '100%', aspectRatio: '16 / 10', objectFit: 'cover', borderRadius: '10px', display: 'block', bgcolor: '#eef1f6' }} />
+                  // A YouTube video: its picture with the YouTube mark on it.
+                  <Box sx={{ position: 'relative' }}>
+                    <Box component="img" src={`https://img.youtube.com/vi/${getYoutubeVideoId(video.url)}/hqdefault.jpg`} alt="" onError={() => setBadThumb((m) => ({ ...m, [getYoutubeVideoId(video.url)]: true }))} sx={{ width: '100%', aspectRatio: '16 / 10', objectFit: 'cover', borderRadius: '10px', display: 'block', bgcolor: '#eef1f6' }} />
+                    <YouTubeIcon aria-label="YouTube video" sx={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', fontSize: 52, color: '#ff0000', filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.35))' }} />
+                  </Box>
                 ) : (
+                  // A YouTube link not added yet (or without a picture): the YouTube mark.
                   <Box sx={{ width: '100%', aspectRatio: '16 / 10', borderRadius: '10px', bgcolor: '#eef1f6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <MovieIcon sx={{ fontSize: 34, color: '#1b4f72' }} />
+                    {isFile ? <MovieIcon sx={{ fontSize: 34, color: '#1b4f72' }} /> : <YouTubeIcon sx={{ fontSize: 52, color: '#ff0000' }} />}
                   </Box>
                 )}
                 {changed(video, i) && (
