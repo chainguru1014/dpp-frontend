@@ -23,6 +23,25 @@ const OPENING_MS = 700;
 // made on the page on screen; a step whose component has gone is dropped.
 const trail = [];
 
+// One action can change several things at once (e.g. picking a product
+// closes the chooser and selects it): changes within a moment of each other
+// on the same page are one step, undone together.
+const SAME_ACTION_MS = 120;
+const pushStep = (owner, run) => {
+  const now = Date.now();
+  const last = trail[trail.length - 1];
+  if (last && last.page === currentPage && now - last.at < SAME_ACTION_MS) {
+    const prev = last.run;
+    const owners = [...(last.owners || [last.owner]), owner];
+    last.owners = owners;
+    last.owner = { get alive() { return owners.some((o) => o.alive); } };
+    last.run = () => { run(); prev(); };
+    last.at = now;
+    return;
+  }
+  trail.push({ owner, page: currentPage, at: now, run });
+};
+
 /** Opening a page from the menu starts it fresh: its old steps are dropped. */
 export const clearBackSteps = (page) => {
   for (let i = trail.length - 1; i >= 0; i -= 1) if (trail[i].page === page) trail.splice(i, 1);
@@ -57,7 +76,7 @@ export function useBackTrail(value, restore, enabled = true, keyOf = (v) => v) {
     o.skip = undefined;
     // Handed over with a page change: not a step.
     if (!enabled || pageBefore.current !== currentPage || Date.now() - pageOpenedAt < OPENING_MS) return;
-    trail.push({ owner: o, page: currentPage, run: () => { o.skip = before.key; restoreRef.current(before.value); } });
+    pushStep(o, () => { o.skip = before.key; restoreRef.current(before.value); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   // After the effect above: the page this commit was made on.
@@ -72,7 +91,7 @@ export function useBackStep() {
     o.alive = true;
     return () => { o.alive = false; };
   }, []);
-  return (undo) => trail.push({ owner: owner.current, page: currentPage, run: undo });
+  return (undo) => pushStep(owner.current, undo);
 }
 
 // Older special cases a page still registers (e.g. back to the page an item
@@ -108,3 +127,6 @@ export function runPageBack() {
   }
   return false;
 }
+
+// For checking in the browser console.
+if (typeof window !== 'undefined') window.__dppBackSteps = () => trail.map((t) => t.page);
