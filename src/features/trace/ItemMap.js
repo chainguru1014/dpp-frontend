@@ -31,7 +31,7 @@ export const MAP_KINDS = {
 // 2026-12-03).
 // Since 2026-12-10 every place is a dark blue circle with the same white
 // icon as its step in the Product lifecycle list beside the map.
-const ROLE_SIZE = { mat: 30, made: 34, dest: 34, mid: 30 };
+const ROLE_SIZE = { mat: 34, made: 34, dest: 34, mid: 34 };
 // The lifecycle list's icon for a step (ItemTracePage lifecycleIcon).
 const stepIcon = (p) => {
   const title = String(p.label || '').split(':')[0];
@@ -44,12 +44,12 @@ const iconCache = new Map();
 const iconSvg = (Icon, size) => {
   if (!iconCache.has(Icon)) iconCache.set(Icon, new Map());
   const bySize = iconCache.get(Icon);
-  if (!bySize.has(size)) bySize.set(size, renderToStaticMarkup(<Icon style={{ color: LIFECYCLE_COLOR, fontSize: size, display: 'block' }} />));
+  if (!bySize.has(size)) bySize.set(size, renderToStaticMarkup(<Icon style={{ color: LIFECYCLE_COLOR, fill: LIFECYCLE_COLOR, width: size, height: size, fontSize: size, display: 'block' }} />));
   return bySize.get(size);
 };
 const roleHtml = (role, Icon) => {
   const z = ROLE_SIZE[role];
-  return `<div style="box-sizing:border-box;width:${z}px;height:${z}px;border-radius:50%;background:#ffffff;border:2px solid ${LIFECYCLE_COLOR};box-shadow:0 1px 4px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;cursor:pointer">${iconSvg(Icon, Math.round(z * 0.5))}</div>`;
+  return `<div style="box-sizing:border-box;width:${z}px;height:${z}px;border-radius:50%;background:#ffffff;border:1.5px solid ${LIFECYCLE_COLOR};box-shadow:0 1px 4px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;cursor:pointer">${iconSvg(Icon, 17)}</div>`;
 };
 export const JOURNEY_KEY = [['mat', 'Materials'], ['made', 'Made'], ['dest', 'Delivered']];
 
