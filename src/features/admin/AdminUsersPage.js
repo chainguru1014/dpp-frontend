@@ -1,13 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Box,
-  Stack,
-  TextField,
   Typography,
   IconButton,
   Tooltip,
   CircularProgress,
+  useMediaQuery,
 } from '@mui/material';
+import { createPortal } from 'react-dom';
+import AskField from '../../components/AskField';
 import { DataGrid } from '@mui/x-data-grid';
 import TopPager from '../../components/TopPager';
 import { Delete, Edit, Refresh } from '@mui/icons-material';
@@ -112,6 +113,18 @@ const AdminUsersPage = () => {
   const [editingUser, setEditingUser] = useState(null);
   const [loading, setLoading] = useState(false);
 
+  // The search in the top bar, as on Products and Employees: type or say
+  // the words (client 2026-12-10).
+  const wide = useMediaQuery('(min-width:1200px)');
+  const [slotEl, setSlotEl] = useState(null);
+  useEffect(() => {
+    const find = () => setSlotEl(document.getElementById('toolbar-actions'));
+    find();
+    const t1 = setTimeout(find, 60);
+    const t2 = setTimeout(find, 400);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, []);
+
   const reloadUsers = () => {
     setLoading(true);
     getAdminUserData()
@@ -156,15 +169,23 @@ const AdminUsersPage = () => {
 
   return (
     <>
-      <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 2, flexWrap: 'wrap' }}>
-        <TextField
-          placeholder="Search by name, email, country or phone"
-          inputProps={{ 'aria-label': 'Search consumers' }}
-          value={usernameFilter}
-          onChange={(e) => setUsernameFilter(e.target.value)}
-          sx={{ flex: '1 1 300px', maxWidth: 460, bgcolor: 'background.paper', borderRadius: 2 }}
-        />
-      </Stack>
+      {(() => {
+        const searchBox = (
+          <AskField
+            page="consumers"
+            canNavigate={false}
+            hint="consumers: names, emails, countries, phone numbers"
+            placeholder="Search by name, email, country or phone"
+            ariaLabel="Search consumers"
+            value={usernameFilter}
+            onChange={setUsernameFilter}
+            size="small"
+            fitPlaceholder={!!(wide && slotEl)}
+            sx={{ width: '100%', maxWidth: 560, flexShrink: 0, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
+          />
+        );
+        return wide && slotEl ? createPortal(searchBox, slotEl) : <Box sx={{ mb: 2, maxWidth: 460 }}>{searchBox}</Box>;
+      })()}
       <NormalUsersTable
         users={filteredUsers}
         loading={loading}

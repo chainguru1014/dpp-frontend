@@ -47,7 +47,9 @@ export function companyOptionsFrom(companies = [], brands = []) {
 // appBrandsOnly (client 2026-12-09): only the companies whose brand the
 // consumer app shows (a brand not hidden, with products on show); the
 // Companies page itself lists them all.
-export const shownInApp = (o) => !!o.brand && !o.brand.hidden && Number(o.row?.productCount || 0) > 0;
+// Yometel itself is always there, even with no products (client 2026-12-10).
+const isYometel = (o) => /^yometel$/i.test(String(o.name || '').trim()) || /^yometel$/i.test(String(o.row?.name || '').trim());
+export const shownInApp = (o) => isYometel(o) || (!!o.brand && !o.brand.hidden && Number(o.row?.productCount || 0) > 0);
 // What each page's company chooser is for, in one polite line (client 2026-12-09).
 const COMPANY_NOTES = {
   companies: 'Please choose a company to see or edit its profile.',
