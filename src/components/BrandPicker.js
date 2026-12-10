@@ -161,13 +161,17 @@ export function BrandPickerGrid({ options: allOptions = [], selectedId, onPick, 
                 </Box>
                 <Box sx={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 0.5 }}>
                   <Typography noWrap sx={{ fontWeight: 300, fontSize: 19, color: '#16324a' }}>{o.name}</Typography>
-                  {!!o.brand?.tagline && <Typography noWrap sx={{ fontSize: 15, color: '#5b6b7c' }}>{o.brand.tagline}</Typography>}
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'nowrap', mt: 0.5, minWidth: 0 }}>
-                    {!!industryLabel && (
-                      <Box component="span" sx={{ px: 1.25, py: 0.25, borderRadius: 999, bgcolor: '#e8f1fb', color: '#1b4f72', fontSize: 13, whiteSpace: 'nowrap', flex: 'none' }}>{industryLabel}</Box>
-                    )}
-                    {o.info && <Typography component="span" variant="body2" noWrap sx={{ color: '#5b6b7c', minWidth: 0 }}>{o.info}</Typography>}
-                  </Box>
+                  {/* The tagline with the industry beside it, then the counts on
+                      their own line (client 2026-12-10). */}
+                  {(!!o.brand?.tagline || !!industryLabel) && (
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
+                      {!!o.brand?.tagline && <Typography noWrap sx={{ fontSize: 15, color: '#5b6b7c', minWidth: 0 }}>{o.brand.tagline}</Typography>}
+                      {!!industryLabel && (
+                        <Box component="span" sx={{ px: 1.25, py: 0.25, borderRadius: 999, bgcolor: '#e8f1fb', color: '#1b4f72', fontSize: 13, whiteSpace: 'nowrap', flex: 'none' }}>{industryLabel}</Box>
+                      )}
+                    </Box>
+                  )}
+                  {o.info && <Typography variant="body2" noWrap sx={{ color: '#5b6b7c', minWidth: 0 }}>{o.info}</Typography>}
                 </Box>
               </ButtonBase>
             );

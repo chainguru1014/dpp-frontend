@@ -114,10 +114,10 @@ const EmptyChart = ({ text = 'No scans yet.' }) => (
 
 // Pie chart (client 2026-12-02): the pie on the left, and on its right one
 // line per category — its colour, its name and its share — largest first.
-// Nine categories at most, the rest together as "Other", so no two slices
-// share a colour.
+// The five largest categories, the rest together as "Other" (client
+// 2026-12-10), one line each with its share, in one column at every size.
 const PIE_COLORS = ['#1b4f72', '#2f80c8', '#5aa9e6', '#9cc9ef', '#24527a', '#4f7cac', '#7f9db9', '#c6dcef', '#3b6e8f', '#a7b8c9'];
-const PIE_MAX = 9;
+const PIE_MAX = 5;
 // `tall`: the card is taller (app users' 8-country card): a bigger pie.
 const Donut = ({ segments, labels = CATEGORY_LABELS, compact = false }) => {
   const [boxRef, box] = useBoxSize();
@@ -135,7 +135,7 @@ const Donut = ({ segments, labels = CATEGORY_LABELS, compact = false }) => {
   const total = sorted.reduce((t, x) => t + x.count, 0);
   if (!total) return <Box ref={boxRef} sx={{ flex: 1 }}><EmptyChart /></Box>;
   const rest = sorted.slice(PIE_MAX).reduce((t, x) => t + x.count, 0);
-  const items = sorted.length > PIE_MAX + 1 ? [...sorted.slice(0, PIE_MAX), { category: '__other', count: rest }] : sorted;
+  const items = sorted.length > PIE_MAX ? [...sorted.slice(0, PIE_MAX), { category: '__other', count: rest }] : sorted;
   const nameOf = (s) => (s.category === '__other' ? 'Other' : labels[s.category] || s.category);
   const R = 100;
   const C = 110;
@@ -152,17 +152,13 @@ const Donut = ({ segments, labels = CATEGORY_LABELS, compact = false }) => {
     const d = items.length === 1
       ? `M ${C - R} ${C} A ${R} ${R} 0 1 1 ${C + R} ${C} A ${R} ${R} 0 1 1 ${C - R} ${C} Z`
       : `M ${C} ${C} L ${x0} ${y0} A ${R} ${R} 0 ${large} 1 ${x1} ${y1} Z`;
-    return { key: s.category, d, color: PIE_COLORS[i % PIE_COLORS.length], pct: frac * 100, name: nameOf(s) };
+    return { key: s.category, d, color: s.category === '__other' ? '#a7b8c9' : PIE_COLORS[i % PIE_COLORS.length], pct: frac * 100, name: nameOf(s) };
   });
   // The pie as large as the left half allows, centred there; the list on
-  // the right fills its first column top to bottom, the rest goes to a
-  // second column (client 2026-12-09). Shares show only when the list is
-  // one column (names are never cut with …).
+  // the right in one column, every line with its share (client 2026-12-10).
   const fs = compact ? 12 : 13;
   const ROW = Math.round(fs * 1.5);
   const GAP = 6;
-  const perCol = Math.max(1, Math.floor((box.height + GAP) / (ROW + GAP)) || slices.length);
-  const oneCol = perCol >= slices.length;
   // The list at the card's right edge; the pie centred in the room left of
   // it, as large as that room allows (client 2026-12-10).
   const pie = Math.max(60, Math.min(box.width - leg.width - 32, box.height - 4));
@@ -175,12 +171,12 @@ const Donut = ({ segments, labels = CATEGORY_LABELS, compact = false }) => {
           </svg>
         )}
       </Box>
-      <Box ref={legRef} sx={{ display: 'grid', gridAutoFlow: 'column', gridTemplateRows: `repeat(${Math.min(perCol, slices.length)}, ${ROW}px)`, gridAutoColumns: 'max-content', columnGap: 2, rowGap: `${GAP}px`, alignContent: 'center', justifyContent: 'end', justifySelf: 'end' }}>
+      <Box ref={legRef} sx={{ display: 'grid', gridAutoFlow: 'column', gridTemplateRows: `repeat(${slices.length}, ${ROW}px)`, gridAutoColumns: 'max-content', columnGap: 2, rowGap: `${GAP}px`, alignContent: 'center', justifyContent: 'end', justifySelf: 'end' }}>
         {slices.map((sl) => (
           <Box key={sl.key} sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 }} title={`${sl.name}: ${sl.pct.toFixed(sl.pct >= 10 ? 0 : 1)}%`}>
             <Box sx={{ width: 11, height: 11, flex: 'none', borderRadius: '3px', bgcolor: sl.color }} />
             <Typography sx={{ fontSize: fs, color: '#2d3748', whiteSpace: 'nowrap' }}>{sl.name}</Typography>
-            {oneCol && <Typography sx={{ fontSize: fs, color: 'text.secondary', whiteSpace: 'nowrap', ml: 'auto', pl: 1 }}>{`${sl.pct.toFixed(sl.pct >= 10 ? 0 : 1)}%`}</Typography>}
+            <Typography sx={{ fontSize: fs, color: 'text.secondary', whiteSpace: 'nowrap', ml: 'auto', pl: 1 }}>{`${sl.pct.toFixed(sl.pct >= 10 ? 0 : 1)}%`}</Typography>
           </Box>
         ))}
       </Box>
