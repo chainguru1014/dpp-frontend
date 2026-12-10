@@ -93,7 +93,8 @@ const DashboardPage = ({
           cards — and the choices inside them — it can actually use. */}
       {/* A new brand's first steps. Brands only — the super admin and
           read-only roles have nothing to set up. */}
-      {canEditProducts && !isAdmin && scans !== null && (
+      {/* No "Getting set up" card (client 2026-12-10). */}
+      {false && canEditProducts && !isAdmin && scans !== null && (
         <SetupStrip
           products={products}
           brands={brands}
