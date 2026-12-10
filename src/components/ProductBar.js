@@ -28,10 +28,13 @@ export default function ProductBar({ product, onChange, right, children }) {
         {line && <Typography noWrap color="text.secondary">{line}</Typography>}
         {children}
       </Box>
+      {/* Not shown once complete (client 2026-12-10). */}
+      {passportCompleteness(product).percent < 100 && (
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
         <Typography variant="body2" color="text.secondary">Passport</Typography>
         <PassportScore product={product} width={110} />
       </Box>
+      )}
       {right}
       {/* Not complete: Add missing information opens the editor on its
           Readiness part (client 2026-12-09). */}

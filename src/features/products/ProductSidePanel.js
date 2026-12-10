@@ -78,16 +78,18 @@ export default function ProductSidePanel({ product, onClose, onEdit, onCodes, on
         {brand.name && <Typography sx={{ fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase', color: SECONDARY }}>{brand.name}</Typography>}
         <Typography sx={{ fontSize: 20, color: INK, lineHeight: 1.25 }}>{product.name}</Typography>
         {product.model && <Typography sx={{ fontSize: 14, color: SECONDARY }} noWrap>{product.model}</Typography>}
+        {/* Not shown once complete (client 2026-12-10). */}
+        {percent < 100 && (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 0.75 }}>
           <Typography sx={{ fontSize: 14, color: SECONDARY, width: 64 }}>Passport</Typography>
           <PassportScore product={product} width={150} />
         </Box>
+        )}
         {missing > 0 && onCompletePassport && (
           <Button size="small" onClick={onCompletePassport} sx={{ px: 0, minHeight: 0, py: 0.25 }}>
             {missing} {missing === 1 ? 'thing' : 'things'} missing: add {missing === 1 ? 'it' : 'them'}
           </Button>
         )}
-        {percent === 100 && <Typography sx={{ fontSize: 14, color: '#1b4f72' }}>The passport is complete.</Typography>}
       </Box>
 
       <Box sx={{ bgcolor: '#f4f6f9', borderRadius: '20px', overflow: 'hidden' }}>

@@ -21,8 +21,8 @@ export const DPP_SECTIONS = [
 export const DPP_DETAIL_TABS = [
   { key: 'materials', label: 'Materials' },
   { key: 'journey', label: 'Journey' },
-  { key: 'lifecycle', label: 'Care & reuse' },
-  { key: 'impact', label: 'Impact' },
+  { key: 'lifecycle', label: 'Second life' },
+  { key: 'impact', label: 'Care & impact' },
 ];
 export const dppDetailTabLabel = (key) => DPP_DETAIL_TABS.find((x) => x.key === key)?.label || key;
 

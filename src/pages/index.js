@@ -2422,10 +2422,13 @@ const InnerPage = () => {
           />
         ))}
       </Tabs>
+      {/* Not shown once complete (client 2026-12-10). */}
+      {passportCompleteness(formProduct).percent < 100 && (
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 1 }}>
         <Typography variant="body2" color="text.secondary">Passport</Typography>
         <PassportScore product={formProduct} />
       </Box>
+      )}
     </>
   );
 

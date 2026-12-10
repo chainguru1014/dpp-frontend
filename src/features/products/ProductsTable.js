@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Box, ButtonBase, Link, Pagination, Typography, useMediaQuery } from '@mui/material';
+import { Box, ButtonBase, Link, Pagination, Typography } from '@mui/material';
 import Inventory2Icon from '@mui/icons-material/Inventory2';
 import StorefrontIcon from '@mui/icons-material/Storefront';
 import EmptyState from '../../components/EmptyState';
@@ -12,6 +12,7 @@ import FavoriteIcon from '@mui/icons-material/Favorite';
 import useSmallLaptop from '../../hooks/useSmallLaptop';
 import useFitRows, { useFitGrid } from '../../hooks/useFitRows';
 import { PassportScore } from './PassportReadinessPanel';
+import { passportCompleteness } from '../../utils/passportCompleteness';
 
 // Per page; with brand groups more fit, since the headings split the grid.
 
@@ -127,7 +128,7 @@ export function ProductRow({ product, selected = false, onClick, onOwnerClick, i
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: small ? 0.25 : 0.5 }}>
               <PassportScore product={product} width={44} />
               <Typography variant="caption" color="text.secondary" component="span" noWrap>
-                · {(product.total_minted_amount || 0).toLocaleString()} codes
+                {passportCompleteness(product).percent < 100 ? '· ' : ''}{(product.total_minted_amount || 0).toLocaleString()} codes
               </Typography>
             </Box>
           )}
@@ -240,8 +241,13 @@ export function ProductRow({ product, selected = false, onClick, onOwnerClick, i
       ) : (
         <>
           <Box sx={{ flexShrink: 0, display: { xs: 'none', md: 'block' } }}>
-            <Typography variant="body2" color="text.secondary" component="span" sx={{ display: 'block', mb: 0.25 }}>Passport</Typography>
-            <PassportScore product={product} width={90} />
+            {/* Not shown once complete (client 2026-12-10); the room is kept so the rows line up. */}
+            {passportCompleteness(product).percent < 100 ? (
+              <>
+                <Typography variant="body2" color="text.secondary" component="span" sx={{ display: 'block', mb: 0.25 }}>Passport</Typography>
+                <PassportScore product={product} width={90} />
+              </>
+            ) : <Box sx={{ width: 90 }} />}
           </Box>
           <Box sx={{ textAlign: 'right', flexShrink: 0, minWidth: 92, display: { xs: 'none', sm: 'block' } }}>
             <Typography variant="h6" component="span" sx={{ display: 'block', lineHeight: 1.1 }}>

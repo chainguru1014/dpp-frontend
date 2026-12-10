@@ -8,6 +8,8 @@ import { useRoomHeight } from '../../hooks/useFitRows';
 // Small bar + percentage, used in the Products table and the product window.
 export function PassportScore({ product, width = 90 }) {
   const { percent } = passportCompleteness(product);
+  // Nothing to show once the passport is complete (client 2026-12-10).
+  if (percent >= 100) return null;
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }} title={`Passport ${percent}% complete`}>
       <LinearProgress
