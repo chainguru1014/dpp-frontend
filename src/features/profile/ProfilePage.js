@@ -20,6 +20,7 @@ import VerifiedIcon from '@mui/icons-material/Verified';
 import DownloadIcon from '@mui/icons-material/Download';
 import { uploadFile, updateCompany, updateUserProfile, getFileUrl } from '../../helper';
 import { useAuth } from '../auth/AuthContext';
+import { useRoomHeight } from '../../hooks/useFitRows';
 import PageHeader from '../../components/PageHeader';
 import CoverCropDialog from '../../components/CoverCropDialog';
 import { CROP, cropImage } from '../../components/ImageCrop';
@@ -83,6 +84,10 @@ const ProfilePage = () => {
     background: company?.background || '',
   });
   const [saving, setSaving] = useState(false);
+  // The About box: the window's room under its top, less the Save row (16 +
+  // 44), the card padding (24) and the page margin (24): 23 px a line.
+  const [aboutRef, aboutRoom] = useRoomHeight(116);
+  const aboutRows = aboutRoom ? Math.max(2, Math.min(8, Math.floor((aboutRoom - 34) / 23))) : 3;
   const [uploading, setUploading] = useState(null); // 'avatar' | 'cover' | null
   const [coverFile, setCoverFile] = useState(null);
 
@@ -264,7 +269,8 @@ const ProfilePage = () => {
       />
 
       <Grid container spacing={2}>
-        <Grid item xs={12} md={company.qrcode && !isAppUser ? 8 : 12} lg={company.qrcode && !isAppUser ? 8 : 9}>
+        {/* As wide as the cover above (client 2026-12-10). */}
+        <Grid item xs={12} md={company.qrcode && !isAppUser ? 8 : 12} lg={company.qrcode && !isAppUser ? 8 : 12}>
           <Card sx={{ borderRadius: '24px', height: '100%' }}>
             <CardContent>
               <Typography variant="h6" component="h2" sx={{ mb: 2 }}>
@@ -288,7 +294,10 @@ const ProfilePage = () => {
                 </Grid>
                 {!isAppUser && (
                   <Grid item xs={12}>
-                    <TextField fullWidth label="About the company" value={form.detail} onChange={setField('detail')} multiline minRows={3} />
+                    {/* As many lines as the window has room for under it (the
+                        Save row and the card's padding), so the page never
+                        scrolls (client 2026-12-10). */}
+                    <TextField ref={aboutRef} fullWidth label="About the company" value={form.detail} onChange={setField('detail')} multiline minRows={aboutRows} maxRows={aboutRows} />
                   </Grid>
                 )}
               </Grid>

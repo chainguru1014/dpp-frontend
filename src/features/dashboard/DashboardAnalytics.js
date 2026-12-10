@@ -1,5 +1,5 @@
 import useFitRows from '../../hooks/useFitRows';
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Box, Card, CardActionArea, CardContent, Typography, Grid, Stack, TextField, MenuItem, Table,
   TableHead, TableRow, TableCell, TableBody, Paper, Collapse, Pagination, IconButton, Tooltip, useMediaQuery,
@@ -121,6 +121,16 @@ const PIE_MAX = 9;
 // `tall`: the card is taller (app users' 8-country card): a bigger pie.
 const Donut = ({ segments, labels = CATEGORY_LABELS, compact = false }) => {
   const [boxRef, box] = useBoxSize();
+  // The list's own width, measured whenever it is on screen.
+  const [leg, setLeg] = useState({ width: 0 });
+  const legObs = useRef(null);
+  const legRef = useCallback((el) => {
+    if (legObs.current) { legObs.current.disconnect(); legObs.current = null; }
+    if (!el) return;
+    const update = () => setLeg((v) => (Math.abs(v.width - el.offsetWidth) > 1 ? { width: el.offsetWidth } : v));
+    update();
+    if (typeof ResizeObserver !== 'undefined') { legObs.current = new ResizeObserver(update); legObs.current.observe(el); }
+  }, []);
   const sorted = [...segments].filter((s) => s.count > 0).sort((a, b) => b.count - a.count);
   const total = sorted.reduce((t, x) => t + x.count, 0);
   if (!total) return <Box ref={boxRef} sx={{ flex: 1 }}><EmptyChart /></Box>;
@@ -153,9 +163,11 @@ const Donut = ({ segments, labels = CATEGORY_LABELS, compact = false }) => {
   const GAP = 6;
   const perCol = Math.max(1, Math.floor((box.height + GAP) / (ROW + GAP)) || slices.length);
   const oneCol = perCol >= slices.length;
-  const pie = Math.max(60, Math.min(box.width / 2 - 16, box.height, 220));
+  // The list at the card's right edge; the pie centred in the room left of
+  // it, as large as that room allows (client 2026-12-10).
+  const pie = Math.max(60, Math.min(box.width - leg.width - 32, box.height - 4));
   return (
-    <Box ref={boxRef} sx={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', alignItems: 'center', columnGap: 1.5 }}>
+    <Box ref={boxRef} sx={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) max-content', alignItems: 'center', columnGap: 2 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', minWidth: 0 }}>
         {box.width > 0 && (
           <svg width={pie} height={pie} viewBox="0 0 220 220" role="img" aria-label="Scans by item category" style={{ display: 'block' }}>
@@ -163,7 +175,7 @@ const Donut = ({ segments, labels = CATEGORY_LABELS, compact = false }) => {
           </svg>
         )}
       </Box>
-      <Box sx={{ display: 'grid', gridAutoFlow: 'column', gridTemplateRows: `repeat(${Math.min(perCol, slices.length)}, ${ROW}px)`, gridAutoColumns: 'max-content', columnGap: 2, rowGap: `${GAP}px`, alignContent: 'center', justifyContent: 'start', minWidth: 0 }}>
+      <Box ref={legRef} sx={{ display: 'grid', gridAutoFlow: 'column', gridTemplateRows: `repeat(${Math.min(perCol, slices.length)}, ${ROW}px)`, gridAutoColumns: 'max-content', columnGap: 2, rowGap: `${GAP}px`, alignContent: 'center', justifyContent: 'end', justifySelf: 'end' }}>
         {slices.map((sl) => (
           <Box key={sl.key} sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 }} title={`${sl.name}: ${sl.pct.toFixed(sl.pct >= 10 ? 0 : 1)}%`}>
             <Box sx={{ width: 11, height: 11, flex: 'none', borderRadius: '3px', bgcolor: sl.color }} />

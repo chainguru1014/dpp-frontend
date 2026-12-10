@@ -207,7 +207,9 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
             {/* Edit Product at the foot of the left column, level with the
                 buttons under the photos. */}
             {(onEdit || onPreview) && (
-              <Box sx={{ mt: 'auto', pt: 2, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1.5 }}>
+              // The same 12 px gap as the buttons under the photos, so both
+              // rows line up at every window size (client 2026-12-10).
+              <Box sx={{ mt: 'auto', pt: 1.5, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1.5 }}>
                 {[onEdit && { label: 'Edit product', icon: <EditIcon fontSize="small" />, onClick: onEdit }, onPreview && { label: 'Preview product', icon: <PhoneIphoneIcon fontSize="small" />, onClick: onPreview }].filter(Boolean).map((b) => (
                   <ButtonBase key={b.label} onClick={b.onClick}
                     sx={{ width: '100%', height: BTN_H, borderRadius: `${BTN_H / 2}px`, gap: 0.6, fontSize: 14.5, '& .MuiSvgIcon-root': { fontSize: 18 }, border: '1px solid', borderColor: 'primary.main', color: 'primary.main', bgcolor: 'transparent', '&:hover': { bgcolor: '#eef5fd' } }}>
