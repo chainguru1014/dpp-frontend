@@ -151,9 +151,11 @@ const InviteDialog = ({ open, onClose, onInvited, token, restrictToWorkingEmploy
           required
           value={selectedCompanyId}
           onChange={(e) => setSelectedCompanyId(e.target.value)}
-          disabled={!isAdmin || !!fixedCompanyId}
+          // The platform admin can pick any company (client 2026-12-10); a
+          // company's own staff only invite to their own company.
+          disabled={!isAdmin}
           error={triedSave && !selectedCompany}
-          helperText={isAdmin && fixedCompanyId ? 'The company chosen on the Employees page.' : isAdmin
+          helperText={isAdmin && fixedCompanyId ? 'The company chosen on the Employees page. You can choose another.' : isAdmin
             ? (companies.length ? 'The company this person works for.' : 'No companies yet. Create one on the Companies page first.')
             : 'Employees you add here belong to your company.'}
           fullWidth

@@ -1,19 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Box,
+  Grid,
   Typography,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
   Button,
   TextField,
   MenuItem,
-  IconButton,
   CircularProgress,
   Stack,
 } from '@mui/material';
-import { Add, Close, Upload } from '@mui/icons-material';
+import { Add, Upload } from '@mui/icons-material';
+import { useBackTrail } from '../../utils/pageBack';
 import PageHeader from '../../components/PageHeader';
 import { BrandPickerGrid, companyOptionsFrom } from '../../components/BrandPicker';
 import { notify, notifyError, notifySuccess } from '../../utils/feedbackBus';
@@ -56,18 +53,6 @@ export const BrandMark = ({ brand, name, size = 44 }) => {
     </Box>
   );
 };
-
-// One titled part of the Add company form.
-const FormPart = ({ step, title, note, children }) => (
-  <Box sx={{ display: 'flex', gap: 2 }}>
-    <Box aria-hidden sx={{ width: 28, height: 28, borderRadius: '50%', bgcolor: '#eef5fd', color: '#1b4f72', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, flex: 'none', mt: 0.25 }}>{step}</Box>
-    <Box sx={{ flex: 1, minWidth: 0 }}>
-      <Typography sx={{ fontSize: 17, color: '#16324a' }}>{title}</Typography>
-      {note && <Typography variant="body2" color="text.secondary" sx={{ mb: 1.75 }}>{note}</Typography>}
-      <Stack spacing={2}>{children}</Stack>
-    </Box>
-  </Box>
-);
 
 // Add a company (super admin), in three short parts: the company, who runs
 // it, and how its brand starts out. The Supervisor finishes the rest.
@@ -132,62 +117,68 @@ const AddBrandDialog = ({ open, onClose, onCreated }) => {
     }
   };
 
+  // A page like the company page (client 2026-12-10): the brand on the
+  // left, the company account on the right, Cancel / Add company below.
+  if (!open) return null;
+  const card = { bgcolor: '#fff', borderRadius: '24px', boxShadow: 1, p: { xs: 2, md: 3 }, height: '100%' };
   return (
-    <Dialog open={open} onClose={close} fullWidth maxWidth="sm">
-      <DialogTitle sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
-        <Box sx={{ flex: 1 }}>
-          Add a company
-          <Typography variant="body2" color="text.secondary">A business that uses Yometel for its products.</Typography>
-        </Box>
-        <IconButton onClick={close} aria-label="Close" disabled={saving}><Close /></IconButton>
-      </DialogTitle>
-      <DialogContent dividers sx={{ display: 'flex', flexDirection: 'column', gap: 3, py: 3 }}>
-        <FormPart step={1} title="The company">
-          <TextField label="Company name" required value={form.name} onChange={set('name')} fullWidth autoFocus
-            error={showErrors && !form.name.trim()}
-            helperText={showErrors && !form.name.trim() ? 'Please enter the company name.' : 'For example “Nordic Outfitters”.'} />
-          <TextField select label="Industry" required value={form.companyType} onChange={set('companyType')} fullWidth
-            error={showErrors && !form.companyType}
-            helperText={showErrors && !form.companyType ? 'Please choose the industry.' : ' '}>
-            {COMPANY_TYPES.map((t) => <MenuItem key={t.key} value={t.key}>{t.label}</MenuItem>)}
-          </TextField>
-        </FormPart>
-
-        <FormPart step={2} title="Supervisor" note="The Supervisor manages the company’s staff and finishes its brand.">
-          <TextField label="Supervisor email" type="email" required value={form.email} onChange={set('email')} fullWidth
-            error={showErrors && !emailOk}
-            helperText={showErrors && !emailOk ? 'Please enter a valid email address.' : 'They get an email to sign in.'} />
-          <TextField label="Staff email domain (optional)" value={form.allowedEmailDomains} onChange={set('allowedEmailDomains')} fullWidth
-            placeholder={emailDomain || 'e.g. hm.com'}
-            helperText={`Staff with ${emailDomain ? `an @${emailDomain}` : 'the Supervisor’s'} email can always sign in. Add other domains here, separated by commas.`} />
-        </FormPart>
-
-        <FormPart step={3} title="Brand (optional)" note="What consumers see. The brand takes the company name; the Supervisor can change it and add the rest later.">
-          <Stack direction="row" spacing={2} alignItems="center">
-            <Button
-              component="label"
-              disabled={uploading}
-              aria-label={form.logo ? 'Replace the logo' : 'Upload a logo'}
-              sx={{ width: 72, height: 72, minWidth: 72, borderRadius: '50%', border: '1.5px dashed #9fb0c6', bgcolor: '#f8fafc', flexDirection: 'column', gap: 0.25, p: 0, overflow: 'hidden', flex: 'none' }}
-            >
-              {uploading ? <CircularProgress size={22} /> : form.logo ? (
-                <Box component="img" alt="Logo" src={getFileUrl(form.logo)} sx={{ width: '100%', height: '100%', objectFit: 'contain' }} />
-              ) : (
-                <><Upload fontSize="small" /><Typography variant="caption">Logo</Typography></>
-              )}
-              <input type="file" accept="image/*" hidden onChange={uploadLogo} />
-            </Button>
-            <TextField label="Short tagline" placeholder="e.g. Built for the far north" value={form.title} onChange={set('title')} fullWidth inputProps={{ maxLength: 120 }} />
-          </Stack>
-        </FormPart>
-      </DialogContent>
-      <DialogActions sx={{ px: 3, py: 2 }}>
+    <Box>
+      <Grid container spacing={2.5}>
+        <Grid item xs={12} lg={7}>
+          <Box sx={card}>
+            <Typography component="h2" sx={{ fontSize: 20, fontWeight: 300, color: '#16324a' }}>Brand</Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>What consumers see on every product of this company. The Supervisor can finish it later.</Typography>
+            <Stack direction="row" spacing={2.5} alignItems="flex-start">
+              <Button
+                component="label"
+                disabled={uploading}
+                aria-label={form.logo ? 'Replace the logo' : 'Upload a logo'}
+                sx={{ width: 96, height: 96, minWidth: 96, borderRadius: '50%', border: '1.5px dashed #9fb0c6', bgcolor: '#f8fafc', flexDirection: 'column', gap: 0.25, p: 0, overflow: 'hidden', flex: 'none' }}
+              >
+                {uploading ? <CircularProgress size={22} /> : form.logo ? (
+                  <Box component="img" alt="Logo" src={getFileUrl(form.logo)} sx={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                ) : (
+                  <><Upload fontSize="small" /><Typography variant="caption">Logo</Typography></>
+                )}
+                <input type="file" accept="image/*" hidden onChange={uploadLogo} />
+              </Button>
+              <Stack spacing={2} sx={{ flex: 1, minWidth: 0 }}>
+                <TextField label="Company name" required value={form.name} onChange={set('name')} fullWidth autoFocus
+                  error={showErrors && !form.name.trim()}
+                  helperText={showErrors && !form.name.trim() ? 'Please enter the company name.' : 'The brand starts with this name.'} />
+                <TextField label="Short tagline" placeholder='e.g. "Atelier · Paris"' value={form.title} onChange={set('title')} fullWidth inputProps={{ maxLength: 120 }}
+                  helperText="The line under the brand name when a product is scanned." />
+              </Stack>
+            </Stack>
+          </Box>
+        </Grid>
+        <Grid item xs={12} lg={5}>
+          <Box sx={card}>
+            <Typography component="h2" sx={{ fontSize: 20, fontWeight: 300, color: '#16324a' }}>Company account</Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>Who runs the account and who can sign in as staff.</Typography>
+            <Stack spacing={2}>
+              <TextField select label="Industry" required value={form.companyType} onChange={set('companyType')} fullWidth
+                error={showErrors && !form.companyType}
+                helperText={showErrors && !form.companyType ? 'Please choose the industry.' : ' '}>
+                {COMPANY_TYPES.map((t) => <MenuItem key={t.key} value={t.key}>{t.label}</MenuItem>)}
+              </TextField>
+              <TextField label="Supervisor email" type="email" required value={form.email} onChange={set('email')} fullWidth
+                error={showErrors && !emailOk}
+                helperText={showErrors && !emailOk ? 'Please enter a valid email address.' : 'This person signs in as the company’s Supervisor and manages its staff.'} />
+              <TextField label="Staff email domain (optional)" value={form.allowedEmailDomains} onChange={set('allowedEmailDomains')} fullWidth
+                placeholder={emailDomain ? `e.g. "${emailDomain}"` : 'e.g. "hm.com"'}
+                helperText={`Staff with ${emailDomain ? `an @${emailDomain}` : 'the Supervisor’s'} email can always sign in. Add other domains here, separated by commas.`} />
+            </Stack>
+          </Box>
+        </Grid>
+      </Grid>
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1.5, mt: 2.5 }}>
         <Button onClick={close} disabled={saving}>Cancel</Button>
         <Button variant="contained" startIcon={saving ? <CircularProgress size={16} color="inherit" /> : <Add />} onClick={handleSave} disabled={saving || uploading}>
           {saving ? 'Adding…' : 'Add company'}
         </Button>
-      </DialogActions>
-    </Dialog>
+      </Box>
+    </Box>
   );
 };
 
@@ -199,6 +190,8 @@ const CompanyManagementSection = ({ token, onOpenBrand }) => {
   const [brands, setBrands] = useState([]);
   const [loading, setLoading] = useState(true);
   const [addOpen, setAddOpen] = useState(false);
+  // Back from Add a company returns to the companies.
+  useBackTrail(addOpen, setAddOpen);
 
   const reload = () => {
     setLoading(true);
@@ -220,10 +213,11 @@ const CompanyManagementSection = ({ token, onOpenBrand }) => {
   return (
     <Box>
       <PageHeader
-        title="Companies"
-        description="Every business on Yometel. Open one to see its brand, account, workflows and employees."
+        title={addOpen ? 'Add a company' : 'Companies'}
+        description={addOpen ? 'A business that uses Yometel for its products.' : 'Every business on Yometel. Open one to see its brand, account, workflows and employees.'}
       />
-      {loading ? (
+      <AddBrandDialog open={addOpen} onClose={() => setAddOpen(false)} onCreated={reload} />
+      {addOpen ? null : loading ? (
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1, py: 8 }}>
           <CircularProgress />
           <Typography color="text.secondary">Loading companies…</Typography>
@@ -246,7 +240,6 @@ const CompanyManagementSection = ({ token, onOpenBrand }) => {
           )}
         />
       )}
-      <AddBrandDialog open={addOpen} onClose={() => setAddOpen(false)} onCreated={reload} />
     </Box>
   );
 };
