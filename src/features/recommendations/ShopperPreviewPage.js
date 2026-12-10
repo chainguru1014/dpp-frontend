@@ -355,7 +355,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
               (client 2026-12-09: no empty space at the bottom). */}
           <Box ref={roomRef} style={roomH ? { minHeight: roomH } : undefined} sx={small ? { display: 'grid', gridTemplateColumns: 'minmax(0, 5fr) minmax(0, 7fr)', gap: 1.5, alignItems: 'stretch' } : { display: 'flex', flexDirection: 'column' }}>
           {/* 1. Describe it: one box, typed or said; questions answered too. */}
-          <Box sx={{ ...card, px: { xs: 2, md: small ? 2 : 2.5 }, py: { xs: 1.75, md: small ? 1.5 : 2 }, mb: small ? 0 : 1.5, flex: '1 1 auto', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+          <Box sx={{ ...card, px: { xs: 2, md: small ? 2 : 2.5 }, py: { xs: 1.75, md: small ? 1.5 : 2 }, mb: small ? 0 : 1.5, flex: '1 1 auto', display: 'flex', flexDirection: 'column', justifyContent: 'flex-start' /* top (client 2026-12-10) */ }}>
             {/* The heading and its line on the left, the box on their right
                 (client 2026-12-10). */}
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2.5, flexWrap: small ? 'wrap' : { xs: 'wrap', md: 'nowrap' } }}>

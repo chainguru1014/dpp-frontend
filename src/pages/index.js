@@ -834,7 +834,10 @@ const InnerPage = () => {
   // close as the same in-page element. Switching it to a portal with a
   // backdrop while closing left an invisible layer over the next page
   // (nothing could be clicked).
-  const editorAsPage = wideEditor && !quickAdd && canEditProducts;
+  // The product editor is a page at every laptop size (client 2026-12-10:
+  // the same as on a large screen), not a pop-up below 1280 px.
+  const editorPageWide = useMediaQuery('(min-width:800px)');
+  const editorAsPage = editorPageWide && !quickAdd && canEditProducts;
   // Two pages under one menu item share a title, with tabs under the header.
   // The toolbar's title: what the page's PageHeader reports, else its menu name.
   const [barTitles, setBarTitles] = useState({});
