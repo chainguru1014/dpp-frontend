@@ -306,7 +306,15 @@ export default function ItemTracePage({
       savedRef.current = { actPage, view, flt, ask };
       // Back: to the product's activity, as it was (one step).
       openingRef.current = true;
-      pushBackStep(() => { openingRef.current = true; backToProduct(); });
+      // The product as it is now (state set above is not in this closure yet).
+      const productResult = result;
+      pushBackStep(() => {
+        openingRef.current = true;
+        const sv = savedRef.current;
+        setResult(productResult); setParent(null); setFocus(null);
+        if (sv) { setActPage(sv.actPage); setView(sv.view); setFlt(sv.flt); setAsk(sv.ask); }
+        savedRef.current = null;
+      });
     }
     setActPage(1); setFlt(NO_FILTER); setAsk(''); setFocus(null); setView('activity');
     load(() => getTraceItem(token, id, itemId), { keepParent: true, scroll: false });

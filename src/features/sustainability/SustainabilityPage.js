@@ -245,10 +245,14 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
   // product again straight away (it brought the same product back, so the
   // chooser never showed; 2026-12-04).
   const choosingRef = useRef(false);
+  // The remembered product is picked once, when the page opens; after that
+  // an empty choice is the chooser (Back to it must stay there, 2026-12-10).
+  const autoPickedRef = useRef(false);
   useEffect(() => {
     if (!rows.length) return;
     if (selectedId && !rows.some((r) => r.p._id === selectedId)) setSelectedId('');
-    else if (!selectedId && !choosingRef.current) {
+    else if (!selectedId && !choosingRef.current && !autoPickedRef.current) {
+      autoPickedRef.current = true;
       // As this page was left last time (client 2026-12-04): its product, or
       // the chooser (''); a first visit picks the only product, if just one.
       const carried = pageProductChoice('sustainability');
@@ -256,6 +260,7 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
       else if (carried == null && rows.length === 1) setSelectedId(rows[0].p._id);
     }
   }, [rows, selectedId]);
+  useEffect(() => { if (rows.length) autoPickedRef.current = true; }, [rows.length]);
   useEffect(() => { if (rows.length) rememberPageProduct('sustainability', selectedId || ''); }, [selectedId, rows.length]);
   const current = rows.find((r) => r.p._id === selectedId) || null;
 
