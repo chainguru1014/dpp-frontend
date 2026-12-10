@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Box, Button, Dialog, DialogContent, DialogTitle, IconButton, MenuItem, Pagination, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Dialog, DialogContent, DialogTitle, IconButton, Pagination, Stack, Typography } from '@mui/material';
+import AskField from '../../components/AskField';
 import CloseIcon from '@mui/icons-material/Close';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined';
@@ -18,11 +19,21 @@ import { Timeline } from '../trace/ItemTracePage';
 import useSmallLaptop from '../../hooks/useSmallLaptop';
 import { confirmAction, notifyError, notifySuccess } from '../../utils/feedbackBus';
 
-const PERIODS = [
-  { value: 30, label: 'Last 30 days' },
-  { value: 90, label: 'Last 90 days' },
-  { value: 365, label: 'Last 12 months' },
-];
+// The period, typed or said in the search-style box (client 2026-12-10):
+// "last 2 weeks", "this year", "since March"… The server counts 7–365 days.
+const PERIOD_FIELDS = [{ key: 'dates', label: 'Period', type: 'daterange', hint: 'how far back to look' }];
+const clampDays = (n) => Math.max(7, Math.min(365, Math.round(n)));
+const periodLabel = (d) => (d >= 365 ? 'Last 12 months' : d % 30 === 0 && d >= 60 ? `Last ${d / 30} months` : d % 7 === 0 && d < 60 ? `Last ${d / 7} week${d === 7 ? '' : 's'}` : `Last ${d} days`);
+// Without the AI: a number and a unit in the words ("30 days", "3 months").
+const daysFromWords = (text) => {
+  const t = String(text || '').toLowerCase();
+  const m = /(\d+)\s*(day|week|month|year)/.exec(t);
+  if (m) return clampDays(Number(m[1]) * ({ day: 1, week: 7, month: 30, year: 365 })[m[2]]);
+  if (/year|12 months/.test(t)) return 365;
+  if (/month/.test(t)) return 30;
+  if (/week/.test(t)) return 7;
+  return null;
+};
 
 const LEVELS = {
   high: { label: 'Likely copy', color: 'error' },
@@ -322,6 +333,7 @@ const Section = ({ title, description, action, children }) => (
 export default function SecurityPage({ token, canBlock, onOpenItem, reopenKey, onReopened }) {
   const SUSPECT_PAGE = useSmallLaptop() ? 2 : SUSPECT_PAGE_WIDE;
   const [days, setDays] = useState(90);
+  const [periodText, setPeriodText] = useState(periodLabel(90));
   const [data, setData] = useState(() => insightsCache.get(90) || null);
   // Loading only shows when there is nothing to show yet (first visit).
   const [loading, setLoading] = useState(!insightsCache.get(90));
@@ -398,9 +410,24 @@ export default function SecurityPage({ token, canBlock, onOpenItem, reopenKey, o
         description="Codes that behave like copies, and how often your codes are scanned."
         actions={(
           <>
-            <TextField select size="small" value={days} onChange={(e) => setDays(Number(e.target.value))} inputProps={{ 'aria-label': 'Period' }} sx={{ minWidth: 170, bgcolor: 'background.paper' }}>
-              {PERIODS.map((p) => <MenuItem key={p.value} value={p.value}>{p.label}</MenuItem>)}
-            </TextField>
+            <AskField
+              value={periodText}
+              onChange={setPeriodText}
+              placeholder="Period, e.g. last 30 days"
+              ariaLabel="Period"
+              filterFields={PERIOD_FIELDS}
+              onFilters={(r, words) => {
+                let next = null;
+                if (r && r.from) {
+                  const from = new Date(r.from);
+                  if (!Number.isNaN(from.getTime())) next = clampDays((Date.now() - from.getTime()) / 86400000);
+                }
+                if (next == null) next = daysFromWords(words);
+                if (next == null) { notifyError('Please give a period, for example “last 30 days” or “last 6 months”.'); return; }
+                setDays(next);
+                setPeriodText(periodLabel(next));
+              }}
+            />
           </>
         )}
         moreActions={[{ label: 'Reload', icon: RefreshIcon, onClick: () => load(days) }]}

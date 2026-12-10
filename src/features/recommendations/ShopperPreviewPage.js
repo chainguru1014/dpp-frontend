@@ -370,8 +370,8 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
             </Box>
             {/* One box, half the width: the microphone and then Send inside
                 it on the right, as every ask box in the app and admin
-                (client 2026-12-09). */}
-            <Box sx={small ? { width: '100%' } : { flex: '1 1 380px', minWidth: { md: 380 }, maxWidth: 620 }}>
+                (client 2026-12-09); against the card's right edge (2026-12-10). */}
+            <Box sx={small ? { width: '100%' } : { flex: '0 1 620px', minWidth: { md: 380 }, maxWidth: 620, ml: 'auto' }}>
               <TextField
                 fullWidth
                 inputRef={inputRef}
