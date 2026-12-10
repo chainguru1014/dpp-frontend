@@ -9,7 +9,6 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
 import Inventory2Icon from '@mui/icons-material/Inventory2';
-import CheckroomIcon from '@mui/icons-material/Checkroom';
 import SellIcon from '@mui/icons-material/Sell';
 import PublicIcon from '@mui/icons-material/Public';
 import VerifiedIcon from '@mui/icons-material/Verified';
@@ -35,13 +34,6 @@ const CATEGORY_LABELS = {
   bottoms: 'Bottoms',
   outerwear: 'Outerwear',
   others: 'Others',
-};
-const CATEGORY_ICONS = {
-  denim: CheckroomIcon,
-  tops: CheckroomIcon,
-  bottoms: CheckroomIcon,
-  outerwear: CheckroomIcon,
-  others: SellIcon,
 };
 
 // Icon on the left, number + label (+ change vs 30 days ago) on the right.
@@ -115,10 +107,10 @@ const EmptyChart = ({ text = 'No scans yet.' }) => (
 
 // Pie chart (client 2026-12-02): the pie on the left, and on its right one
 // line per category — its colour, its name and its share — largest first.
-// The five largest categories, the rest together as "Other" (client
+// The seven largest categories, the rest together as "Other" (client
 // 2026-12-10), one line each with its share, in one column at every size.
 const PIE_COLORS = ['#1b4f72', '#2f80c8', '#5aa9e6', '#9cc9ef', '#24527a', '#4f7cac', '#7f9db9', '#c6dcef', '#3b6e8f', '#a7b8c9'];
-const PIE_MAX = 5;
+const PIE_MAX = 7;
 // `tall`: the card is taller (app users' 8-country card): a bigger pie.
 const Donut = ({ segments, labels = CATEGORY_LABELS, compact = false }) => {
   const [boxRef, box] = useBoxSize();
@@ -677,7 +669,6 @@ export default function DashboardAnalytics({
               </TableHead>
               <TableBody ref={traceBodyRef} sx={{ '& > .MuiTableRow-root': { height: traceRowH } }}>
                 {(a.traceabilityOverview || []).slice((tracePage - 1) * TRACE_PAGE, tracePage * TRACE_PAGE).map((row) => {
-                  const CategoryIcon = CATEGORY_ICONS[row.itemCategory] || SellIcon;
                   return (
                     // Each row opens the product's journey (client 2026-12-03).
                     <TableRow
@@ -695,8 +686,7 @@ export default function DashboardAnalytics({
                       </TableCell>
                       <TableCell>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                          {/* In the table's text colour, as the other columns (client 2026-12-04). */}
-                          <CategoryIcon sx={{ fontSize: 22, color: 'inherit' }} />
+                          {/* No icon, the name only (client 2026-12-10). */}
                           {categoryLabels[row.itemCategory] || row.itemCategory}
                         </Box>
                       </TableCell>
