@@ -155,7 +155,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
           title={selfEmployee ? 'My scan records' : 'Staff scan records'}
           description={selfEmployee
             ? 'Work steps you recorded with the mobile app.'
-            : 'Work steps your employees recorded with the mobile app, per person.'}
+            : 'Work steps your employees recorded with the mobile app, per employee.'}
         />
         <Box sx={{ display: 'flex', justifyContent: 'center', mt: 6 }}>
           <CircularProgress aria-label="Loading scan records" />
@@ -188,7 +188,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
   // The top bar box: dates and the person (choices = the people listed).
   const askFields = [
     { key: 'dates', label: 'Date range', type: 'daterange' },
-    ...(selfOnly ? [] : [{ key: 'person', label: 'Person', type: 'choice', options: byWorker.map((w) => ({ key: w.id, label: w.label })) }]),
+    ...(selfOnly ? [] : [{ key: 'person', label: 'Employee', type: 'choice', options: byWorker.map((w) => ({ key: w.id, label: w.label })) }]),
   ];
   const applyAsk = (r) => {
     setDateFrom(r.from || '');
@@ -209,7 +209,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
         title={selfOnly ? 'My scan records' : 'Staff scan records'}
         description={selfOnly
           ? 'Work steps you recorded with the mobile app.'
-          : 'Work steps your employees recorded with the mobile app, per person.'}
+          : 'Work steps your employees recorded with the mobile app, per employee.'}
         // One box in the top bar, typed or said (client 2026-12-10): the
         // dates and the person, read by the AI.
         actions={isAdmin && !companyFilter ? null : (
@@ -368,9 +368,11 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
         <Table sx={{ tableLayout: 'fixed', '& .MuiTableBody-root .MuiTableRow-root': { height: rowH }, '& .MuiTableHead-root .MuiTableRow-root': { height: 46 }, '& .MuiTableCell-root': { py: 0 } }}>
           <TableHead>
             <TableRow>
-              <TableCell>Reference</TableCell>
-              <TableCell>Person</TableCell>
-              <TableCell>Step</TableCell>
+              {/* Plain headings (client 2026-12-11): the record's own number
+                  (place-step-date-sequence), who recorded it, the workflow. */}
+              <TableCell>Record no.</TableCell>
+              <TableCell>Employee</TableCell>
+              <TableCell>Workflow</TableCell>
               <TableCell>Device</TableCell>
               <TableCell>When</TableCell>
               <TableCell>Flagged</TableCell>
@@ -392,7 +394,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
                 <TableRow key={doc._id} hover>
                   <TableCell>{doc.refNumber}</TableCell>
                   <TableCell>{doc.workerLabel || '—'}</TableCell>
-                  <TableCell>{[doc.stepEntity, processStepTypeLabel(doc.stepType)].filter(Boolean).join(' · ') || '—'}</TableCell>
+                  <TableCell>{doc.stepEntity || processStepTypeLabel(doc.stepType) || '—'}</TableCell>
                   <TableCell>{doc.terminalId ? `No. ${doc.terminalId}` : (doc.device?.model || '—')}</TableCell>
                   <TableCell>{fmtDateTime(doc.capturedAt)}</TableCell>
                   <TableCell>{doc.flagged ? <Chip size="small" color="warning" label="Flagged" /> : '—'}</TableCell>
