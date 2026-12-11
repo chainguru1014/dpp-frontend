@@ -5,6 +5,7 @@ import {
 } from '@mui/material';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import CloseIcon from '@mui/icons-material/Close';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import PageHeader, { BarTabs } from '../../components/PageHeader';
 import AskField from '../../components/AskField';
 import { useBackTrail } from '../../utils/pageBack';
@@ -58,6 +59,9 @@ const Label = ({ children }) => (
 function RequestDialog({ request, canWrite, onClose, onSaved, token }) {
   const [reply, setReply] = useState('');
   const [busy, setBusy] = useState(false);
+  // A low window (e.g. 1280x720): a tighter layout, so the whole request
+  // shows without a scroll bar (client 2026-12-11).
+  const low = useMediaQuery('(max-height:860px)');
   useEffect(() => { setReply(request?.reply || ''); }, [request]);
   if (!request) return null;
   const meta = SERVICE_META[request.kind];
@@ -82,17 +86,17 @@ function RequestDialog({ request, canWrite, onClose, onSaved, token }) {
 
   return (
     // Wide enough for every action on one line (client 2026-12-04).
-    <Dialog open onClose={busy ? undefined : onClose} fullWidth maxWidth={false} PaperProps={{ sx: { width: '100%', maxWidth: 780 } }}>
-      <DialogTitle>
+    <Dialog open onClose={busy ? undefined : onClose} fullWidth maxWidth={false} PaperProps={{ sx: { width: '100%', maxWidth: 780, ...(low ? { my: 1.5, maxHeight: 'calc(100% - 24px)' } : {}) } }}>
+      <DialogTitle sx={low ? { py: 1.25 } : undefined}>
         {meta.title} request {request.ref}
         <IconButton onClick={onClose} color="inherit" aria-label="Close" disabled={busy}><CloseIcon /></IconButton>
       </DialogTitle>
-      <DialogContent dividers>
-        <Stack spacing={2.5}>
+      <DialogContent dividers sx={low ? { py: 1.5 } : undefined}>
+        <Stack spacing={low ? 1.5 : 2.5}>
           {/* What and which product */}
           <Stack direction="row" spacing={1.5} alignItems="center">
             <Box component="img" alt="" src={productThumb(request) ? getFileUrl(productThumb(request)) : undefined}
-              sx={{ width: 64, height: 64, borderRadius: 2, objectFit: 'cover', bgcolor: '#eef1f6', flexShrink: 0, visibility: productThumb(request) ? 'visible' : 'hidden' }} />
+              sx={{ width: low ? 48 : 64, height: low ? 48 : 64, borderRadius: 2, objectFit: 'cover', bgcolor: '#eef1f6', flexShrink: 0, visibility: productThumb(request) ? 'visible' : 'hidden' }} />
             <Box sx={{ minWidth: 0 }}>
               <Typography sx={{ fontSize: 18, fontWeight: 300 }}>
                 {request.product_id?.name || request.productName || 'Product'}
@@ -109,7 +113,7 @@ function RequestDialog({ request, canWrite, onClose, onSaved, token }) {
           {/* The consumer's words */}
           <Box>
             <Label>Request</Label>
-            <Box sx={{ bgcolor: '#f5f7fa', borderRadius: 2, px: 2, py: 1.5 }}>
+            <Box sx={{ bgcolor: '#f5f7fa', borderRadius: 2, px: 2, py: low ? 1 : 1.5 }}>
               <Typography sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{request.message}</Typography>
             </Box>
           </Box>
@@ -117,10 +121,12 @@ function RequestDialog({ request, canWrite, onClose, onSaved, token }) {
           {/* Who sent it */}
           <Box>
             <Label>Consumer</Label>
+            <Stack direction={low ? 'row' : 'column'} spacing={low ? 2 : 0} alignItems={low ? 'baseline' : 'flex-start'} flexWrap="wrap" useFlexGap>
             <Typography>{request.contact?.name || 'No name given'}</Typography>
             <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap>
               {request.contact?.email && <Typography variant="body2"><Box component="a" href={`mailto:${request.contact.email}`} sx={{ color: 'primary.main', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>{request.contact.email}</Box></Typography>}
               {request.contact?.phone && <Typography variant="body2"><Box component="a" href={`tel:${request.contact.phone}`} sx={{ color: 'primary.main', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>{request.contact.phone}</Box></Typography>}
+            </Stack>
             </Stack>
           </Box>
 
@@ -130,7 +136,7 @@ function RequestDialog({ request, canWrite, onClose, onSaved, token }) {
             <TextField
               placeholder="e.g. We can repair this for €15. Please send the jacket to…"
               helperText="The consumer sees it in the app together with the status."
-              multiline minRows={3} fullWidth
+              multiline minRows={low ? 2 : 3} fullWidth
               value={reply}
               onChange={(e) => setReply(e.target.value)}
               disabled={!canWrite || busy}
@@ -142,9 +148,9 @@ function RequestDialog({ request, canWrite, onClose, onSaved, token }) {
           {(request.history || []).length > 1 && (
             <Box>
               <Label>History</Label>
-              <Box component="ol" sx={{ listStyle: 'none', m: 0, p: 0 }}>
+              <Box component="ol" sx={{ listStyle: 'none', m: 0, p: 0, ...(low ? { display: 'flex', flexWrap: 'wrap', columnGap: 3 } : {}) }}>
                 {request.history.map((h, i) => (
-                  <Box component="li" key={i} sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start', pb: 1 }}>
+                  <Box component="li" key={i} sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start', pb: low ? 0.5 : 1 }}>
                     <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: i === request.history.length - 1 ? 'primary.main' : '#c7cfda', mt: '6px', flexShrink: 0 }} />
                     <Typography variant="body2">
                       <span>{(REQUEST_STATUS[h.status] || {}).label || h.status}</span>
@@ -163,7 +169,7 @@ function RequestDialog({ request, canWrite, onClose, onSaved, token }) {
         const next = NEXT_FOR[request.status];
         const changed = reply.trim() !== (request.reply || '');
         return (
-          <DialogActions sx={{ px: 3, py: 2, flexWrap: 'wrap', gap: 1, '& .MuiButton-root': { whiteSpace: 'nowrap', flexShrink: 0 }, '& > :not(style) ~ :not(style)': { ml: 0 } }}>
+          <DialogActions sx={{ px: 3, py: low ? 1.25 : 2, flexWrap: 'wrap', gap: 1, '& .MuiButton-root': { whiteSpace: 'nowrap', flexShrink: 0 }, '& > :not(style) ~ :not(style)': { ml: 0 } }}>
             {moves.includes('declined') && (
               <Button color="error" disabled={busy} onClick={() => save('declined')} sx={{ mr: 'auto' }}>Decline request</Button>
             )}
