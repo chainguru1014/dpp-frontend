@@ -1403,7 +1403,8 @@ const InnerPage = () => {
       price: price === '' ? null : Number(price), currency: currency.trim().toUpperCase() || 'EUR', purchaseUrl: purchaseUrl.trim(),
       detailFacts,
       brandInfo,
-      company_id: company._id,
+      // No company_id: an edit never moves a product to the signed-in
+      // account's company (saving moved Vellacorte pieces to "Koji Wada").
       images: productImages,
       files: productFiles,
       videos: productVideos,
@@ -4369,7 +4370,7 @@ const InnerPage = () => {
       itemCategory, skuStyleNumber: skuStyleNumber.trim(),
                   detailFacts,
                   brandInfo,
-                  company_id: company._id,
+                  company_id: formCompanyId || company._id,
                   images: productImages,
                   files: productFiles,
                   videos: productVideos,

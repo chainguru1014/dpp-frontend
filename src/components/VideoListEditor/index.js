@@ -33,8 +33,27 @@ export default function VideoListEditor({ videos, onChange, title, hint, onSave 
   // A typed link must be a YouTube video's address (client 2026-12-10).
   const linkOk = (v) => isVideoFileUrl(v.url) || !!getYoutubeVideoId(v.url);
   const changed = (v, i) => !!onSave && !!String(v.url || '').trim() && linkOk(v) && savedRef.current[i] !== sigOf(v);
-  // Thumbnails that could not load (e.g. a removed YouTube video).
-  const [badThumb, setBadThumb] = useState({});
+  // YouTube pictures: the 16:9 one first (no black bars), then the others;
+  // an id that has none left shows the plain YouTube mark.
+  const THUMBS = ['mqdefault', 'hqdefault', '0'];
+  const [thumbTry, setThumbTry] = useState({});
+  const nextThumb = (id) => setThumbTry((m) => ({ ...m, [id]: (m[id] || 0) + 1 }));
+  // A card just added: scrolled into view (and a YouTube card's link field
+  // focused) so it is never hidden below the fold (client 2026-12-11).
+  const cardRefs = useRef([]);
+  const revealRef = useRef(null);
+  useEffect(() => {
+    if (revealRef.current == null) return;
+    const el = cardRefs.current[list.length - 1];
+    const focusLink = revealRef.current === 'link';
+    revealRef.current = null;
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (focusLink) {
+      const input = el.querySelector('input');
+      if (input) setTimeout(() => input.focus({ preventScroll: true }), 250);
+    }
+  }, [list.length]);
   const saveCard = async (i) => {
     setSavingAt(i);
     const ok = await onSave();
@@ -71,7 +90,7 @@ export default function VideoListEditor({ videos, onChange, title, hint, onSave 
       const url = await uploadVideo(body);
       // An uploaded video is saved at once (client 2026-12-10): no Save
       // button for it; one appears only when its description is changed.
-      if (url) { autoSaveRef.current = !!onSave; onChange([...list, { url, description: file.name.replace(/\.[^.]+$/, '') }]); }
+      if (url) { autoSaveRef.current = !!onSave; revealRef.current = 'card'; onChange([...list, { url, description: file.name.replace(/\.[^.]+$/, '') }]); }
     } finally {
       setUploading(false);
     }
@@ -86,7 +105,7 @@ export default function VideoListEditor({ videos, onChange, title, hint, onSave 
       <Button variant="contained" startIcon={<UploadFileIcon />} disabled={uploading} onClick={() => setPick(true)}>
         {uploading ? 'Uploading…' : 'Upload a video'}
       </Button>
-      <Button variant="outlined" startIcon={<AddIcon />} onClick={() => onChange([...list, { url: '', description: '' }])}>
+      <Button variant="outlined" startIcon={<AddIcon />} onClick={() => { revealRef.current = 'link'; onChange([...list, { url: '', description: '' }]); }}>
         YouTube video
       </Button>
       <MediaSourceDialog open={pick} onClose={() => setPick(false)} kind="video" onFiles={handleUpload} />
@@ -107,8 +126,10 @@ export default function VideoListEditor({ videos, onChange, title, hint, onSave 
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }, gap: 1.5 }}>
           {list.map((video, i) => {
             const isFile = isVideoFileUrl(video.url);
+            const ytId = isFile ? '' : getYoutubeVideoId(video.url);
+            const ytThumb = ytId && (thumbTry[ytId] || 0) < THUMBS.length ? THUMBS[thumbTry[ytId] || 0] : '';
             return (
-              <Box key={i} sx={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1, p: 1, border: '1px solid #e3e8ef', borderRadius: '16px', bgcolor: '#fff', position: 'relative' }}>
+              <Box key={i} ref={(el) => { cardRefs.current[i] = el; }} sx={{ scrollMarginBottom: 16, scrollMarginTop: 16, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1, p: 1, border: '1px solid #e3e8ef', borderRadius: '16px', bgcolor: '#fff', position: 'relative' }}>
                 {/* Its first picture (client 2026-12-09): the poster, else the
                     first frame; a YouTube video's own picture. */}
                 {isFile ? (
@@ -116,11 +137,17 @@ export default function VideoListEditor({ videos, onChange, title, hint, onSave 
                     ? <Box component="img" src={getFileUrl(video.poster)} alt="" sx={{ width: '100%', aspectRatio: '16 / 10', objectFit: 'cover', bgcolor: '#eef1f6', borderRadius: '10px', display: 'block' }} />
                     : <Box component="video" src={`${getFileUrl(video.url)}#t=0.5`} preload="metadata" muted playsInline
                       sx={{ width: '100%', aspectRatio: '16 / 10', objectFit: 'cover', bgcolor: '#eef1f6', borderRadius: '10px', display: 'block' }} />
-                ) : getYoutubeVideoId(video.url) && !badThumb[getYoutubeVideoId(video.url)] ? (
-                  // A YouTube video: its picture with the YouTube mark on it.
-                  <Box sx={{ position: 'relative' }}>
-                    <Box component="img" src={`https://img.youtube.com/vi/${getYoutubeVideoId(video.url)}/hqdefault.jpg`} alt="" onError={() => setBadThumb((m) => ({ ...m, [getYoutubeVideoId(video.url)]: true }))} sx={{ width: '100%', aspectRatio: '16 / 10', objectFit: 'cover', borderRadius: '10px', display: 'block', bgcolor: '#eef1f6' }} />
-                    <YouTubeIcon aria-label="YouTube video" sx={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', fontSize: 52, color: '#ff0000', filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.35))' }} />
+                ) : ytThumb ? (
+                  // A YouTube video: its whole picture with the YouTube mark on
+                  // it, as soon as the link is a video's address (client
+                  // 2026-12-11). YouTube answers a missing picture with a
+                  // 120 px grey one, so that counts as missing too.
+                  <Box sx={{ position: 'relative', borderRadius: '10px', overflow: 'hidden', bgcolor: '#000' }}>
+                    <Box component="img" key={`${ytId}-${ytThumb}`} src={`https://i.ytimg.com/vi/${ytId}/${ytThumb}.jpg`} alt=""
+                      onError={() => nextThumb(ytId)}
+                      onLoad={(e) => { if (e.currentTarget.naturalWidth <= 120) nextThumb(ytId); }}
+                      sx={{ width: '100%', aspectRatio: '16 / 10', objectFit: 'contain', display: 'block' }} />
+                    <YouTubeIcon aria-label="YouTube video" sx={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', fontSize: 56, color: '#ff0000', filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.35))' }} />
                   </Box>
                 ) : (
                   // A YouTube link not added yet (or without a picture): the YouTube mark.

@@ -12,6 +12,15 @@ import RemoveButton from '../../components/RemoveButton';
 
 export const SERVICE_ICONS = { repair: BuildIcon, resell: StorefrontIcon, rent: EventRepeatIcon, recycle: RecyclingIcon };
 
+// What the switch says, per service: a plain statement that is true when it
+// is on (client 2026-12-11: "Offered" alone was unclear).
+const OFFER_LABEL = {
+  repair: ['We offer repairs', 'Repairs not offered'],
+  resell: ['We offer resale or reuse', 'Resale not offered'],
+  rent: ['We offer rental', 'Rental not offered'],
+  recycle: ['We help with recycling', 'Recycling help not offered'],
+};
+
 const looksLikeUrl = (value) => !value || /^https?:\/\/\S+\.\S+/i.test(value.trim());
 const looksLikeEmail = (value) => !value || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 
@@ -42,7 +51,7 @@ function ServiceCard({ kind, value, onChange, plain = false }) {
         <FormControlLabel
           sx={{ ml: 0 }}
           control={<Switch checked={value.enabled} onChange={(e) => onChange({ ...value, enabled: e.target.checked })} />}
-          label={value.enabled ? 'Offered' : 'Not offered'}
+          label={(OFFER_LABEL[kind] || ['Offered', 'Not offered'])[value.enabled ? 0 : 1]}
         />
       </Box>
 
