@@ -216,7 +216,7 @@ export default function AskField({
         inputProps={{ 'aria-label': ariaLabel || placeholder }}
         sx={{ bgcolor: 'background.paper', borderRadius: '999px', '& .MuiOutlinedInput-root': { borderRadius: '999px', pr: 0.75 }, '& .MuiOutlinedInput-notchedOutline, & .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline': { borderColor: '#1b4f72', borderWidth: '1.5px' }, '& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: '#1b4f72', borderWidth: '2px' } }}
         InputProps={{
-          startAdornment: startIcon ? <InputAdornment position="start"><SearchIcon /></InputAdornment> : undefined,
+          startAdornment: startIcon ? <InputAdornment position="start"><SearchIcon sx={{ color: '#1b4f72' }} /></InputAdornment> : undefined,
           endAdornment: (
             <InputAdornment position="end" sx={{ gap: 0.5, ml: 0.5 }}>
               {voiceSupported && (

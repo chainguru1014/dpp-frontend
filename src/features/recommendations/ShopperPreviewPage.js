@@ -399,7 +399,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
                       <Tooltip title="Send">
                         <span>
                           <IconButton onClick={() => send()} disabled={asking || !String(input || '').trim()} aria-label="Send"
-                            sx={{ width: 36, height: 36, color: '#fff', backgroundImage: 'linear-gradient(135deg,#2a78bd,#1b4f72)', '&:hover': { backgroundImage: 'linear-gradient(135deg,#236aa8,#163f5c)' }, '&.Mui-disabled': { color: '#fff', opacity: 0.45 } }}>
+                            sx={{ '&&': { width: 36, height: 36, minWidth: 36, p: 0, boxSizing: 'border-box' }, color: '#fff', bgcolor: '#1b4f72', '&:hover': { bgcolor: '#123a56' }, '&.Mui-disabled': { color: '#fff', bgcolor: '#1b4f72', opacity: 0.6 } }}>
                             {asking ? <CircularProgress size={18} sx={{ color: '#fff' }} /> : <SendIcon sx={{ fontSize: 18 }} />}
                           </IconButton>
                         </span>
