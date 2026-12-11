@@ -27,10 +27,14 @@ import { fmtDayMonth } from '../../utils/euDate';
 //    unreadably thin.
 // cardInfo(product): the lines a page wants under the name instead of the
 // usual saves / owner / passport and codes (e.g. Sustainability).
+// The model alone on a card: "Nappa lambskin · funnel neck" -> "Nappa
+// lambskin" (client 2026-12-11: the extra description is for the product page).
+const cardModel = (model) => String(model || '').split(/\s+[·•|]\s+/)[0].trim();
+
 export function ProductRow({ product, selected = false, onClick, onOwnerClick, isAppUser = false, showOwner = false, compact = false, dense = false, cardInfo }) {
   const thumb = Array.isArray(product.images) ? product.images[0] : null;
   const owner = product.company_id;
-  const subtitle = [product.model, product.brandInfo?.name || owner?.name].filter(Boolean).join(' · ');
+  const subtitle = [cardModel(product.model), product.brandInfo?.name || owner?.name].filter(Boolean).join(' · ');
   const Root = onClick ? ButtonBase : Box;
   const saves = useSaveCounts().counts[String(product._id)] || 0;
   // Small laptops: lower cards in the product chooser, so every company row
@@ -99,7 +103,7 @@ export function ProductRow({ product, selected = false, onClick, onOwnerClick, i
             {product.name || 'Untitled product'}
           </Typography>
           {/* The model on the second line, the brand under it (client 2026-12-09). */}
-          {!!product.model && <Typography variant="caption" color="text.secondary" component="span" sx={{ display: 'block' }} noWrap>{product.model}</Typography>}
+          {!!cardModel(product.model) && <Typography variant="caption" color="text.secondary" component="span" sx={{ display: 'block' }} noWrap>{cardModel(product.model)}</Typography>}
           {!!(product.brandInfo?.name || product.brandName) && <Typography variant="caption" component="span" sx={{ display: 'block', color: '#1b4f72' }} noWrap>{product.brandInfo?.name || product.brandName}</Typography>}
           {/* A page's own lines (cardInfo) instead of the usual details. */}
           {cardInfo ? cardInfo(product).filter(Boolean).map((line, i) => (
@@ -425,7 +429,7 @@ export default function ProductsTable({
                   </Box>
                   <Box sx={{ minWidth: 0 }}>
                     <Typography noWrap sx={{ fontWeight: 300, color: '#16324a' }}>{p.name || 'Untitled product'}</Typography>
-                    <Typography noWrap variant="body2" color="text.secondary">{p.model || p.brandInfo?.name || ''}</Typography>
+                    <Typography noWrap variant="body2" color="text.secondary">{cardModel(p.model) || p.brandInfo?.name || ''}</Typography>
                   </Box>
                 </Box>
                 {showOwner && <Typography noWrap sx={{ display: { xs: 'none', md: 'block' } }}>{p.brandInfo?.name || p.company_id?.name || '—'}</Typography>}
