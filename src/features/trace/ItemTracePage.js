@@ -455,7 +455,7 @@ export default function ItemTracePage({
           onSubmit={(q) => findCode(typeof q === 'string' ? q : input)}
           aiPage="itemSearch"
           actions={(
-            <Tooltip title="Look this text up as a code: passport ID, QR link, serial number, RFID or NFC tag, barcode">
+            <Tooltip title="Look this text up as a code: product master code (PMC), QR link, serial number, RFID or NFC tag, barcode">
               <span>
                 <Button type="submit" variant="outlined" disabled={loading || input.trim().length < 2}>Find code</Button>
               </span>
