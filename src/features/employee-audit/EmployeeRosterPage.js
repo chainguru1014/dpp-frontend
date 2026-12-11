@@ -371,7 +371,9 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
     {
       field: 'email',
       headerName: 'Work email',
-      minWidth: 240, flex: 1.2,
+      // Columns share the width, small enough together for a low
+      // resolution: no horizontal scroll bar (client 2026-12-11).
+      minWidth: 200, flex: 1.3,
       renderCell: (p) =>
         editingId === p.row._id ? (
           <TextField
@@ -387,7 +389,7 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
     {
       field: 'name',
       headerName: 'Name',
-      minWidth: 200, flex: 1,
+      minWidth: 150, flex: 1,
       renderCell: (p) =>
         editingId === p.row._id ? (
           <TextField
@@ -401,13 +403,13 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
         ),
     },
     ...(showCompanyColumn
-      ? [{ field: 'companyName', headerName: 'Company', width: 160, valueGetter: (p) => p.row.companyName || '—' }]
+      ? [{ field: 'companyName', headerName: 'Company', minWidth: 130, flex: 0.8, valueGetter: (p) => p.row.companyName || '—' }]
       : []),
-    { field: 'emailDomain', headerName: 'Domain', minWidth: 200, flex: 1 }, // wide enough for the whole domain (client 2026-12-10)
+    { field: 'emailDomain', headerName: 'Domain', minWidth: 170, flex: 1 }, // wide enough for the whole domain (client 2026-12-10)
     {
       field: 'employeeType',
       headerName: 'Role',
-      width: 200,
+      minWidth: 150, flex: 0.8,
       renderCell: (p) =>
         editingId === p.row._id ? (
           <Select
@@ -429,7 +431,7 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
     {
       field: 'actions',
       headerName: 'Actions',
-      width: 120,
+      width: 100,
       sortable: false,
       renderCell: (p) =>
         editingId === p.row._id ? (
@@ -483,6 +485,8 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
           pageSizeOptions={[ROSTER_PAGE]}
           onPaginationModelChange={(m) => setRosterPage(m.page + 1)}
           hideFooter
+          // No ⋮ column menus: their room goes to the headings.
+          disableColumnMenu
         />
       </Box>
       <InviteDialog

@@ -50,9 +50,9 @@ const NormalUsersTable = ({ users, loading, onEdit, onRemove }) => {
   const columns = [
     { field: 'name', headerName: 'Username', flex: 1, minWidth: 120 },
     { field: 'email', headerName: 'Email', flex: 1.5, minWidth: 180 },
-    { field: 'firstName', headerName: 'First name', flex: 0.8, minWidth: 100 },
-    { field: 'lastName', headerName: 'Last name', flex: 0.8, minWidth: 100 },
-    { field: 'country', headerName: 'Country', flex: 0.8, minWidth: 100 },
+    { field: 'firstName', headerName: 'First name', flex: 0.8, minWidth: 115 },
+    { field: 'lastName', headerName: 'Last name', flex: 0.8, minWidth: 115 },
+    { field: 'country', headerName: 'Country', flex: 0.8, minWidth: 115 },
     // No Phone number and Role columns (client 2026-12-11).
     {
       field: 'actions',
@@ -89,6 +89,9 @@ const NormalUsersTable = ({ users, loading, onEdit, onRemove }) => {
       onPaginationModelChange={(m) => setPage(m.page + 1)}
       hideFooter
       autoHeight
+      // No ⋮ column menus: their room goes to the headings, so "First name",
+      // "Last name" and "Country" show in full (client 2026-12-11).
+      disableColumnMenu
       sx={{ minHeight: 260, '& .MuiDataGrid-overlayWrapper': { minHeight: 180 } }}
       getRowId={(data) => data._id}
     />
