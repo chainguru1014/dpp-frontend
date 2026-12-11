@@ -8,12 +8,14 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import VolumeUpIcon from '@mui/icons-material/VolumeUp';
 import VolumeOffIcon from '@mui/icons-material/VolumeOff';
+import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import PauseIcon from '@mui/icons-material/Pause';
 import { getFileUrl } from '../../helper';
 import { attachYoutubeSound, youtubeEmbedUrl } from '../../utils/youtubeSound';
 
 // A YouTube video that plays with sound (see utils/youtubeSound); once the
 // viewer uses the sound button, `muted` is sent to the player instead.
-function YoutubeEmbed({ videoId, title, muted, touched }) {
+function YoutubeEmbed({ videoId, title, muted, touched, paused }) {
   const ref = useRef(null);
   const stopAuto = useRef(() => {});
   useEffect(() => {
@@ -27,12 +29,21 @@ function YoutubeEmbed({ videoId, title, muted, touched }) {
       ref.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: muted ? 'mute' : 'unMute', args: [] }), '*');
     } catch (e) { /* not loaded yet */ }
   }, [muted, touched]);
+  // A click on the video pauses / resumes it (client 2026-12-11).
+  const firstRun = useRef(true);
+  useEffect(() => {
+    if (firstRun.current) { firstRun.current = false; return; }
+    stopAuto.current();
+    try {
+      ref.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: paused ? 'pauseVideo' : 'playVideo', args: [] }), '*');
+    } catch (e) { /* not loaded yet */ }
+  }, [paused]);
   return (
     <Box
       ref={ref}
       component="iframe"
       title={title}
-      src={youtubeEmbedUrl(videoId)}
+      src={youtubeEmbedUrl(videoId, { loop: true })}
       allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
       allowFullScreen
       sx={{ border: 0, width: '100%', height: '100%' }}
@@ -65,6 +76,25 @@ export default function MediaLightbox({ open, slides, index = 0, onClose }) {
   const [touched, setTouched] = useState(false);
   const videoRef = useRef(null);
   useEffect(() => { setMuted(false); setTouched(false); }, [current, open]);
+  // A click inside a video pauses or resumes it; a play / pause sign shows in
+  // the middle for a moment, then fades (client 2026-12-11). Videos start
+  // again when they end.
+  const [ytPaused, setYtPaused] = useState(false);
+  const [flash, setFlash] = useState(null);
+  const flashTimer = useRef(null);
+  useEffect(() => { setYtPaused(false); setFlash(null); }, [current, open]);
+  useEffect(() => () => clearTimeout(flashTimer.current), []);
+  const showFlash = (kind) => {
+    clearTimeout(flashTimer.current);
+    setFlash({ kind, at: Date.now() });
+    flashTimer.current = setTimeout(() => setFlash(null), 1200);
+  };
+  const toggleFile = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) { v.play().catch(() => {}); showFlash('play'); } else { v.pause(); showFlash('pause'); }
+  };
+  const toggleYoutube = () => { showFlash(ytPaused ? 'play' : 'pause'); setYtPaused(!ytPaused); };
   const playFile = () => {
     const v = videoRef.current;
     if (!v) return;
@@ -115,13 +145,18 @@ export default function MediaLightbox({ open, slides, index = 0, onClose }) {
           <Box component="img" src={getFileUrl(slide.src)} alt="" sx={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
         )}
         {slide?.type === 'video' && slide.video.videoId && (
-          <YoutubeEmbed
-            key={slide.video.videoId}
-            videoId={slide.video.videoId}
-            title={slide.video.description || 'Product video'}
-            muted={muted}
-            touched={touched}
-          />
+          <Box sx={{ position: 'relative', width: '100%', height: '100%' }}>
+            <YoutubeEmbed
+              key={slide.video.videoId}
+              videoId={slide.video.videoId}
+              title={slide.video.description || 'Product video'}
+              muted={muted}
+              touched={touched}
+              paused={ytPaused}
+            />
+            {/* Catches the click, so it pauses / resumes as a video file does. */}
+            <Box role="button" aria-label={ytPaused ? 'Play' : 'Pause'} onClick={toggleYoutube} sx={{ position: 'absolute', inset: 0, cursor: 'pointer' }} />
+          </Box>
         )}
         {slide?.type === 'video' && !slide.video.videoId && slide.video.fileUrl && (
           <Box
@@ -134,11 +169,18 @@ export default function MediaLightbox({ open, slides, index = 0, onClose }) {
             playsInline
             muted={muted}
             onLoadedMetadata={playFile}
-            onClick={() => { const v = videoRef.current; if (v) { if (v.paused) v.play().catch(() => {}); else v.pause(); } }}
+            onClick={toggleFile}
             sx={{ maxWidth: '100%', maxHeight: '100%', bgcolor: '#000', cursor: 'pointer' }}
           />
         )}
       </Box>
+      {slide?.type === 'video' && flash && (
+        <Box key={flash.at} aria-hidden
+          sx={{ position: 'absolute', left: '50%', top: '50%', zIndex: 3, width: 84, height: 84, ml: '-42px', mt: '-42px', borderRadius: '50%', bgcolor: 'rgba(0,0,0,0.55)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none',
+            animation: 'lbFlash 1.2s ease forwards', '@keyframes lbFlash': { '0%': { opacity: 0, transform: 'scale(0.85)' }, '15%': { opacity: 1, transform: 'scale(1)' }, '70%': { opacity: 1 }, '100%': { opacity: 0 } } }}>
+          {flash.kind === 'pause' ? <PauseIcon sx={{ fontSize: 48 }} /> : <PlayArrowIcon sx={{ fontSize: 48 }} />}
+        </Box>
+      )}
       {slide?.type === 'video' && (
         <IconButton
           onClick={toggleSound}

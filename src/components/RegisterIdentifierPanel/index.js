@@ -472,7 +472,7 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
           {csvSummary.errors?.length ? `; ${csvSummary.errors.length} could not be imported` : ''}.
         </Typography>
       )}
-      {enableCsvImport && <CsvImportProblems problems={csvProblems} kind={lockedSourceType || sourceType} onClose={() => setCsvProblems(null)} />}
+      {enableCsvImport && <CsvImportProblems problems={csvProblems} kind={lockedSourceType || sourceType} gtin14={gtin14} onClose={() => setCsvProblems(null)} />}
       <PrintDialog
         open={printOpen}
         setOpen={setPrintOpen}

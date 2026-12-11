@@ -35,6 +35,9 @@ export function attachYoutubeSound(iframe) {
   return () => { clearInterval(timer); window.removeEventListener('message', onMessage); };
 }
 
-export const youtubeEmbedUrl = (videoId) =>
+// loop: start again when it ends (YouTube loops one video only as a
+// playlist of itself).
+export const youtubeEmbedUrl = (videoId, { loop = false } = {}) =>
   `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1` +
+  (loop ? `&loop=1&playlist=${videoId}` : '') +
   `&origin=${encodeURIComponent(typeof window !== 'undefined' ? window.location.origin : '')}`;

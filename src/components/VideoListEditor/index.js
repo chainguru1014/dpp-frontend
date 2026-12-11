@@ -142,7 +142,7 @@ export default function VideoListEditor({ videos, onChange, title, hint, onSave 
                   aria-label={isFile || ytId ? `Play video ${i + 1} full screen` : undefined}
                   onClick={isFile || ytId ? () => setViewing(isFile ? { kind: 'video', src: getFileUrl(video.url), title: video.description } : { kind: 'youtube', src: ytId, title: video.description }) : undefined}
                   onKeyDown={isFile || ytId ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click(); } } : undefined}
-                  sx={isFile || ytId ? { cursor: 'pointer', borderRadius: '10px', outline: 'none', transition: 'box-shadow .15s', '&:hover, &:focus-visible': { boxShadow: '0 0 0 2px rgba(47,128,200,0.45)' } } : undefined}
+                  sx={isFile || ytId ? { cursor: 'zoom-in', borderRadius: '10px', outline: 'none', transition: 'box-shadow .15s', '&:hover, &:focus-visible': { boxShadow: '0 0 0 2px rgba(47,128,200,0.45)' } } : undefined}
                 >
                 {isFile ? (
                   video.poster
