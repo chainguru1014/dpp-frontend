@@ -109,7 +109,10 @@ const EmptyChart = ({ text = 'No scans yet.' }) => (
 // line per category — its colour, its name and its share — largest first.
 // The seven largest categories, the rest together as "Other" (client
 // 2026-12-10), one line each with its share, in one column at every size.
-const PIE_COLORS = ['#1b4f72', '#2f80c8', '#5aa9e6', '#9cc9ef', '#24527a', '#4f7cac', '#7f9db9', '#c6dcef', '#3b6e8f', '#a7b8c9'];
+// Seven clearly different blues / grays / black, and a mid gray for Other
+// (client 2026-12-11: two categories had the same colour).
+const PIE_COLORS = ['#13365a', '#2f80c8', '#9ccbf2', '#1c1c1e', '#5f8db8', '#c3ccd6', '#4a5866'];
+const PIE_OTHER = '#8e9aa6';
 const PIE_MAX = 7;
 // `tall`: the card is taller (app users' 8-country card): a bigger pie.
 const Donut = ({ segments, labels = CATEGORY_LABELS, compact = false }) => {
@@ -145,7 +148,7 @@ const Donut = ({ segments, labels = CATEGORY_LABELS, compact = false }) => {
     const d = items.length === 1
       ? `M ${C - R} ${C} A ${R} ${R} 0 1 1 ${C + R} ${C} A ${R} ${R} 0 1 1 ${C - R} ${C} Z`
       : `M ${C} ${C} L ${x0} ${y0} A ${R} ${R} 0 ${large} 1 ${x1} ${y1} Z`;
-    return { key: s.category, d, color: s.category === '__other' ? '#a7b8c9' : PIE_COLORS[i % PIE_COLORS.length], pct: frac * 100, name: nameOf(s) };
+    return { key: s.category, d, color: s.category === '__other' ? PIE_OTHER : PIE_COLORS[i % PIE_COLORS.length], pct: frac * 100, name: nameOf(s) };
   });
   // The pie as large as the left half allows, centred there; the list on
   // the right in one column, every line with its share (client 2026-12-10).
