@@ -2734,8 +2734,9 @@ const InnerPage = () => {
               </Box>
             </Box>
             <Divider sx={{ my: 0.5 }} />
-            {/* Not for a company's Supervisor or employees (client 2026-12-10). */}
-            {!isEmployeeActor && (
+            {/* Not for a company's Supervisor or employees (client 2026-12-10);
+                hidden for everyone (client 2026-12-11). */}
+            {false && !isEmployeeActor && (
             <MenuItem
               onClick={() => {
                 setActivePage('profile');
