@@ -5,7 +5,7 @@ import Inventory2Icon from '@mui/icons-material/Inventory2';
 import StorefrontIcon from '@mui/icons-material/Storefront';
 import EmptyState from '../../components/EmptyState';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import { getFileUrl } from '../../helper';
+import { getSizedFileUrl } from '../../helper';
 import Loader from '../../components/Loader';
 import useSaveCounts from './useSaveCounts';
 import FavoriteIcon from '@mui/icons-material/Favorite';
@@ -96,7 +96,7 @@ export function ProductRow({ product, selected = false, onClick, onOwnerClick, i
         }}
       >
         <Box sx={{ width: small ? 56 : 76, height: small ? 56 : 76, flexShrink: 0, borderRadius: '50%', bgcolor: '#f2f5f9', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          {thumb && <Box component="img" alt="" src={getFileUrl(thumb)} sx={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+          {thumb && <Box component="img" alt="" src={getSizedFileUrl(thumb, 240)} sx={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
         </Box>
         <Box sx={{ minWidth: 0, flex: 1 }}>
           <Typography variant="subtitle2" component="span" sx={{ display: 'block', lineHeight: 1.3, fontSize: 15 }} noWrap>
@@ -153,7 +153,7 @@ export function ProductRow({ product, selected = false, onClick, onOwnerClick, i
           <Box
             component="img"
             alt=""
-            src={thumb ? getFileUrl(thumb) : undefined}
+            src={thumb ? getSizedFileUrl(thumb, 240) : undefined}
             sx={{ width: '100%', aspectRatio: '1 / 1', borderRadius: 2, objectFit: 'cover', bgcolor: '#eef1f6', visibility: thumb ? 'visible' : 'hidden' }}
           />
           {onClick && !dense && (
@@ -213,7 +213,7 @@ export function ProductRow({ product, selected = false, onClick, onOwnerClick, i
       <Box
         component="img"
         alt=""
-        src={thumb ? getFileUrl(thumb) : undefined}
+        src={thumb ? getSizedFileUrl(thumb, 240) : undefined}
         sx={{ width: 76, height: 76, borderRadius: 2, objectFit: 'cover', flexShrink: 0, bgcolor: '#eef1f6', visibility: thumb ? 'visible' : 'hidden' }}
       />
       <Box sx={{ flex: '1 1 220px', minWidth: 0 }}>
@@ -426,7 +426,7 @@ export default function ProductsTable({
               >
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
                   <Box sx={{ width: 48, height: 48, flex: 'none', borderRadius: 2, bgcolor: '#f2f5f9', border: '1px solid #e3e8ef', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    {thumb && <Box component="img" src={getFileUrl(thumb)} alt="" sx={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                    {thumb && <Box component="img" src={getSizedFileUrl(thumb, 240)} alt="" sx={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
                   </Box>
                   <Box sx={{ minWidth: 0 }}>
                     <Typography noWrap sx={{ fontWeight: 300, color: '#16324a' }}>{p.name || 'Untitled product'}</Typography>
@@ -472,7 +472,7 @@ export default function ProductsTable({
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: small ? 0.75 : 1.25 }}>
               <Box sx={{ width: small ? 30 : 36, height: small ? 30 : 36, flex: 'none', borderRadius: '50%', bgcolor: '#fff', border: '1px solid #dfe5ec', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 {g.logo
-                  ? <Box component="img" src={getFileUrl(g.logo)} alt="" sx={{ width: '82%', height: '82%', objectFit: 'contain' }} />
+                  ? <Box component="img" src={getSizedFileUrl(g.logo, 80)} alt="" sx={{ width: '82%', height: '82%', objectFit: 'contain' }} />
                   : <StorefrontIcon sx={{ fontSize: 20, color: 'primary.main' }} />}
               </Box>
               <Typography sx={{ fontSize: 18, fontWeight: 300, color: '#16324a' }}>{g.brand}</Typography>

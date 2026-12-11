@@ -1,6 +1,6 @@
 import './App.css';
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter, Routes, Route, useParams, useSearchParams, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useParams, useSearchParams, useLocation, Navigate } from 'react-router-dom';
 import { StyledEngineProvider, ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import theme from './theme';
@@ -21,6 +21,7 @@ const RouteFallback = () => <Loader label="Loading…" minHeight="100vh" />;
 
 function PublicProductRoute() {
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const qrcodeKey = searchParams.get('qrcode');
 
   if (qrcodeKey) {
@@ -32,8 +33,11 @@ function PublicProductRoute() {
     return <PublicProductPage qrcodeKey={qrcodeKey} />;
   }
 
-  // If no qrcode parameter, show admin page
-  return <Page />;
+  // No qrcode parameter: the admin panel, at its own address. It used to be
+  // drawn right here, so signing in (which moves to /admin/dashboard, the
+  // other route) built the whole panel a second time and every dashboard
+  // request went out twice.
+  return <Navigate to={{ pathname: '/admin', search: location.search, hash: location.hash }} replace />;
 }
 
 function PublicProductPageWrapper() {

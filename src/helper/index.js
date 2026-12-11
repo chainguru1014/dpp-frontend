@@ -56,6 +56,23 @@ export const getFileUrl = (filename) => {
     return buildUrl(FILE_BASE_URL, encodeURIComponent(cleanFilename));
 };
 
+// A smaller copy of one of our uploaded pictures, for something drawn
+// `cssWidth` px wide (thumbnails, cards, avatars, logos): the server makes it
+// once (backend app.ts, /files/<name>?w=) and browsers keep it for a year.
+// A product photo of 150-330 KB becomes ~10-50 KB. Anything else (other
+// sites' pictures, videos, PDFs, SVGs) gets the usual address. Full-screen
+// viewers keep getFileUrl, the original.
+const SIZED_WIDTHS = [160, 320, 480, 640, 960, 1280];
+export const getSizedFileUrl = (filename, cssWidth) => {
+    const url = getFileUrl(filename);
+    if (!url || !cssWidth || !url.startsWith(FILE_BASE_URL)) return url;
+    if (!/\.(jpe?g|png|webp)$/i.test(url.split(/[?#]/)[0])) return url;
+    const dpr = (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
+    const want = cssWidth * Math.min(dpr, 3);
+    const w = SIZED_WIDTHS.find((s) => s >= want) || SIZED_WIDTHS[SIZED_WIDTHS.length - 1];
+    return `${url}${url.includes('?') ? '&' : '?'}w=${w}`;
+};
+
 // Pull the 11-char video id out of any common YouTube URL shape
 // (watch?v=, youtu.be/, /embed/, /shorts/). Returns '' when it isn't one.
 export const getYoutubeVideoId = (url) => {

@@ -7,7 +7,7 @@ import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import TuneIcon from '@mui/icons-material/Tune';
 import CloseIcon from '@mui/icons-material/Close';
 import axios from 'axios';
-import { Backend_URL, getFileUrl, getProductsByUser, getOwnedProducts } from '../../helper';
+import { Backend_URL, getSizedFileUrl, getProductsByUser, getOwnedProducts } from '../../helper';
 import PageHeader from '../../components/PageHeader';
 import ProductPreviewDialog from '../products/ProductPreviewDialog';
 
@@ -257,7 +257,7 @@ export default function RecommendationsPage({ company, isAdmin, isAppUser = fals
                 return (
                   <Box key={p._id || i} sx={{ bgcolor: '#fff', borderRadius: '24px', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
                     <Box sx={{ position: 'relative', height: 220, bgcolor: '#eef1f4' }}>
-                      {img && <Box component="img" src={getFileUrl(img)} alt={p.name || 'Product'} sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
+                      {img && <Box component="img" src={getSizedFileUrl(img, 320)} alt={p.name || 'Product'} sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
                       <Box sx={{ position: 'absolute', top: 12, left: 12, px: 1.5, height: 30, borderRadius: '15px', display: 'flex', alignItems: 'center', bgcolor: 'rgba(255,255,255,0.85)', backdropFilter: 'blur(12px)', fontSize: 14 }}>
                         {score}% match
                       </Box>

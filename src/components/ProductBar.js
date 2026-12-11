@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, Button, Tooltip, Typography } from '@mui/material';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
-import { getFileUrl } from '../helper';
+import { getSizedFileUrl } from '../helper';
 import { PassportScore, canCompletePassport, completePassport } from '../features/products/PassportReadinessPanel';
 import { passportCompleteness } from '../utils/passportCompleteness';
 import EditIcon from '@mui/icons-material/Edit';
@@ -21,7 +21,7 @@ export default function ProductBar({ product, onChange, right, children }) {
     <Box sx={{ position: 'sticky', top: 0, zIndex: 6, bgcolor: 'background.default', pb: 2.5 }}>
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', p: 1.75, bgcolor: '#fff', border: '2px solid #1b4f72', borderRadius: '24px', boxShadow: '0 8px 24px rgba(31,51,97,0.08)' }}>
       <Box sx={{ width: 56, height: 56, flex: 'none', borderRadius: 2, bgcolor: '#f2f5f9', border: '1px solid #e3e8ef', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', alignSelf: 'center' }}>
-        {thumb && <Box component="img" src={getFileUrl(thumb)} alt="" sx={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+        {thumb && <Box component="img" src={getSizedFileUrl(thumb, 120)} alt="" sx={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
       </Box>
       <Box sx={{ flex: '1 1 220px', minWidth: 0 }}>
         <Typography noWrap sx={{ fontWeight: 300, fontSize: 18, color: '#16324a' }}>{product.name || 'Untitled product'}</Typography>

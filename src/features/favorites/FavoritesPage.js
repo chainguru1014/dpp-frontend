@@ -3,7 +3,7 @@ import { Box, Typography, IconButton, CircularProgress, Button } from '@mui/mate
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import axios from 'axios';
-import { Backend_URL, getFileUrl } from '../../helper';
+import { Backend_URL, getSizedFileUrl } from '../../helper';
 import PageHeader from '../../components/PageHeader';
 import AskField from '../../components/AskField';
 
@@ -93,7 +93,7 @@ export default function FavoritesPage({ company, onOpenRecommendations, onOpenPr
                 aria-label={onOpenProduct ? `Open ${v.name || 'product'}` : undefined}
                 sx={{ border: 0, p: 0, font: 'inherit', textAlign: 'left', cursor: 'pointer', bgcolor: '#fff', borderRadius: '24px', overflow: 'hidden', color: 'inherit', textDecoration: 'none', display: 'flex', flexDirection: 'column' }}>
                 <Box sx={{ position: 'relative', height: 220, bgcolor: '#eef1f4' }}>
-                  {v.image && <Box component="img" src={getFileUrl(v.image)} alt={v.name} sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
+                  {v.image && <Box component="img" src={getSizedFileUrl(v.image, 320)} alt={v.name} sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
                   <IconButton
                     aria-label="Remove from Favorites"
                     onClick={(e) => { e.preventDefault(); e.stopPropagation(); remove(it); }}

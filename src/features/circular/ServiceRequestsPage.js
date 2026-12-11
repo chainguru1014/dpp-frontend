@@ -10,7 +10,7 @@ import PageHeader, { BarTabs } from '../../components/PageHeader';
 import AskField from '../../components/AskField';
 import { useBackTrail } from '../../utils/pageBack';
 import Loader from '../../components/Loader';
-import { getFileUrl, getServiceRequests, updateServiceRequest } from '../../helper';
+import { getSizedFileUrl, getServiceRequests, updateServiceRequest } from '../../helper';
 import { notifyError, notifySuccess } from '../../utils/feedbackBus';
 import { NEXT_STATUS, REQUEST_STATUS, SERVICE_KINDS, SERVICE_META } from '../../utils/circularity';
 import { SERVICE_ICONS } from '../products/CircularityEditor';
@@ -95,7 +95,7 @@ function RequestDialog({ request, canWrite, onClose, onSaved, token }) {
         <Stack spacing={low ? 1.5 : 2.5}>
           {/* What and which product */}
           <Stack direction="row" spacing={1.5} alignItems="center">
-            <Box component="img" alt="" src={productThumb(request) ? getFileUrl(productThumb(request)) : undefined}
+            <Box component="img" alt="" src={productThumb(request) ? getSizedFileUrl(productThumb(request), 160) : undefined}
               sx={{ width: low ? 48 : 64, height: low ? 48 : 64, borderRadius: 2, objectFit: 'cover', bgcolor: '#eef1f6', flexShrink: 0, visibility: productThumb(request) ? 'visible' : 'hidden' }} />
             <Box sx={{ minWidth: 0 }}>
               <Typography sx={{ fontSize: 18, fontWeight: 300 }}>
@@ -365,7 +365,7 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
                 }}
               >
                 {row.status === 'new' && <Box aria-hidden sx={{ position: 'absolute', left: 0, top: 6, bottom: 6, width: 4, borderRadius: '0 4px 4px 0', bgcolor: 'warning.main' }} />}
-                <Box component="img" alt="" src={thumb ? getFileUrl(thumb) : undefined}
+                <Box component="img" alt="" src={thumb ? getSizedFileUrl(thumb, 160) : undefined}
                   sx={{ width: 40, height: 40, borderRadius: 1.5, objectFit: 'cover', bgcolor: '#eef1f6', visibility: thumb ? 'visible' : 'hidden', gridRow: { xs: 'span 2', md: 'auto' } }} />
                 <Box sx={{ minWidth: 0 }}>
                   <Typography sx={{ fontWeight: 300, fontSize: 15, lineHeight: 1.3 }} noWrap>{row.product_id?.name || row.productName || 'Product'}</Typography>

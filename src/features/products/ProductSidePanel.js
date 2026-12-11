@@ -7,7 +7,7 @@ import HistoryIcon from '@mui/icons-material/History';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import CloseIcon from '@mui/icons-material/Close';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import { getFileUrl } from '../../helper';
+import { getFileUrl, getSizedFileUrl } from '../../helper';
 import PhotoViewerDialog from '../../components/PhotoSlider';
 import { PassportScore } from './PassportReadinessPanel';
 import { passportCompleteness } from '../../utils/passportCompleteness';
@@ -49,7 +49,7 @@ export default function ProductSidePanel({ product, onClose, onEdit, onCodes, on
       <Box sx={{ position: 'relative' }}>
         {main ? (
           <ButtonBase onClick={() => setOpenPhoto(true)} aria-label="Show the photo large" sx={{ display: 'block', width: '100%', borderRadius: '22px', overflow: 'hidden' }}>
-            <Box component="img" src={getFileUrl(main)} alt={product.name} sx={{ display: 'block', width: '100%', aspectRatio: '16 / 10', maxHeight: '28vh', objectFit: 'cover', bgcolor: '#eef1f4' }} />
+            <Box component="img" src={getSizedFileUrl(main, 640)} alt={product.name} sx={{ display: 'block', width: '100%', aspectRatio: '16 / 10', maxHeight: '28vh', objectFit: 'cover', bgcolor: '#eef1f4' }} />
           </ButtonBase>
         ) : (
           <Box sx={{ aspectRatio: '16 / 10', maxHeight: '28vh', borderRadius: '22px', bgcolor: '#eef1f4', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -66,7 +66,7 @@ export default function ProductSidePanel({ product, onClose, onEdit, onCodes, on
             {images.map((src, i) => (
               <ButtonBase key={`${src}-${i}`} onClick={() => setIndex(i)} aria-label={`Photo ${i + 1}`} aria-pressed={i === index}
                 sx={{ width: i === index ? 42 : 36, height: i === index ? 42 : 36, borderRadius: '10px', overflow: 'hidden', border: i === index ? '2px solid #fff' : '1px solid rgba(255,255,255,0.7)', boxShadow: '0 2px 8px rgba(0,0,0,0.25)' }}>
-                <Box component="img" src={getFileUrl(src)} alt="" sx={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                <Box component="img" src={getSizedFileUrl(src, 120)} alt="" sx={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               </ButtonBase>
             ))}
           </Box>

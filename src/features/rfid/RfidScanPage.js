@@ -13,7 +13,7 @@ import ClearAllIcon from '@mui/icons-material/ClearAll';
 import InventoryIcon from '@mui/icons-material/Inventory2Outlined';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import PageHeader from '../../components/PageHeader';
-import { getFileUrl, normalizeProductImages } from '../../helper';
+import { getSizedFileUrl, normalizeProductImages } from '../../helper';
 import ProductDetailDialog from './ProductDetailDialog';
 import {
   IMPINJ_DEFAULT_READER_SETTINGS, IMPINJ_READER_DISPLAY_NAME, RFID_POLL_MS, RFID_READER_TYPES, STATUS_CHECK_EVERY_N_TICKS,
@@ -277,7 +277,7 @@ function ScannedRow({ item, onOpen }) {
     <Paper variant="outlined" sx={{ px: 1.5, py: 1, display: 'flex', alignItems: 'center', gap: 1.5, borderRadius: '24px' }}>
       <Box sx={{ width: 48, height: 48, borderRadius: 1, bgcolor: 'grey.100', overflow: 'hidden', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         {image ? (
-          <img src={getFileUrl(image)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          <img src={getSizedFileUrl(image, 240)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
         ) : p === undefined ? (
           <CircularProgress size={18} />
         ) : (

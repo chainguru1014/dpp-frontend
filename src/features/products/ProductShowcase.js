@@ -15,7 +15,7 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import TravelExploreIcon from '@mui/icons-material/TravelExplore';
-import { getFileUrl, getProductTransfers, getYoutubeVideoId, isVideoFileUrl } from '../../helper';
+import { getFileUrl, getSizedFileUrl, getProductTransfers, getYoutubeVideoId, isVideoFileUrl } from '../../helper';
 import MediaLightbox from '../../components/MediaLightbox';
 import { METHOD_LABELS, StatusChip } from '../trace/TracePage';
 import useSmallLaptop from '../../hooks/useSmallLaptop';
@@ -88,11 +88,11 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
   const images = useMemo(() => {
     // slide: what the full-screen viewer (MediaLightbox) shows for it.
     const photos = (Array.isArray(product?.images) ? product.images : []).filter((x) => typeof x === 'string' && x.trim())
-      .map((x) => ({ kind: 'image', src: getFileUrl(x), slide: { type: 'image', src: x } }));
+      .map((x) => ({ kind: 'image', src: getSizedFileUrl(x, 320), slide: { type: 'image', src: x } }));
     const videos = (Array.isArray(product?.videos) ? product.videos : []).map((v) => {
       const url = typeof v === 'string' ? v : v?.url || '';
       const description = (typeof v === 'object' && v?.description) || '';
-      const poster = typeof v === 'object' && v?.poster ? getFileUrl(v.poster) : '';
+      const poster = typeof v === 'object' && v?.poster ? getSizedFileUrl(v.poster, 320) : '';
       const yt = getYoutubeVideoId(url);
       if (yt) return { kind: 'video', src: poster || `https://img.youtube.com/vi/${yt}/hqdefault.jpg`, slide: { type: 'video', video: { url, description, videoId: yt, fileUrl: '' } } };
       if (isVideoFileUrl(url)) return { kind: 'video', src: poster, file: getFileUrl(url), slide: { type: 'video', video: { url, description, videoId: '', fileUrl: url } } };
@@ -197,7 +197,7 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
                 (client 2026-12-09). */}
             <Box ref={infoRef}>
             <Stack direction="row" spacing={1.25} alignItems="center" sx={{ mb: 2 }}>
-              {brand.logoUrl && <Box component="img" src={getFileUrl(brand.logoUrl)} alt="" sx={{ width: 40, height: 40, objectFit: 'contain' }} />}
+              {brand.logoUrl && <Box component="img" src={getSizedFileUrl(brand.logoUrl, 48)} alt="" sx={{ width: 40, height: 40, objectFit: 'contain' }} />}
               <Box>
                 <Typography sx={{ fontWeight: 300, letterSpacing: 2, fontSize: 15, color: 'primary.main' }}>{String(brand.name || '').toUpperCase()}</Typography>
                 {!!brand.tagline && <Typography sx={{ fontSize: 10.5, letterSpacing: 1.5, color: 'primary.main' }}>{String(brand.tagline).toUpperCase()}</Typography>}

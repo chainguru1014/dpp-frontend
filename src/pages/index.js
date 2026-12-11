@@ -160,7 +160,7 @@ import SystemNotificationsPage from '../features/notifications/SystemNotificatio
 import AllNotificationsPage from '../features/notifications/AllNotificationsPage';
 import ProductHistoryDialog from '../features/products/ProductHistoryDialog';
 import ProductTransferDialog from '../features/products/ProductTransferDialog';
-import { getFileUrl, getItemCategories, getYoutubeVideoId, isVideoFileUrl, updateBrandById } from '../helper';
+import { getFileUrl, getSizedFileUrl, getItemCategories, getYoutubeVideoId, isVideoFileUrl, updateBrandById } from '../helper';
 import DppThemeEditor from '../features/products/DppThemeEditor';
 import { normalizeDppTheme } from '../utils/dppTheme';
 import ManageCategoriesDialog from '../features/products/ManageCategoriesDialog';
@@ -1801,8 +1801,11 @@ const InnerPage = () => {
 
       if (isAdmin) {
         // Admin sees the whole catalog; annotate each with the admin's owned qty.
-        const all = await getProductsByUser();
-        const owned = ownerId ? await getOwnedProducts('Company', ownerId) : [];
+        // Both at once (they used to go one after the other).
+        const [all, owned] = await Promise.all([
+          getProductsByUser(),
+          ownerId ? getOwnedProducts('Company', ownerId) : [],
+        ]);
         const ownedMap = {};
         owned.forEach((p) => { ownedMap[String(p._id)] = p.heldQuantity || 0; });
         res = (Array.isArray(all) ? all : []).map((p) => ({
@@ -1851,8 +1854,13 @@ const InnerPage = () => {
     return loaded;
   };
 
+  // Which product and page of codes is loaded (see the two effects below).
+  const codesPagedFor = useRef(null);
+  const codesPageLoaded = useRef(1);
   useEffect(() => {
-    if (!selectedProduct) return;
+    if (!selectedProduct) return undefined;
+    codesPageLoaded.current = 1;
+    let alive = true;
     setCodesLoading(true);
     (async () => {
       try {
@@ -1860,6 +1868,7 @@ const InnerPage = () => {
       if (!canManageProducts) {
         const ownerId = company?._id || company?.id;
         const owned = ownerId ? await getOwnedItemCodes(selectedProduct._id, ownerId) : { data: [] };
+        if (!alive) return;
         const urls = Array.isArray(owned?.data) ? owned.data : [];
         setQrCodes(urls);
         setIdentifiers([]);
@@ -1868,29 +1877,38 @@ const InnerPage = () => {
         setPage(1);
         return;
       }
-      const selectedProductData = await getSelectedProductData(selectedProduct._id);
-      if (selectedProductData) {
-        setTotalAmount(selectedProductData.total_minted_amount || 0);
-      } else {
-        setTotalAmount(0);
-      }
-      const res = await getProductQRcodes(selectedProduct._id, 1);
+      // The four lookups are independent: side by side, one round trip
+      // instead of four one after another.
+      const id = selectedProduct._id;
+      const [selectedProductData, res, securityRes, identiferRes] = await Promise.all([
+        getSelectedProductData(id),
+        getProductQRcodes(id, 1),
+        getSecurityQRCodes(id, 1),
+        getProductIdentifiers(id, 1),
+      ]);
+      if (!alive) return;
+      setTotalAmount(selectedProductData ? selectedProductData.total_minted_amount || 0 : 0);
       setQrCodes(res);
-      // Load security QR codes for the selected product
-      const securityRes = await getSecurityQRCodes(selectedProduct._id, 1);
       setSecurityQRCodes(securityRes || []);
-      const identiferRes = await getProductIdentifiers(selectedProduct._id, 1);
       setIdentifiers(identiferRes);
       setPage(1);
-      } finally { setCodesLoading(false); }
+      } finally { if (alive) setCodesLoading(false); }
     })();
+    // A product picked before this one's answers came: they are dropped.
+    return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedProduct]);
 
+  // Other pages of codes (the effect above loads the first page of a newly
+  // picked product; this one used to load that same page a second time).
   useEffect(() => {
     if (!selectedProduct) return;
     // Normal users already have all their owned codes loaded above (no backend paging).
     if (!canManageProducts) return;
+    const productChanged = codesPagedFor.current !== selectedProduct;
+    codesPagedFor.current = selectedProduct;
+    if (productChanged || page === codesPageLoaded.current) return;
+    codesPageLoaded.current = page;
     (async () => {
       const res = await getProductQRcodes(selectedProduct._id, page);
       setQrCodes(res);
@@ -2707,7 +2725,7 @@ const InnerPage = () => {
             onClick={(e) => setProfileMenuAnchor(e.currentTarget)}
             sx={{ ...GLASS, color: '#1c1c1e', textTransform: 'none', minWidth: 0, height: 42, borderRadius: '21px', p: '4px', pr: { xs: '4px', xl: 1.25 }, gap: 1, flexShrink: 0, '&:hover': { bgcolor: 'rgba(255,255,255,0.95)', boxShadow: '0 4px 14px rgba(31,51,97,0.12)' } }}
           >
-            <Avatar src={getFileUrl(company.avatar)} sx={{ width: 34, height: 34, backgroundImage: 'linear-gradient(135deg,#2a78bd,#1b4f72)', color: '#ffffff', fontWeight: 300, fontSize: 16, border: '2px solid #fff', boxShadow: '0 1px 3px rgba(22,50,74,0.18)' }}>
+            <Avatar src={getSizedFileUrl(company.avatar, 48)} sx={{ width: 34, height: 34, backgroundImage: 'linear-gradient(135deg,#2a78bd,#1b4f72)', color: '#ffffff', fontWeight: 300, fontSize: 16, border: '2px solid #fff', boxShadow: '0 1px 3px rgba(22,50,74,0.18)' }}>
               {!company.avatar && (company.displayName || company.name)?.[0]?.toUpperCase()}
             </Avatar>
             <Box component="span" sx={{ display: { xs: 'none', xl: 'inline-flex' }, alignItems: 'center', gap: 0.5, fontWeight: 300, whiteSpace: 'nowrap' }}>
@@ -2724,7 +2742,7 @@ const InnerPage = () => {
             PaperProps={{ sx: { mt: 1, minWidth: 250, borderRadius: '14px', border: '1px solid #e3e8ef', boxShadow: '0 12px 32px rgba(31,51,97,0.14)' } }}
           >
             <Box sx={{ px: 2, pt: 1, pb: 1.5, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <Avatar src={getFileUrl(company.avatar)} sx={{ width: 40, height: 40, backgroundImage: 'linear-gradient(135deg,#2a78bd,#1b4f72)', color: '#fff', fontWeight: 300 }}>
+              <Avatar src={getSizedFileUrl(company.avatar, 48)} sx={{ width: 40, height: 40, backgroundImage: 'linear-gradient(135deg,#2a78bd,#1b4f72)', color: '#fff', fontWeight: 300 }}>
                 {!company.avatar && (company.displayName || company.name)?.[0]?.toUpperCase()}
               </Avatar>
               <Box sx={{ minWidth: 0 }}>
@@ -3482,7 +3500,7 @@ const InnerPage = () => {
                         {formBrand && !(isAdmin && !isEditing) && (
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, pl: 0.75, pr: 0.5, py: 0.5, borderRadius: '999px', bgcolor: '#f5f8fc', border: '1px solid #e3e8ef', flexShrink: 0, maxWidth: '50%' }}>
                             {formBrand.logoUrl
-                              ? <Box component="img" src={getFileUrl(formBrand.logoUrl)} alt="" sx={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'contain', bgcolor: '#fff', border: '1px solid #dfe5ec', p: '3px', boxSizing: 'border-box', flex: 'none' }} />
+                              ? <Box component="img" src={getSizedFileUrl(formBrand.logoUrl, 48)} alt="" sx={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'contain', bgcolor: '#fff', border: '1px solid #dfe5ec', p: '3px', boxSizing: 'border-box', flex: 'none' }} />
                               : <Box aria-hidden sx={{ width: 40, height: 40, borderRadius: '50%', bgcolor: '#16324a', color: '#c9dcef', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Georgia, serif', fontSize: 18, flex: 'none' }}>{String(formBrand.name || '?').charAt(0).toUpperCase()}</Box>}
                             <Typography noWrap sx={{ fontWeight: 300, color: '#16324a', minWidth: 0 }}>
                               {formBrand.name}{formBrand.tagline ? <Typography component="span" color="text.secondary">{` · ${formBrand.tagline}`}</Typography> : null}
@@ -3797,7 +3815,7 @@ const InnerPage = () => {
                             <Box key={`${img}-${idx}`} sx={{ position: 'relative' }}>
                               {/* A click shows the photo full screen; the circle at the
                                   top left picks the main photo (client 2026-12-11). */}
-                              <Box component="img" src={getFileUrl(img)} alt={`Product photo ${idx + 1}`}
+                              <Box component="img" src={getSizedFileUrl(img, 240)} alt={`Product photo ${idx + 1}`}
                                 role="button" tabIndex={0} aria-label={`See photo ${idx + 1} full screen`}
                                 onClick={() => setMediaView({ kind: 'image', src: getFileUrl(img), title: `Product photo ${idx + 1}` })}
                                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMediaView({ kind: 'image', src: getFileUrl(img), title: `Product photo ${idx + 1}` }); } }}

@@ -14,7 +14,7 @@ import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
 import PublicIcon from '@mui/icons-material/Public';
 import PageHeader from '../../components/PageHeader';
 import Loader from '../../components/Loader';
-import { getFileUrl, getSecurityInsights, getTraceItem, setItemBlocked } from '../../helper';
+import { getSizedFileUrl, getSecurityInsights, getTraceItem, setItemBlocked } from '../../helper';
 import { Timeline } from '../trace/ItemTracePage';
 import useSmallLaptop from '../../hooks/useSmallLaptop';
 import { confirmAction, notifyError, notifySuccess } from '../../utils/feedbackBus';
@@ -215,7 +215,7 @@ function SuspectRow({ row, onDetails }) {
       <Box
         component="img"
         alt=""
-        src={row.productImage ? getFileUrl(row.productImage) : undefined}
+        src={row.productImage ? getSizedFileUrl(row.productImage, 160) : undefined}
         sx={{ width: 44, height: 44, borderRadius: 1.5, objectFit: 'cover', bgcolor: '#eef1f6', flexShrink: 0, visibility: row.productImage ? 'visible' : 'hidden' }}
       />
       <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -250,7 +250,7 @@ function SuspectDialog({ row, token, canBlock, busy, onToggle, onClose, onOpenIt
   return (
     <Dialog open onClose={onClose} fullWidth maxWidth="md" PaperProps={{ sx: { borderRadius: 4 } }}>
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1.5, pb: 1 }}>
-        <Box component="img" alt="" src={row.productImage ? getFileUrl(row.productImage) : undefined}
+        <Box component="img" alt="" src={row.productImage ? getSizedFileUrl(row.productImage, 160) : undefined}
           sx={{ width: 52, height: 52, borderRadius: 2, objectFit: 'cover', bgcolor: '#eef1f6', flexShrink: 0, visibility: row.productImage ? 'visible' : 'hidden' }} />
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>

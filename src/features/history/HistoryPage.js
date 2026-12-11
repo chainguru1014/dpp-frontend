@@ -75,11 +75,13 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
 
   // Debounce the free-text searches.
   useEffect(() => {
-    const t = setTimeout(() => setFilters((f) => ({ ...f, username: usernameInput })), 400);
+    // Unchanged text keeps the same filters (on opening, both boxes used to
+    // reload the table a moment after the first load had started).
+    const t = setTimeout(() => setFilters((f) => (f.username === usernameInput ? f : { ...f, username: usernameInput })), 400);
     return () => clearTimeout(t);
   }, [usernameInput]);
   useEffect(() => {
-    const t = setTimeout(() => setFilters((f) => ({ ...f, location: locationInput })), 400);
+    const t = setTimeout(() => setFilters((f) => (f.location === locationInput ? f : { ...f, location: locationInput })), 400);
     return () => clearTimeout(t);
   }, [locationInput]);
 
@@ -104,12 +106,16 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
   // the table a second time, with the loader again (client 2026-12-11):
   // fewer rows now just show the first ones, more rows load without the loader.
   const loadedFor = useRef(null);
+  // The same for a load still on its way: it covers fewer rows too.
+  const loadingFor = useRef(null);
   const fetchData = async (force = false) => {
-    const seq = ++fetchSeq.current;
     const key = JSON.stringify([filters, ownerKind, ownerId]);
     const last = loadedFor.current;
     const sameView = !!last && last.key === key && last.page === 0 && paginationModel.page === 0;
     if (!force && sameView && paginationModel.pageSize <= last.limit) return;
+    const pending = loadingFor.current;
+    if (!force && pending && pending.key === key && pending.page === paginationModel.page && paginationModel.pageSize <= pending.limit) return;
+    const seq = ++fetchSeq.current;
     if (force || !sameView) setLoading(true);
     const params = { page: paginationModel.page + 1, limit: paginationModel.pageSize };
     Object.entries(filters).forEach(([k, v]) => {
@@ -119,8 +125,10 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
       params.owner_kind = ownerKind;
       params.owner_id = ownerId;
     }
+    loadingFor.current = { key, page: paginationModel.page, limit: params.limit };
     const res = await getScanHistory(params);
     if (seq !== fetchSeq.current) return;
+    loadingFor.current = null;
     setRows((res.data || []).slice(0, params.limit).map((r) => ({ id: r._id, ...r })));
     setTotal(res.total || 0);
     loadedFor.current = { key, page: paginationModel.page, limit: params.limit };

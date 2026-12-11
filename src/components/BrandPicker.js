@@ -8,7 +8,7 @@ import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import { BrandMark, profilePercent } from '../features/admin/CompanyManagementSection';
 import { companyTypeLabel as typeLabel } from '../constants/companyTypes';
 import useSmallLaptop from '../hooks/useSmallLaptop';
-import { getFileUrl } from '../helper';
+import { getSizedFileUrl } from '../helper';
 
 // The industry's name, or nothing when it is not set.
 const companyTypeLabel = (key) => {
@@ -156,7 +156,7 @@ export function BrandPickerGrid({ options: allOptions = [], selectedId, onPick, 
                 {/* The logo in a circle (client 2026-12-09). */}
                 <Box sx={{ width: Math.max(64, cardH - 24), height: Math.max(64, cardH - 24), alignSelf: 'center', flex: 'none', borderRadius: '50%', overflow: 'hidden', bgcolor: '#f6f8fb', border: '1px solid #e6ebf1', display: 'flex', alignItems: 'center', justifyContent: 'center', p: 1.5, boxSizing: 'border-box' }}>
                   {logo
-                    ? <Box component="img" alt="" src={getFileUrl(logo)} sx={{ maxWidth: '100%', maxHeight: 60, objectFit: 'contain', display: 'block' }} />
+                    ? <Box component="img" alt="" src={getSizedFileUrl(logo, 160)} sx={{ maxWidth: '100%', maxHeight: 60, objectFit: 'contain', display: 'block' }} />
                     : <Typography aria-hidden sx={{ fontFamily: 'Georgia, serif', fontSize: 40, color: '#16324a' }}>{String(o.brand?.name || o.name || '?').trim().charAt(0).toUpperCase()}</Typography>}
                 </Box>
                 <Box sx={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 0.5 }}>

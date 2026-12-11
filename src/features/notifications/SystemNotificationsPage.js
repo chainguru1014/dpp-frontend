@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import useFitRows from '../../hooks/useFitRows';
 import TopPager from '../../components/TopPager';
 import { TABLE_CARD_SX } from '../../components/tableStyle';
@@ -75,9 +75,19 @@ const SystemNotificationsPage = () => {
 
   const isEditing = Boolean(form._id);
 
-  const load = useCallback(async () => {
+  // The rows that fit the window are counted again once the table has drawn
+  // (12, 13, 12…): a first page already loaded, or on its way, with at least
+  // that many rows is not asked for again; after a change, load(true) is.
+  const loadSeq = useRef(0);
+  const loadedFor = useRef(null);
+  const load = useCallback(async (force) => {
+    const last = loadedFor.current;
+    if (force !== true && last && last.page === 0 && page === 0 && rowsPerPage <= last.limit) return;
+    const seq = ++loadSeq.current;
+    loadedFor.current = { page, limit: rowsPerPage };
     setLoading(true);
     const res = await getSystemNotifications({ page: page + 1, limit: rowsPerPage });
+    if (seq !== loadSeq.current) return; // a newer load won
     setRows(Array.isArray(res?.data) ? res.data : []);
     setTotal(Number(res?.total) || 0);
     setLoading(false);
@@ -155,7 +165,7 @@ const SystemNotificationsPage = () => {
     if (res && res.status !== 'fail') {
       setDialogOpen(false);
       showToast(isEditing ? 'Announcement saved.' : 'Announcement sent.');
-      load();
+      load(true);
     } else {
       showToast(res?.message || 'Something went wrong. Please try again.', 'error');
     }
@@ -164,7 +174,7 @@ const SystemNotificationsPage = () => {
   const handleToggleActive = async (row) => {
     const res = await updateSystemNotification(row._id, { is_active: !row.is_active });
     if (res && res.status !== 'fail') {
-      load();
+      load(true);
     } else {
       showToast('The announcement could not be updated. Please try again.', 'error');
     }
@@ -181,7 +191,7 @@ const SystemNotificationsPage = () => {
     const ok = await deleteSystemNotification(row._id);
     if (ok) {
       showToast('The announcement has been removed.');
-      load();
+      load(true);
     } else {
       showToast('The announcement could not be removed. Please try again.', 'error');
     }
@@ -229,7 +239,7 @@ const SystemNotificationsPage = () => {
                   </TableCell>
                 </TableRow>
               ) : (
-                rows.map((row) => {
+                rows.slice(0, rowsPerPage).map((row) => {
                   const meta = levelMeta(row.level);
                   return (
                     <TableRow key={row._id} hover>
