@@ -101,6 +101,7 @@ import {
   getSelectedProductData,
   productMint,
   removeProduct,
+  getProductRemovalSummary,
   updateProduct,
   uploadFile,
   uploadFiles,
@@ -1618,15 +1619,46 @@ const InnerPage = () => {
   const deleteProductHandler = async (index) => {
     const target = products[index];
     if (!target) return;
-    const sure = await confirmAction({
-      title: 'Remove product?',
-      message: `“${target.name || 'This product'}” and its product page will be removed. This cannot be undone.`,
+    const name = target.name || 'This product';
+    // A product with codes can be removed too (client 2026-12-11): the
+    // popup lists everything that goes with it. Wording: a "code" is the
+    // label (QR, RFID, NFC); an "item" is the physical piece it is on.
+    const s = await getProductRemovalSummary(target._id);
+    const codes = s ? s.codes : (Number(target.total_minted_amount) || 0);
+    const n = (count, one, many) => `${Number(count).toLocaleString()} ${count === 1 ? one : many}`;
+    const details = s ? [
+      s.codes > 0 && n(s.codes, 'QR code', 'QR codes'),
+      s.securityCodes > 0 && n(s.securityCodes, 'Security QR code', 'Security QR codes'),
+      s.tags > 0 && n(s.tags, 'paired tag (RFID, NFC or barcode)', 'paired tags (RFID, NFC or barcode)'),
+      s.scans > 0 && n(s.scans, 'scan record', 'scan records'),
+      (s.owners > 0 || s.transfers > 0) && `Ownership records and transfers (${(s.owners + s.transfers).toLocaleString()})`,
+      s.consumerSaves > 0 && `Consumers’ likes, carts and saved items (${s.consumerSaves.toLocaleString()})`,
+      s.serviceRequests > 0 && n(s.serviceRequests, 'service request', 'service requests'),
+      s.shipments > 0 && n(s.shipments, 'shipment', 'shipments'),
+    ].filter(Boolean) : (codes > 0 ? [n(codes, 'code', 'codes'), 'All scan and ownership records'] : []);
+    const hasRecords = codes > 0 || details.length > 0;
+    const sure = await confirmAction(hasRecords ? {
+      title: 'Remove this product and all its records?',
+      message: codes > 0
+        ? `Codes have already been created for the items of “${name}”. Removing the product will also permanently delete:`
+        : `Removing “${name}” will also permanently delete:`,
+      details,
+      note: codes > 0
+        ? 'Anyone who scans these codes afterwards will no longer see the product page. This cannot be undone.'
+        : 'This cannot be undone.',
+      confirmText: 'Remove permanently',
+      cancelText: 'Keep product',
+      danger: true,
+    } : {
+      title: 'Remove this product?',
+      message: `“${name}” and its product page will be permanently removed. This cannot be undone.`,
       confirmText: 'Remove product',
+      cancelText: 'Keep product',
       danger: true,
     });
     if (!sure) return;
     const deletedProductId = target._id;
-    if (!(await removeProduct(deletedProductId))) return;
+    if (!(await removeProduct(deletedProductId, target.name))) return;
     await loadProductsForCurrentCompany();
     // Clear selected product if it was the deleted one
     if (selectedProduct && selectedProduct._id === deletedProductId) {

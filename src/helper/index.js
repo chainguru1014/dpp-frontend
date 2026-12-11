@@ -414,10 +414,22 @@ export const updateProduct = async (data) => {
     }
 }
 
-export const removeProduct = async (id) => {
+// What removing a product would delete (codes, scans, owners …), for the
+// confirm popup. null when it could not be read.
+export const getProductRemovalSummary = async (id) => {
+    try {
+        const res = await axios.get(`${Backend_URL}product/${id}/removal-summary`);
+        return res.data?.data || null;
+    } catch (err) {
+        console.log(err);
+        return null;
+    }
+}
+
+export const removeProduct = async (id, name) => {
     try {
         await axios.delete(`${Backend_URL}product/${id}`);
-        notifySuccess('Product removed.');
+        notifySuccess(name ? `“${name}” has been removed.` : 'The product has been removed.');
         return true;
     } catch(err) {
         console.log(err);

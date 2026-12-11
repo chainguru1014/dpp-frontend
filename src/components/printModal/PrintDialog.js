@@ -170,7 +170,7 @@ export default function PrintDialog({
                             <Stack direction="row" spacing={2} alignItems="center">
                                 <TextField
                                     type="number"
-                                    label="From code no."
+                                    label="From item no."
                                     fullWidth
                                     value={from}
                                     onChange={(e) => setFrom(e.target.value)}
@@ -179,7 +179,7 @@ export default function PrintDialog({
                                 <Typography color="text.secondary">to</Typography>
                                 <TextField
                                     type="number"
-                                    label="To code no."
+                                    label="To item no."
                                     fullWidth
                                     value={to}
                                     onChange={(e) => setTo(e.target.value)}
