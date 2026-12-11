@@ -1457,7 +1457,10 @@ const InnerPage = () => {
     const savedEdit = (list || []).find((p) => p._id === isEditing);
     if (savedEdit) {
       productFormSnapshotRef.current = productFormSignature;
-      if (stay) return true;
+      // Save changes on an edit stays in the editor (client 2026-12-11);
+      // only the Codes step (thenCodes) opens Generate codes. A new
+      // product still goes straight to Generate codes (addProductHandler).
+      if (stay || !thenCodes) return true;
       openCodesFor(savedEdit);
       return;
     }
@@ -3318,7 +3321,7 @@ const InnerPage = () => {
                     <>
                       <Divider sx={{ my: 1 }} />
                       <Box component="button" type="button"
-                        onClick={() => (isProductFormDirty ? updateProductHandler() : openCodesFor(selectedProduct))}
+                        onClick={() => (isProductFormDirty ? updateProductHandler({ thenCodes: true }) : openCodesFor(selectedProduct))}
                         sx={{ width: '100%', minHeight: 52, display: 'flex', alignItems: 'center', gap: 1.5, px: 1.5, border: 0, borderRadius: 2.5, cursor: 'pointer', bgcolor: 'transparent', color: '#16324a', font: 'inherit', fontSize: 15.5, '&:hover': { bgcolor: '#f2f5f9' } }}>
                         <QrCode2Icon /><span style={{ flex: 1 }}>Codes</span>
                         <Typography variant="body2" color="text.secondary">{(Number(selectedProduct?.total_minted_amount) || 0).toLocaleString()}</Typography>
