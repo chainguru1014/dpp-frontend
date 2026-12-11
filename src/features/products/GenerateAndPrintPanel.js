@@ -247,13 +247,13 @@ const GenerateAndPrintPanel = ({
           <PairTagsDialog open={pairOpen} onClose={() => setPairOpen(false)} product={selectedProduct} totalItems={total} />
           {qrView === 'list' ? (
             // The same table as the GS1 Digital Link tab: the link and its
-            // QR picture with "Item #n" under it, then No. / Passport ID,
+            // QR picture with "Item #n" under it, then No. / PMC,
             // Printed, and Copy / Download / Remove.
             <CodeTable
               listRef={codesRef}
               fit={codeCardH}
               codeLabel="QR code"
-              numberLabel="No. / Passport ID"
+              numberLabel="No. / PMC"
               copyNoun="link"
               rows={pageCodes.map((item) => {
                 const tags = identifiersByQrcodeId.get(item.qrcode_id) || [];

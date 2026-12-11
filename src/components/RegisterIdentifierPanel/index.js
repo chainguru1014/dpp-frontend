@@ -519,7 +519,7 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
             listRef={codesRef}
               fit={codeCardH}
             codeLabel={lockedSourceType ? activeLabel : 'Code'}
-            numberLabel="No. / Passport ID"
+            numberLabel="No. / PMC"
             rows={pageItems.map((item) => {
               const position = printPosition.get(item._id) || 0;
               const type = item.source_type;

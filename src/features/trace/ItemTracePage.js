@@ -509,7 +509,7 @@ export default function ItemTracePage({
               </Stack>
               {result.type === 'item' && (
                 <Box sx={{ mt: 1 }}>
-                  <CodeLine label="Passport ID" value={result.item.pmcCode} />
+                  <CodeLine label="Product master code (PMC)" value={result.item.pmcCode} />
                   {result.item.identifiers.map((id, i) => (
                     <CodeLine key={`i${i}`} label={IDENTIFIER_LABELS[id.type] || id.type} value={id.value} />
                   ))}
@@ -533,7 +533,7 @@ export default function ItemTracePage({
                 {result.type === 'item' ? (
                   <Box sx={{ mb: 1.25 }}>
                     <Typography variant="body2" color="text.secondary">This item only, newest first.</Typography>
-                    <CodeLine label="Passport ID" value={result.item.pmcCode} />
+                    <CodeLine label="Product master code (PMC)" value={result.item.pmcCode} />
                     {result.item.identifiers.map((id, i) => (
                       <CodeLine key={`i${i}`} label={IDENTIFIER_LABELS[id.type] || id.type} value={id.value} />
                     ))}

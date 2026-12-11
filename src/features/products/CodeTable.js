@@ -117,7 +117,7 @@ export default function CodeTable({ rows = [], copyNoun = 'code', listRef, fit }
       {rows.map((row) => {
         // One clear card for every code type (client 2026-12-10): the item
         // number and whether it is printed on top, the code's picture, the
-        // Passport ID (and the code itself for tags and barcodes), then the
+        // product master code, PMC (and the code itself for tags and barcodes), then the
         // actions under a fine line.
         const parts = String(row.number || '').split(' · ');
         const itemNo = parts[0] && parts[0].startsWith('#') ? parts[0] : '';
@@ -142,7 +142,7 @@ export default function CodeTable({ rows = [], copyNoun = 'code', listRef, fit }
           </Box>
           {/* The code itself; a link shortened in the middle, its start and
               end kept (client 2026-12-10: "https://sss...sss"). More room
-              above it, the Passport ID close under it (client 2026-12-11). */}
+              above it, the product master code (PMC) close under it (client 2026-12-11). */}
           <Box sx={{ display: 'flex', flexDirection: 'column', minWidth: 0, mt: 0.75 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 0 }}>
             {/* Every code (link, tag number, barcode): its real start and end,
@@ -154,12 +154,12 @@ export default function CodeTable({ rows = [], copyNoun = 'code', listRef, fit }
             </Box>
           </Box>
           {!!row.pmc && (
-            <Typography noWrap sx={{ fontFamily: 'Consolas, monospace', fontSize: 11.5, color: '#5f6b78', textAlign: 'center', minWidth: 0, lineHeight: 1.3 }} title={`Passport ID ${row.pmc}`}>{row.pmc}</Typography>
+            <Typography noWrap sx={{ fontFamily: 'Consolas, monospace', fontSize: 11.5, color: '#5f6b78', textAlign: 'center', minWidth: 0, lineHeight: 1.3 }} title={`Product master code (PMC): ${row.pmc}`}>{row.pmc}</Typography>
           )}
           </Box>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.25, borderTop: '1px solid #eef1f5', pt: 0.25, mt: 0.25 }}>
             <CopyBtn text={row.code} label={`the ${copyNoun}`} onCopy={copy} icon={isLink ? LinkIcon : ContentCopyIcon} />
-            {!!row.pmc && <CopyBtn text={row.pmc} label="the Passport ID" onCopy={copy} icon={BadgeOutlinedIcon} />}
+            {!!row.pmc && <CopyBtn text={row.pmc} label="the product master code (PMC)" onCopy={copy} icon={BadgeOutlinedIcon} />}
             {row.downloadUrl && (
               <Tooltip title="Download the picture">
                 <IconButton size="small" component="a" href={row.downloadUrl} download={row.downloadName || 'code.png'} aria-label={`Download the picture of ${row.code}`} sx={{ p: 0.5, color: '#1b4f72' }}><DownloadIcon sx={{ fontSize: 18 }} /></IconButton>

@@ -258,7 +258,7 @@ function SuspectDialog({ row, token, canBlock, busy, onToggle, onClose, onOpenIt
             <Level row={row} />
           </Box>
           <Typography component="span" variant="body2" color="text.secondary" sx={{ display: 'block' }}>
-            Code #{row.qrcodeId}{row.pmcCode ? ` · Passport ID ${row.pmcCode}` : ''}
+            Code #{row.qrcodeId}{row.pmcCode ? ` · PMC ${row.pmcCode}` : ''}
           </Typography>
         </Box>
         <IconButton onClick={onClose} aria-label="Close" size="small" sx={{ bgcolor: 'rgba(0,0,0,0.05)', alignSelf: 'flex-start' }}><CloseIcon fontSize="small" /></IconButton>
