@@ -354,6 +354,10 @@ const InnerPage = () => {
   // (client 2026-12-10: Suspected copies with the same code's window open).
   const [itemSearchReturn, setItemSearchReturn] = useState('');
   const [securityReopen, setSecurityReopen] = useState('');
+  // The code whose window was open on Suspected copies when one of its items
+  // was opened in Product analysis: it opens again only when Back returns
+  // there, never when the tab is opened from the menu (client 2026-12-11).
+  const securityReturnKeyRef = useRef('');
   // A product picked on the dashboard ("Analyze products") to open there.
   const [itemSearchProductId, setItemSearchProductId] = useState('');
   // "Analyze a product" on the dashboard: Product Journey opens on its
@@ -2202,6 +2206,7 @@ const InnerPage = () => {
     setMobileNavOpen(false);
     // Any other page from the menu: Product analysis no longer returns.
     if (page !== 'itemSearch') setItemSearchReturn('');
+    setSecurityReopen('');
   };
   // "Add missing information" (client 2026-12-09): the product editor on its
   // Readiness part, for those who may edit products.
@@ -2219,6 +2224,17 @@ const InnerPage = () => {
     go(page);
   };
 
+  // Back from an item opened on another page: that page again, and on
+  // Suspected copies the same code's window.
+  const returnFromItem = () => {
+    const back = itemSearchReturn;
+    const key = securityReturnKeyRef.current;
+    securityReturnKeyRef.current = '';
+    setItemSearchReturn('');
+    clearBackSteps('itemSearch');
+    go(back);
+    if (back === 'security' && key) setSecurityReopen(key);
+  };
   // The product window's own history: each step tab / part opened, so the
   // top bar's Back can return to them (client 2026-12-09).
   const goStep = (id) => {
@@ -2246,6 +2262,10 @@ const InnerPage = () => {
       closeProductDialog(null, 'closeButton');
       return;
     }
+    // An item opened from another page (Suspected copies): Back returns
+    // there at once (client 2026-12-11: undoing the item's own loading
+    // steps kept showing the same item).
+    if (activePage === 'itemSearch' && itemSearchReturn) { returnFromItem(); return; }
     // The last step made on this page (a tab, a choice, a chooser), then
     // the page before (client 2026-12-10: Back is really the previous one).
     if (runPageBack()) return;
@@ -2781,7 +2801,7 @@ const InnerPage = () => {
               onReloadProducts={loadProductsForCurrentCompany}
               query={itemSearchQuery}
               onQueryHandled={() => setItemSearchQuery('')}
-              onReturn={itemSearchReturn ? () => { const back = itemSearchReturn; setItemSearchReturn(''); go(back); } : undefined}
+              onReturn={itemSearchReturn ? returnFromItem : undefined}
               productId={itemSearchProductId}
               onProductHandled={() => setItemSearchProductId('')}
               startPicking={itemSearchPick}
@@ -2814,7 +2834,7 @@ const InnerPage = () => {
               // Marking a label as a copy: the company account or a Supervisor.
               canBlock={!isEmployeeActor || isSupervisor}
               onOpenItem={(row) => {
-                setSecurityReopen(`${row.productId}:${row.qrcodeId}`);
+                securityReturnKeyRef.current = `${row.productId}:${row.qrcodeId}`;
                 setItemSearchQuery(row.pmcCode || `${window.location.origin}/product/${row.productId}/${row.qrcodeId}`);
                 go('itemSearch');
                 setItemSearchReturn('security');
