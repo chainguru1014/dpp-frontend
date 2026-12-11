@@ -53,8 +53,7 @@ const NormalUsersTable = ({ users, loading, onEdit, onRemove }) => {
     { field: 'firstName', headerName: 'First name', flex: 0.8, minWidth: 100 },
     { field: 'lastName', headerName: 'Last name', flex: 0.8, minWidth: 100 },
     { field: 'country', headerName: 'Country', flex: 0.8, minWidth: 100 },
-    { field: 'phoneNumber', headerName: 'Phone number', flex: 1, minWidth: 120 },
-    { field: 'role', headerName: 'Role', width: 80 },
+    // No Phone number and Role columns (client 2026-12-11).
     {
       field: 'actions',
       headerName: 'Actions',

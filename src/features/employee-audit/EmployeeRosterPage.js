@@ -14,9 +14,6 @@ import {
   MenuItem,
   Alert,
   IconButton,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
   FormHelperText,
   useMediaQuery,
 } from '@mui/material';
@@ -29,7 +26,6 @@ import { TABLE_CARD_SX, GRID_ROW_H, GRID_HEAD_H } from '../../components/tableSt
 import EditIcon from '@mui/icons-material/Edit';
 import SaveIcon from '@mui/icons-material/Save';
 import CloseIcon from '@mui/icons-material/Close';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import { confirmAction } from '../../utils/feedbackBus';
 import { listEmployees, inviteEmployee, updateEmployee, deleteEmployee, getAdminUserData, getCompanyById } from '../../helper';
@@ -225,19 +221,7 @@ const InviteDialog = ({ open, onClose, onInvited, token, restrictToWorkingEmploy
             })}
           </Box>
         </Box>
-        <Accordion disableGutters variant="outlined" sx={{ borderRadius: 2, '&:before': { display: 'none' } }}>
-          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-            <Typography>More options: employee code and RFID readers</Typography>
-          </AccordionSummary>
-          <AccordionDetails sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <TextField
-              label="Employee code (optional)"
-              value={employeeCode}
-              onChange={(e) => setEmployeeCode(e.target.value)}
-              fullWidth
-            />
-          </AccordionDetails>
-        </Accordion>
+        {/* No "More options" (employee code) here any more (client 2026-12-11). */}
         {!!error && <Alert severity="error">{error}</Alert>}
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2 }}>
