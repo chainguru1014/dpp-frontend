@@ -43,6 +43,8 @@ const employeeLabel = (e) => e.name || e.employeeCode || (e.email ? e.email.spli
 // never Supervisors) — including anyone with zero captures so far.
 // selfEmployee ({ _id, name, company_id }) — set for a working employee,
 // who only sees their own captures and isn't allowed to list the roster.
+const CODE_TYPE_LABEL = { qr: 'QR', barcode: 'Barcode', gs1dl: 'GS1 Digital Link', nfc: 'NFC', rfid: 'RFID' };
+
 const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => {
   const [docs, setDocs] = useState([]);
   const [employees, setEmployees] = useState([]);
@@ -373,7 +375,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
               <TableCell>Product</TableCell>
               <TableCell>Employee</TableCell>
               <TableCell>Workflow</TableCell>
-              <TableCell>Device</TableCell>
+              <TableCell>Code type</TableCell>
               <TableCell>When</TableCell>
               <TableCell>Flagged</TableCell>
             </TableRow>
@@ -401,7 +403,9 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
                   </TableCell>
                   <TableCell>{doc.workerLabel || '—'}</TableCell>
                   <TableCell>{doc.stepEntity || processStepTypeLabel(doc.stepType) || '—'}</TableCell>
-                  <TableCell>{doc.terminalId ? `No. ${doc.terminalId}` : (doc.device?.model || '—')}</TableCell>
+                  {/* The kind of code scanned, as on Scans and security (client
+                      2026-12-11), instead of the device. */}
+                  <TableCell><Chip size="small" variant="outlined" label={CODE_TYPE_LABEL[doc.identifierType] || 'QR'} /></TableCell>
                   <TableCell>{fmtDateTime(doc.capturedAt)}</TableCell>
                   <TableCell>{doc.flagged ? <Chip size="small" color="warning" label="Flagged" /> : null}</TableCell>
                 </TableRow>
