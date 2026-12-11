@@ -138,8 +138,6 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
     setPaginationModel((p) => ({ ...p, page: 0 }));
   };
 
-  // userType is stored as 'client' (consumer) / 'agent' (business account).
-  const ACCOUNT_TYPE_LABEL = { client: 'Consumer', agent: 'Business', user: 'Consumer', guest: 'Guest' };
   // The AI box: its fields and what it found (client 2026-12-10).
   const [ask, setAsk] = useState('');
   const SOURCES = [['scan', 'Scanned with the camera'], ['visit', 'Opened from a link']];
@@ -181,7 +179,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
       {
         field: 'scanned_at',
         headerName: 'When',
-        width: small ? 112 : 150,
+        width: small ? 136 : 150,
         valueGetter: (p) => fmtShort(p.row.scanned_at),
       },
       ...(isAppUser ? [] : [{
@@ -194,9 +192,8 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
           <Box sx={{ py: 0.75, minWidth: 0 }}>
             <Typography variant="body1">{p.row.user?.name || 'Guest'}</Typography>
             <Typography variant="body2" color="text.secondary" noWrap>
-              {p.row.user
-                ? [ACCOUNT_TYPE_LABEL[p.row.user.userType || 'user'] || p.row.user.userType, p.row.user.email].filter(Boolean).join(' · ')
-                : 'Not signed in'}
+              {/* The email only: every row here is a consumer (client 2026-12-11). */}
+              {p.row.user ? (p.row.user.email || '') : 'Not signed in'}
             </Typography>
           </Box>
         ),
@@ -232,7 +229,8 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
       {
         field: 'identifier_type',
         headerName: 'Code type',
-        width: small ? 100 : 120,
+        // Wide enough for the whole heading (client 2026-12-11).
+        width: small ? 124 : 132,
         renderCell: (p) => (
           <Chip
             size="small"

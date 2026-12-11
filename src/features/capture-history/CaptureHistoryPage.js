@@ -374,8 +374,8 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
             <col style={{ width: '30%' }} />
             <col style={{ width: '19%' }} />
             <col style={{ width: '19%' }} />
+            <col style={{ width: 160 }} />
             <col style={{ width: 110 }} />
-            <col style={{ width: 150 }} />
             <col style={{ width: 100 }} />
           </colgroup>
           <TableHead>
@@ -383,8 +383,8 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
               <TableCell>Product</TableCell>
               <TableCell>Employee</TableCell>
               <TableCell>Workflow</TableCell>
-              <TableCell>Code type</TableCell>
               <TableCell>When</TableCell>
+              <TableCell>Code type</TableCell>
               <TableCell>Flagged</TableCell>
             </TableRow>
           </TableHead>
@@ -411,10 +411,10 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
                   </TableCell>
                   <TableCell>{doc.workerLabel || '—'}</TableCell>
                   <TableCell>{doc.stepEntity || processStepTypeLabel(doc.stepType) || '—'}</TableCell>
+                  <TableCell>{fmtDateTime(doc.capturedAt)}</TableCell>
                   {/* The kind of code scanned, as on Scans and security (client
                       2026-12-11), instead of the device. */}
                   <TableCell><Chip size="small" variant="outlined" label={CODE_TYPE_LABEL[doc.identifierType] || 'QR'} /></TableCell>
-                  <TableCell>{fmtDateTime(doc.capturedAt)}</TableCell>
                   <TableCell>{doc.flagged ? <Chip size="small" color="warning" label="Flagged" /> : null}</TableCell>
                 </TableRow>
               ))
