@@ -2708,7 +2708,7 @@ const InnerPage = () => {
                   setHeaderSearch('');
                   go('itemSearch');
                 }}
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '21px', minHeight: 42, bgcolor: 'rgba(255,255,255,0.7)' }, '& .MuiOutlinedInput-notchedOutline': { border: 0 } }}
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '21px', minHeight: 42, bgcolor: 'rgba(255,255,255,0.7)' } }}
               />
             </Box>
           )}

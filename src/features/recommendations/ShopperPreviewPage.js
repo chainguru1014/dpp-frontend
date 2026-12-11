@@ -380,7 +380,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
                 placeholder={voice === 'recording' ? 'Listening… press stop when you are done.' : voice === 'transcribing' ? 'Turning your words into text…' : 'e.g. "warm wool coat under €700"'}
                 inputProps={{ 'aria-label': forShopper ? 'What you are looking for' : 'What the consumer is looking for' }}
-                sx={{ bgcolor: 'background.paper', borderRadius: '999px', '& .MuiOutlinedInput-root': { borderRadius: '999px', pr: 0.75 } }}
+                sx={{ bgcolor: 'background.paper', borderRadius: '999px', '& .MuiOutlinedInput-root': { borderRadius: '999px', pr: 0.75 }, '& .MuiOutlinedInput-notchedOutline, & .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline': { borderColor: '#1b4f72', borderWidth: '1.5px' }, '& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: '#1b4f72', borderWidth: '2px' } }}
                 InputProps={{
                   endAdornment: (
                     <InputAdornment position="end" sx={{ gap: 0.5 }}>
@@ -389,7 +389,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
                           <span>
                             <IconButton onClick={toggleVoice} disabled={voice === 'transcribing' || asking}
                               aria-label={voice === 'recording' ? 'Stop recording and send' : `Say what ${who} want${forShopper ? '' : 's'}`}
-                              sx={{ width: 36, height: 36, color: voice === 'recording' ? '#fff' : '#1b4f72', bgcolor: voice === 'recording' ? '#1b4f72' : 'rgba(27,79,114,0.08)', '&:hover': { bgcolor: voice === 'recording' ? '#123a56' : 'rgba(27,79,114,0.16)' } }}>
+                              sx={{ width: 36, height: 36, color: voice === 'recording' ? '#fff' : '#1b4f72', bgcolor: voice === 'recording' ? '#1b4f72' : 'transparent', border: '1.5px solid #1b4f72', '&:hover': { bgcolor: voice === 'recording' ? '#123a56' : 'rgba(27,79,114,0.08)' } }}>
                               {voice === 'transcribing' ? <CircularProgress size={18} /> : voice === 'recording' ? <StopIcon fontSize="small" /> : <MicIcon fontSize="small" />}
                             </IconButton>
                           </span>

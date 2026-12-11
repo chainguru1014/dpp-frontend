@@ -212,7 +212,7 @@ export default function AskField({
         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } }}
         placeholder={voice === 'recording' ? 'Listening… press stop when you are done.' : voice === 'transcribing' ? 'Turning your words into text…' : placeholder}
         inputProps={{ 'aria-label': ariaLabel || placeholder }}
-        sx={{ bgcolor: 'background.paper', borderRadius: '999px', '& .MuiOutlinedInput-root': { borderRadius: '999px', pr: 0.75 } }}
+        sx={{ bgcolor: 'background.paper', borderRadius: '999px', '& .MuiOutlinedInput-root': { borderRadius: '999px', pr: 0.75 }, '& .MuiOutlinedInput-notchedOutline, & .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline': { borderColor: '#1b4f72', borderWidth: '1.5px' }, '& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: '#1b4f72', borderWidth: '2px' } }}
         InputProps={{
           startAdornment: startIcon ? <InputAdornment position="start"><SearchIcon /></InputAdornment> : undefined,
           endAdornment: (
@@ -222,7 +222,7 @@ export default function AskField({
                   <span>
                     <IconButton onClick={toggleVoice} disabled={voice === 'transcribing' || busy}
                       aria-label={voice === 'recording' ? 'Stop recording and search' : 'Say what you are looking for'}
-                      sx={{ ...iconBtn, color: voice === 'recording' ? '#fff' : '#1b4f72', bgcolor: voice === 'recording' ? '#1b4f72' : 'rgba(27,79,114,0.08)', '&:hover': { bgcolor: voice === 'recording' ? '#123a56' : 'rgba(27,79,114,0.16)' } }}>
+                      sx={{ ...iconBtn, color: voice === 'recording' ? '#fff' : '#1b4f72', bgcolor: voice === 'recording' ? '#1b4f72' : 'transparent', border: '1.5px solid #1b4f72', '&:hover': { bgcolor: voice === 'recording' ? '#123a56' : 'rgba(27,79,114,0.08)' } }}>
                       {voice === 'transcribing' ? <CircularProgress size={18} /> : voice === 'recording' ? <StopIcon fontSize="small" /> : <MicIcon fontSize="small" />}
                     </IconButton>
                   </span>
