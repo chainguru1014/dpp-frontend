@@ -115,7 +115,7 @@ const AdminUsersPage = () => {
 
   // The search in the top bar, as on Products and Employees: type or say
   // the words (client 2026-12-10).
-  const wide = useMediaQuery('(min-width:1200px)');
+  const wide = useMediaQuery('(min-width:1024px)');
   const [slotEl, setSlotEl] = useState(null);
   useEffect(() => {
     const find = () => setSlotEl(document.getElementById('toolbar-actions'));

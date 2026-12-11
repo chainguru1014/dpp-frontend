@@ -28,7 +28,7 @@ const PageHeader = ({ title: ownTitle, description, actions, moreActions, icon, 
   useEffect(() => { if (title) reportBarTitle(title); }, [title]);
   const hasActions = !!actions || more.length > 0;
   // Wide screens: the buttons and tabs sit in the shell's top bar.
-  const wide = useMediaQuery('(min-width:1200px)');
+  const wide = useMediaQuery('(min-width:1024px)');
   const [slots, setSlots] = useState({ actions: null, tabs: null });
   useEffect(() => {
     setSlots({ actions: document.getElementById('toolbar-actions'), tabs: document.getElementById('toolbar-tabs') });
@@ -45,13 +45,15 @@ const PageHeader = ({ title: ownTitle, description, actions, moreActions, icon, 
         justifyContent: 'flex-end',
         flexWrap: wide ? 'nowrap' : 'wrap',
         gap: 1,
+        // In the top bar: may give way, so the line never breaks.
+        ...(wide ? { minWidth: 0, flexShrink: 1 } : {}),
         mb: wide ? 0 : 2.5,
         mt: wide ? 0 : -0.5,
         
       }}
     >
       {(actions || more.length > 0) && (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', flexShrink: 0,
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: wide ? 'nowrap' : 'wrap', flexShrink: wide ? 1 : 0, minWidth: 0,
           // The search box last, right of every button (client 2026-12-11).
           '& > .ask-field, & > :has(.ask-field)': { order: 99 } }}>
           {actions}
@@ -135,7 +137,7 @@ const PageHeader = ({ title: ownTitle, description, actions, moreActions, icon, 
 // The theme draws the tabs (gradient on the chosen one, client 2026-12-09).
 export const SEGMENT_SX = {};
 export function BarTabs({ value, onChange, tabs, label, dense = false }) {
-  const wide = useMediaQuery('(min-width:1200px)');
+  const wide = useMediaQuery('(min-width:1024px)');
   const [slot, setSlot] = useState(null);
   useEffect(() => { setSlot(document.getElementById('toolbar-tabs')); }, []);
   const node = (

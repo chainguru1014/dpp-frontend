@@ -65,13 +65,16 @@ export default function ProductChooser({
   }, [products, ownQuery, controlled]);
 
   // The search box in the top bar (client 2026-12-09): beside New product
-  // on Products (#chooser-search-slot), else left of the bell. Narrow
+  // last, left of the bell, on every page. Narrow
   // windows keep it here.
-  const wide = useMediaQuery('(min-width:1200px)');
+  const wide = useMediaQuery('(min-width:1024px)');
   const [slotEl, setSlotEl] = useState(null);
   useEffect(() => {
     // The page's own slot may appear a moment later (its header portals in).
-    const find = () => setSlotEl(document.getElementById('chooser-search-slot') || document.getElementById('toolbar-actions'));
+    // Straight into the shell's top bar (it never re-mounts), last before
+    // the bell (client 2026-12-11: a slot inside the page's buttons could be
+    // re-made under the search, which then vanished).
+    const find = () => setSlotEl(document.getElementById('toolbar-actions'));
     find();
     const t1 = setTimeout(find, 60);
     const t2 = setTimeout(find, 400);

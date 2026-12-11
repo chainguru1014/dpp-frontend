@@ -255,7 +255,7 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
   const [rowError, setRowError] = useState('');
   // One search box (name, email, domain, brand) and a Role filter.
   const [query, setQuery] = useState('');
-  const wide = useMediaQuery('(min-width:1200px)');
+  const wide = useMediaQuery('(min-width:1024px)');
   const [slotEl, setSlotEl] = useState(null);
   useEffect(() => {
     const find = () => setSlotEl(document.getElementById('toolbar-actions'));

@@ -89,7 +89,7 @@ export function BrandPickerGrid({ options: allOptions = [], selectedId, onPick, 
 
   // In the top bar, left of the bell (client 2026-12-09): the page's button
   // (e.g. Add company) and then the search. Narrow windows keep them here.
-  const wide = useMediaQuery('(min-width:1200px)');
+  const wide = useMediaQuery('(min-width:1024px)');
   const [slotEl, setSlotEl] = useState(null);
   useEffect(() => {
     const find = () => setSlotEl(document.getElementById('toolbar-actions'));

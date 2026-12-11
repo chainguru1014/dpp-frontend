@@ -2575,7 +2575,7 @@ const InnerPage = () => {
                 <ChevronLeftIcon sx={{ fontSize: 28 }} />
               </IconButton>
             )}
-            <Typography component="h1" sx={{ fontSize: { xs: 24, md: 30 }, '@media (min-width:900px) and (max-width:1366px)': { fontSize: 25 }, lineHeight: 1.2, color: '#1c1c1e', whiteSpace: 'nowrap', flexShrink: 0, overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: { xs: '50vw', md: 'none' } }}>
+            <Typography component="h1" sx={{ fontSize: { xs: 24, md: 30 }, '@media (min-width:900px) and (max-width:1366px)': { fontSize: 25 }, '@media (min-width:900px) and (max-width:1279px)': { fontSize: 22 }, lineHeight: 1.2, color: '#1c1c1e', whiteSpace: 'nowrap', flexShrink: 0, overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: { xs: '50vw', md: 'none' } }}>
               {barTitles[activePage] || (activePage === 'newProduct' && isEditing ? 'Edit product' : navLabelOf(activePage))}
             </Typography>
             {/* The page's tabs and its buttons come up here (PageHeader
@@ -2583,14 +2583,29 @@ const InnerPage = () => {
             {/* Low resolutions: the tabs' words a little smaller, so every tab
                 shows in full (client 2026-12-11). */}
             <Box id="toolbar-tabs" sx={{
-              display: { xs: 'none', lg: 'flex' }, alignItems: 'center', flexShrink: 1, minWidth: 0,
+              display: 'none', '@media (min-width:1024px)': { display: 'flex' }, alignItems: 'center', flexShrink: 1, minWidth: 0,
               '@media (max-width:1366px)': { '& .MuiTab-root': { padding: '6px 14px', fontSize: '0.9375rem' } },
               '@media (max-width:1300px)': { '& .MuiTab-root': { padding: '6px 11px', fontSize: '0.875rem' } },
             }} />
             <Box sx={{ flexGrow: 1 }} />
             {/* On every page the search box sits last, just left of the
                 bell (client 2026-12-11). */}
-            <Box id="toolbar-actions" sx={{ display: { xs: 'none', lg: 'flex' }, alignItems: 'center', gap: 1, flexShrink: 0, '& > .ask-field, & > :has(.ask-field)': { order: 99 } }} />
+            {/* From 1024 px everything is on this one line (client
+                2026-12-11); below 1280 px the buttons are a little smaller and
+                the search box gives way first. */}
+            <Box id="toolbar-actions" sx={{
+              display: 'none', '@media (min-width:1024px)': { display: 'flex' },
+              alignItems: 'center', gap: 1, flexShrink: 1, minWidth: 0, flexWrap: 'nowrap',
+              '& > .ask-field, & > :has(.ask-field)': { order: 99 },
+              '& .ask-field': { flexShrink: 1, minWidth: 150 },
+              // Buttons keep their words on one line; groups never wrap.
+              '& .MuiButton-root': { whiteSpace: 'nowrap', flexShrink: 0 },
+              '& .MuiStack-root': { flexWrap: 'nowrap' },
+              '@media (max-width:1279px)': {
+                '& .MuiButton-root': { px: 1.75, fontSize: '0.875rem', height: 40, minHeight: 40 },
+                '& .MuiIconButton-root': { width: 40, height: 40 },
+              },
+            }} />
           {/* Find any item from any page: type or scan a code, press Enter.
               Not on the product editor: its part tabs need the room. */}
           {false && canSeeItemSearch && activePage !== 'newProduct' && (
@@ -2987,7 +3002,7 @@ const InnerPage = () => {
                 // right: Import / Export (one spreadsheet group), Categories
                 // (super admin) and Reload.
                 actions={(
-                  <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ '& > #chooser-search-slot': { order: 99 } }}>
+                  <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
                     {canEditProducts && (
                       <Button
                         variant="contained"
@@ -3003,9 +3018,6 @@ const InnerPage = () => {
                         New product
                       </Button>
                     )}
-                    {/* The product search sits here, right of New product
-                        (ProductChooser fills it; client 2026-12-09). */}
-                    <Box id="chooser-search-slot" sx={{ display: 'flex', alignItems: 'center' }} />
                     {isAdmin && (
                       <Tooltip title="The item categories every company chooses from">
                         <Button variant="outlined" startIcon={<CategoryIcon />} onClick={() => setOpenManageCategories('page')} sx={{ bgcolor: 'background.paper' }}>
