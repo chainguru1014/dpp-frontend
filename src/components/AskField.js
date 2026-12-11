@@ -198,7 +198,9 @@ export default function AskField({
     setVoice('recording');
   };
 
-  const iconBtn = { width: 34, height: 34, p: 0 };
+  // 32 on every screen size, inside the 42 box (the theme's small-screen
+  // padding made it 40 and it touched the outline; 2026-12-11).
+  const iconBtn = { '&&': { width: 32, height: 32, minWidth: 32, p: 0, boxSizing: 'border-box' } };
   return (
     // ask-field: the top bar puts a search box last, left of the bell.
     <Box ref={rootRef} className="ask-field" sx={{ position: 'relative', ...sx, ...(fitPlaceholder && fitW ? { width: fitW, maxWidth: 'none' } : {}) }}>
