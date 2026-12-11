@@ -418,7 +418,7 @@ export const updateProduct = async (data) => {
 // confirm popup. null when it could not be read.
 export const getProductRemovalSummary = async (id) => {
     try {
-        const res = await axios.get(`${Backend_URL}product/${id}/removal-summary`);
+        const res = await axios.post(`${Backend_URL}product/${id}/removal-summary`);
         return res.data?.data || null;
     } catch (err) {
         console.log(err);

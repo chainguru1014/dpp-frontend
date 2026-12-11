@@ -311,14 +311,15 @@ export default function ProductsTable({
   extraBelow = 0,
 }) {
   const small = useSmallLaptop();
+  // Brand A–Z, then product name A–Z inside each brand (client 2026-12-11),
+  // grouped or not.
   const rows = useMemo(() => {
-    const list = products || [];
-    if (!groupByBrand) return list;
-    return list
-      .map((p, i) => ({ p, i, b: brandOf(p) }))
-      .sort((x, y) => x.b.localeCompare(y.b, undefined, { sensitivity: 'base' }) || x.i - y.i)
+    const cmp = (a, b) => a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true });
+    return (products || [])
+      .map((p, i) => ({ p, i, b: brandOf(p), n: String(p?.name || '').trim() }))
+      .sort((x, y) => cmp(x.b, y.b) || cmp(x.n, y.n) || x.i - y.i)
       .map((x) => x.p);
-  }, [products, groupByBrand]);
+  }, [products]);
   const [page, setPage] = useState(1);
   // Grouped by company: each company has its own pages ({ company: page }).
   const [groupPages, setGroupPages] = useState({});
