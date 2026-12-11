@@ -22,6 +22,7 @@ import { BrandBar, BrandPickerGrid, companyOptionsFrom } from '../../components/
 import PageHeader from '../../components/PageHeader';
 import AskField from '../../components/AskField';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
+import FlagIcon from '@mui/icons-material/Flag';
 import useSmallLaptop from '../../hooks/useSmallLaptop';
 import useFitRows from '../../hooks/useFitRows';
 import { processStepTypeLabel } from '../../utils/processStepTypes';
@@ -415,7 +416,8 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
                   {/* The kind of code scanned, as on Scans and security (client
                       2026-12-11), instead of the device. */}
                   <TableCell><Chip size="small" variant="outlined" label={CODE_TYPE_LABEL[doc.identifierType] || 'QR'} /></TableCell>
-                  <TableCell>{doc.flagged ? <Chip size="small" color="warning" label="Flagged" /> : null}</TableCell>
+                  {/* A flag icon for a flagged record (client 2026-12-11), empty otherwise. */}
+                  <TableCell>{doc.flagged ? <FlagIcon titleAccess="Flagged for review" sx={{ color: '#1b4f72', fontSize: 24, verticalAlign: 'middle' }} /> : null}</TableCell>
                 </TableRow>
               ))
             )}
