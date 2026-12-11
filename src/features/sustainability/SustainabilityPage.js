@@ -13,7 +13,6 @@ import {
   LinearProgress,
   Link,
   Paper,
-  Stack,
   Table,
   TableBody,
   TableCell,
@@ -65,6 +64,15 @@ const parseKg = (value) => {
   return n;
 };
 const formatKg = (kg) => (kg == null ? '—' : `${kg >= 100 ? Math.round(kg) : Math.round(kg * 10) / 10} kg CO₂e`);
+// Care in plain words: the product's wash line, else its first care tip.
+const careText = (r) => {
+  const wash = r.p.detailFacts?.wash;
+  if (wash) return String(wash);
+  const tip = (r.p.maintenance?.tips || []).map((t) => (typeof t === 'string' ? t : t?.text || t?.title || '')).find(Boolean);
+  if (tip) return tip;
+  const n = (r.p.maintenance?.iconIds || []).length;
+  return n ? `${n} care ${n === 1 ? 'symbol' : 'symbols'}` : '';
+};
 
 const DISPOSAL_LINKS = [
   { key: 'repairUrl', label: 'Repair' },
@@ -89,7 +97,7 @@ const summarise = (p) => {
   // The second-life services the brand set up (repair, resell, rent,
   // recycle), not only the old web links (client 2026-12-10: it said "Not
   // added yet" for products with every service filled in).
-  const endOfLife = readyServices(p).map((sv) => ({ key: sv.kind, label: sv.meta?.title || sv.kind, url: sv.url || (DISPOSAL_LINKS.find((d) => d.key === ({ repair: 'repairUrl', resell: 'reuseUrl', rent: 'rentalUrl', recycle: 'disposeUrl' })[sv.kind]) && disposal[({ repair: 'repairUrl', resell: 'reuseUrl', rent: 'rentalUrl', recycle: 'disposeUrl' })[sv.kind]]) || '', how: sv.acceptRequests ? 'Requests in the app' : sv.email ? 'By email' : sv.phone ? 'By phone' : '' }));
+  const endOfLife = readyServices(p).map((sv) => ({ key: sv.kind, label: sv.meta?.title || sv.kind, url: sv.url || (DISPOSAL_LINKS.find((d) => d.key === ({ repair: 'repairUrl', resell: 'reuseUrl', rent: 'rentalUrl', recycle: 'disposeUrl' })[sv.kind]) && disposal[({ repair: 'repairUrl', resell: 'reuseUrl', rent: 'rentalUrl', recycle: 'disposeUrl' })[sv.kind]]) || '', how: sv.acceptRequests ? 'In the app' : sv.email ? 'By email' : sv.phone ? 'By phone' : '' }));
   const co2Production = parseKg(esg.co2Production);
   const co2Transport = parseKg(esg.co2Transportation) ?? parseKg(route.emissions);
   const co2Total = co2Production == null && co2Transport == null ? null : (co2Production || 0) + (co2Transport || 0);
@@ -190,14 +198,14 @@ const Stage = ({ icon: Icon, step, title, children, empty, arrow, canEdit = fals
 
 // One fact: the label in gray on the left, the value on the right (two lines
 // at most; the whole value on mouse-over).
-const Line = ({ label, value, sub }) => {
+const Line = ({ label, value, sub, tip }) => {
   const small = useSmallLaptop();
   if (!value) return null;
   return (
     <Box sx={{ py: small ? 0.4 : 0.6, borderBottom: '1px dashed #edf1f5', '&:last-child': { borderBottom: 0 } }}>
       <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 1 }}>
         <Typography sx={{ fontSize: small ? 12.5 : 13.5, lineHeight: 1.35, color: '#5f6b78', flexShrink: 0 }}>{label}</Typography>
-        <Typography title={String(value)} sx={{ fontSize: small ? 13.5 : 14.5, lineHeight: 1.35, color: '#1c2430', textAlign: 'right', minWidth: 0, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{value}</Typography>
+        <Typography title={tip || (typeof value === 'string' ? value : undefined)} sx={{ fontSize: small ? 13.5 : 14.5, lineHeight: 1.35, color: '#1c2430', textAlign: 'right', minWidth: 0, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{value}</Typography>
       </Box>
       {!!sub && <Typography noWrap title={sub} sx={{ fontSize: 12.5, lineHeight: 1.35, color: '#8a97aa', mt: 0.1 }}>{sub}</Typography>}
     </Box>
@@ -207,10 +215,10 @@ const Line = ({ label, value, sub }) => {
 // What differs between the two pages this component draws.
 const VIEWS = {
   lca: {
-    title: 'LCA',
+    title: 'Life cycle',
     image: lcaImage,
     imageBg: '#123a56',
-    heading: 'Life Cycle Assessment (LCA)',
+    heading: 'Life cycle',
     text: 'The environmental impact of a product at every stage: materials, manufacturing, transport, use and end of life.',
     description: 'Each product’s life cycle: materials, manufacturing, transport, use and end of life.',
     appUserDescription: 'Where your products come from, how they were made and shipped, and how to repair, reuse or recycle them.',
@@ -263,6 +271,13 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
   useEffect(() => { if (rows.length) autoPickedRef.current = true; }, [rows.length]);
   useEffect(() => { if (rows.length) rememberPageProduct('sustainability', selectedId || ''); }, [selectedId, rows.length]);
   const current = rows.find((r) => r.p._id === selectedId) || null;
+  // A stage's CO₂ and its share of this product's total; "Not measured"
+  // where the product has no figure for that stage (client 2026-12-11).
+  const stageCo2 = (kg) => {
+    if (kg == null) return 'Not measured';
+    const total = current?.co2Total;
+    return total > 0 ? `${formatKg(kg)} (${Math.round((kg / total) * 100)}%)` : formatKg(kg);
+  };
 
   const withCo2 = rows.filter((r) => r.co2Total != null);
   const avgCo2 = withCo2.length ? withCo2.reduce((s, r) => s + r.co2Total, 0) / withCo2.length : null;
@@ -324,6 +339,9 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
               (client 2026-12-03). */}
           {/* Only once a product is chosen (client 2026-12-09): the chooser
               looks the same as on every other page. */}
+          {/* Said plainly, so they are not read as this product's figures
+              (client 2026-12-11). */}
+          {current && <Typography sx={{ fontSize: 12.5, color: '#5f6b78', letterSpacing: 0.3, mb: 0.75, ml: 0.5 }}>All products</Typography>}
           {current && <Grid container spacing={small ? 1.5 : 2} sx={{ mb: small ? 1.5 : 2 }}>
             {/* Life cycle: the footprint and where it comes from, where
                 products are made, and their second life. ESG: one figure
@@ -363,8 +381,15 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
               {/* LCA: the five life-cycle stages */}
               {isLca && (
               <>
-              <Typography variant="h6" component="h2">Life cycle (LCA)</Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: small ? 1.25 : 2 }}>From its materials to its second life, step by step.</Typography>
+              {/* Not called an LCA: only some stages have measured figures
+                  (client 2026-12-11). This product's own total first. */}
+              <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
+                <Typography variant="h6" component="h2">Life cycle</Typography>
+                {current.co2Total != null && (
+                  <Typography sx={{ fontSize: small ? 15 : 16, color: '#16324a' }}>{`${formatKg(current.co2Total)} in total`}</Typography>
+                )}
+              </Box>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: small ? 1.25 : 2 }}>Where this product’s footprint comes from, stage by stage.</Typography>
               <Grid container spacing={2}>
                 <Grid item xs={12} sm={6} lg={2.4}>
                   <Stage canEdit={canEdit && !!onEditProduct} icon={GrassIcon} step={1} title="Materials" arrow empty={!current.materials.length && !current.origins.length}>
@@ -384,13 +409,14 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
                     {!current.materials.length && current.origins.map((o, i) => (
                       <Line key={`o${i}`} label={o.material || 'Supplier'} value={[o.companyName, o.country].filter(Boolean).join(' · ')} />
                     ))}
+                    <Line label="CO₂" value={stageCo2(null)} />
                   </Stage>
                 </Grid>
                 <Grid item xs={12} sm={6} lg={2.4}>
                   <Stage canEdit={canEdit && !!onEditProduct} icon={FactoryIcon} step={2} title="Manufacture" arrow empty={!current.madeIn && current.co2Production == null && !current.p.manufactureDate}>
                     <Line label="Made in" value={current.madeIn} />
                     <Line label="Date" value={current.p.manufactureDate} />
-                    <Line label="CO₂" value={current.co2Production != null ? formatKg(current.co2Production) : ''} />
+                    <Line label="CO₂" value={stageCo2(current.co2Production)} />
                   </Stage>
                 </Grid>
                 <Grid item xs={12} sm={6} lg={2.4}>
@@ -405,33 +431,31 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
                     )}
                     <Line label="By" value={current.route.mode} />
                     <Line label="Distance" value={current.esg.distance} />
-                    <Line label="CO₂" value={current.co2Transport != null ? formatKg(current.co2Transport) : ''} />
+                    <Line label="CO₂" value={stageCo2(current.co2Transport)} />
                   </Stage>
                 </Grid>
                 <Grid item xs={12} sm={6} lg={2.4}>
                   <Stage canEdit={canEdit && !!onEditProduct} icon={VolunteerActivismIcon} step={4} title="Use" arrow empty={!current.careCount && !current.p.warrantyStatus && !current.p.warrantyValidYears}>
-                    <Line label="Care" value={current.careCount ? [
-                      (current.p.maintenance?.iconIds || []).length ? `${(current.p.maintenance?.iconIds || []).length} care symbols` : '',
-                      (current.p.maintenance?.tips || []).length ? `${(current.p.maintenance?.tips || []).length} care tips` : '',
-                    ].filter(Boolean).join(', ') : ''} />
+                    {/* The care itself in plain words (client 2026-12-11). */}
+                    <Line label="Care" value={careText(current)} />
                     <Line label="Warranty" value={current.p.warrantyValidYears ? `${current.p.warrantyValidYears} years` : current.p.warrantyStatus} />
+                    <Line label="CO₂" value={stageCo2(null)} />
                   </Stage>
                 </Grid>
                 <Grid item xs={12} sm={12} lg={2.4}>
                   <Stage canEdit={canEdit && !!onEditProduct} icon={RecyclingIcon} step={5} title="End of life" empty={!current.endOfLife.length}>
-                    {/* One link a line, with the "opens elsewhere" icon. */}
-                    <Stack spacing={0.75}>
-                      {current.endOfLife.map((d) => (d.url ? (
-                        <Link key={d.key} href={d.url} target="_blank" rel="noopener noreferrer" underline="hover"
-                          sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, fontSize: 14.5, color: '#1c2430' }}>
-                          {d.label}<OpenInNewIcon sx={{ fontSize: 16, color: 'text.secondary' }} />
-                        </Link>
-                      ) : (
-                        <Typography key={d.key} sx={{ fontSize: 14.5, color: '#1c2430' }}>
-                          {d.label}{d.how ? <Box component="span" sx={{ color: 'text.secondary' }}>{` · ${d.how}`}</Box> : null}
-                        </Typography>
-                      )))}
-                    </Stack>
+                    {/* The same rows as the other stages: the service on the left,
+                        how to reach it on the right (client 2026-12-11). */}
+                    {current.endOfLife.map((d) => (
+                      <Line key={d.key} label={d.label} tip={d.url ? `${d.label}: website` : d.how}
+                        value={d.url ? (
+                          <Link href={d.url} target="_blank" rel="noopener noreferrer" underline="hover"
+                            sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, color: 'inherit' }}>
+                            Website<OpenInNewIcon sx={{ fontSize: 15, color: 'text.secondary' }} />
+                          </Link>
+                        ) : (d.how || '—')} />
+                    ))}
+                    <Line label="CO₂" value={stageCo2(null)} />
                   </Stage>
                 </Grid>
               </Grid>
