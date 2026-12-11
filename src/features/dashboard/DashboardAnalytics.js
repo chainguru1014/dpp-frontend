@@ -111,7 +111,7 @@ const EmptyChart = ({ text = 'No scans yet.' }) => (
 // 2026-12-10), one line each with its share, in one column at every size.
 // Seven clearly different blues / grays / black, and a mid gray for Other
 // (client 2026-12-11: two categories had the same colour).
-const PIE_COLORS = ['#13365a', '#2f80c8', '#9ccbf2', '#1c1c1e', '#5f8db8', '#c3ccd6', '#4a5866'];
+const PIE_COLORS = ['#13365a', '#2f80c8', '#9ccbf2', '#1f5f99', '#5f8db8', '#c3ccd6', '#4a5866'];
 const PIE_OTHER = '#8e9aa6';
 const PIE_MAX = 7;
 // `tall`: the card is taller (app users' 8-country card): a bigger pie.
