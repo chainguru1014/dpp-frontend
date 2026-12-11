@@ -114,6 +114,7 @@ import {
 } from '../helper';
 import CareSymbols from '../components/CareSymbols';
 import VideoListEditor from '../components/VideoListEditor';
+import MediaViewer from '../components/MediaViewer';
 import Admin from '../components/admin';
 import AuthPage from '../components/AuthPage';
 import AiConciergeConsentPage from '../components/AiConciergeConsentPage';
@@ -714,6 +715,8 @@ const InnerPage = () => {
   const [detailTab, setDetailTab] = useState(0);
   const [lifeTab, setLifeTab] = useState('repair');
   const [photoPick, setPhotoPick] = useState(false);
+  // A photo or picture of the product editor shown full screen (client 2026-12-11).
+  const [mediaView, setMediaView] = useState(null);
   // Which product panel to show: 'edit' (product form), 'experience' (the
   // consumer's page preview + passport readiness) or 'print' (QR generate/print).
   const [productPanelMode, setProductPanelMode] = useState('edit');
@@ -3080,8 +3083,9 @@ const InnerPage = () => {
                         </Button>
                       </Tooltip>
                     )}
-                    {/* Import and Export: round icons like the bell (client 2026-12-09). */}
-                    {canEditProducts && (
+                    {/* Import and Export: round icons like the bell (client 2026-12-09);
+                        hidden (client 2026-12-11). */}
+                    {false && canEditProducts && (
                       <>
                         <Tooltip title="Import: add or change many products from a spreadsheet">
                           <IconButton aria-label="Import products from a spreadsheet" onClick={() => setOpenProductImport(true)} sx={{ ...GLASS, width: 42, height: 42, color: '#1c1c1e' }}>
@@ -3618,7 +3622,10 @@ const InnerPage = () => {
                           <Stack direction="row" spacing={1.5} alignItems="center">
                             {brandInfo.logoUrl ? (
                               <Box component="img" src={getFileUrl(brandInfo.logoUrl)} alt="Brand logo"
-                                sx={{ width: 72, height: 72, objectFit: 'contain', border: '1px solid', borderColor: 'divider', borderRadius: 1.5, bgcolor: '#e6eaf0', p: 0.5 }} />
+                                role="button" tabIndex={0} aria-label="See the brand logo full screen"
+                                onClick={() => setMediaView({ kind: 'image', src: getFileUrl(brandInfo.logoUrl), title: 'Brand logo' })}
+                                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMediaView({ kind: 'image', src: getFileUrl(brandInfo.logoUrl), title: 'Brand logo' }); } }}
+                                sx={{ cursor: 'zoom-in', width: 72, height: 72, objectFit: 'contain', border: '1px solid', borderColor: 'divider', borderRadius: 1.5, bgcolor: '#e6eaf0', p: 0.5 }} />
                             ) : null}
                             <Button variant="outlined" component="label" disabled={isUploadingBrandLogo}>
                               {isUploadingBrandLogo ? 'Uploading…' : brandInfo.logoUrl ? 'Replace logo' : 'Upload logo'}
@@ -3631,7 +3638,10 @@ const InnerPage = () => {
                           <Stack direction="row" spacing={1.5} alignItems="center">
                             {brandInfo.coverUrl ? (
                               <Box component="img" src={getFileUrl(brandInfo.coverUrl)} alt="Brand cover"
-                                sx={{ width: 128, height: 72, objectFit: 'cover', border: '1px solid', borderColor: 'divider', borderRadius: 1.5 }} />
+                                role="button" tabIndex={0} aria-label="See the brand cover full screen"
+                                onClick={() => setMediaView({ kind: 'image', src: getFileUrl(brandInfo.coverUrl), title: 'Brand cover' })}
+                                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMediaView({ kind: 'image', src: getFileUrl(brandInfo.coverUrl), title: 'Brand cover' }); } }}
+                                sx={{ cursor: 'zoom-in', width: 128, height: 72, objectFit: 'cover', border: '1px solid', borderColor: 'divider', borderRadius: 1.5 }} />
                             ) : null}
                             <Button variant="outlined" component="label" disabled={isUploadingBrandCover}>
                               {isUploadingBrandCover ? 'Uploading…' : brandInfo.coverUrl ? 'Replace cover' : 'Upload cover'}
@@ -3739,6 +3749,8 @@ const InnerPage = () => {
                   </Stack>
                 )}
 
+                <MediaViewer media={mediaView} onClose={() => setMediaView(null)} />
+
                 {/* Photos & videos (client 2026-12-09): the product's media on
                     their own step, after Basics; no documents here. */}
                 {detailTab === 6 && (
@@ -3750,7 +3762,7 @@ const InnerPage = () => {
                           <Typography variant="h6" component="h3" sx={{ mb: 0.5 }} color={showFieldErrors && productImages.length === 0 ? 'error' : undefined}
                         data-required-missing={showFieldErrors && productImages.length === 0 ? 'true' : undefined}>Product photos *</Typography>
                           <Typography variant="body2" color="text.secondary">
-                            Add at least one photo. Click a photo to make it the main picture.
+                            Add at least one photo. Click a photo to see it full screen; tick its circle to make it the main picture.
                           </Typography>
                         </Box>
                         <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
@@ -3778,17 +3790,25 @@ const InnerPage = () => {
                         <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(112px, 1fr))', gap: 1.5 }}>
                           {productImages.map((img, idx) => (
                             <Box key={`${img}-${idx}`} sx={{ position: 'relative' }}>
+                              {/* A click shows the photo full screen; the circle at the
+                                  top left picks the main photo (client 2026-12-11). */}
+                              <Box component="img" src={getFileUrl(img)} alt={`Product photo ${idx + 1}`}
+                                role="button" tabIndex={0} aria-label={`See photo ${idx + 1} full screen`}
+                                onClick={() => setMediaView({ kind: 'image', src: getFileUrl(img), title: `Product photo ${idx + 1}` })}
+                                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMediaView({ kind: 'image', src: getFileUrl(img), title: `Product photo ${idx + 1}` }); } }}
+                                sx={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', borderRadius: 2, border: '1px solid', borderColor: idx === 0 ? 'primary.main' : 'divider', display: 'block',
+                                  cursor: 'zoom-in', transition: 'border-color .15s, box-shadow .15s',
+                                  '&:hover, &:focus-visible': { borderColor: 'primary.main', boxShadow: '0 0 0 2px rgba(47,128,200,0.35)', outline: 'none' } }} />
                               <Tooltip title={idx === 0 ? 'Main photo' : 'Make this the main photo'}>
-                                <Box component="img" src={getFileUrl(img)} alt={`Product photo ${idx + 1}`}
-                                  role={idx === 0 ? undefined : 'button'} tabIndex={idx === 0 ? undefined : 0}
+                                <IconButton size="small" aria-label={idx === 0 ? 'Main photo' : `Make photo ${idx + 1} the main photo`} aria-pressed={idx === 0}
                                   onClick={() => makeMainProductPhoto(img, idx)}
-                                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); makeMainProductPhoto(img, idx); } }}
-                                  sx={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', borderRadius: 2, border: '1px solid', borderColor: idx === 0 ? 'primary.main' : 'divider', display: 'block',
-                                    cursor: idx === 0 ? 'default' : 'pointer', transition: 'border-color .15s, box-shadow .15s',
-                                    ...(idx === 0 ? {} : { '&:hover, &:focus-visible': { borderColor: 'primary.main', boxShadow: '0 0 0 2px rgba(47,128,200,0.35)', outline: 'none' } }) }} />
+                                  sx={{ position: 'absolute', top: 4, left: 4, p: '3px', bgcolor: 'rgba(255,255,255,0.92)', '&:hover': { bgcolor: '#fff' },
+                                    color: idx === 0 ? 'primary.main' : '#7a8794', cursor: idx === 0 ? 'default' : 'pointer' }}>
+                                  {idx === 0 ? <CheckCircleIcon sx={{ fontSize: 22 }} /> : <RadioButtonUncheckedIcon sx={{ fontSize: 22 }} />}
+                                </IconButton>
                               </Tooltip>
                               {idx === 0 && (
-                                <Typography variant="caption" sx={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', bottom: 6, bgcolor: 'primary.main', color: '#fff', px: 1, borderRadius: '999px' }}>Main</Typography>
+                                <Typography variant="caption" sx={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', bottom: 6, bgcolor: 'primary.main', color: '#fff', px: 1, borderRadius: '999px', pointerEvents: 'none' }}>Main</Typography>
                               )}
                               <Box sx={{ position: 'absolute', top: 4, right: 4 }}>
                                 <RemoveButton what={`photo ${idx + 1}`} message="It is taken off this product when you save." onRemove={() => removeProductPhoto(img)}

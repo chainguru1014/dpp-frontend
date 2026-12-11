@@ -15,6 +15,7 @@ import YouTubeIcon from '@mui/icons-material/YouTube';
 import { getFileUrl, getYoutubeVideoId, isVideoFileUrl, uploadVideo } from '../../helper';
 import MediaSourceDialog from '../MediaSourceDialog';
 import RemoveButton from '../RemoveButton';
+import MediaViewer from '../MediaViewer';
 
 // A product's video list: each entry is { url, description }, where url is a
 // YouTube link typed in, or an uploaded video file (MP4/WebM/MOV). The app
@@ -74,6 +75,8 @@ export default function VideoListEditor({ videos, onChange, title, hint, onSave 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [list.length]);
   const [pick, setPick] = useState(false);
+  // The video open full screen (client 2026-12-11): a click on its picture.
+  const [viewing, setViewing] = useState(null);
 
   const update = (index, field, value) => {
     onChange(list.map((v, i) => (i === index ? { ...v, [field]: value } : v)));
@@ -131,7 +134,16 @@ export default function VideoListEditor({ videos, onChange, title, hint, onSave 
             return (
               <Box key={i} ref={(el) => { cardRefs.current[i] = el; }} sx={{ scrollMarginBottom: 16, scrollMarginTop: 16, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1, p: 1, border: '1px solid #e3e8ef', borderRadius: '16px', bgcolor: '#fff', position: 'relative' }}>
                 {/* Its first picture (client 2026-12-09): the poster, else the
-                    first frame; a YouTube video's own picture. */}
+                    first frame; a YouTube video's own picture. A click plays it
+                    full screen (client 2026-12-11). */}
+                <Box
+                  role={isFile || ytId ? 'button' : undefined}
+                  tabIndex={isFile || ytId ? 0 : undefined}
+                  aria-label={isFile || ytId ? `Play video ${i + 1} full screen` : undefined}
+                  onClick={isFile || ytId ? () => setViewing(isFile ? { kind: 'video', src: getFileUrl(video.url), title: video.description } : { kind: 'youtube', src: ytId, title: video.description }) : undefined}
+                  onKeyDown={isFile || ytId ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click(); } } : undefined}
+                  sx={isFile || ytId ? { cursor: 'pointer', borderRadius: '10px', outline: 'none', transition: 'box-shadow .15s', '&:hover, &:focus-visible': { boxShadow: '0 0 0 2px rgba(47,128,200,0.45)' } } : undefined}
+                >
                 {isFile ? (
                   video.poster
                     ? <Box component="img" src={getFileUrl(video.poster)} alt="" sx={{ width: '100%', aspectRatio: '16 / 10', objectFit: 'cover', bgcolor: '#eef1f6', borderRadius: '10px', display: 'block' }} />
@@ -155,6 +167,7 @@ export default function VideoListEditor({ videos, onChange, title, hint, onSave 
                     {isFile ? <MovieIcon sx={{ fontSize: 34, color: '#1b4f72' }} /> : <YouTubeIcon sx={{ fontSize: 52, color: '#ff0000' }} />}
                   </Box>
                 )}
+                </Box>
                 {changed(video, i) && (
                   <Tooltip title="Save this video">
                     <span style={{ position: 'absolute', top: 12, left: 12 }}>
@@ -187,6 +200,7 @@ export default function VideoListEditor({ videos, onChange, title, hint, onSave 
           })}
         </Box>
       )}
+      <MediaViewer media={viewing} onClose={() => setViewing(null)} />
     </Box>
   );
 }
