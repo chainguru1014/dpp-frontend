@@ -184,9 +184,8 @@ const GenerateAndPrintPanel = ({
       {/* The code types as tabs in the top bar, as on the other pages
           (client 2026-12-03). */}
       <BarTabs value={tab} onChange={setTab} label="Type of code" tabs={TABS.map((t) => [t.key, t.tab])} />
-      <Typography color="text.secondary" sx={{ mb: 2 }}>
-        {TABS.find((t) => t.key === tab)?.help}
-      </Typography>
+      {/* No explanation line under the product on any tab (client 2026-12-11). */}
+      <Box sx={{ mb: 2 }} />
 
       {tab === 'qr' && (
         <Box sx={CODE_CARD_SX}>
