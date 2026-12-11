@@ -200,7 +200,8 @@ export default function AskField({
 
   const iconBtn = { width: 34, height: 34, p: 0 };
   return (
-    <Box ref={rootRef} sx={{ position: 'relative', ...sx, ...(fitPlaceholder && fitW ? { width: fitW, maxWidth: 'none' } : {}) }}>
+    // ask-field: the top bar puts a search box last, left of the bell.
+    <Box ref={rootRef} className="ask-field" sx={{ position: 'relative', ...sx, ...(fitPlaceholder && fitW ? { width: fitW, maxWidth: 'none' } : {}) }}>
       <TextField
         id={id}
         inputRef={inputRef}

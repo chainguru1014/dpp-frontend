@@ -2588,7 +2588,9 @@ const InnerPage = () => {
               '@media (max-width:1300px)': { '& .MuiTab-root': { padding: '6px 11px', fontSize: '0.875rem' } },
             }} />
             <Box sx={{ flexGrow: 1 }} />
-            <Box id="toolbar-actions" sx={{ display: { xs: 'none', lg: 'flex' }, alignItems: 'center', gap: 1, flexShrink: 0 }} />
+            {/* On every page the search box sits last, just left of the
+                bell (client 2026-12-11). */}
+            <Box id="toolbar-actions" sx={{ display: { xs: 'none', lg: 'flex' }, alignItems: 'center', gap: 1, flexShrink: 0, '& > .ask-field, & > :has(.ask-field)': { order: 99 } }} />
           {/* Find any item from any page: type or scan a code, press Enter.
               Not on the product editor: its part tabs need the room. */}
           {false && canSeeItemSearch && activePage !== 'newProduct' && (
@@ -2985,7 +2987,7 @@ const InnerPage = () => {
                 // right: Import / Export (one spreadsheet group), Categories
                 // (super admin) and Reload.
                 actions={(
-                  <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                  <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ '& > #chooser-search-slot': { order: 99 } }}>
                     {canEditProducts && (
                       <Button
                         variant="contained"
