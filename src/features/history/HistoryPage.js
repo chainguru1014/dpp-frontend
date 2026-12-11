@@ -241,19 +241,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
           />
         ),
       },
-      {
-        field: 'security_verified',
-        headerName: 'Security',
-        description: 'Only Security QR codes are checked for copies. Other codes leave this empty.',
-        width: small ? 84 : 140,
-        renderCell: (p) => {
-          const v = p.row.security_verified;
-          if (v === true) return <Chip size="small" color="success" label="Passed" />;
-          if (v === false) return <Chip size="small" color="error" label="Failed" />;
-          // No result: empty (client 2026-12-11).
-          return null;
-        },
-      },
+      // No Security column (client 2026-12-11); the search box still filters by it.
       // No Reaction column (client 2026-12-11).
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -367,11 +367,19 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
         <TopPager page={tablePage + 1} pageSize={rowsPerPage} total={rangedDocs.length} onChange={(p) => setTablePage(p - 1)} noun="scan records" sx={{ ml: 'auto', mb: 0 }} />
       </Box>
       <Box sx={{ ...TABLE_CARD_SX, '& .MuiTableCell-root': { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 260 } }} ref={tableRef}>
-        <Table sx={{ tableLayout: 'fixed', '& .MuiTableBody-root .MuiTableRow-root': { height: rowH }, '& .MuiTableHead-root .MuiTableRow-root': { height: 46 }, '& .MuiTableCell-root': { py: 0 } }}>
+        {/* Each column as wide as its content needs (client 2026-12-11):
+            the product widest, the short ones narrow; rows in smaller type. */}
+        <Table sx={{ tableLayout: 'fixed', '& .MuiTableBody-root .MuiTableRow-root': { height: rowH }, '& .MuiTableHead-root .MuiTableRow-root': { height: 46 }, '& .MuiTableCell-root': { py: 0, maxWidth: 'none' }, '& .MuiTableBody-root .MuiTableCell-root, & .MuiTableBody-root .MuiTypography-root': { fontSize: '0.875rem' }, '& .MuiTableBody-root .MuiTypography-body2': { fontSize: '0.8125rem' } }}>
+          <colgroup>
+            <col style={{ width: '30%' }} />
+            <col style={{ width: '19%' }} />
+            <col style={{ width: '19%' }} />
+            <col style={{ width: 110 }} />
+            <col style={{ width: 150 }} />
+            <col style={{ width: 100 }} />
+          </colgroup>
           <TableHead>
             <TableRow>
-              {/* Plain headings (client 2026-12-11): the record's own number
-                  (place-step-date-sequence), who recorded it, the workflow. */}
               <TableCell>Product</TableCell>
               <TableCell>Employee</TableCell>
               <TableCell>Workflow</TableCell>
