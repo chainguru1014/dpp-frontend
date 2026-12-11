@@ -13,7 +13,7 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
-import InsightsIcon from '@mui/icons-material/Insights';
+import RouteIcon from '@mui/icons-material/RouteOutlined';
 import { getFileUrl, getProductTransfers, getYoutubeVideoId, isVideoFileUrl } from '../../helper';
 import MediaLightbox from '../../components/MediaLightbox';
 import { METHOD_LABELS, StatusChip } from '../trace/TracePage';
@@ -128,22 +128,23 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
     actionsLeft && onEdit && { label: 'Edit product', icon: <EditIcon fontSize="small" />, onClick: onEdit, primary: true },
     onPreview && { label: 'Preview product', icon: <PhoneIphoneIcon fontSize="small" />, onClick: onPreview },
     onCodes && { label: 'Generate codes', icon: <QrCodeIcon fontSize="small" />, onClick: onCodes },
-    onAnalyze && { label: 'Analyze product', icon: <InsightsIcon fontSize="small" />, onClick: onAnalyze },
+    // Opens Product analysis: where its items went and what was done with
+    // them (client 2026-12-11: a plain name for what the page shows).
+    onAnalyze && { label: 'Journey and activity', icon: <RouteIcon fontSize="small" />, onClick: onAnalyze },
     onSustainability && { label: 'View impact', icon: <SpaIcon fontSize="small" />, onClick: onSustainability },
     onRemove && { label: 'Remove', icon: <DeleteOutlineIcon fontSize="small" />, onClick: onRemove, danger: true },
   ].filter(Boolean);
   // Small laptops: Preview sits beside Edit, under the text.
   // Edit and Preview under the text, the rest under the photos (client
   // 2026-12-09), each set on one line.
-  // A free place beside Preview (no Edit, e.g. a working employee): View
-  // impact moves there, the same width (client 2026-12-11).
   const leftButtons = [
     onEdit && { label: 'Edit product', icon: <EditIcon fontSize="small" />, onClick: onEdit },
     onPreview && { label: 'Preview product', icon: <PhoneIphoneIcon fontSize="small" />, onClick: onPreview },
   ].filter(Boolean);
-  if (!actionsLeft && leftButtons.length === 1 && onSustainability) {
-    leftButtons.push({ label: 'View impact', icon: <SpaIcon fontSize="small" />, onClick: onSustainability });
-  }
+  // A free place beside Preview (no Edit, e.g. a working employee): the next
+  // button moves there, the same width (client 2026-12-11).
+  const besidePreview = buttons.find((b) => b.label === 'Journey and activity' || b.label === 'View impact');
+  if (!actionsLeft && leftButtons.length === 1 && besidePreview) leftButtons.push(besidePreview);
   const underPhotos = buttons.filter((b) => !leftButtons.some((l) => l.label === b.label));
   // No buttons under the photos: the photos fill the card's whole height,
   // down to the foot of the buttons on the left (client 2026-12-11).

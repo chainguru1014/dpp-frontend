@@ -323,7 +323,7 @@ const InnerPage = () => {
   // (read-only), Generate Code and their own Capture History (plus Profile
   // and their notification inbox). Transfers/Recommendations/Chat are for
   // brands and consumers and only cluttered their menu.
-  const WORKING_EMPLOYEE_ALLOWED_PAGES = ['dashboard', 'rfidScan', 'products', 'profile', 'allNotifications', 'captureHistory'];
+  const WORKING_EMPLOYEE_ALLOWED_PAGES = ['dashboard', 'rfidScan', 'products', 'itemSearch', 'profile', 'allNotifications', 'captureHistory'];
   // A normal DPP (app) user: the common pages (Products read-only), plus
   // Scan History.
   const APP_USER_ALLOWED_PAGES = [...COMMON_PAGES, 'history', 'favorites', 'productView'];
@@ -2401,6 +2401,8 @@ const InnerPage = () => {
       ] : [
         ['dashboard', 'Dashboard', DashboardIcon, true],
         ['products', 'Products', Inventory2Icon, true, ['newProduct']],
+        // Each product's journey and activity (client 2026-12-11).
+        ['itemSearch', 'Product analysis', TravelExploreIcon, true],
         ['generateCode', 'Generate codes', QrCode2Icon, canSeeGenerateCode],
         ['captureHistory', 'My scan records', FactCheckIcon, canSeeCaptureHistory],
         ['rfidScan', 'RFID scanning', RfidIcon, canSeeRfidScan],
@@ -3184,12 +3186,11 @@ const InnerPage = () => {
                     product={products.find((p) => p._id === selectedProduct._id) || selectedProduct}
                     onPreview={() => setOpenPreviewModal(true)}
                     // Its Product Journey (client 2026-12-03).
-                    onAnalyze={canSeeItemSearch ? () => { setItemSearchProductId(selectedProduct._id); go('itemSearch'); } : undefined}
-                    // Its sustainability page, this product open there (client 2026-12-09);
-                    // a working employee gets its Product analysis (client 2026-12-11).
-                    onSustainability={isWorkingEmployee
-                      ? () => { setItemSearchProductId(selectedProduct._id); go('itemSearch'); }
-                      : () => { setSustainProductId(selectedProduct._id); go('lca'); }}
+                    // Working employees too (client 2026-12-11).
+                    onAnalyze={canSeeItemSearch || isWorkingEmployee ? () => { setItemSearchProductId(selectedProduct._id); go('itemSearch'); } : undefined}
+                    // Its sustainability page, this product open there (client
+                    // 2026-12-09); not for a working employee, who has no such page.
+                    onSustainability={isWorkingEmployee ? undefined : () => { setSustainProductId(selectedProduct._id); go('lca'); }}
                     onCodes={!canSeeGenerateCode ? undefined : () => {
                       keepGenerateSelectionRef.current = true;
                       selectGenerateCodeProduct(selectedProduct);
