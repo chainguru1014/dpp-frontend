@@ -3,6 +3,7 @@ import { Box, Button, ButtonBase, Chip, IconButton, MenuItem, Paper, Stack, Tabl
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import SpaIcon from '@mui/icons-material/SpaOutlined';
+import EnergySavingsLeafIcon from '@mui/icons-material/EnergySavingsLeaf';
 import StraightenIcon from '@mui/icons-material/StraightenOutlined';
 import WaterDropIcon from '@mui/icons-material/WaterDropOutlined';
 import ShieldIcon from '@mui/icons-material/ShieldOutlined';
@@ -131,7 +132,7 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
     // Opens Product analysis: where its items went and what was done with
     // them (client 2026-12-11: named after the page it opens).
     onAnalyze && { label: 'Product analysis', icon: <TravelExploreIcon fontSize="small" />, onClick: onAnalyze },
-    onSustainability && { label: 'View impact', icon: <SpaIcon fontSize="small" />, onClick: onSustainability },
+    onSustainability && { label: 'Sustainability', icon: <EnergySavingsLeafIcon fontSize="small" />, onClick: onSustainability },
     onRemove && { label: 'Remove', icon: <DeleteOutlineIcon fontSize="small" />, onClick: onRemove, danger: true },
   ].filter(Boolean);
   // Small laptops: Preview sits beside Edit, under the text.
@@ -143,7 +144,7 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
   ].filter(Boolean);
   // A free place beside Preview (no Edit, e.g. a working employee): the next
   // button moves there, the same width (client 2026-12-11).
-  const besidePreview = buttons.find((b) => b.label === 'Product analysis' || b.label === 'View impact');
+  const besidePreview = buttons.find((b) => b.label === 'Product analysis' || b.label === 'Sustainability');
   if (!actionsLeft && leftButtons.length === 1 && besidePreview) leftButtons.push(besidePreview);
   const underPhotos = buttons.filter((b) => !leftButtons.some((l) => l.label === b.label));
   // No buttons under the photos: the photos fill the card's whole height,
