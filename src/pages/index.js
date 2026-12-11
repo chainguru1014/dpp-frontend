@@ -2580,7 +2580,13 @@ const InnerPage = () => {
             </Typography>
             {/* The page's tabs and its buttons come up here (PageHeader
                 portals them in); on narrow screens they stay on the page. */}
-            <Box id="toolbar-tabs" sx={{ display: { xs: 'none', lg: 'flex' }, alignItems: 'center', flexShrink: 1, minWidth: 0 }} />
+            {/* Low resolutions: the tabs' words a little smaller, so every tab
+                shows in full (client 2026-12-11). */}
+            <Box id="toolbar-tabs" sx={{
+              display: { xs: 'none', lg: 'flex' }, alignItems: 'center', flexShrink: 1, minWidth: 0,
+              '@media (max-width:1366px)': { '& .MuiTab-root': { padding: '6px 14px', fontSize: '0.9375rem' } },
+              '@media (max-width:1300px)': { '& .MuiTab-root': { padding: '6px 11px', fontSize: '0.875rem' } },
+            }} />
             <Box sx={{ flexGrow: 1 }} />
             <Box id="toolbar-actions" sx={{ display: { xs: 'none', lg: 'flex' }, alignItems: 'center', gap: 1, flexShrink: 0 }} />
           {/* Find any item from any page: type or scan a code, press Enter.
