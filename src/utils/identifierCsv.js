@@ -53,6 +53,8 @@ export const CSV_KINDS = {
     rule: 'A web address starting with https:// that contains this product’s GTIN after /01/ and the item’s serial number after /21/.',
   },
 };
+// Long text cut short in a message.
+const short = (t, n = 60) => (String(t).length > n ? `${String(t).slice(0, n - 1)}…` : String(t));
 const NOTE_HEADERS = ['note', 'notes', 'description', 'comment', 'item'];
 
 // GS1 check digit for 8–14 digits.
@@ -172,7 +174,7 @@ export const parseIdentifierCsvText = (text, kind, gtin14 = '') => {
     start = 1;
   } else if (checkIdentifier(kind, table[0][0], gtin14).error && table[0].some((c) => /[a-z]{3,}/i.test(c) && !/^[0-9a-f:\s-]+$/i.test(c)) && kind !== 'gs1dl') {
     // A first row of words that are not our column names.
-    return { rows: [], errors: [{ line: 1, message: `The first row, “${table[0].join(',')}”, is neither a column heading nor a valid ${spec.noun}. Please use the heading “${spec.header}”, or leave the heading out.` }] };
+    return { rows: [], errors: [{ line: 1, message: `The first row, “${short(table[0].join(','))}”, is neither a column heading nor a valid ${spec.noun}. Please use the heading “${spec.header}”, or leave the heading out.` }] };
   }
 
   const data = table.slice(start);
