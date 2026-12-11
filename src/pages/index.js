@@ -2035,6 +2035,26 @@ const InnerPage = () => {
     setProductImages([...tempInputs.flat().filter(Boolean), ...captures]);
   };
 
+  // Click a photo → confirm → it moves to the front and becomes the main
+  // picture (client 2026-12-11). Kept on save, like removing a photo.
+  const makeMainProductPhoto = async (url, idx) => {
+    if (idx === 0) return;
+    const sure = await confirmAction({
+      title: 'Make this the main photo?',
+      message: `Photo ${idx + 1} becomes the main picture of this product. It is kept when you save.`,
+      confirmText: 'Make main photo',
+    });
+    if (!sure) return;
+    const rest = productImageInputs
+      .map((group) => (Array.isArray(group) ? group.filter((img) => img !== url) : group))
+      .filter((group) => Array.isArray(group) && group.length);
+    const tempInputs = [[url], ...rest];
+    const captures = productCaptureImages.filter((img) => img !== url);
+    setProductImageInputs(tempInputs);
+    setProductCaptureImages(captures);
+    setProductImages([...tempInputs.flat().filter(Boolean), ...captures]);
+  };
+
   const handleAddProductPdfs = async (event) => {
     event.stopPropagation();
     const picked = event.target.files;
@@ -3695,7 +3715,7 @@ const InnerPage = () => {
                           <Typography variant="h6" component="h3" sx={{ mb: 0.5 }} color={showFieldErrors && productImages.length === 0 ? 'error' : undefined}
                         data-required-missing={showFieldErrors && productImages.length === 0 ? 'true' : undefined}>Product photos *</Typography>
                           <Typography variant="body2" color="text.secondary">
-                            Add at least one photo. The first photo is used as the main picture.
+                            Add at least one photo. Click a photo to make it the main picture.
                           </Typography>
                         </Box>
                         <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
@@ -3723,8 +3743,15 @@ const InnerPage = () => {
                         <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(112px, 1fr))', gap: 1.5 }}>
                           {productImages.map((img, idx) => (
                             <Box key={`${img}-${idx}`} sx={{ position: 'relative' }}>
-                              <Box component="img" src={getFileUrl(img)} alt={`Product photo ${idx + 1}`}
-                                sx={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', borderRadius: 2, border: '1px solid', borderColor: idx === 0 ? 'primary.main' : 'divider', display: 'block' }} />
+                              <Tooltip title={idx === 0 ? 'Main photo' : 'Make this the main photo'}>
+                                <Box component="img" src={getFileUrl(img)} alt={`Product photo ${idx + 1}`}
+                                  role={idx === 0 ? undefined : 'button'} tabIndex={idx === 0 ? undefined : 0}
+                                  onClick={() => makeMainProductPhoto(img, idx)}
+                                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); makeMainProductPhoto(img, idx); } }}
+                                  sx={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', borderRadius: 2, border: '1px solid', borderColor: idx === 0 ? 'primary.main' : 'divider', display: 'block',
+                                    cursor: idx === 0 ? 'default' : 'pointer', transition: 'border-color .15s, box-shadow .15s',
+                                    ...(idx === 0 ? {} : { '&:hover, &:focus-visible': { borderColor: 'primary.main', boxShadow: '0 0 0 2px rgba(47,128,200,0.35)', outline: 'none' } }) }} />
+                              </Tooltip>
                               {idx === 0 && (
                                 <Typography variant="caption" sx={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', bottom: 6, bgcolor: 'primary.main', color: '#fff', px: 1, borderRadius: '999px' }}>Main</Typography>
                               )}
