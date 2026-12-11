@@ -2873,7 +2873,7 @@ const InnerPage = () => {
             />
           )}
 
-          {activePage === 'itemSearch' && canSeeItemSearch && (
+          {activePage === 'itemSearch' && (canSeeItemSearch || isWorkingEmployee) && (
             <ItemTracePage
               token={token}
               products={products}
@@ -3184,8 +3184,11 @@ const InnerPage = () => {
                     onPreview={() => setOpenPreviewModal(true)}
                     // Its Product Journey (client 2026-12-03).
                     onAnalyze={canSeeItemSearch ? () => { setItemSearchProductId(selectedProduct._id); go('itemSearch'); } : undefined}
-                    // Its sustainability page, this product open there (client 2026-12-09).
-                    onSustainability={() => { setSustainProductId(selectedProduct._id); go('lca'); }}
+                    // Its sustainability page, this product open there (client 2026-12-09);
+                    // a working employee gets its Product analysis (client 2026-12-11).
+                    onSustainability={isWorkingEmployee
+                      ? () => { setItemSearchProductId(selectedProduct._id); go('itemSearch'); }
+                      : () => { setSustainProductId(selectedProduct._id); go('lca'); }}
                     onCodes={!canSeeGenerateCode ? undefined : () => {
                       keepGenerateSelectionRef.current = true;
                       selectGenerateCodeProduct(selectedProduct);

@@ -135,7 +135,31 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
   // Small laptops: Preview sits beside Edit, under the text.
   // Edit and Preview under the text, the rest under the photos (client
   // 2026-12-09), each set on one line.
-  const underPhotos = buttons.filter((b) => b.label !== 'Preview product' && b.label !== 'Edit product');
+  // A free place beside Preview (no Edit, e.g. a working employee): View
+  // impact moves there, the same width (client 2026-12-11).
+  const leftButtons = [
+    onEdit && { label: 'Edit product', icon: <EditIcon fontSize="small" />, onClick: onEdit },
+    onPreview && { label: 'Preview product', icon: <PhoneIphoneIcon fontSize="small" />, onClick: onPreview },
+  ].filter(Boolean);
+  if (!actionsLeft && leftButtons.length === 1 && onSustainability) {
+    leftButtons.push({ label: 'View impact', icon: <SpaIcon fontSize="small" />, onClick: onSustainability });
+  }
+  const underPhotos = buttons.filter((b) => !leftButtons.some((l) => l.label === b.label));
+  // No buttons under the photos: the photos fill the card's whole height,
+  // down to the foot of the buttons on the left (client 2026-12-11).
+  const leftRowRef = useRef(null);
+  const [leftRowH, setLeftRowH] = useState(0);
+  useLayoutEffect(() => {
+    const el = leftRowRef.current;
+    if (!el) return undefined;
+    const update = () => { const h = Math.round(el.getBoundingClientRect().height); setLeftRowH((o) => (Math.abs(o - h) > 2 ? h : o)); };
+    update();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
+  const photosH = infoH ? infoH + (!actionsLeft && !underPhotos.length ? leftRowH : 0) : 0;
 
   // Ownership history
   const [rows, setRows] = useState(null);
@@ -209,8 +233,8 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
             {(onEdit || onPreview) && (
               // The same 12 px gap as the buttons under the photos, so both
               // rows line up at every window size (client 2026-12-10).
-              <Box sx={{ mt: 'auto', pt: 1.5, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1.5 }}>
-                {[onEdit && { label: 'Edit product', icon: <EditIcon fontSize="small" />, onClick: onEdit }, onPreview && { label: 'Preview product', icon: <PhoneIphoneIcon fontSize="small" />, onClick: onPreview }].filter(Boolean).map((b) => (
+              <Box ref={leftRowRef} sx={{ mt: 'auto', pt: 1.5, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1.5 }}>
+                {leftButtons.map((b) => (
                   <ButtonBase key={b.label} onClick={b.onClick}
                     sx={{ width: '100%', height: BTN_H, borderRadius: `${BTN_H / 2}px`, gap: 0.6, fontSize: 14.5, '& .MuiSvgIcon-root': { fontSize: 18 }, border: '1px solid', borderColor: 'primary.main', color: 'primary.main', bgcolor: 'transparent', '&:hover': { bgcolor: '#eef5fd' } }}>
                     {b.icon}{b.label}
@@ -231,7 +255,7 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
               button sits under its photo. */}
           <Box sx={{ position: 'relative', ...(small ? { display: 'flex', flexDirection: 'column' } : {}) }}>
             {/* Small laptops: the photos fill the height the text gives them. */}
-            <Box sx={small ? { flex: 1, minHeight: 140, position: 'relative' } : { position: 'relative' }} style={!small && infoH ? { height: infoH } : undefined}>
+            <Box sx={small ? { flex: 1, minHeight: 140, position: 'relative' } : { position: 'relative' }} style={!small && photosH ? { height: photosH } : undefined}>
             <Box sx={small
               ? { position: 'absolute', inset: 0, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 1.5 }
               : { display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 1.5, ...(infoH ? { position: 'absolute', inset: 0 } : {}) }}>

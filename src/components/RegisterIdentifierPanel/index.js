@@ -29,7 +29,8 @@ import CodeTable, { CodeEmptyState, ImageThumb, QrThumb, useCodesPerPage } from 
 import CircularProgressWithLabel from '../CircularProgressBar';
 import ViewWeekIcon from '@mui/icons-material/ViewWeek';
 import LinkIcon from '@mui/icons-material/Link';
-import { parseIdentifierCsv } from '../../utils/parseIdentifierCsv';
+import { readCsvFile, parseIdentifierCsvText } from '../../utils/identifierCsv';
+import CsvImportProblems from '../CsvImportProblems';
 import PrintDialog from '../printModal/PrintDialog';
 import { confirmAction } from '../../utils/feedbackBus';
 import MessageDialog from '../MessageDialog';
@@ -116,6 +117,8 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
   const [submitting, setSubmitting] = useState(false);
   const [csvImporting, setCsvImporting] = useState(false);
   const [csvSummary, setCsvSummary] = useState(null);
+  // Why a picked file was refused (client 2026-12-11).
+  const [csvProblems, setCsvProblems] = useState(null);
   const [page, setPage] = useState(1);
   const [printOpen, setPrintOpen] = useState(false);
 
@@ -270,16 +273,22 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
     const file = e.target.files?.[0];
     e.target.value = ''; // allow re-selecting the same file again later
     if (!file || !productId || !companyId) return;
+    const kind = lockedSourceType || sourceType;
     setCsvImporting(true);
     setCsvSummary(null);
+    setCsvProblems(null);
     try {
-      const text = await file.text();
-      const rows = parseIdentifierCsv(text);
-      if (rows.length === 0) {
-        setCsvSummary({ inserted: 0, skipped: 0, errors: [{ message: 'No valid rows were found in the file.' }] });
+      // The file must be a real CSV, and every row a code of this tab's
+      // kind for this product; otherwise nothing is imported and the
+      // reasons are shown (client 2026-12-11).
+      const read = await readCsvFile(file);
+      if (read.error) { setCsvProblems({ fileName: file.name, message: read.error }); return; }
+      const { rows, errors } = parseIdentifierCsvText(read.text, kind, gtin14);
+      if (errors.length || !rows.length) {
+        setCsvProblems({ fileName: file.name, errors: errors.length ? errors : [{ line: 0, message: 'No codes were found in the file.' }] });
         return;
       }
-      const result = await bulkRegisterProductIdentifiers(productId, companyId, sourceType, rows);
+      const result = await bulkRegisterProductIdentifiers(productId, companyId, kind, rows.map(({ raw_value, note }) => ({ raw_value, note })));
       if (result) {
         setCsvSummary(result);
         setPage(1);
@@ -459,10 +468,11 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
           color={csvSummary.errors?.length ? 'error' : 'text.secondary'}
           sx={{ mb: 2 }}
         >
-          Imported {csvSummary.inserted}, skipped {csvSummary.skipped} duplicate(s)
-          {csvSummary.errors?.length ? `, ${csvSummary.errors.length} error(s)` : ''}.
+          Imported {csvSummary.inserted}{csvSummary.skipped ? `; ${csvSummary.skipped} ${csvSummary.skipped === 1 ? 'was' : 'were'} already registered` : ''}
+          {csvSummary.errors?.length ? `; ${csvSummary.errors.length} could not be imported` : ''}.
         </Typography>
       )}
+      {enableCsvImport && <CsvImportProblems problems={csvProblems} kind={lockedSourceType || sourceType} onClose={() => setCsvProblems(null)} />}
       <PrintDialog
         open={printOpen}
         setOpen={setPrintOpen}
