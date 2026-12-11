@@ -417,6 +417,9 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
         </Button>
         </>)}
         <Box sx={{ flexGrow: 1 }} />
+        {/* No Print on the RFID and NFC tabs: those tags are written by a
+            reader, not printed (client 2026-12-11). */}
+        {!['rfid', 'nfc'].includes(lockedSourceType) && (
         <Button
           variant="outlined"
           startIcon={<PrintIcon />}
@@ -426,6 +429,7 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
         >
           Print
         </Button>
+        )}
         {enableCsvImport && (
           <Button
             variant="outlined"
