@@ -497,7 +497,11 @@ export default function ItemTracePage({
               } : undefined}
             >
               <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mt: 0.75 }}>
-                <Chip size="small" color="primary" label={result.type === 'item' ? `Item #${result.item.qrcodeId}` : `Showing all ${result.product.totalCodes} items`} />
+                {/* "Showing all N items" only on the Activity tab: the Journey is
+                    the product's, not its items' (client 2026-12-11). */}
+                {(result.type === 'item' || view === 'activity') && (
+                  <Chip size="small" color="primary" label={result.type === 'item' ? `Item #${result.item.qrcodeId}` : `Showing all ${result.product.totalCodes} items`} />
+                )}
                 {result.type === 'item' && <Chip size="small" variant="outlined" label={`Found by: ${result.matchedBy}`} />}
                 {result.type === 'item' && result.item.blocked && (
                   <Chip size="small" color="error" label="Marked as suspected copy" title={result.item.blockedNote || undefined} />
