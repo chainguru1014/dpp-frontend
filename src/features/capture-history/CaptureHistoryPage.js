@@ -279,7 +279,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
                       onClick={() => { setWorkerFilter(on ? 'all' : w.id); setTablePage(0); }}
                       aria-pressed={on}
                       sx={{
-                        display: 'grid', gridTemplateColumns: 'minmax(0, 1.1fr) minmax(0, 1fr) 40px', alignItems: 'center', columnGap: 1.5, width: '100%', textAlign: 'left',
+                        display: 'grid', gridTemplateColumns: 'minmax(170px, max-content) minmax(0, 1fr) 40px', alignItems: 'center', columnGap: 1.5, width: '100%', textAlign: 'left',
                         px: 1, py: 0.6, mb: 0.25, borderRadius: 2,
                         bgcolor: on ? '#eaf2fc' : 'transparent', outline: on ? '1.5px solid #2f80c8' : 'none',
                         '&:hover': { bgcolor: on ? '#eaf2fc' : '#f5f8fc' },

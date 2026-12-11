@@ -297,7 +297,7 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
       />
 
       {/* In the top bar, as on the other pages (client 2026-12-03). */}
-      <BarTabs value={tab} onChange={setTab} label="Request status" tabs={TABS.map((t) => [t.value, t.label])} />
+      <BarTabs dense value={tab} onChange={setTab} label="Request status" tabs={TABS.map((t) => [t.value, t.label])} />
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
       {loading && <Loader label="Loading requests…" />}
