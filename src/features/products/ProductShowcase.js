@@ -13,7 +13,7 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
-import RouteIcon from '@mui/icons-material/RouteOutlined';
+import InsightsIcon from '@mui/icons-material/InsightsOutlined';
 import { getFileUrl, getProductTransfers, getYoutubeVideoId, isVideoFileUrl } from '../../helper';
 import MediaLightbox from '../../components/MediaLightbox';
 import { METHOD_LABELS, StatusChip } from '../trace/TracePage';
@@ -129,8 +129,8 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
     onPreview && { label: 'Preview product', icon: <PhoneIphoneIcon fontSize="small" />, onClick: onPreview },
     onCodes && { label: 'Generate codes', icon: <QrCodeIcon fontSize="small" />, onClick: onCodes },
     // Opens Product analysis: where its items went and what was done with
-    // them (client 2026-12-11: a plain name for what the page shows).
-    onAnalyze && { label: 'Journey and activity', icon: <RouteIcon fontSize="small" />, onClick: onAnalyze },
+    // them (client 2026-12-11: named after the page it opens).
+    onAnalyze && { label: 'Product analysis', icon: <InsightsIcon fontSize="small" />, onClick: onAnalyze },
     onSustainability && { label: 'View impact', icon: <SpaIcon fontSize="small" />, onClick: onSustainability },
     onRemove && { label: 'Remove', icon: <DeleteOutlineIcon fontSize="small" />, onClick: onRemove, danger: true },
   ].filter(Boolean);
@@ -143,7 +143,7 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
   ].filter(Boolean);
   // A free place beside Preview (no Edit, e.g. a working employee): the next
   // button moves there, the same width (client 2026-12-11).
-  const besidePreview = buttons.find((b) => b.label === 'Journey and activity' || b.label === 'View impact');
+  const besidePreview = buttons.find((b) => b.label === 'Product analysis' || b.label === 'View impact');
   if (!actionsLeft && leftButtons.length === 1 && besidePreview) leftButtons.push(besidePreview);
   const underPhotos = buttons.filter((b) => !leftButtons.some((l) => l.label === b.label));
   // No buttons under the photos: the photos fill the card's whole height,
