@@ -100,9 +100,18 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
   // Only the latest request's answer is shown (a page-size change can
   // overtake the first load).
   const fetchSeq = useRef(0);
-  const fetchData = async () => {
+  // What the rows on screen were loaded for. The rows that fit the window
+  // are counted again once the figures above have drawn, which used to load
+  // the table a second time, with the loader again (client 2026-12-11):
+  // fewer rows now just show the first ones, more rows load without the loader.
+  const loadedFor = useRef(null);
+  const fetchData = async (force = false) => {
     const seq = ++fetchSeq.current;
-    setLoading(true);
+    const key = JSON.stringify([filters, ownerKind, ownerId]);
+    const last = loadedFor.current;
+    const sameView = !!last && last.key === key && last.page === 0 && paginationModel.page === 0;
+    if (!force && sameView && paginationModel.pageSize <= last.limit) return;
+    if (force || !sameView) setLoading(true);
     const params = { page: paginationModel.page + 1, limit: paginationModel.pageSize };
     Object.entries(filters).forEach(([k, v]) => {
       if (v) params[k] = v;
@@ -115,6 +124,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
     if (seq !== fetchSeq.current) return;
     setRows((res.data || []).slice(0, params.limit).map((r) => ({ id: r._id, ...r })));
     setTotal(res.total || 0);
+    loadedFor.current = { key, page: paginationModel.page, limit: params.limit };
     setLoading(false);
   };
 
@@ -294,7 +304,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
             sx={{ '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
           />
         )}
-        moreActions={[{ label: 'Reload', icon: RefreshIcon, onClick: fetchData }]}
+        moreActions={[{ label: 'Reload', icon: RefreshIcon, onClick: () => fetchData(true) }]}
         // Scans & Security: the same four figures as on Suspected copies.
         aboveTabs={!isAppUser ? <SecurityFiguresLive /> : null}
       />
@@ -313,7 +323,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
           columnHeaderHeight={GRID_HEAD_H}
           // No rows until they have loaded (client 2026-12-10): only the
           // loader shows, and the page never grows a scroll bar meanwhile.
-          rows={loading ? [] : rows}
+          rows={loading ? [] : rows.slice(0, paginationModel.pageSize)}
           columns={columns}
           loading={loading}
           rowCount={total}
