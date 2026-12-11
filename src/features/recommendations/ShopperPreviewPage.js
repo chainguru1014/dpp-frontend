@@ -389,8 +389,8 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
                           <span>
                             <IconButton onClick={toggleVoice} disabled={voice === 'transcribing' || asking}
                               aria-label={voice === 'recording' ? 'Stop recording and send' : `Say what ${who} want${forShopper ? '' : 's'}`}
-                              sx={{ width: 36, height: 36, color: voice === 'recording' ? '#fff' : '#1b4f72', bgcolor: voice === 'recording' ? '#1b4f72' : 'transparent', border: '1.5px solid #1b4f72', '&:hover': { bgcolor: voice === 'recording' ? '#123a56' : 'rgba(27,79,114,0.08)' } }}>
-                              {voice === 'transcribing' ? <CircularProgress size={18} /> : voice === 'recording' ? <StopIcon fontSize="small" /> : <MicIcon fontSize="small" />}
+                              sx={{ width: 36, height: 36, color: '#fff', bgcolor: voice === 'recording' ? '#123a56' : '#1b4f72', '&:hover': { bgcolor: '#123a56' }, '&.Mui-disabled': { color: '#fff', bgcolor: '#1b4f72', opacity: 0.6 } }}>
+                              {voice === 'transcribing' ? <CircularProgress size={18} sx={{ color: '#fff' }} /> : voice === 'recording' ? <StopIcon fontSize="small" /> : <MicIcon fontSize="small" />}
                             </IconButton>
                           </span>
                         </Tooltip>

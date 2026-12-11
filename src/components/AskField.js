@@ -222,8 +222,8 @@ export default function AskField({
                   <span>
                     <IconButton onClick={toggleVoice} disabled={voice === 'transcribing' || busy}
                       aria-label={voice === 'recording' ? 'Stop recording and search' : 'Say what you are looking for'}
-                      sx={{ ...iconBtn, color: voice === 'recording' ? '#fff' : '#1b4f72', bgcolor: voice === 'recording' ? '#1b4f72' : 'transparent', border: '1.5px solid #1b4f72', '&:hover': { bgcolor: voice === 'recording' ? '#123a56' : 'rgba(27,79,114,0.08)' } }}>
-                      {voice === 'transcribing' ? <CircularProgress size={18} /> : voice === 'recording' ? <StopIcon fontSize="small" /> : <MicIcon fontSize="small" />}
+                      sx={{ ...iconBtn, color: '#fff', bgcolor: voice === 'recording' ? '#123a56' : '#1b4f72', '&:hover': { bgcolor: '#123a56' }, '&.Mui-disabled': { color: '#fff', bgcolor: '#1b4f72', opacity: 0.6 } }}>
+                      {voice === 'transcribing' ? <CircularProgress size={18} sx={{ color: '#fff' }} /> : voice === 'recording' ? <StopIcon fontSize="small" /> : <MicIcon fontSize="small" />}
                     </IconButton>
                   </span>
                 </Tooltip>
