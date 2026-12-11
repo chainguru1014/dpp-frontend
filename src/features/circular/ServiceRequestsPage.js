@@ -281,13 +281,16 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
           <AskField
             value={ask}
             onChange={setAsk}
-            placeholder='e.g. "repairs last month"'
+            placeholder='e.g. "repairs"'
             ariaLabel="Filter the requests"
             canNavigate={false}
             size="small"
+            // As wide as its words and the microphone need, so the four
+            // status tabs fit beside it (client 2026-12-10).
+            fitPlaceholder
             filterFields={ASK_FIELDS}
             onFilters={applyAsk}
-            sx={{ width: { xs: '100%', md: 360 }, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
+            sx={{ '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
           />
         )}
         moreActions={[{ label: 'Reload', icon: RefreshIcon, onClick: load }]}

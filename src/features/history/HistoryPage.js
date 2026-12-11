@@ -288,9 +288,10 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
             ariaLabel="Filter the scans"
             canNavigate={false}
             size="small"
+            fitPlaceholder
             filterFields={scanFields}
             onFilters={applyAsk}
-            sx={{ width: { xs: '100%', md: 420 }, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
+            sx={{ '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
           />
         )}
         moreActions={[{ label: 'Reload', icon: RefreshIcon, onClick: fetchData }]}

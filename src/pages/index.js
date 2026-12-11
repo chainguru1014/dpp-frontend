@@ -258,7 +258,7 @@ const GLASS = {
 };
 // Menu names, for pages whose header doesn't report its own title.
 const NAV_LABELS = {
-  dashboard: 'Dashboard', products: 'Products', generateCode: 'Generate codes', captureHistory: 'Scan records',
+  dashboard: 'Dashboard', products: 'Products', generateCode: 'Generate codes', captureHistory: 'Staff scan records',
   shipmentInspection: 'Shipments', rfidScan: 'RFID scanning', history: 'Scans and security', lca: 'Sustainability',
   serviceRequests: 'Service requests', recommendations: 'AI recommendations', notifications: 'Announcements',
   companies: 'Companies', processSteps: 'Workflows', employeeAuditLog: 'Employees', users: 'Consumers', brand: 'Company profile',
@@ -524,7 +524,15 @@ const InnerPage = () => {
   const [maintenance, setMaintenance] = useState({ iconIds: [], description: '', tips: [] });
   // Repair / resell / rent / recycle in detail. `disposal` (below) keeps
   // each service's web link in its old place, for older apps and exports.
-  const [circularity, setCircularity] = useState(() => normalizeCircularity(null, null, { trim: false }));
+  // A new product offers every second-life service from the start, with
+  // requests in the app on (client 2026-12-10); the brand turns off what it
+  // does not offer.
+  const newProductCircularity = () => {
+    const c = normalizeCircularity(null, null, { trim: false });
+    Object.keys(c).forEach((k) => { c[k] = { ...c[k], enabled: true, acceptRequests: true }; });
+    return c;
+  };
+  const [circularity, setCircularity] = useState(newProductCircularity);
   const changeCircularity = (next) => {
     setCircularity(next);
     setDisposal(disposalFromCircularity(next));
@@ -1158,7 +1166,7 @@ const InnerPage = () => {
     setMaterialSize({ size: '', materials: [] });
     setMaintenance({ iconIds: [], description: '', tips: [] });
     setDisposal({ repairUrl: '', reuseUrl: '', rentalUrl: '', disposeUrl: '' });
-    setCircularity(normalizeCircularity(null, null, { trim: false }));
+    setCircularity(newProductCircularity());
     setTraceabilityEsg({
       madeIn: '',
       originCountry: '',
@@ -2336,7 +2344,7 @@ const InnerPage = () => {
       items: [
         ['itemSearch', 'Product analysis', TravelExploreIcon, canSeeItemSearch],
         ['history', 'Scans and security', GppMaybeIcon, true, ['security']],
-        ['captureHistory', 'Scan records', FactCheckIcon, canSeeCaptureHistory],
+        ['captureHistory', 'Staff scan records', FactCheckIcon, canSeeCaptureHistory],
         // Only in the desktop app (Windows, Mac or Linux): a web browser can't reach the reader.
         ['rfidScan', 'RFID scanning', RfidIcon, canSeeRfidScan],
       ],
@@ -3374,7 +3382,7 @@ const InnerPage = () => {
                             <Typography noWrap sx={{ fontWeight: 300, color: '#16324a', minWidth: 0 }}>
                               {formBrand.name}{formBrand.tagline ? <Typography component="span" color="text.secondary">{` · ${formBrand.tagline}`}</Typography> : null}
                             </Typography>
-                            {canSeeItemSearch && (
+                            {canSeeItemSearch && !isSupervisor && ( /* not for a Supervisor (client 2026-12-10) */
                               <Tooltip title={isAdmin ? 'Edit the company' : 'Edit the company profile'}>
                                 <IconButton size="small" aria-label={isAdmin ? 'Edit the company' : 'Edit the company profile'}
                                   onClick={async () => {

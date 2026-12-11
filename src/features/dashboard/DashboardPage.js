@@ -65,9 +65,10 @@ const DashboardPage = ({
       ariaLabel="Filter the dashboard"
       canNavigate={false}
       size="small"
+            fitPlaceholder
       filterFields={ASK_FIELDS}
       onFilters={(r) => setAskFilters({ ...r, at: Date.now() })}
-      sx={{ width: { xs: '100%', md: 400 }, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
+      sx={{ '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
     />
   );
   const actions = isAppUser ? (

@@ -356,9 +356,9 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
           <Box ref={roomRef} style={roomH ? { minHeight: roomH } : undefined} sx={small ? { display: 'grid', gridTemplateColumns: 'minmax(0, 5fr) minmax(0, 7fr)', gap: 1.5, alignItems: 'stretch' } : { display: 'flex', flexDirection: 'column' }}>
           {/* 1. Describe it: one box, typed or said; questions answered too. */}
           <Box sx={{ ...card, px: { xs: 2, md: small ? 2 : 2.5 }, py: { xs: 1.75, md: small ? 1.5 : 2 }, mb: small ? 0 : 1.5, flex: '1 1 auto', display: 'flex', flexDirection: 'column', justifyContent: 'flex-start' /* top (client 2026-12-10) */ }}>
-            {/* The heading and its line on the left, the box on their right
-                (client 2026-12-10). */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2.5, flexWrap: small ? 'wrap' : { xs: 'wrap', md: 'nowrap' } }}>
+            {/* The heading and its line, then the box and the examples under
+                them, all lined up with the heading's words (client 2026-12-10). */}
+            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 1.5 }}>
             <Box sx={{ flex: '0 1 auto', minWidth: 0 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 0.5 }}>
               {step(1)}
@@ -371,7 +371,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
             {/* One box, half the width: the microphone and then Send inside
                 it on the right, as every ask box in the app and admin
                 (client 2026-12-09); against the card's right edge (2026-12-10). */}
-            <Box sx={small ? { width: '100%' } : { flex: '0 1 620px', minWidth: { md: 380 }, maxWidth: 620, ml: 'auto' }}>
+            <Box sx={{ ml: 5.25, maxWidth: small ? 'none' : 720 }}>
               <TextField
                 fullWidth
                 inputRef={inputRef}

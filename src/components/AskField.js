@@ -21,7 +21,7 @@ export const AI_PAGES = [
   ['lca', 'Sustainability', 'carbon footprint and life cycle of products'],
   ['itemSearch', 'Product analysis', 'one product’s journey and activity; find an item by its code'],
   ['history', 'Scans and security', 'every scan by consumers: when, where, which product; suspected copies'],
-  ['captureHistory', 'Scan records', 'work steps recorded by company staff'],
+  ['captureHistory', 'Staff scan records', 'work steps recorded by company staff'],
   ['recommendations', 'AI recommendations', 'what the AI suggests to a consumer'],
   ['serviceRequests', 'Service requests', 'repair, resale, rental and recycling requests'],
   ['companies', 'Companies', 'the brand companies'],

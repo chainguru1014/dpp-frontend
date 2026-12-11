@@ -63,9 +63,10 @@ export default function FavoritesPage({ company, onOpenRecommendations, onOpenPr
                 ariaLabel="Search favorites"
                 canNavigate={false}
                 size="small"
+            fitPlaceholder
                 filterFields={[{ key: 'q', label: 'Product, brand, category or color', type: 'text' }]}
                 onFilters={(r, words) => setQuery(String(r.q || words || ''))}
-                sx={{ width: { xs: '100%', md: 340 }, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
+                sx={{ '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
               />
             )}
             {onOpenRecommendations && <Button variant="outlined" startIcon={<AutoAwesomeIcon />} onClick={onOpenRecommendations}>Find more like these</Button>}

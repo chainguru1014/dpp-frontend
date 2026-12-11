@@ -1,6 +1,6 @@
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import {
-  Alert, Box, Button, CircularProgress, Dialog, DialogContent, DialogTitle, Grid, IconButton, MenuItem, Stack, TextField, Typography,
+  Alert, Box, Button, CircularProgress, Dialog, DialogContent, DialogTitle, Grid, IconButton, MenuItem, Stack, TextField, Tooltip, Typography,
 } from '@mui/material';
 import AccountTreeIcon from '@mui/icons-material/AccountTreeOutlined';
 import FactCheckIcon from '@mui/icons-material/FactCheckOutlined';
@@ -22,6 +22,7 @@ import { COMPANY_TYPES, companyTypeLabel } from '../../constants/companyTypes';
 import { BrandMark } from '../admin/CompanyManagementSection';
 import ProcessStepsPage from '../process-steps/ProcessStepsPage';
 import useSmallLaptop from '../../hooks/useSmallLaptop';
+import PhotoCameraIcon from '@mui/icons-material/PhotoCamera';
 
 // The same phone view the Preview dialog shows.
 const DppPhoneView = React.lazy(() => import('../../components/PreviewModal').then((m) => ({ default: m.DppPhoneView })));
@@ -332,7 +333,7 @@ export default function BrandPage({
                 )}
                 {/* This company's scan records (client 2026-12-04). */}
                 {onOpenWorkRecords && (
-                  <Button variant="outlined" startIcon={<FactCheckIcon />} onClick={() => onOpenWorkRecords(brand.company_id)}>Scan records</Button>
+                  <Button variant="outlined" startIcon={<FactCheckIcon />} onClick={() => onOpenWorkRecords(brand.company_id)}>Staff scan records</Button>
                 )}
                 {isAdmin && onBack && <Box aria-hidden />}
                 {canManageWorkflows && (
@@ -363,17 +364,26 @@ export default function BrandPage({
                       : 'linear-gradient(120deg, #2b3a4d 0%, #4a6a8a 60%, #9fb8d6 100%)',
                   }}
                   >
-                    <Box sx={{ position: 'absolute', left: 16, bottom: small ? 10 : 12, display: 'flex', lineHeight: 0, border: '3px solid #fff', borderRadius: '50%', bgcolor: '#fff', boxShadow: 2 }}>
-                      <BrandMark brand={details} name={details.name || brand.name} size={small ? 52 : 64} />
+                    {/* A bigger logo with a camera button on it (client 2026-12-10),
+                        in place of a "Change logo" button. */}
+                    <Box sx={{ position: 'absolute', left: 16, bottom: small ? 8 : 10, lineHeight: 0 }}>
+                      <Box sx={{ display: 'flex', border: '3px solid #fff', borderRadius: '50%', bgcolor: '#fff', boxShadow: 2 }}>
+                        <BrandMark brand={details} name={details.name || brand.name} size={small ? 72 : 92} />
+                      </Box>
+                      {canEdit && (
+                        <Tooltip title={details.logoUrl ? 'Change the logo' : 'Add a logo'}>
+                          <IconButton component="label" size="small" disabled={uploading === 'logoUrl'} aria-label={details.logoUrl ? 'Change the logo' : 'Add a logo'}
+                            sx={{ position: 'absolute', right: -6, bottom: -4, width: 34, height: 34, bgcolor: '#1b4f72', color: '#fff', border: '2px solid #fff', '&:hover': { bgcolor: '#123a56' }, '&.Mui-disabled': { bgcolor: '#1b4f72', color: '#fff' } }}>
+                            {uploading === 'logoUrl' ? <CircularProgress size={16} sx={{ color: '#fff' }} /> : <PhotoCameraIcon sx={{ fontSize: 18 }} />}
+                            <input type="file" accept="image/*" hidden onChange={(e) => uploadImage('logoUrl', e)} />
+                          </IconButton>
+                        </Tooltip>
+                      )}
                     </Box>
                     {canEdit && (
                       <Stack direction="row" spacing={1} sx={{ position: 'absolute', right: 12, bottom: 12 }}>
                         {/* Styled like the other buttons (client 2026-12-04), the grey made
                             solid so they read over the photo. */}
-                        <Button size="small" variant="outlined" component="label" disabled={uploading === 'logoUrl'} sx={{ bgcolor: '#ededee', '&:hover': { bgcolor: '#e4e4e6' } }}>
-                          {uploading === 'logoUrl' ? 'Uploading…' : details.logoUrl ? 'Change logo' : 'Add a logo'}
-                          <input type="file" accept="image/*" hidden onChange={(e) => uploadImage('logoUrl', e)} />
-                        </Button>
                         <Button size="small" variant="outlined" component="label" disabled={uploading === 'coverUrl'} sx={{ bgcolor: '#ededee', '&:hover': { bgcolor: '#e4e4e6' } }}>
                           {uploading === 'coverUrl' ? 'Uploading…' : details.coverUrl ? 'Change cover' : 'Add a cover photo'}
                           <input type="file" accept="image/*" hidden onChange={(e) => uploadImage('coverUrl', e)} />

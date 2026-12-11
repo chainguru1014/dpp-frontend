@@ -169,7 +169,7 @@ const Stage = ({ icon: Icon, step, title, children, empty, arrow, canEdit = fals
             <Icon sx={{ color: '#1b4f72', fontSize: small ? 20 : 22, flexShrink: 0 }} />
           )}
           <Typography component="h3" noWrap title={title} sx={{ flex: 1, minWidth: 0, fontSize: small ? 15 : 16, lineHeight: 1.3, color: '#16324a' }}>{title}</Typography>
-          {!!step && <Icon aria-hidden sx={{ color: '#8a97aa', fontSize: small ? 18 : 20, flexShrink: 0 }} />}
+          {!!step && <Icon aria-hidden sx={{ color: '#1b4f72', fontSize: small ? 18 : 20, flexShrink: 0 }} />}
         </Box>
         <Box sx={{ px: small ? 1.5 : 2, py: small ? 1.25 : 1.5, flex: 1, minHeight: 0 }}>
           {empty ? (

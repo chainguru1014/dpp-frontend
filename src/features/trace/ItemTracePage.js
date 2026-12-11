@@ -435,9 +435,10 @@ export default function ItemTracePage({
             ariaLabel="Filter the activity"
             canNavigate={false}
             size="small"
+            fitPlaceholder
             filterFields={ACTIVITY_FIELDS}
             onFilters={(r) => applyAsk(r)}
-            sx={{ width: { xs: '100%', md: 400 }, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
+            sx={{ '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
           />
         ) : undefined}
         moreActions={result && result.type !== 'list' ? [{ label: 'Reload', icon: RefreshIcon, onClick: refresh }] : undefined}
@@ -445,7 +446,7 @@ export default function ItemTracePage({
 
       {/* The same product chooser as on every page; its box also looks a
           code up (Find code). Hidden once a product is chosen. */}
-      {(selectedId && !pickingProduct) || directOpen ? null : (
+      {(selectedId && !pickingProduct) || directOpen || loading ? null : ( /* a pick hides the chooser at once; only the loader shows (2026-12-10) */
         <ProductChooser
           searchId="activity-search"
           query={input}

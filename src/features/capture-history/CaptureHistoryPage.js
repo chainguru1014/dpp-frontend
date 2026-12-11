@@ -152,7 +152,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
     return (
       <Box>
         <PageHeader
-          title={selfEmployee ? 'My scan records' : 'Scan records'}
+          title={selfEmployee ? 'My scan records' : 'Staff scan records'}
           description={selfEmployee
             ? 'Work steps you recorded with the mobile app.'
             : 'Work steps your employees recorded with the mobile app, per person.'}
@@ -206,7 +206,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
   return (
     <Box>
       <PageHeader
-        title={selfOnly ? 'My scan records' : 'Scan records'}
+        title={selfOnly ? 'My scan records' : 'Staff scan records'}
         description={selfOnly
           ? 'Work steps you recorded with the mobile app.'
           : 'Work steps your employees recorded with the mobile app, per person.'}
@@ -220,9 +220,10 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
             ariaLabel="Filter the scan records"
             canNavigate={false}
             size="small"
+            fitPlaceholder
             filterFields={askFields}
             onFilters={applyAsk}
-            sx={{ width: { xs: '100%', md: 380 }, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
+            sx={{ '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
           />
         )}
       />
@@ -261,7 +262,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
           {/* Small laptops: one slim line per person, the top four, no scroll bar (client 2026-12-05). */}
           <Paper variant="outlined" sx={{ p: small ? 1.5 : 2, height: '100%', ...(small ? { overflow: 'hidden' } : { maxHeight: { md: 260 }, overflowY: 'auto' }) }}>
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-              <Typography variant="h6" component="h2">Scan records per person</Typography>
+              <Typography variant="h6" component="h2">Scan records per employee</Typography>
               {workerFilter !== 'all' && (
                 <Button size="small" onClick={() => { setWorkerFilter('all'); setTablePage(0); }}>Show everyone</Button>
               )}
@@ -354,7 +355,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
       {/* The heading and, on its right, the pages (client 2026-12-10);
           the filters are one box in the top bar. */}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1.5, flexWrap: 'wrap' }}>
-        <Typography variant="h6" component="h2">All recorded steps</Typography>
+        <Typography variant="h6" component="h2">All recorded scans</Typography>
         {filterSummary && (
           <>
             <Typography variant="body2" color="text.secondary" noWrap sx={{ minWidth: 0, flexShrink: 1 }} title={filterSummary}>{filterSummary}</Typography>

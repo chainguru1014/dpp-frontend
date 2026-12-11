@@ -183,7 +183,7 @@ export default function QuickStartCards({
     },
     onWorkRecords && {
       icon: FactCheckIcon,
-      title: 'Scan records',
+      title: 'Staff scan records',
       text: 'Your captures, record by record',
       onClick: onWorkRecords,
     },

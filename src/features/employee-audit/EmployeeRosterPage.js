@@ -369,7 +369,7 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
   const handleRemove = async (employee) => {
     const sure = await confirmAction({
       title: 'Remove this employee?',
-      message: `${employee.name || employee.email || 'This person'} will no longer be able to sign in. Their past scan records stay in Scan records.`,
+      message: `${employee.name || employee.email || 'This person'} will no longer be able to sign in. Their past scan records stay in Staff scan records.`,
       confirmText: 'Remove',
       danger: true,
     });
@@ -387,7 +387,7 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
     {
       field: 'email',
       headerName: 'Work email',
-      width: 240,
+      minWidth: 240, flex: 1.2,
       renderCell: (p) =>
         editingId === p.row._id ? (
           <TextField
@@ -403,7 +403,7 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
     {
       field: 'name',
       headerName: 'Name',
-      width: 160,
+      minWidth: 200, flex: 1,
       renderCell: (p) =>
         editingId === p.row._id ? (
           <TextField
@@ -419,7 +419,7 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
     ...(showCompanyColumn
       ? [{ field: 'companyName', headerName: 'Company', width: 160, valueGetter: (p) => p.row.companyName || '—' }]
       : []),
-    { field: 'emailDomain', headerName: 'Domain', width: 140 },
+    { field: 'emailDomain', headerName: 'Domain', minWidth: 200, flex: 1 }, // wide enough for the whole domain (client 2026-12-10)
     {
       field: 'employeeType',
       headerName: 'Role',
