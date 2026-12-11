@@ -13,7 +13,7 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
-import InsightsIcon from '@mui/icons-material/InsightsOutlined';
+import TravelExploreIcon from '@mui/icons-material/TravelExplore';
 import { getFileUrl, getProductTransfers, getYoutubeVideoId, isVideoFileUrl } from '../../helper';
 import MediaLightbox from '../../components/MediaLightbox';
 import { METHOD_LABELS, StatusChip } from '../trace/TracePage';
@@ -130,7 +130,7 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
     onCodes && { label: 'Generate codes', icon: <QrCodeIcon fontSize="small" />, onClick: onCodes },
     // Opens Product analysis: where its items went and what was done with
     // them (client 2026-12-11: named after the page it opens).
-    onAnalyze && { label: 'Product analysis', icon: <InsightsIcon fontSize="small" />, onClick: onAnalyze },
+    onAnalyze && { label: 'Product analysis', icon: <TravelExploreIcon fontSize="small" />, onClick: onAnalyze },
     onSustainability && { label: 'View impact', icon: <SpaIcon fontSize="small" />, onClick: onSustainability },
     onRemove && { label: 'Remove', icon: <DeleteOutlineIcon fontSize="small" />, onClick: onRemove, danger: true },
   ].filter(Boolean);
