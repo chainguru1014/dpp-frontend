@@ -370,7 +370,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
             <TableRow>
               {/* Plain headings (client 2026-12-11): the record's own number
                   (place-step-date-sequence), who recorded it, the workflow. */}
-              <TableCell>Record no.</TableCell>
+              <TableCell>Product</TableCell>
               <TableCell>Employee</TableCell>
               <TableCell>Workflow</TableCell>
               <TableCell>Device</TableCell>
@@ -392,12 +392,18 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
             ) : (
               pageDocs.map((doc) => (
                 <TableRow key={doc._id} hover>
-                  <TableCell>{doc.refNumber}</TableCell>
+                  {/* The product and the item's passport ID, as on Scans and
+                      security (client 2026-12-11); the record number shows
+                      when the code did not lead to a product. */}
+                  <TableCell title={doc.refNumber}>
+                    <Typography noWrap sx={{ lineHeight: 1.35 }}>{doc.product?.name || doc.refNumber || '—'}</Typography>
+                    {!!(doc.product?.name && doc.pmc_code) && <Typography variant="body2" color="text.secondary" noWrap sx={{ lineHeight: 1.35 }}>{doc.pmc_code}</Typography>}
+                  </TableCell>
                   <TableCell>{doc.workerLabel || '—'}</TableCell>
                   <TableCell>{doc.stepEntity || processStepTypeLabel(doc.stepType) || '—'}</TableCell>
                   <TableCell>{doc.terminalId ? `No. ${doc.terminalId}` : (doc.device?.model || '—')}</TableCell>
                   <TableCell>{fmtDateTime(doc.capturedAt)}</TableCell>
-                  <TableCell>{doc.flagged ? <Chip size="small" color="warning" label="Flagged" /> : '—'}</TableCell>
+                  <TableCell>{doc.flagged ? <Chip size="small" color="warning" label="Flagged" /> : null}</TableCell>
                 </TableRow>
               ))
             )}

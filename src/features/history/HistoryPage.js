@@ -231,8 +231,8 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
       },
       {
         field: 'identifier_type',
-        headerName: 'Code',
-        width: small ? 96 : 110,
+        headerName: 'Code type',
+        width: small ? 100 : 120,
         renderCell: (p) => (
           <Chip
             size="small"
@@ -243,14 +243,15 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
       },
       {
         field: 'security_verified',
-        headerName: small ? 'Security' : 'Security check',
-        description: 'Only Security QR codes are checked for copies. Other codes show a dash.',
+        headerName: 'Security',
+        description: 'Only Security QR codes are checked for copies. Other codes leave this empty.',
         width: small ? 84 : 140,
         renderCell: (p) => {
           const v = p.row.security_verified;
           if (v === true) return <Chip size="small" color="success" label="Passed" />;
           if (v === false) return <Chip size="small" color="error" label="Failed" />;
-          return <Typography color="text.secondary" title="Not a Security QR code">—</Typography>;
+          // No result: empty (client 2026-12-11).
+          return null;
         },
       },
       // No Reaction column (client 2026-12-11).
