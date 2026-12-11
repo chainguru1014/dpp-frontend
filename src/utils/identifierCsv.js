@@ -30,7 +30,7 @@ export const CSV_KINDS = {
     header: 'uid,note',
     sample: ['04:A2:3B:1C:5D:80:00', 'Item #1'],
     examples: [['04:A2:3B:1C:5D:80:00', 'Item #1'], ['04A23B1C5D8101', 'Item #2'], ['04-A2-3B-1C-5D-82-00', '']],
-    rule: 'The tag ID (UID) in hexadecimal, 4, 7, 8 or 10 bytes. The bytes may be written together or separated by colons, dashes or spaces.',
+    rule: 'The tag ID (UID) in hexadecimal, 4, 7, 8 or 10 bytes; the bytes may be written together or separated by colons, dashes or spaces. Or the GS1 Digital Link written onto the tag.',
   },
   barcode: {
     noun: 'barcode number',
@@ -90,6 +90,8 @@ export const checkIdentifier = (kind, raw, gtin14 = '') => {
   if (/^\d+(\.\d+)?E\+\d+$/i.test(v)) {
     return { value: v, error: `“${v}” is how Excel shortens a long number, so the full code is lost. In Excel, format the column as Text (or start from the sample file), enter the full codes and save the file again.` };
   }
+  // An NFC row may also be the link written onto the tag (Create makes those).
+  if (kind === 'nfc' && /^https?:\/\//i.test(v)) return checkIdentifier('gs1dl', v, gtin14);
   if (kind === 'rfid' || kind === 'nfc') {
     const hex = v.replace(/[:\s-]/g, '').toUpperCase();
     if (!/^[0-9A-F]+$/.test(hex)) return { value: v, error: `“${v}” is not a valid ${kind === 'nfc' ? 'tag ID' : 'tag number'}: it may contain only the digits 0–9 and the letters A–F.` };

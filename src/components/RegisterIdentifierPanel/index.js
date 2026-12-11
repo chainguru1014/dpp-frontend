@@ -33,7 +33,6 @@ import { readCsvFile, parseIdentifierCsvText } from '../../utils/identifierCsv';
 import CsvImportProblems from '../CsvImportProblems';
 import PrintDialog from '../printModal/PrintDialog';
 import { confirmAction } from '../../utils/feedbackBus';
-import MessageDialog from '../MessageDialog';
 
 const SOURCE_TYPES = [
   { value: 'barcode', label: 'Barcode / GTIN' },
@@ -57,12 +56,12 @@ const EMPTY = {
   barcode: { icon: ViewWeekIcon, title: 'No barcodes yet', text: 'Press Create to make new barcodes, or use Import CSV for barcodes already printed on your packaging.' },
   gs1dl: { icon: LinkIcon, title: 'No GS1 Digital Links yet', text: 'Press Create to make new links, or use Import CSV for links you already use.' },
   rfid: { icon: SensorsIcon, title: 'No RFID tags yet', text: 'Press Create to make tag numbers to write onto tags, or use Import CSV for a list of tag numbers (EPC).' },
-  nfc: { icon: NfcIcon, title: 'No NFC tags yet', text: 'Use Import CSV to add the IDs of this product\u2019s tags. Phones read a tag by touching it.' },
+  nfc: { icon: NfcIcon, title: 'No NFC tags yet', text: 'Press Create to make the links to write onto tags, or use Import CSV for the IDs of tags you already have. Phones read a tag by touching it.' },
 };
 const PLURAL = { barcode: 'barcodes', nfc: 'NFC tags', rfid: 'RFID tags', gs1dl: 'GS1 Digital Links' };
 // What Create makes, per type, in the button ("Create 10 barcodes"), as on
 // the QR tab's "Create 10 QR codes" (client 2026-12-03).
-const CREATE_NOUN = { nfc: ['NFC tag', 'NFC tags'], barcode: ['barcode', 'barcodes'], gs1dl: ['GS1 Digital Link', 'GS1 Digital Links'], rfid: ['RFID tag number', 'RFID tag numbers'] };
+const CREATE_NOUN = { nfc: ['NFC tag link', 'NFC tag links'], barcode: ['barcode', 'barcodes'], gs1dl: ['GS1 Digital Link', 'GS1 Digital Links'], rfid: ['RFID tag number', 'RFID tag numbers'] };
 
 /* global BigInt */
 // An SGTIN-96 EPC (the standard number written onto an RFID tag) for a
@@ -182,10 +181,10 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
   //  - GS1 Digital Link: the product's GTIN with a serial number per item
   //    (https://id.gs1.org/01/<GTIN-14>/21/<serial>).
   //  - RFID: SGTIN-96 tag numbers (EPCs) to write onto blank tags.
-  // NFC: the same Create line, shown as coming soon (client 2026-12-10).
-  const nfcSoon = lockedSourceType === 'nfc';
-  const [nfcSoonOpen, setNfcSoonOpen] = useState(false);
-  const canGenerate = lockedSourceType === 'barcode' || lockedSourceType === 'gs1dl' || lockedSourceType === 'rfid' || nfcSoon;
+  //  - NFC: as RFID (client 2026-12-11): the item's GS1 Digital Link to
+  //    write onto a blank tag, serials N000001… so they never equal a GS1
+  //    Digital Link of the same item; the phone reads the link off the tag.
+  const canGenerate = ['barcode', 'gs1dl', 'rfid', 'nfc'].includes(lockedSourceType);
   const gtinDigits = String(product?.gtin || '').replace(/\D/g, '');
   const ownGtin14 = gtinDigits.length >= 8 && gtinDigits.length <= 14 ? gtinDigits.padStart(14, '0') : '';
   // No GTIN on the product yet: an in-house one (GS1's restricted range,
@@ -223,6 +222,17 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
         serial += 1;
         const epc = sgtin96(gtin14, serial);
         if (!taken.has(epc)) values.push(epc);
+      }
+    } else if (lockedSourceType === 'nfc' && gtin14) {
+      // Next free N-serials after this product's own NFC tag links.
+      const used = identifiers
+        .filter((i) => i.source_type === 'nfc')
+        .map((i) => { const m = String(i.raw_value).match(/\/21\/N(\d+)\/?$/); return m ? Number(m[1]) : 0; });
+      let serial = Math.max(0, ...used);
+      while (values.length < amount) {
+        serial += 1;
+        const link = `https://id.gs1.org/01/${gtin14}/21/N${String(serial).padStart(6, '0')}`;
+        if (!taken.has(link)) values.push(link);
       }
     } else if (gtin14) {
       // Next free serial numbers after the ones this product already has.
@@ -370,21 +380,14 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
             <Button
               variant="contained"
               startIcon={<AddIcon />}
-              onClick={nfcSoon ? () => setNfcSoonOpen(true) : handleGenerate}
-              disabled={generating || !companyId || !(Number(genAmount) > 0) || (!nfcSoon && lockedSourceType !== 'barcode' && !gtin14)}
+              onClick={handleGenerate}
+              disabled={generating || !companyId || !(Number(genAmount) > 0) || (lockedSourceType !== 'barcode' && !gtin14)}
               title={lockedSourceType !== 'barcode' && !gtin14 ? 'Save the product first.' : undefined}
               sx={{ whiteSpace: 'nowrap' }}
             >
               {generating ? 'Creating…' : `Create ${Number(genAmount) > 0 ? Number(genAmount) : ''} ${(CREATE_NOUN[lockedSourceType] || ['code', 'codes'])[Number(genAmount) === 1 ? 0 : 1]}`}
             </Button>
             {generating && <CircularProgressWithLabel value={genProgress} />}
-            <MessageDialog
-              open={nfcSoonOpen}
-              onClose={() => setNfcSoonOpen(false)}
-              icon={NfcIcon}
-              title="Creating NFC tags is coming soon"
-              message="We are finishing this feature. Until then, please use Import CSV for NFC tags you already have, or use QR codes or RFID tags for this product. We will let you know as soon as it is ready."
-            />
             {!lockedSourceType && <Divider orientation="vertical" flexItem sx={{ mx: 0.5 }} />}
           </>
         )}
