@@ -86,6 +86,10 @@ export const sgtinGtin = (hex) => {
 export const checkIdentifier = (kind, raw, gtin14 = '') => {
   const v = String(raw ?? '').trim();
   if (!v) return { value: '', error: 'This row has no code.' };
+  // Excel shows a long number as 5.79001E+12 and saves it that way.
+  if (/^\d+(\.\d+)?E\+\d+$/i.test(v)) {
+    return { value: v, error: `“${v}” is how Excel shortens a long number, so the full code is lost. In Excel, format the column as Text (or start from the sample file), enter the full codes and save the file again.` };
+  }
   if (kind === 'rfid' || kind === 'nfc') {
     const hex = v.replace(/[:\s-]/g, '').toUpperCase();
     if (!/^[0-9A-F]+$/.test(hex)) return { value: v, error: `“${v}” is not a valid ${kind === 'nfc' ? 'tag ID' : 'tag number'}: it may contain only the digits 0–9 and the letters A–F.` };
@@ -153,7 +157,9 @@ export const readCsvFile = async (file) => {
 export const parseIdentifierCsvText = (text, kind, gtin14 = '') => {
   const spec = CSV_KINDS[kind];
   const errors = [];
-  const table = parseCsv(text).map((cells) => cells.map((c) => String(c).trim()));
+  // A cell written as ="0123" (how the sample file stops Excel changing long
+  // numbers) counts as 0123.
+  const table = parseCsv(text).map((cells) => cells.map((c) => String(c).trim().replace(/^="(.*)"$/, '$1').replace(/^=(?=[0-9A-Za-z])/, '')));
   if (!table.length) return { rows: [], errors: [{ line: 0, message: 'The file has no rows. Please add one code per row.' }] };
 
   let valueCol = 0;
@@ -199,7 +205,27 @@ export const parseIdentifierCsvText = (text, kind, gtin14 = '') => {
 };
 
 // The sample file offered when a file is refused.
-export const sampleCsv = (kind) => `${CSV_KINDS[kind].header}\r\n${CSV_KINDS[kind].sample.join(',')}\r\n`;
+// Number codes are written as ="…", so Excel opens them as text (no
+// 5.79E+12, no lost leading zero) and saves them in full (client 2026-12-11).
+export const downloadSampleCsv = (kind, rows) => {
+  const spec = CSV_KINDS[kind];
+  if (!spec) return;
+  const cell = (c) => {
+    const t = String(c ?? '');
+    if (/^\d+$/.test(t)) return `="${t}"`;
+    return /[",;\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+  };
+  const text = [spec.header, ...rows.map((r) => r.map(cell).join(','))].join('\r\n');
+  const blob = new Blob([`﻿${text}\r\n`], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `sample-${kind}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
 
 // An SGTIN-96 tag number for a GTIN-14 and a serial (as Create makes them).
 const sgtin96 = (gtin14, serial) => {

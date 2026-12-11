@@ -2,8 +2,7 @@ import React from 'react';
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from '@mui/material';
 import DownloadIcon from '@mui/icons-material/Download';
 import DialogClose from '../DialogClose';
-import { downloadCsv } from '../../utils/csv';
-import { CSV_KINDS, examplesFor } from '../../utils/identifierCsv';
+import { CSV_KINDS, examplesFor, downloadSampleCsv } from '../../utils/identifierCsv';
 
 // Why a CSV file of codes could not be imported (client 2026-12-11): what
 // needs correcting, then what a valid file for this kind of code looks like,
@@ -57,6 +56,9 @@ export default function CsvImportProblems({ problems, kind, gtin14, onClose }) {
               <Typography component="li" variant="body2"><strong style={{ fontWeight: 400 }}>First column, “{valueCol}”:</strong> {spec.rule}</Typography>
               <Typography component="li" variant="body2"><strong style={{ fontWeight: 400 }}>Second column, “note” (optional):</strong> a short note of up to 200 characters, for example the item number.</Typography>
               <Typography component="li" variant="body2">A heading row with these column names is optional. Columns are separated by commas (semicolons also work).</Typography>
+              {kind === 'barcode' && (
+                <Typography component="li" variant="body2">In Excel, format the barcode column as Text before entering numbers. Otherwise Excel shows them as 5.79E+12, drops leading zeros and saves them that way.</Typography>
+              )}
             </Box>
             <Box>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>Example</Typography>
@@ -70,7 +72,7 @@ export default function CsvImportProblems({ problems, kind, gtin14, onClose }) {
       </DialogContent>
       <DialogActions>
         {spec && (
-          <Button startIcon={<DownloadIcon />} onClick={() => downloadCsv(`sample-${kind}.csv`, [spec.header.split(','), ...examples])}>
+          <Button startIcon={<DownloadIcon />} onClick={() => downloadSampleCsv(kind, examples)}>
             Download a sample file
           </Button>
         )}
