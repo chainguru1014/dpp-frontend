@@ -17,7 +17,6 @@ import FilterListIcon from '@mui/icons-material/FilterList';
 import PageHeader from '../../components/PageHeader';
 import { SecurityFiguresLive } from '../security/SecurityPage';
 import RefreshIcon from '@mui/icons-material/Refresh';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { DataGrid } from '@mui/x-data-grid';
 import TopPager from '../../components/TopPager';
 import { TABLE_CARD_SX, GRID_HEAD_H } from '../../components/tableStyle';
@@ -254,18 +253,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
           return <Typography color="text.secondary" title="Not a Security QR code">—</Typography>;
         },
       },
-      {
-        field: 'reaction',
-        headerName: 'Reaction',
-        width: small ? 84 : 140,
-        sortable: false,
-        renderCell: (p) => {
-          const marks = [p.row.like && 'Liked', p.row.dislike && 'Disliked', p.row.buy && 'Bought'].filter(Boolean);
-          return marks.length
-            ? <Stack direction="row" spacing={0.5}>{marks.map((m) => <Chip key={m} size="small" label={m} icon={<CheckCircleIcon />} />)}</Stack>
-            : <Typography color="text.secondary">—</Typography>;
-        },
-      },
+      // No Reaction column (client 2026-12-11).
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [isAppUser, small]
