@@ -317,7 +317,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
                       '&:hover': { bgcolor: on ? '#eaf2fc' : '#f5f8fc' },
                     }}
                   >
-                    <Box sx={{ width: { xs: 110, sm: 140 }, flexShrink: 0, minWidth: 0 }}>
+                    <Box sx={{ width: { xs: 140, sm: 200 }, flexShrink: 0, minWidth: 0 }}>
                       <Typography noWrap title={w.label} sx={{ fontWeight: on ? 400 : 400 }}>{w.label}</Typography>
                       {isAdmin && w.companyName && (
                         <Typography variant="body2" color="text.secondary" noWrap component="div">{w.companyName}</Typography>
