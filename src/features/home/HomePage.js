@@ -320,7 +320,7 @@ export default function HomePage({
                 : { gridTemplateRows: `auto repeat(${taskRows}, auto)`, rowGap: 1 }),
               // The task rows close together (client 2026-12-16: no big gaps
               // between the buttons on large screens).
-              ...(fit ? { rowGap: 'clamp(8px, 1.7vh, 20px)' } : {}),
+              ...(fit ? { rowGap: 'calc(clamp(8px, 1.7vh, 20px) + 10px)' } : {}),
             }}>
               <Box sx={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'flex-start', gap: 1.5, minWidth: 0, mb: 'clamp(2px, 0.6vh, 8px)' }}>
                 <Box aria-hidden sx={{ width: 'clamp(34px, 4.6vh, 48px)', height: 'clamp(34px, 4.6vh, 48px)', borderRadius: '12px', bgcolor: '#e8f1fb', color: NAVY, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
