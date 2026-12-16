@@ -2815,6 +2815,17 @@ const InnerPage = () => {
               products={products}
               canSee={homeCanSee}
               onOpen={openFromMenu}
+              // The Home search's products and companies (client 2026-12-16).
+              onOpenProduct={(p) => {
+                const known = products.find((x) => String(x._id) === String(p._id)) || p;
+                openFromMenu('products');
+                productSelectHandler(known);
+              }}
+              onOpenCompany={isAdmin ? (c) => {
+                clearPageChoices();
+                setBrandPageTarget({ companyId: String(c._id) });
+                go('brand');
+              } : undefined}
               onNewProduct={canEditProducts ? () => {
                 resetFields();
                 setProductPanelMode('edit');

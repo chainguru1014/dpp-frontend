@@ -26,7 +26,7 @@ import NfcIcon from '@mui/icons-material/Nfc';
 import PageHeader from '../../components/PageHeader';
 import AskField from '../../components/AskField';
 import { useRoomHeight } from '../../hooks/useFitRows';
-import { getAnalytics, getCaptureStats, getServiceRequests, listEmployees } from '../../helper';
+import { getAllCompanies, getAnalytics, getCaptureStats, getServiceRequests, listBrands, listEmployees } from '../../helper';
 import { useAuth } from '../auth/AuthContext';
 
 // The first page after signing in (client 2026-12-16, mockup "Yometel admin
@@ -43,7 +43,7 @@ const localDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(
 export default function HomePage({
   isAdmin = false, isSupervisor = false, isWorkingEmployee = false, isCompanyAccount = false,
   company, products = [],
-  canSee = () => true, onOpen = () => {}, onNewProduct,
+  canSee = () => true, onOpen = () => {}, onNewProduct, onOpenProduct, onOpenCompany,
 }) {
   const { token } = useAuth();
   const ownerId = company?._id || company?.id;
@@ -158,14 +158,40 @@ export default function HomePage({
   const [q, setQ] = useState('');
   const [pick, setPick] = useState(0);
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const matches = words.length ? fns.filter(([, label, keys]) => {
-    const hay = `${label} ${keys}`.toLowerCase();
-    return words.every((w) => hay.includes(w));
-  }).slice(0, 6) : [];
-  const open = (page) => {
+  const hit = (text) => { const hay = String(text || '').toLowerCase(); return words.every((w) => hay.includes(w)); };
+  // Companies for the search (super admin: all of them), loaded on the first
+  // search.
+  const [companyList, setCompanyList] = useState(null);
+  useEffect(() => {
+    if (!isAdmin || !words.length || companyList) return;
+    let live = true;
+    // Only companies with a brand: those have a profile page to open.
+    Promise.all([listBrands(token), getAllCompanies()]).then(([res, all]) => {
+      if (!live) return;
+      const names = new Map((Array.isArray(all) ? all : []).map((c) => [String(c._id), c.name || '']));
+      const seen = new Set();
+      setCompanyList((res?.brands || []).filter((b) => b.company_id && !seen.has(String(b.company_id)) && seen.add(String(b.company_id)))
+        .map((b) => ({ _id: String(b.company_id), displayName: b.name, name: names.get(String(b.company_id)) || '' })));
+    });
+    return () => { live = false; };
+  }, [isAdmin, words.length, companyList, token]);
+  // What the search finds (client 2026-12-16): pages and tasks, products,
+  // and companies; choosing one opens it.
+  const matches = !words.length ? [] : [
+    ...fns.filter(([, label, keys]) => hit(`${label} ${keys}`)).slice(0, 4)
+      .map(([page, label]) => ({ key: `p:${page}`, label, sub: groups.find((g) => g.items.some(([pg]) => pg === page))?.title || (page === 'newProduct' ? 'Products' : 'Page'), run: () => (page === 'newProduct' ? onNewProduct?.() : onOpen(page)) })),
+    ...(canSee('products') && onOpenProduct ? (products || []) : [])
+      .filter((pr) => hit(`${pr?.name || pr?.product_name || ''} ${pr?.skuStyleNumber || ''} ${pr?.brand_name || ''}`)).slice(0, 4)
+      .map((pr) => ({ key: `r:${pr._id}`, label: pr.name || pr.product_name || 'Product', sub: ['Product', pr.brand_name || pr.skuStyleNumber].filter(Boolean).join(' · '), run: () => onOpenProduct(pr) })),
+    ...(isAdmin && onOpenCompany ? (companyList || []) : [])
+      .filter((c) => hit(`${c?.name || ''} ${c?.displayName || ''}`)).slice(0, 3)
+      .map((c) => ({ key: `c:${c._id}`, label: c.displayName || c.name || 'Company', sub: ['Company profile', c.name && c.name !== c.displayName ? c.name : ''].filter(Boolean).join(' · '), run: () => onOpenCompany(c) })),
+    ...(!isAdmin && canSee('brand') && companyName && hit(companyName)
+      ? [{ key: 'c:own', label: companyName, sub: 'Company profile', run: () => onOpen('brand') }] : []),
+  ];
+  const open = (m) => {
     setQ('');
-    if (page === 'newProduct') onNewProduct?.();
-    else onOpen(page);
+    m.run();
   };
   const searchRef = useRef(null);
   const search = (
@@ -174,29 +200,29 @@ export default function HomePage({
         if (!matches.length) return;
         if (e.key === 'ArrowDown') { e.preventDefault(); setPick((p) => (p + 1) % matches.length); }
         else if (e.key === 'ArrowUp') { e.preventDefault(); setPick((p) => (p - 1 + matches.length) % matches.length); }
-        else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); open(matches[Math.min(pick, matches.length - 1)][0]); }
+        else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); open(matches[Math.min(pick, matches.length - 1)]); }
         else if (e.key === 'Escape') { setQ(''); }
       }}
     >
       <AskField
         value={q}
         onChange={(v) => { setQ(v); setPick(0); }}
-        onSubmit={(v) => { const m = fns.find(([, label]) => label.toLowerCase().includes(String(v).toLowerCase())); if (m) open(m[0]); }}
+        onSubmit={() => { if (matches.length) open(matches[Math.min(pick, matches.length - 1)]); }}
         page="home"
-        hint="find a page or a task in the admin and open it"
-        placeholder="Find a page or task"
-        ariaLabel="Find a page or task"
+        hint="find a page, a task, a product or a company in the admin and open it"
+        placeholder="Find a page, product or company"
+        ariaLabel="Find a page, product or company"
         size="small"
         sx={{ width: '100%', '&&&': { minWidth: 0 }, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
       />
       {matches.length > 0 && (
-        <Box role="listbox" aria-label="Pages and tasks" sx={{ position: 'absolute', zIndex: 30, left: 0, right: 0, top: 'calc(100% + 6px)', py: 0.75, borderRadius: '18px', bgcolor: '#fff', border: '1px solid #d4dde7', boxShadow: '0 10px 28px rgba(31,51,97,0.18)' }}>
-          {matches.map(([page, label], i) => (
-            <ButtonBase key={page} role="option" aria-selected={i === pick} onMouseEnter={() => setPick(i)} onClick={() => open(page)}
+        <Box role="listbox" aria-label="Search results" sx={{ position: 'absolute', zIndex: 30, left: 0, right: 0, top: 'calc(100% + 6px)', py: 0.75, borderRadius: '18px', bgcolor: '#fff', border: '1px solid #d4dde7', boxShadow: '0 10px 28px rgba(31,51,97,0.18)' }}>
+          {matches.map((m, i) => (
+            <ButtonBase key={m.key} role="option" aria-selected={i === pick} onMouseEnter={() => setPick(i)} onClick={() => open(m)}
               sx={{ display: 'flex', width: '100%', justifyContent: 'flex-start', textAlign: 'left', px: 2, py: 0.9, gap: 1, bgcolor: i === pick ? 'rgba(27,79,114,0.08)' : 'transparent' }}>
               <Box sx={{ minWidth: 0 }}>
-                <Typography sx={{ fontSize: 15, fontWeight: 400, color: '#1c1c1e', lineHeight: 1.3 }}>{label}</Typography>
-                <Typography sx={{ fontSize: 12.5, fontWeight: 300, color: '#5f6b7a', lineHeight: 1.3 }}>{groups.find((g) => g.items.some(([p]) => p === page))?.title || (page === 'newProduct' ? 'Products' : 'Page')}</Typography>
+                <Typography noWrap sx={{ fontSize: 15, fontWeight: 400, color: '#1c1c1e', lineHeight: 1.3 }}>{m.label}</Typography>
+                <Typography noWrap sx={{ fontSize: 12.5, fontWeight: 300, color: '#5f6b7a', lineHeight: 1.3 }}>{m.sub}</Typography>
               </Box>
               <ChevronRightIcon sx={{ ml: 'auto', color: NAVY, fontSize: 20 }} />
             </ButtonBase>
