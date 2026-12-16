@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Box, Button, ButtonBase, Typography, useMediaQuery } from '@mui/material';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
@@ -201,8 +201,8 @@ export default function HomePage({
   const actions = (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, width: '100%', minWidth: 0, '@media (min-width:1024px)': { width: 'auto' } }}>
       <Button variant="contained" startIcon={<DashboardIcon />} onClick={() => onOpen('dashboard')}
-        // Smaller laptops: the words only, so the welcome and the search keep their room.
-        sx={{ flexShrink: 0, '@media (min-width:1024px) and (max-width:1279px)': { '& .MuiButton-startIcon': { display: 'none' } } }}>Dashboard</Button>
+                // The icon at every size (client 2026-12-16); smaller laptops: a little narrower.
+        sx={{ flexShrink: 0, '@media (min-width:1024px) and (max-width:1279px)': { px: 1.75, '& .MuiButton-startIcon': { mr: 0.75 } } }}>Dashboard</Button>
       {search}
     </Box>
   );
@@ -221,6 +221,24 @@ export default function HomePage({
     return () => ro.disconnect();
   }, []);
   const side = groups.length < 4 || !tasksW || tasksW >= 740;
+  // Small windows (client 2026-12-16): a button's words a little smaller
+  // rather than cut; the icon goes only if even that is not enough.
+  useLayoutEffect(() => {
+    const root = tasksRef.current;
+    if (!root) return;
+    root.querySelectorAll('.MuiButton-root').forEach((b) => {
+      b.style.fontSize = '';
+      const icon = b.querySelector('.MuiButton-startIcon');
+      if (icon) icon.style.display = '';
+      const over = () => b.scrollWidth > b.clientWidth + 1;
+      let size = parseFloat(window.getComputedStyle(b).fontSize) || 15;
+      while (over() && size > 11.5) {
+        size -= 0.5;
+        b.style.fontSize = `${size}px`;
+      }
+      if (over() && icon) icon.style.display = 'none';
+    });
+  });
   const pairCols = side ? 1 : 2;
   const taskRows = Math.ceil(rows / pairCols);
   // Phones: the page scrolls like any other.
@@ -278,7 +296,7 @@ export default function HomePage({
         <Box component="section" ref={tasksRef} aria-label="Main tasks" sx={{
           display: 'grid', columnGap: 'clamp(10px, 1.6vw, 20px)', rowGap: 'clamp(8px, 1.3vh, 16px)', minHeight: 0,
           gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: `repeat(${side ? groups.length : 2}, minmax(0, 1fr))` },
-          ...(fit ? { gridTemplateRows: Array(side ? 1 : Math.ceil(groups.length / 2)).fill(`auto repeat(${taskRows}, minmax(0, 1fr))`).join(' ') } : {}),
+          ...(fit ? { gridTemplateRows: Array(side ? 1 : Math.ceil(groups.length / 2)).fill(`auto repeat(${taskRows}, auto) minmax(0, 1fr)`).join(' ') } : {}),
         }}>
           {groups.map((g) => (
             <Box key={g.title} sx={{
@@ -287,8 +305,11 @@ export default function HomePage({
               p: 'clamp(12px, 1.8vh, 26px) clamp(12px, 1.3vw, 26px)',
               display: 'grid', gridTemplateColumns: `repeat(${pairCols}, minmax(0, 1fr))`, columnGap: 1,
               ...(fit
-                ? { gridRow: `span ${taskRows + 1}`, gridTemplateRows: 'subgrid' }
-                : { gridTemplateRows: `auto repeat(${taskRows}, minmax(0, 1fr))`, rowGap: 1 }),
+                ? { gridRow: `span ${taskRows + 2}`, gridTemplateRows: 'subgrid' }
+                : { gridTemplateRows: `auto repeat(${taskRows}, auto)`, rowGap: 1 }),
+              // The task rows close together (client 2026-12-16: no big gaps
+              // between the buttons on large screens).
+              ...(fit ? { rowGap: 'clamp(8px, 1.7vh, 20px)' } : {}),
             }}>
               <Box sx={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'flex-start', gap: 1.5, minWidth: 0, mb: 'clamp(2px, 0.6vh, 8px)' }}>
                 <Box aria-hidden sx={{ width: 'clamp(34px, 4.6vh, 48px)', height: 'clamp(34px, 4.6vh, 48px)', borderRadius: '12px', bgcolor: '#e8f1fb', color: NAVY, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
@@ -300,25 +321,25 @@ export default function HomePage({
                 </Box>
               </Box>
               {g.items.map(([page, label, Icon, what]) => (
-                <Box key={page} sx={{ containerType: 'size', minHeight: 0, minWidth: 0 }}>
+                <Box key={page} sx={{ minHeight: 0, minWidth: 0 }}>
                   <Button
                     variant="contained"
                     fullWidth
                     startIcon={<Icon />}
                     onClick={() => onOpen(page)}
                     sx={{
-                      '&&': { height: 'clamp(30px, min(100cqh, 6.4vh), 64px)', minHeight: 30 },
-                      justifyContent: 'flex-start', px: 'clamp(10px, 1vw, 20px)', whiteSpace: 'nowrap', overflow: 'hidden',
+                      '&&': { height: 'clamp(34px, 5.2vh, 58px)', minHeight: 34 },
+                      // A little more room on the left (client 2026-12-16).
+                      justifyContent: 'flex-start', pl: 'clamp(14px, 1.5vw, 28px)', pr: 'clamp(10px, 1vw, 20px)', whiteSpace: 'nowrap', overflow: 'hidden',
                       fontSize: 'clamp(13px, 1.8vh, 18px)',
-                      '@container (max-width: 178px)': { '& .MuiButton-startIcon': { display: 'none' } },
                     }}
                   >
                     {label}
                   </Button>
                   {/* What it is for, when the window has the room. */}
                   <Typography sx={{
-                    display: 'none', mt: 0.5, px: 1, fontSize: 'clamp(12px, 1.5vh, 15px)', fontWeight: 300, color: '#5f6b7a', lineHeight: 1.3,
-                    ...(pairCols > 1 ? {} : { '@container (min-height: 68px)': { display: 'block' } }),
+                    display: pairCols > 1 ? 'none' : 'block', mt: 0.5, pl: 'clamp(14px, 1.5vw, 28px)', pr: 1, fontSize: 'clamp(12px, 1.5vh, 15px)', fontWeight: 300, color: '#5f6b7a', lineHeight: 1.3,
+                    '@media (max-height:720px)': { display: 'none' },
                   }}>{what}</Typography>
                 </Box>
               ))}
