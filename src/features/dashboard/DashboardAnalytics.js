@@ -561,8 +561,8 @@ export default function DashboardAnalytics({
       { key: 'staff', icon: FactCheckOutlinedIcon, label: isWorkingEmployee ? 'My scan records' : 'Staff scans', value: captureStats?.total ?? 0, delta: staffDelta, sub: staffDelta == null ? 'Staff scan records' : undefined, onClick: onNavigateToCaptureHistory },
       // Was "Stores": different places (internet connection and city) that
       // consumers scanned from — not a count of likes (client 2026-12-16).
-      { key: 'stores', icon: StorefrontIcon, label: 'Scan places', value: t.retailStores ?? 0, delta: t.deltas?.retailStores, sub: t.deltas?.retailStores == null ? 'Where consumers scanned' : undefined },
-      { key: 'countries', icon: PublicIcon, label: 'Countries', value: t.countries ?? 0, sub: 'Scan locations' },
+      { key: 'stores', icon: StorefrontIcon, label: 'Scan locations', value: t.retailStores ?? 0, delta: t.deltas?.retailStores, sub: t.deltas?.retailStores == null ? 'Places consumers scanned' : undefined },
+      { key: 'countries', icon: PublicIcon, label: 'Countries', value: t.countries ?? 0, sub: 'Where scans happened' },
       { key: 'integrity', icon: VerifiedUserOutlinedIcon, label: 'Data integrity', value: `${t.dataIntegrity ?? 100}%`, sub: 'Records verified', onClick: onNavigateToScanHistory },
     ];
 

@@ -82,7 +82,9 @@ const DashboardPage = ({
   return (
     <Box>
       <PageHeader
-        title={greetingName ? `Welcome, ${greetingName}` : 'Dashboard'}
+        // The welcome is on the Home page now (client 2026-12-16); consumers,
+        // whose first page this still is, keep it.
+        title={isAppUser && greetingName ? `Welcome, ${greetingName}` : 'Dashboard'}
         description={description}
         // Filters: always in the header; the filter card is hidden until
         // pressed (client request 2026-11-25).

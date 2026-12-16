@@ -30,6 +30,7 @@ import {
   MenuItem,
   Stack,
   ButtonGroup,
+  ButtonBase,
   Tooltip,
   Step,
   StepButton,
@@ -140,6 +141,7 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import DashboardPage from '../features/dashboard/DashboardPage';
+import HomePage from '../features/home/HomePage';
 import HistoryPage from '../features/history/HistoryPage';
 import SustainabilityPage from '../features/sustainability/SustainabilityPage';
 import ItemTracePage from '../features/trace/ItemTracePage';
@@ -191,7 +193,7 @@ const PrintModal = React.lazy(() => import('../components/printModal'));
 // Every page the shell can show. Each one has its own web address
 // (/admin/<page>) so the browser Back/Forward buttons and bookmarks work.
 const KNOWN_PAGES = [
-  'dashboard', 'rfidScan', 'products', 'newProduct', 'generateCode', 'shipmentInspection', 'users', 'companies', 'employeeAuditLog',
+  'home', 'dashboard', 'rfidScan', 'products', 'newProduct', 'generateCode', 'shipmentInspection', 'users', 'companies', 'employeeAuditLog',
   'processSteps', 'captureHistory', 'history', 'lca', 'esg', 'notifications',
   'allNotifications', 'recommendations', 'chat', 'profile', 'itemSearch', 'security', 'serviceRequests', 'brand', 'favorites', 'productView',
 ];
@@ -260,7 +262,7 @@ const GLASS = {
 };
 // Menu names, for pages whose header doesn't report its own title.
 const NAV_LABELS = {
-  dashboard: 'Dashboard', products: 'Products', generateCode: 'Generate codes', captureHistory: 'Staff scan records',
+  home: 'Home', dashboard: 'Dashboard', products: 'Products', generateCode: 'Generate codes', captureHistory: 'Staff scan records',
   shipmentInspection: 'Shipments', rfidScan: 'RFID scanning', history: 'Scans and security', lca: 'Sustainability',
   serviceRequests: 'Service requests', recommendations: 'AI recommendations', notifications: 'Announcements',
   companies: 'Companies', processSteps: 'Workflows', employeeAuditLog: 'Employees', users: 'Consumers', brand: 'Company profile',
@@ -310,7 +312,7 @@ const InnerPage = () => {
   // they only ever see the pages listed below, never Users/ESG.
   const isEmployeeActor = company?.actorKind === 'Employee';
   // Shared by every non-admin role: LCA, Notifications, Recommendations, Chat.
-  const COMMON_PAGES = ['dashboard', 'products', 'profile', 'lca', 'esg', 'allNotifications', 'recommendations', 'chat'];
+  const COMMON_PAGES = ['home', 'dashboard', 'products', 'profile', 'lca', 'esg', 'allNotifications', 'recommendations', 'chat'];
   const EMPLOYEE_ALLOWED_PAGES = [...COMMON_PAGES, 'rfidScan', 'newProduct', 'generateCode', 'shipmentInspection', 'processSteps', 'history', 'captureHistory', 'employeeAuditLog', 'itemSearch', 'security', 'serviceRequests', 'brand'];
   const isSupervisor = isEmployeeActor && company?.employeeType === 'supervisor';
   // RFID Scan: company staff (working employees and Supervisors) in any
@@ -318,15 +320,15 @@ const InnerPage = () => {
   const canSeeRfidScan = isDesktopApp || isEmployeeActor;
   const isWorkingEmployee = isEmployeeActor && !isSupervisor;
   // My profile is the company's own page: not for its Supervisor or staff.
-  useEffect(() => { if (isEmployeeActor && activePage === 'profile') setActivePage('dashboard'); });
+  useEffect(() => { if (isEmployeeActor && activePage === 'profile') setActivePage('home'); });
   // A working employee: only what their job needs — Dashboard, Products
   // (read-only), Generate Code and their own Capture History (plus Profile
   // and their notification inbox). Transfers/Recommendations/Chat are for
   // brands and consumers and only cluttered their menu.
-  const WORKING_EMPLOYEE_ALLOWED_PAGES = ['dashboard', 'rfidScan', 'products', 'itemSearch', 'profile', 'allNotifications', 'captureHistory'];
+  const WORKING_EMPLOYEE_ALLOWED_PAGES = ['home', 'dashboard', 'rfidScan', 'products', 'itemSearch', 'profile', 'allNotifications', 'captureHistory'];
   // A normal DPP (app) user: the common pages (Products read-only), plus
   // Scan History.
-  const APP_USER_ALLOWED_PAGES = [...COMMON_PAGES, 'history', 'favorites', 'productView'];
+  const APP_USER_ALLOWED_PAGES = [...COMMON_PAGES.filter((p) => p !== 'home'), 'history', 'favorites', 'productView'];
   // Create/edit/delete products — never a working employee or an app user.
   const canEditProducts = canManageProducts && !isWorkingEmployee;
   // A company login (its admin email) acts as that company's Supervisor.
@@ -596,7 +598,7 @@ const InnerPage = () => {
   // The URL wins (so a bookmark or the browser Back button lands on the
   // right page); localStorage is only the fallback for a bare /admin visit.
   const [activePage, setActivePage] = useState(
-    () => pageFromPath(location.pathname) || loadStateFromStorage('activePage', 'dashboard')
+    () => pageFromPath(location.pathname) || loadStateFromStorage('activePage', 'home')
   );
   // The page on screen, for Back's steps (utils/pageBack).
   noteBackPage(activePage);
@@ -623,8 +625,11 @@ const InnerPage = () => {
   // below), so a Supervisor employee could otherwise land straight back on a
   // page (Chat, Users, ESG…) a previous Company session left behind on this
   // browser. Force them back to Dashboard the moment that happens.
-  useEffect(() => {
-    if (!company) return;
+  // The first page: Home (client 2026-12-16); consumers keep their Dashboard.
+  const homePage = isAppUser ? 'dashboard' : 'home';
+  // Whether this role may open a page (the same gates as the menu); the
+  // Home page shows only what passes.
+  const canOpenPage = (page) => {
     // Pages only the super admin manages, and the one page (worker app
     // steps, a per-company setting) the super admin has no company for.
     const ADMIN_ONLY = ['users', 'companies', 'notifications'];
@@ -648,9 +653,13 @@ const InnerPage = () => {
     // reachable from the Products page for read-only roles.
     // RFID Scan exists only in the desktop app; a browser bookmark or typed
     // /admin/rfidScan lands on Dashboard instead.
-    const desktopOnlyBlocked = activePage === 'rfidScan' && !canSeeRfidScan;
-    if (desktopOnlyBlocked || hiddenForRole(activePage) || (!allowed.includes(activePage) && activePage !== 'newProduct')) {
-      setActivePage('dashboard');
+    const desktopOnlyBlocked = page === 'rfidScan' && !canSeeRfidScan;
+    return !desktopOnlyBlocked && !hiddenForRole(page) && (allowed.includes(page) || page === 'newProduct');
+  };
+  useEffect(() => {
+    if (!company) return;
+    if (!canOpenPage(activePage)) {
+      setActivePage(homePage);
       return;
     }
     // The product window without a product to show (e.g. a working employee
@@ -660,7 +669,7 @@ const InnerPage = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [company, isAdmin, isEmployeeActor, isWorkingEmployee, isAppUser, activePage]);
-  const [previousPage, setPreviousPage] = useState(() => loadStateFromStorage('previousPage', 'dashboard'));
+  const [previousPage, setPreviousPage] = useState(() => loadStateFromStorage('previousPage', 'home'));
   // The pages visited, in order (client 2026-12-09): every Back (the top
   // bar's <, the editor's "<- Products") returns to the page actually
   // visited before, never round in a loop. Coming back to the page before
@@ -696,7 +705,7 @@ const InnerPage = () => {
   useEffect(() => { if (activePage !== 'newProduct') editorHistoryRef.current = []; }, [activePage]);
   // Where Back goes: the last page visited before this one (the product
   // window is not a page of its own), else `fallback`.
-  const backTarget = (fallback = 'dashboard') => {
+  const backTarget = (fallback = homePage) => {
     const v = visitsRef.current;
     for (let i = v.length - 1; i >= 0; i -= 1) {
       if (v[i] !== activePage && v[i] !== 'newProduct') return v[i];
@@ -973,7 +982,7 @@ const InnerPage = () => {
   // form instead regardless of activePage.
   const handleAuthSuccess = (user) => {
     if (!user) return;
-    setActivePage('dashboard');
+    setActivePage('home');
   };
 
   const googleCredentialHandler = async (idToken) => {
@@ -2143,7 +2152,7 @@ const InnerPage = () => {
     // Clear the persisted session so auth state survives reload correctly.
     logout();
     setSelectedProduct(null);
-    setActivePage('dashboard');
+    setActivePage('home');
   };
 
   const isProfileMenuOpen = Boolean(profileMenuAnchor);
@@ -2345,7 +2354,7 @@ const InnerPage = () => {
     // The last step made on this page (a tab, a choice, a chooser), then
     // the page before (client 2026-12-10: Back is really the previous one).
     if (runPageBack()) return;
-    setActivePage(backTarget('dashboard'));
+    setActivePage(backTarget(homePage));
   };
 
   // Shared styling for both the desktop sidebar and the mobile overlay drawer.
@@ -2366,9 +2375,33 @@ const InnerPage = () => {
     '&::-webkit-scrollbar': { display: 'none' },
     '@media (max-width:1366px)': { paddingBottom: '6px' },
   };
+  // A page opened from the menu (or the Home page): its chooser first
+  // (client 2026-12-09).
+  const openFromMenu = (page) => {
+    clearPageChoices();
+    // Choosers the shell keeps itself start empty too (client
+    // 2026-12-09: Sustainability kept its product).
+    setSustainProductId('');
+    if (isAdmin && page === 'brand') setBrandPageTarget((t) => ({ ...(t || {}), companyId: '' }));
+    go(page);
+  };
+  // The Home page's tasks and figures: only what this role's menu offers.
+  const homeCanSee = (page) => {
+    if (page === 'generateCode' && !canSeeGenerateCode) return false;
+    if (page === 'captureHistory' && !canSeeCaptureHistory) return false;
+    if (page === 'brand:workflows') return (isCompanyAccount || isSupervisor) && canOpenPage('brand');
+    return canOpenPage(page);
+  };
+  // The logo opens the Home page (client 2026-12-16: no Home item in the menu).
   const sideLogo = (
     <Box sx={{ px: 1.5, pt: 1.5, pb: 1, display: 'flex', alignItems: 'center' }}>
-      <Box component="img" src={yometelLogoBlue} alt="Yometel" sx={{ height: 38, width: 'auto', display: 'block' }} />
+      <ButtonBase
+        aria-label="Home"
+        onClick={() => openFromMenu(homePage)}
+        sx={{ borderRadius: '12px', p: 0.5, m: -0.5, '&:focus-visible': { outline: '2px solid #2a78bd', outlineOffset: 2 } }}
+      >
+        <Box component="img" src={yometelLogoBlue} alt="Yometel" sx={{ height: 38, width: 'auto', display: 'block' }} />
+      </ButtonBase>
     </Box>
   );
   const navSx = {
@@ -2484,14 +2517,7 @@ const InnerPage = () => {
           selected={on}
           aria-current={on ? 'page' : undefined}
           // From the menu: the page's chooser first (client 2026-12-09).
-          onClick={() => {
-            clearPageChoices();
-            // Choosers the shell keeps itself start empty too (client
-            // 2026-12-09: Sustainability kept its product).
-            setSustainProductId('');
-            if (isAdmin && page === 'brand') setBrandPageTarget((t) => ({ ...(t || {}), companyId: '' }));
-            go(page);
-          }}
+          onClick={() => openFromMenu(page)}
         >
           <ListItemIcon><Icon /></ListItemIcon>
           <ListItemText primary={label} />
@@ -2644,7 +2670,7 @@ const InnerPage = () => {
             >
               <MenuIcon />
             </IconButton>
-            {activePage !== 'dashboard' && (
+            {activePage !== homePage && (
               <IconButton
                 aria-label="Back"
                 onClick={backPress}
@@ -2778,6 +2804,25 @@ const InnerPage = () => {
             </MenuItem>
           </Menu>
           </Box>
+
+          {activePage === 'home' && (
+            <HomePage
+              isAdmin={isAdmin}
+              isSupervisor={isSupervisor}
+              isWorkingEmployee={isWorkingEmployee}
+              isCompanyAccount={isCompanyAccount}
+              company={company}
+              products={products}
+              canSee={homeCanSee}
+              onOpen={openFromMenu}
+              onNewProduct={canEditProducts ? () => {
+                resetFields();
+                setProductPanelMode('edit');
+                setPreviousPage(activePage);
+                setActivePage('newProduct');
+              } : undefined}
+            />
+          )}
 
           {activePage === 'dashboard' && (
             <DashboardPage
