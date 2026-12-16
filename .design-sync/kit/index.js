@@ -12,6 +12,21 @@ export { default as PageHelp } from '../../src/components/PageHelp';
 export { default as AuthShell } from '../../src/components/AuthShell';
 export { default as AuthPage } from '../../src/components/AuthPage';
 export { default as AiConciergeConsentPage } from '../../src/components/AiConciergeConsentPage';
+export { BarTabs } from '../../src/components/PageHeader';
+export { default as AskField } from '../../src/components/AskField';
+export { default as EmptyState } from '../../src/components/EmptyState';
+export { default as FilterBar } from '../../src/components/FilterBar';
+export { default as TopPager } from '../../src/components/TopPager';
+
+// Dialogs and actions
+export { default as MessageDialog } from '../../src/components/MessageDialog';
+export { default as DialogClose } from '../../src/components/DialogClose';
+export { default as RemoveButton } from '../../src/components/RemoveButton';
+export { default as MediaViewer } from '../../src/components/MediaViewer';
+
+// Choosers (products and companies)
+export { default as ProductBar } from '../../src/components/ProductBar';
+export { BrandPickerGrid } from '../../src/components/BrandPicker';
 
 // Feedback
 export { default as GlobalFeedback } from '../../src/components/GlobalFeedback';

@@ -72,8 +72,8 @@ if (!existsSync(join(PKG, types))) {
   process.exit(1);
 }
 
-// The Poppins web font import (config.cssEntry must live in the package).
-copyFileSync(join(ROOT, '.design-sync', 'fonts.css'), join(PKG, 'fonts.css'));
+// The theme's values as CSS tokens + the font import (config.cssEntry must live in the package).
+copyFileSync(join(ROOT, '.design-sync', 'theme.css'), join(PKG, 'theme.css'));
 
 writeFileSync(join(PKG, 'package.json'), JSON.stringify({
   name: '@yometel/dpp-admin',

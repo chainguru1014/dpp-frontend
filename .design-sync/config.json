@@ -4,7 +4,7 @@
   "pkg": "@yometel/dpp-admin",
   "globalName": "YometelDppAdmin",
   "buildCmd": "node .design-sync/build-ds.mjs",
-  "cssEntry": "fonts.css",
+  "cssEntry": "theme.css",
   "provider": {
     "component": "YometelAdminProvider"
   },
@@ -32,7 +32,18 @@
     "MediaLightbox": "../../groups/product.md",
     "VideoListEditor": "../../groups/product.md",
     "CompanyPreview": "../../groups/admin.md",
-    "UserEditDialog": "../../groups/admin.md"
+    "UserEditDialog": "../../groups/admin.md",
+    "BarTabs": "../../groups/page.md",
+    "AskField": "../../groups/page.md",
+    "EmptyState": "../../groups/page.md",
+    "FilterBar": "../../groups/page.md",
+    "TopPager": "../../groups/page.md",
+    "MessageDialog": "../../groups/dialogs.md",
+    "DialogClose": "../../groups/dialogs.md",
+    "RemoveButton": "../../groups/dialogs.md",
+    "MediaViewer": "../../groups/product.md",
+    "ProductBar": "../../groups/choosers.md",
+    "BrandPickerGrid": "../../groups/choosers.md"
   },
   "componentSrcMap": {
     "Box": null,
@@ -150,6 +161,46 @@
     "PreviewModal": {
       "cardMode": "single",
       "viewport": "900x900"
+    },
+    "MessageDialog": {
+      "cardMode": "single",
+      "viewport": "900x600"
+    },
+    "MediaViewer": {
+      "cardMode": "single",
+      "viewport": "1000x700"
+    },
+    "BrandPickerGrid": {
+      "cardMode": "single",
+      "viewport": "1280x720"
+    },
+    "ProductBar": {
+      "cardMode": "single",
+      "viewport": "1100x240",
+      "primaryStory": "WithButtons"
+    },
+    "BarTabs": {
+      "cardMode": "column"
+    },
+    "AskField": {
+      "cardMode": "column"
+    },
+    "FilterBar": {
+      "cardMode": "single",
+      "viewport": "1100x240",
+      "primaryStory": "ScansList"
+    },
+    "TopPager": {
+      "cardMode": "column"
+    },
+    "EmptyState": {
+      "cardMode": "column"
+    },
+    "DialogClose": {
+      "cardMode": "column"
+    },
+    "RemoveButton": {
+      "cardMode": "column"
     }
   },
   "dtsPropsFor": {

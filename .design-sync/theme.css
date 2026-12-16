@@ -1,0 +1,58 @@
+/* Yometel DPP Admin - the admin theme's values as CSS custom properties.
+   Copied from src/theme.js (the MUI theme is the source of truth; keep these
+   in step when it changes). Designs style with MUI `sx` and theme keys; these
+   names are for reading the palette, and for plain CSS where MUI is not used. */
+
+/* The admin site's index.html still loads Poppins, but the theme no longer
+   uses it: text is the system face (SF Pro on Mac, Segoe UI on Windows). */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
+:root {
+  /* Colour: dark blue, gray, black and white only (no red/yellow/green). */
+  --color-primary: #1b4f72;          /* navy: text links, chosen borders, icons, success/error/warning too */
+  --color-primary-dark: #123a56;     /* hover and gradient dark stop */
+  --color-primary-light: #4a96dd;    /* azure: EmptyState icons, accents */
+  --color-button-blue: #2f80c8;      /* app button blue */
+  --color-gradient-from: #2a78bd;    /* contained buttons and chosen tab: #2a78bd -> #1b4f72 at 135deg */
+  --color-appbar-from: #4584db;      /* shell top bar: #4584db -> #4787d1 at 90deg */
+  --color-secondary: #51617a;        /* secondary gray */
+  --color-info: #2f6fb0;
+  --color-background: #eef1f5;       /* page canvas (background.default) */
+  --color-paper: #ffffff;            /* cards, inputs, dialogs */
+  --color-text: #1c1c1e;             /* text.primary */
+  --color-text-secondary: #5f6b78;   /* text.secondary, table column heads */
+  --color-text-disabled: #8a95a1;
+  --color-divider: #dfe5ec;          /* card and field borders */
+  --color-row-divider: #eef0f2;      /* table row lines */
+  --color-table-head: #f6f8fb;       /* table head and DataGrid header */
+  --color-soft-blue: #e8f1fb;        /* icon circles, industry pills */
+  --color-fill-gray: rgba(120,120,128,0.13); /* outlined buttons, tab track, icon buttons */
+
+  /* Shape */
+  --radius-card: 24px;               /* every Card and Paper */
+  --radius-dialog: 28px;
+  --radius-input: 14px;              /* text fields, theme.shape.borderRadius */
+  --radius-tab-track: 24px;
+  --radius-pill: 999px;              /* buttons, chips */
+
+  /* Size */
+  --size-button: 44px;               /* every Button, one size */
+  --size-icon-button: 42px;
+  --size-menu-item: 48px;
+  --space-1: 8px;                    /* MUI spacing unit: p: 3 = 24px */
+  --space-2: 16px;
+  --space-3: 24px;
+
+  /* Type: light 300 for titles and content, 400 for buttons, tabs, chips,
+     typed text and table heads. Never bold. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, Roboto, sans-serif;
+  --font-weight-text: 300;
+  --font-weight-control: 400;
+  --font-size-h5: 1.9rem;            /* page titles inside content */
+  --font-size-h6: 1.35rem;           /* card titles */
+  --font-size-subtitle1: 1.15rem;
+  --font-size-body1: 1.0625rem;      /* 17px body */
+  --font-size-body2: 1rem;
+  --font-size-caption: 0.9rem;
+  --font-size-button: 1rem;
+}
