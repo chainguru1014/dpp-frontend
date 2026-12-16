@@ -183,7 +183,7 @@ const InviteDialog = ({ open, onClose, onInvited, token, restrictToWorkingEmploy
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           error={!!emailError}
-          helperText={emailError || (selectedCompany ? `${domainHint}. They get a welcome email and sign in with a code sent to this address.` : 'Choose the company first.')}
+          helperText={emailError || (selectedCompany ? `${domainHint}. They get a welcome email${employeeType === 'working_employee' ? ' and sign in on the app with this address and the staff password given in that email' : ' and sign in with a code sent to this address'}.` : 'Choose the company first.')}
           fullWidth
           autoFocus={!isAdmin}
         />
