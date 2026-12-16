@@ -74,6 +74,12 @@ export default function HomePage({
   const staffWeek = staff ? days.slice(-7).reduce((n, d) => n + (d.count || 0), 0) : null;
   const productCount = totals?.products ?? (products.length || null);
   const scanDelta = totals?.deltas?.scans;
+  // Codes made for the products (client 2026-12-16): all, and the new ones.
+  const codesFigure = {
+    label: 'Codes created', value: totals?.codes,
+    sub: totals?.codesLast30 ? `+${fmt(totals.codesLast30)} in 30 days` : (isAdmin ? 'All products' : 'Your products'),
+    Icon: QrCode2Icon, page: 'generateCode',
+  };
 
   const figures = (isWorkingEmployee ? [
     { label: 'Today', value: staffToday, sub: 'My scan records', Icon: ScheduleIcon, page: 'captureHistory' },
@@ -82,12 +88,14 @@ export default function HomePage({
     { label: 'Products', value: productCount, sub: 'Your company', Icon: Inventory2OutlinedIcon, page: 'products' },
   ] : isAdmin ? [
     { label: 'Products', value: productCount, sub: 'All companies', Icon: Inventory2OutlinedIcon, page: 'products' },
+    codesFigure,
     { label: 'Consumers', value: totals?.users, sub: 'App accounts', Icon: PersonOutlineIcon, page: 'users' },
     { label: 'Consumer scans', value: totals?.scans, sub: scanDelta != null ? `${scanDelta > 0 ? '+' : ''}${Math.round(scanDelta)}% in 30 days` : 'All time', Icon: QrCodeScannerIcon, page: 'history' },
     { label: 'Companies', value: totals?.companies, sub: 'On the platform', Icon: ApartmentOutlinedIcon, page: 'companies' },
     { label: 'Staff scans', value: staff?.total, sub: staffWeek != null ? `${fmt(staffWeek)} this week` : 'Staff scan records', Icon: FactCheckOutlinedIcon, page: 'captureHistory' },
   ] : [
     { label: 'Products', value: productCount, sub: 'Your company', Icon: Inventory2OutlinedIcon, page: 'products' },
+    codesFigure,
     { label: 'Consumer scans', value: totals?.scans, sub: scanDelta != null ? `${scanDelta > 0 ? '+' : ''}${Math.round(scanDelta)}% in 30 days` : 'Your products', Icon: QrCodeScannerIcon, page: 'history' },
     { label: 'Employees', value: employees, sub: 'Staff accounts', Icon: GroupsOutlinedIcon, page: 'employeeAuditLog' },
     { label: 'Staff scans', value: staff?.total, sub: staffWeek != null ? `${fmt(staffWeek)} this week` : 'Staff scan records', Icon: FactCheckOutlinedIcon, page: 'captureHistory' },
@@ -97,12 +105,12 @@ export default function HomePage({
   // ----- Tasks, in the menu's groups. [page, label, Icon, what it is for] -----
   const groups = (isWorkingEmployee ? [
     { title: 'My work', line: 'Review the scans you have recorded in the app', Icon: FactCheckOutlinedIcon, items: [
-      ['captureHistory', 'My scan records', FactCheckOutlinedIcon, 'Every step you recorded, by date'],
+      ['captureHistory', 'My scan records', FactCheckOutlinedIcon, 'All scans you recorded, by date'],
       ['rfidScan', 'RFID scanning', NfcIcon, 'Read RFID tags with a connected reader'],
     ] },
     { title: 'Products', line: 'Look up your company’s products and their journey', Icon: Inventory2OutlinedIcon, items: [
       ['products', 'Products', Inventory2OutlinedIcon, 'Your company’s product list'],
-      ['itemSearch', 'Product analysis', TravelExploreIcon, 'Where each product has been, and when'],
+      ['itemSearch', 'Product analysis', TravelExploreIcon, 'See where each of your products was scanned, when, and by whom'],
     ] },
   ] : [
     { title: 'Products', line: 'Add products, create their codes and record their impact', Icon: Inventory2OutlinedIcon, items: [
@@ -129,7 +137,7 @@ export default function HomePage({
       : { title: 'Your organization', line: 'Manage your company profile, staff and workflows', Icon: BusinessOutlinedIcon, items: [
         ['brand', 'Company profile', StorefrontOutlinedIcon, 'What consumers see of your brand'],
         ['employeeAuditLog', 'Employees', GroupsOutlinedIcon, 'Staff accounts and passwords'],
-        ['brand:workflows', 'Workflows', AccountTreeOutlinedIcon, 'The steps your staff record'],
+        ['brand:workflows', 'Workflows', AccountTreeOutlinedIcon, 'The workflows your staff record'],
       ] },
   ]).map((g) => ({ ...g, items: g.items.filter(([page]) => canSee(page)) })).filter((g) => g.items.length);
   const rows = Math.max(1, ...groups.map((g) => g.items.length));
@@ -282,7 +290,8 @@ export default function HomePage({
           ))}
         </Box>
 
-        <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 2, flexWrap: 'wrap', minWidth: 0 }}>
+        {/* More room under the figures (client 2026-12-16). */}
+        <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 2, flexWrap: 'wrap', minWidth: 0, mt: 'clamp(6px, 1.8vh, 22px)' }}>
           <Typography component="h2" sx={{ fontSize: 'clamp(18px, 2.4vh, 26px)', fontWeight: 300, color: '#1c1c1e', lineHeight: 1.2 }}>What would you like to do?</Typography>
           <Typography sx={{ fontSize: 'clamp(13px, 1.6vh, 17px)', fontWeight: 300, color: '#5f6b7a', lineHeight: 1.2 }}>{roleLine}</Typography>
         </Box>
