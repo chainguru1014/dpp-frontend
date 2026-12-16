@@ -219,9 +219,10 @@ const AuthShell = ({ children, cardSx, activeSlide: controlledActiveSlide }) => 
         // text inside is darkened (AUTH_MUTED in AuthPage / consent page) so
         // it stays readable over the dark photos.
         // More see-through (client 2026-12-09): 30% white, a 6px blur.
-        bgcolor: alpha('#ffffff', 0.3),
-        backdropFilter: 'blur(6px)',
-        WebkitBackdropFilter: 'blur(6px)',
+        // A little more again (client 2026-12-16): 20% white, a 4px blur.
+        bgcolor: alpha('#ffffff', 0.2),
+        backdropFilter: 'blur(4px)',
+        WebkitBackdropFilter: 'blur(4px)',
         border: '1px solid rgba(255,255,255,0.45)',
         // Text, lines and icons on the glass are white (client 2026-12-09,
         // was the app's navy), with a soft shadow so they read on light photos.

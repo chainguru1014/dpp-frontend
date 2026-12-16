@@ -3,6 +3,7 @@ import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, 
 import DownloadIcon from '@mui/icons-material/Download';
 import DialogClose from '../DialogClose';
 import { CSV_KINDS, examplesFor, downloadSampleCsv } from '../../utils/identifierCsv';
+import { NAVY_OUTLINED } from '../../theme';
 
 // Why a CSV file of codes could not be imported (client 2026-12-11): what
 // needs correcting, then what a valid file for this kind of code looks like,
@@ -72,7 +73,7 @@ export default function CsvImportProblems({ problems, kind, gtin14, onClose }) {
       </DialogContent>
       <DialogActions>
         {spec && (
-          <Button startIcon={<DownloadIcon />} onClick={() => downloadSampleCsv(kind, examples)}>
+          <Button variant="outlined" sx={NAVY_OUTLINED} startIcon={<DownloadIcon />} onClick={() => downloadSampleCsv(kind, examples)}>
             Download a sample file
           </Button>
         )}

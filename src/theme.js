@@ -27,6 +27,24 @@ export const TAB_GRADIENT = 'linear-gradient(135deg,#2a78bd,#1b4f72)';
 export const CARD_RADIUS = '24px';
 // One button size everywhere (client 2026-12-09).
 export const BTN_H = 44;
+// A dark blue outlined button (client 2026-12-16): white, a navy line and
+// navy words. Used for the side actions next to a filled button and on page
+// cards, e.g. <Button variant="outlined" sx={NAVY_OUTLINED}>. Also used for
+// the chosen choice of a ToggleButtonGroup (NAVY_OUTLINED_TOGGLE).
+export const NAVY_OUTLINED = {
+  color: navy,
+  backgroundColor: '#ffffff',
+  border: `1.5px solid ${navy}`,
+  '&:hover': { backgroundColor: 'rgba(27,79,114,0.06)', border: `1.5px solid ${navy}` },
+  '&.Mui-disabled': { color: 'rgba(27,79,114,0.4)', border: '1.5px solid rgba(27,79,114,0.3)', backgroundColor: '#ffffff' },
+};
+export const NAVY_OUTLINED_TOGGLE = {
+  '& .MuiToggleButton-root.Mui-selected, & .MuiToggleButton-root.Mui-selected:hover': {
+    color: navy,
+    backgroundColor: '#ffffff',
+    boxShadow: `inset 0 0 0 1.5px ${navy}`,
+  },
+};
 const BUTTON_BASE = {
   borderRadius: 999,
   textTransform: 'none',

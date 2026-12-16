@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useBackTrail } from '../../utils/pageBack';
 import { Box, Typography, Button, TextField, MenuItem, IconButton, Alert, Paper, Tooltip, Chip } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
@@ -7,13 +7,15 @@ import UndoIcon from '@mui/icons-material/Undo';
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import { getAdminUserData, getProcessSteps, listBrands, updateProcessSteps } from '../../helper';
-import { PROCESS_STEP_TYPES as TYPE_OPTIONS, processStepTypeLabel } from '../../utils/processStepTypes';
+import { PROCESS_STEP_TYPES as TYPE_OPTIONS } from '../../utils/processStepTypes';
 import PageHeader from '../../components/PageHeader';
 import Loader from '../../components/Loader';
 import { BrandBar, BrandPickerGrid, companyOptionsFrom } from '../../components/BrandPicker';
 import { confirmAction, notifySuccess } from '../../utils/feedbackBus';
 import { pageCompanyChoice, rememberPageCompany } from '../../utils/selectionMemory';
 import RemoveButton from '../../components/RemoveButton';
+import { NAVY_OUTLINED } from '../../theme';
+import { APP_URL } from '../products/previewPages';
 
 const MIN_STEPS = 1;
 const MAX_STEPS = 18;
@@ -189,7 +191,7 @@ const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId 
                 {dirty && (
                   <Button startIcon={<UndoIcon />} onClick={reload} disabled={saving}>Undo changes</Button>
                 )}
-                <Button variant="outlined" startIcon={<AddIcon />} onClick={handleAdd} disabled={steps.length >= MAX_STEPS || loading}>
+                <Button variant="outlined" sx={NAVY_OUTLINED} startIcon={<AddIcon />} onClick={handleAdd} disabled={steps.length >= MAX_STEPS || loading}>
                   Add step
                 </Button>
                 <Button variant="contained" startIcon={<SaveIcon />} onClick={handleSave} disabled={saving || loading || !dirty}>
@@ -266,47 +268,41 @@ const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId 
   );
 };
 
-// The app's Select workflow page (app/src/screens/SelectWorkflowScreen.tsx)
-// drawn at the iPhone 16's 393 x 852 pt and scaled to 300 px: round back
-// button, large title, then every workflow on one screen; each row's height
-// comes from the room and the number of rows (40 to 60 pt), the first one
-// shown as chosen.
-const PHONE = { w: 393, h: 852, bezel: 12, radius: 55 };
-const BLUE = '#2a78bd';
+// The app's real Select workflow page (client 2026-12-16): the staff app's
+// web build at /preview/workflow in an iPhone frame, sent the steps as they
+// are edited (app/src/utils/previewDraft.ts). It is the app's own page, so
+// it changes by itself whenever the app's page changes.
+//   admin -> app  { type: 'dpp-workflow', steps: [{ entity, type }] }
+//   app -> admin  { type: 'dpp-workflow-ready' } (send them again, please)
+const WORKFLOW_PREVIEW_SRC = `${APP_URL}/preview/workflow`;
 function SelectWorkflowPhone({ steps, width = 300 }) {
-  const outerW = PHONE.w + PHONE.bezel * 2;
-  const outerH = PHONE.h + PHONE.bezel * 2;
-  const scale = width / outerW;
-  const listH = PHONE.h - 170 - 40;
-  const gap = 8;
-  const n = Math.max(1, steps.length);
-  const rowH = Math.max(40, Math.min(60, Math.floor((listH - gap * (n - 1)) / n)));
-  const font = Math.max(14, Math.min(18, Math.round(rowH * 0.34)));
+  const frame = useRef(null);
+  const inner = width - 20;
+  const scale = inner / 390;
+  const send = useCallback(() => {
+    try {
+      frame.current?.contentWindow?.postMessage({ type: 'dpp-workflow', steps: steps.map((x) => ({ entity: x.entity.trim(), type: x.type || '' })) }, APP_URL);
+    } catch (e) { /* not loaded yet */ }
+  }, [steps]);
+  useEffect(() => { send(); }, [send]);
+  useEffect(() => {
+    const onMessage = (e) => {
+      if (e.source === frame.current?.contentWindow && e.data?.type === 'dpp-workflow-ready') send();
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [send]);
   return (
-    <Box sx={{ width, height: Math.round(outerH * scale), position: 'relative', flexShrink: 0 }} aria-label="Preview of the app’s Select workflow page">
-      <Box sx={{ position: 'absolute', top: 0, left: 0, width: outerW, height: outerH, transform: `scale(${scale})`, transformOrigin: 'top left', p: `${PHONE.bezel}px`, bgcolor: '#1d1d1f', borderRadius: `${PHONE.radius + PHONE.bezel}px`, boxShadow: '0 18px 44px rgba(0,0,0,0.28), inset 0 0 0 2px #3a3a3c' }}>
-        <Box sx={{ width: PHONE.w, height: PHONE.h, borderRadius: `${PHONE.radius}px`, overflow: 'hidden', position: 'relative', bgcolor: '#f4f7fc', fontFamily: '-apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif' }}>
-          <Box sx={{ position: 'absolute', top: 11, left: '50%', ml: '-63px', width: 126, height: 37, borderRadius: '20px', bgcolor: '#000' }} />
-          <Box sx={{ position: 'absolute', top: 58, left: 16, width: 40, height: 40, borderRadius: '50%', bgcolor: 'rgba(255,255,255,0.85)', boxShadow: '0 2px 10px rgba(0,0,0,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#1c1c1e', fontSize: 26, lineHeight: 1 }}>‹</Box>
-          <Typography sx={{ position: 'absolute', top: 108, left: 20, fontSize: 34, color: '#1c1c1e', fontFamily: 'inherit' }}>Select workflow</Typography>
-          <Box sx={{ position: 'absolute', top: 170, left: 16, right: 16, height: listH, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: `${gap}px` }}>
-            {steps.map((st, i) => {
-              const on = i === 0;
-              return (
-                <Box key={i} sx={{ height: rowH, flexShrink: 0, display: 'flex', alignItems: 'stretch', borderRadius: '16px', border: `${on ? 2 : 1.5}px solid ${BLUE}`, bgcolor: on ? '#eef5fd' : '#fff', overflow: 'hidden', boxShadow: '0 2px 6px rgba(27,79,114,0.08)' }}>
-                  <Box sx={{ width: Math.max(40, rowH), flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: on ? BLUE : '#f1f5fb', color: on ? '#fff' : BLUE, fontSize: font }}>{i + 1}</Box>
-                  <Typography noWrap sx={{ alignSelf: 'center', px: 2, fontSize: font, color: '#1c1c1e', fontFamily: 'inherit' }}>
-                    {`${st.entity.trim()} (${processStepTypeLabel(st.type)})`}
-                  </Typography>
-                </Box>
-              );
-            })}
-            {!steps.length && (
-              <Typography sx={{ textAlign: 'center', color: '#5f6b78', fontSize: 17, fontFamily: 'inherit' }}>Name a place to see the step here.</Typography>
-            )}
-          </Box>
-          <Box sx={{ position: 'absolute', bottom: 8, left: '50%', ml: '-70px', width: 140, height: 5, borderRadius: '3px', bgcolor: 'rgba(0,0,0,0.75)' }} />
-        </Box>
+    <Box sx={{ width, height: Math.round(844 * scale) + 20, flexShrink: 0, borderRadius: '44px', bgcolor: '#111', p: '10px', boxShadow: '0 18px 40px rgba(18,58,86,0.25)' }}>
+      <Box sx={{ width: inner, height: Math.round(844 * scale), borderRadius: '34px', overflow: 'hidden', bgcolor: '#f4f7fc', position: 'relative' }}>
+        <Box
+          component="iframe"
+          ref={frame}
+          title="Preview of the app’s Select workflow page"
+          src={WORKFLOW_PREVIEW_SRC}
+          onLoad={send}
+          sx={{ border: 0, width: 390, height: 844, transform: `scale(${scale})`, transformOrigin: '0 0', display: 'block' }}
+        />
       </Box>
     </Box>
   );

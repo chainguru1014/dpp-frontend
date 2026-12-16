@@ -23,6 +23,7 @@ import { BrandMark } from '../admin/CompanyManagementSection';
 import ProcessStepsPage from '../process-steps/ProcessStepsPage';
 import useSmallLaptop from '../../hooks/useSmallLaptop';
 import PhotoCameraIcon from '@mui/icons-material/PhotoCamera';
+import { NAVY_OUTLINED } from '../../theme';
 
 // The same phone view the Preview dialog shows.
 const DppPhoneView = React.lazy(() => import('../../components/PreviewModal').then((m) => ({ default: m.DppPhoneView })));
@@ -326,18 +327,18 @@ export default function BrandPage({
                     the right: Workflows and Change company. No Remove here
                     (client 2026-12-10). */}
                 {isAdmin && onOpenProducts && (
-                  <Button variant="outlined" startIcon={<Inventory2Icon />} onClick={() => onOpenProducts(brand.company_id)}>Products</Button>
+                  <Button variant="outlined" sx={NAVY_OUTLINED} startIcon={<Inventory2Icon />} onClick={() => onOpenProducts(brand.company_id)}>Products</Button>
                 )}
                 {onOpenEmployees && (
-                  <Button variant="outlined" startIcon={<GroupsIcon />} onClick={() => onOpenEmployees(brand.company_id)}>Employees</Button>
+                  <Button variant="outlined" sx={NAVY_OUTLINED} startIcon={<GroupsIcon />} onClick={() => onOpenEmployees(brand.company_id)}>Employees</Button>
                 )}
                 {/* This company's scan records (client 2026-12-04). */}
                 {onOpenWorkRecords && (
-                  <Button variant="outlined" startIcon={<FactCheckIcon />} onClick={() => onOpenWorkRecords(brand.company_id)}>Staff scan records</Button>
+                  <Button variant="outlined" sx={NAVY_OUTLINED} startIcon={<FactCheckIcon />} onClick={() => onOpenWorkRecords(brand.company_id)}>Staff scan records</Button>
                 )}
                 {isAdmin && onBack && <Box aria-hidden />}
                 {canManageWorkflows && (
-                  <Button variant="outlined" startIcon={<AccountTreeIcon />} onClick={() => setWorkflowsOpen(true)}>Workflows</Button>
+                  <Button variant="outlined" sx={NAVY_OUTLINED} startIcon={<AccountTreeIcon />} onClick={() => setWorkflowsOpen(true)}>Workflows</Button>
                 )}
               </>
             )}
@@ -384,7 +385,7 @@ export default function BrandPage({
                       <Stack direction="row" spacing={1} sx={{ position: 'absolute', right: 12, bottom: 12 }}>
                         {/* Styled like the other buttons (client 2026-12-04), the grey made
                             solid so they read over the photo. */}
-                        <Button size="small" variant="outlined" component="label" disabled={uploading === 'coverUrl'} sx={{ bgcolor: '#ededee', '&:hover': { bgcolor: '#e4e4e6' } }}>
+                        <Button size="small" variant="outlined" component="label" disabled={uploading === 'coverUrl'} sx={NAVY_OUTLINED}>
                           {uploading === 'coverUrl' ? 'Uploading…' : details.coverUrl ? 'Change cover' : 'Add a cover photo'}
                           <input type="file" accept="image/*" hidden onChange={(e) => uploadImage('coverUrl', e)} />
                         </Button>

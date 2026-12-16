@@ -251,6 +251,7 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
     email: '',
     name: '',
     employeeType: 'working_employee',
+    password: '',
   });
   const [rowError, setRowError] = useState('');
   // One search box (name, email, domain, brand) and a Role filter.
@@ -327,6 +328,7 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
       email: employee.email || '',
       name: employee.name || '',
       employeeType: employee.employeeType || 'working_employee',
+      password: '',
     });
   };
 
@@ -341,6 +343,8 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
       email: draft.email.trim(),
       name: draft.name.trim(),
       employeeType: draft.employeeType,
+      // A new password only when one was typed (client 2026-12-16).
+      ...(draft.password.trim() ? { password: draft.password.trim() } : {}),
     });
     if (!res.ok) {
       setRowError(res.message || 'The changes could not be saved. Please try again.');
@@ -373,7 +377,7 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
       headerName: 'Work email',
       // Columns share the width, small enough together for a low
       // resolution: no horizontal scroll bar (client 2026-12-11).
-      minWidth: 200, flex: 1.3,
+      minWidth: 180, flex: 1.3,
       renderCell: (p) =>
         editingId === p.row._id ? (
           <TextField
@@ -389,7 +393,7 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
     {
       field: 'name',
       headerName: 'Name',
-      minWidth: 150, flex: 1,
+      minWidth: 130, flex: 1,
       renderCell: (p) =>
         editingId === p.row._id ? (
           <TextField
@@ -403,13 +407,13 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
         ),
     },
     ...(showCompanyColumn
-      ? [{ field: 'companyName', headerName: 'Company', minWidth: 130, flex: 0.8, valueGetter: (p) => p.row.companyName || '—' }]
+      ? [{ field: 'companyName', headerName: 'Company', minWidth: 120, flex: 0.8, valueGetter: (p) => p.row.companyName || '—' }]
       : []),
-    { field: 'emailDomain', headerName: 'Domain', minWidth: 170, flex: 1 }, // wide enough for the whole domain (client 2026-12-10)
+    { field: 'emailDomain', headerName: 'Domain', minWidth: 150, flex: 1 }, // wide enough for the whole domain (client 2026-12-10)
     {
       field: 'employeeType',
       headerName: 'Role',
-      minWidth: 150, flex: 0.8,
+      minWidth: 130, flex: 0.8,
       renderCell: (p) =>
         editingId === p.row._id ? (
           <Select
@@ -426,6 +430,33 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
           'Supervisor'
         ) : (
           'Working employee'
+        ),
+    },
+    // Password (client 2026-12-16): the super admin and the Supervisor set a
+    // new one here. Passwords are stored scrambled, so the column says
+    // whether it is still the default one, the person's own, or not set.
+    {
+      field: 'password',
+      headerName: 'Password',
+      minWidth: 130, flex: 0.8,
+      sortable: false,
+      renderCell: (p) =>
+        editingId === p.row._id ? (
+          <TextField
+            size="small"
+            fullWidth
+            placeholder="New password"
+            autoComplete="new-password"
+            inputProps={{ 'aria-label': 'New password (leave empty to keep the current one)' }}
+            value={draft.password}
+            onChange={(e) => setDraft((d) => ({ ...d, password: e.target.value }))}
+          />
+        ) : !p.row.hasPassword ? (
+          'Not set'
+        ) : p.row.passwordIsDefault ? (
+          'Default password'
+        ) : (
+          'Own password'
         ),
     },
     {

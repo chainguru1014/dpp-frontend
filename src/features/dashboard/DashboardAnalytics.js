@@ -14,6 +14,7 @@ import PublicIcon from '@mui/icons-material/Public';
 import VerifiedIcon from '@mui/icons-material/Verified';
 import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
 import StorefrontIcon from '@mui/icons-material/StorefrontOutlined';
+import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined';
 import CameraAltIcon from '@mui/icons-material/CameraAlt';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import useSaveCounts from '../products/useSaveCounts';
@@ -538,6 +539,10 @@ export default function DashboardAnalytics({
 
   const t = a.totals || {};
   const applied = appliedCount;
+  // Staff scans: change since 30 days ago, from the last 30 days' counts.
+  const staffLast30 = (captureStats?.capturesByDay || []).reduce((n, d) => n + (d.count || 0), 0);
+  const staffBefore = (captureStats?.total || 0) - staffLast30;
+  const staffDelta = captureStats && staffBefore > 0 ? Math.round((staffLast30 / staffBefore) * 1000) / 10 : null;
 
   // The client's dashboard (2026-11-24): six figures in a row; scans by
   // category, the 30-day trend and scans by country side by side; the
@@ -549,15 +554,16 @@ export default function DashboardAnalytics({
       { key: 'countries', icon: PublicIcon, label: 'Countries', value: t.countries ?? 0 },
     ]
     : [
-      { key: 'scans', icon: QrCodeScannerIcon, label: 'Total scans', value: t.scans ?? 0, delta: t.deltas?.scans },
-      // SKUs before items, neither clickable (client 2026-11-30).
-      { key: 'skus', icon: SellIcon, label: 'Products (SKUs)', value: t.uniqueSkus ?? 0, delta: t.deltas?.uniqueSkus },
-      { key: 'items', icon: QrCodeScannerIcon, label: 'Items scanned', value: t.uniqueItems ?? 0, delta: t.deltas?.uniqueItems },
-      // No 30-day-old store count to compare with yet: a short line instead
-      // (the same green note as Countries / Data Integrity).
-      { key: 'stores', icon: StorefrontIcon, label: 'Stores', value: t.retailStores ?? 0, delta: t.deltas?.retailStores, sub: t.deltas?.retailStores == null ? 'With scans' : undefined },
+      // Consumer scans and staff scans, each opening its own page (client
+      // 2026-12-16: "Total scans" and "Items scanned" were too alike).
+      { key: 'scans', icon: QrCodeScannerIcon, label: 'Consumer scans', value: t.scans ?? 0, delta: t.deltas?.scans, onClick: onNavigateToScanHistory },
+      { key: 'skus', icon: SellIcon, label: 'Products (SKUs)', value: t.uniqueSkus ?? 0, delta: t.deltas?.uniqueSkus, onClick: onNavigateToProducts },
+      { key: 'staff', icon: FactCheckOutlinedIcon, label: isWorkingEmployee ? 'My scan records' : 'Staff scans', value: captureStats?.total ?? 0, delta: staffDelta, sub: staffDelta == null ? 'Staff scan records' : undefined, onClick: onNavigateToCaptureHistory },
+      // Was "Stores": different places (internet connection and city) that
+      // consumers scanned from — not a count of likes (client 2026-12-16).
+      { key: 'stores', icon: StorefrontIcon, label: 'Scan places', value: t.retailStores ?? 0, delta: t.deltas?.retailStores, sub: t.deltas?.retailStores == null ? 'Where consumers scanned' : undefined },
       { key: 'countries', icon: PublicIcon, label: 'Countries', value: t.countries ?? 0, sub: 'Scan locations' },
-      { key: 'integrity', icon: VerifiedUserOutlinedIcon, label: 'Data integrity', value: `${t.dataIntegrity ?? 100}%`, sub: 'Records verified' },
+      { key: 'integrity', icon: VerifiedUserOutlinedIcon, label: 'Data integrity', value: `${t.dataIntegrity ?? 100}%`, sub: 'Records verified', onClick: onNavigateToScanHistory },
     ];
 
   const set = (k) => (e) => setFilters((f) => ({ ...f, [k]: e.target.value }));

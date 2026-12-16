@@ -10,6 +10,7 @@ import { pdf } from '@react-pdf/renderer';
 import MyDocument from './exportPDF';
 import Stat from './Stat';
 import { notifyError, notifySuccess } from '../../utils/feedbackBus';
+import { NAVY_OUTLINED_TOGGLE } from '../../theme';
 
 const cardStyle = {
     position: 'absolute',
@@ -149,6 +150,7 @@ export default function PrintDialog({
                             exclusive
                             onChange={(e, v) => v && setPrintMode(v)}
                             fullWidth
+                            sx={NAVY_OUTLINED_TOGGLE}
                         >
                             <ToggleButton value="print" disabled={available === 0}>New codes</ToggleButton>
                             <ToggleButton value="reprint" disabled={printed === 0}>Print again</ToggleButton>

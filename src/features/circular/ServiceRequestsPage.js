@@ -18,6 +18,7 @@ import { TABLE_CARD_SX, TABLE_HEAD_SX } from '../../components/tableStyle';
 import useFitRows from '../../hooks/useFitRows';
 import { subscribeSocketEvent } from '../../utils/notificationSocket';
 import TopPager from '../../components/TopPager';
+import { NAVY_OUTLINED } from '../../theme';
 
 // Ten a page (client 2026-12-03), rows kept low so a page fits without scrolling.
 // Requests per page: 10, small laptops 6 (client 2026-12-05).
@@ -171,7 +172,7 @@ function RequestDialog({ request, canWrite, onClose, onSaved, token }) {
         return (
           <DialogActions sx={{ px: 3, py: low ? 1.25 : 2, flexWrap: 'wrap', gap: 1, '& .MuiButton-root': { whiteSpace: 'nowrap', flexShrink: 0 }, '& > :not(style) ~ :not(style)': { ml: 0 } }}>
             {moves.includes('declined') && (
-              <Button color="error" disabled={busy} onClick={() => save('declined')} sx={{ mr: 'auto' }}>Decline request</Button>
+              <Button variant="outlined" disabled={busy} onClick={() => save('declined')} sx={{ ...NAVY_OUTLINED, mr: 'auto' }}>Decline request</Button>
             )}
             {!moves.length && (
               <Typography variant="body2" color="text.secondary" sx={{ mr: 'auto' }}>
