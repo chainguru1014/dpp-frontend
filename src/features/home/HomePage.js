@@ -114,18 +114,17 @@ export default function HomePage({
       ['itemSearch', 'Product analysis', TravelExploreIcon, 'One product’s journey and activity'],
       ['history', 'Scans and security', GppMaybeOutlinedIcon, 'Consumer scans and suspected copies'],
       ['captureHistory', 'Staff scan records', FactCheckOutlinedIcon, 'Work steps recorded by your staff'],
-      ['rfidScan', 'RFID scanning', NfcIcon, 'Read RFID tags with a connected reader'],
     ] },
-    { title: 'Consumers', line: 'See what consumers are offered and answer their requests', Icon: PeopleOutlineIcon, items: [
+    { title: 'Consumers', line: isAdmin ? 'See what consumers are offered, answer their requests and send announcements' : 'See what consumers are offered and answer their requests', Icon: PeopleOutlineIcon, items: [
       ['recommendations', 'AI recommendations', AutoAwesomeOutlinedIcon, 'What the AI suggests to a consumer'],
       ['serviceRequests', 'Service requests', HandymanOutlinedIcon, 'Repair, resale, rental and recycling'],
+      ...(isAdmin ? [['notifications', 'Announcements', CampaignOutlinedIcon, 'Messages to every app user']] : []),
     ] },
     isAdmin
-      ? { title: 'Administration', line: 'Manage companies, staff, consumers and announcements', Icon: BusinessOutlinedIcon, items: [
+      ? { title: 'Administration', line: 'Manage companies, staff and consumer accounts', Icon: BusinessOutlinedIcon, items: [
         ['companies', 'Companies', ApartmentOutlinedIcon, 'Brand companies on the platform'],
         ['employeeAuditLog', 'Employees', GroupsOutlinedIcon, 'Staff accounts of each company'],
         ['users', 'Consumers', PersonOutlineIcon, 'Consumer app accounts'],
-        ['notifications', 'Announcements', CampaignOutlinedIcon, 'Messages to every app user'],
       ] }
       : { title: 'Your organization', line: 'Manage your company profile, staff and workflows', Icon: BusinessOutlinedIcon, items: [
         ['brand', 'Company profile', StorefrontOutlinedIcon, 'What consumers see of your brand'],
@@ -296,7 +295,10 @@ export default function HomePage({
         <Box component="section" ref={tasksRef} aria-label="Main tasks" sx={{
           display: 'grid', columnGap: 'clamp(10px, 1.6vw, 20px)', rowGap: 'clamp(8px, 1.3vh, 16px)', minHeight: 0,
           gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: `repeat(${side ? groups.length : 2}, minmax(0, 1fr))` },
-          ...(fit ? { gridTemplateRows: Array(side ? 1 : Math.ceil(groups.length / 2)).fill(`auto repeat(${taskRows}, auto) minmax(0, 1fr)`).join(' ') } : {}),
+          // Cards end after the card with the most buttons (client 2026-12-16:
+          // no empty space at the bottom of a card), so no stretching row.
+          alignContent: 'start',
+          ...(fit ? { gridTemplateRows: Array(side ? 1 : Math.ceil(groups.length / 2)).fill(`auto repeat(${taskRows}, auto)`).join(' ') } : {}),
         }}>
           {groups.map((g) => (
             <Box key={g.title} sx={{
@@ -305,7 +307,7 @@ export default function HomePage({
               p: 'clamp(12px, 1.8vh, 26px) clamp(12px, 1.3vw, 26px)',
               display: 'grid', gridTemplateColumns: `repeat(${pairCols}, minmax(0, 1fr))`, columnGap: 1,
               ...(fit
-                ? { gridRow: `span ${taskRows + 2}`, gridTemplateRows: 'subgrid' }
+                ? { gridRow: `span ${taskRows + 1}`, gridTemplateRows: 'subgrid' }
                 : { gridTemplateRows: `auto repeat(${taskRows}, auto)`, rowGap: 1 }),
               // The task rows close together (client 2026-12-16: no big gaps
               // between the buttons on large screens).
