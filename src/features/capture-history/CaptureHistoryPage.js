@@ -157,8 +157,8 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
         <PageHeader
           title={selfEmployee ? 'My scan records' : 'Staff scan records'}
           description={selfEmployee
-            ? 'Work steps you recorded with the mobile app.'
-            : 'Work steps your employees recorded with the mobile app, per employee.'}
+            ? 'Scans you recorded with the mobile app.'
+            : 'Scans your employees recorded with the mobile app, per employee.'}
         />
         <Box sx={{ display: 'flex', justifyContent: 'center', mt: 6 }}>
           <CircularProgress aria-label="Loading scan records" />
@@ -211,8 +211,8 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
       <PageHeader
         title={selfOnly ? 'My scan records' : 'Staff scan records'}
         description={selfOnly
-          ? 'Work steps you recorded with the mobile app.'
-          : 'Work steps your employees recorded with the mobile app, per employee.'}
+          ? 'Scans you recorded with the mobile app.'
+          : 'Scans your employees recorded with the mobile app, per employee.'}
         // One box in the top bar, typed or said (client 2026-12-10): the
         // dates and the person, read by the AI.
         actions={isAdmin && !companyFilter ? null : (

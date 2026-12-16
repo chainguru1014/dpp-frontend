@@ -102,7 +102,7 @@ export default function HomePage({
     ] },
     { title: 'Products', line: 'Look up your company’s products and their journey', Icon: Inventory2OutlinedIcon, items: [
       ['products', 'Products', Inventory2OutlinedIcon, 'Your company’s product list'],
-      ['itemSearch', 'Product analysis', TravelExploreIcon, 'Where one product has been, and when'],
+      ['itemSearch', 'Product analysis', TravelExploreIcon, 'Where each product has been, and when'],
     ] },
   ] : [
     { title: 'Products', line: 'Add products, create their codes and record their impact', Icon: Inventory2OutlinedIcon, items: [
@@ -111,9 +111,9 @@ export default function HomePage({
       ['lca', 'Sustainability', EnergySavingsLeafOutlinedIcon, 'Life cycle and ESG figures'],
     ] },
     { title: 'Traceability', line: 'Follow each product and see who scanned it, and where', Icon: RouteOutlinedIcon, items: [
-      ['itemSearch', 'Product analysis', TravelExploreIcon, 'One product’s journey and activity'],
+      ['itemSearch', 'Product analysis', TravelExploreIcon, 'Each product’s journey and activity'],
       ['history', 'Scans and security', GppMaybeOutlinedIcon, 'Consumer scans and suspected copies'],
-      ['captureHistory', 'Staff scan records', FactCheckOutlinedIcon, 'Work steps recorded by your staff'],
+      ['captureHistory', 'Staff scan records', FactCheckOutlinedIcon, 'Scans recorded by staff in the app'],
     ] },
     { title: 'Consumers', line: isAdmin ? 'See what consumers are offered, answer their requests and send announcements' : 'See what consumers are offered and answer their requests', Icon: PeopleOutlineIcon, items: [
       ['recommendations', 'AI recommendations', AutoAwesomeOutlinedIcon, 'What the AI suggests to a consumer'],

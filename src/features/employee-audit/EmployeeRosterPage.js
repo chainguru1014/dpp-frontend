@@ -15,6 +15,7 @@ import {
   Alert,
   IconButton,
   FormHelperText,
+  Tooltip,
   useMediaQuery,
 } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
@@ -453,10 +454,11 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
           />
         ) : !p.row.hasPassword ? (
           'Not set'
-        ) : p.row.passwordIsDefault ? (
-          'Default password'
         ) : (
-          'Own password'
+          // Masked, as a password is (client 2026-12-16); which one it is on hover.
+          <Tooltip title={p.row.passwordIsDefault ? 'Default password' : 'Own password'}>
+            <span aria-label={p.row.passwordIsDefault ? 'Default password' : 'Own password'} style={{ letterSpacing: 2 }}>••••••••</span>
+          </Tooltip>
         ),
     },
     {
