@@ -23,6 +23,10 @@ import CampaignOutlinedIcon from '@mui/icons-material/CampaignOutlined';
 import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined';
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import NfcIcon from '@mui/icons-material/Nfc';
+import BarChartIcon from '@mui/icons-material/BarChart';
+import GroupsIcon from '@mui/icons-material/Groups';
+import ApartmentIcon from '@mui/icons-material/Apartment';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import PageHeader from '../../components/PageHeader';
 import AskField from '../../components/AskField';
 import { useRoomHeight } from '../../hooks/useFitRows';
@@ -102,42 +106,44 @@ export default function HomePage({
     { label: 'Requests to do', value: requests, sub: 'Service requests', Icon: HandymanOutlinedIcon, page: 'serviceRequests' },
   ]).filter((f) => canSee(f.page));
 
-  // ----- Tasks, in the menu's groups. [page, label, Icon, what it is for] -----
+  // ----- Tasks, in the menu's groups (client 2026-12-16 "Quick actions"
+  // mockup): each card's first task is its main button, the others are rows
+  // under it. [page, menu label, Icon, what it is for (search), card label]
   const groups = (isWorkingEmployee ? [
-    { title: 'My work', line: 'Review the scans you have recorded in the app', Icon: FactCheckOutlinedIcon, items: [
-      ['captureHistory', 'My scan records', FactCheckOutlinedIcon, 'All scans you recorded, by date'],
+    { title: 'My work', line: 'Review the scans you have recorded in the app.', Icon: FactCheckOutlinedIcon, Art: FactCheckOutlinedIcon, items: [
+      ['captureHistory', 'My scan records', FactCheckOutlinedIcon, 'All scans you recorded, by date', 'View my scan records'],
       ['rfidScan', 'RFID scanning', NfcIcon, 'Read RFID tags with a connected reader'],
     ] },
-    { title: 'Products', line: 'Look up your company’s products and their journey', Icon: Inventory2OutlinedIcon, items: [
-      ['products', 'Products', Inventory2OutlinedIcon, 'Your company’s product list'],
+    { title: 'Products', line: 'Look up your company’s products and their journey.', Icon: Inventory2OutlinedIcon, Art: Inventory2OutlinedIcon, items: [
+      ['products', 'Products', Inventory2OutlinedIcon, 'Your company’s product list', 'View products'],
       ['itemSearch', 'Product analysis', TravelExploreIcon, 'See where each of your products was scanned, when, and by whom'],
     ] },
   ] : [
-    { title: 'Products', line: 'Manage products, create their codes and record their impact', Icon: Inventory2OutlinedIcon, items: [
-      ['products', 'Products', Inventory2OutlinedIcon, 'Add, edit and review your products'],
+    { title: 'Products', line: 'Manage products, create their codes and record their impact.', Icon: Inventory2OutlinedIcon, Art: Inventory2OutlinedIcon, items: [
+      ['products', 'Products', Inventory2OutlinedIcon, 'Add, edit and review your products', 'Manage products'],
       ['generateCode', 'Generate codes', QrCode2Icon, 'QR, GS1, RFID, NFC and barcodes'],
       ['lca', 'Sustainability', EnergySavingsLeafOutlinedIcon, 'Life cycle and ESG figures'],
     ] },
-    { title: 'Traceability', line: 'Follow each product’s journey and check every consumer and staff scan', Icon: RouteOutlinedIcon, items: [
-      ['itemSearch', 'Product analysis', TravelExploreIcon, 'Each product’s journey and activity'],
-      ['history', 'Scans and security', GppMaybeOutlinedIcon, 'Consumer scans and suspected copies'],
+    { title: 'Traceability', line: 'Follow each product’s journey and check every consumer and staff scan.', Icon: RouteOutlinedIcon, Art: QrCode2Icon, items: [
+      ['itemSearch', 'Product analysis', BarChartIcon, 'Each product’s journey and activity', 'View product analysis'],
+      ['history', 'Scans and security', GppMaybeOutlinedIcon, 'Consumer scans and suspected copies', 'Scans & security'],
       ['captureHistory', 'Staff scan records', FactCheckOutlinedIcon, 'Scans recorded by staff in the app'],
     ] },
-    { title: 'Consumers', line: isAdmin ? 'Review AI product suggestions, answer second-life requests and send announcements' : 'Review AI product suggestions and answer second-life requests', Icon: PeopleOutlineIcon, items: [
-      ['recommendations', 'AI recommendations', AutoAwesomeOutlinedIcon, 'Products the AI suggests to each consumer'],
+    { title: 'Consumers', line: isAdmin ? 'Review AI product suggestions, answer second-life requests and send announcements.' : 'Review AI product suggestions and answer second-life requests.', Icon: PeopleOutlineIcon, Art: GroupsIcon, items: [
+      ['recommendations', 'AI recommendations', AutoAwesomeOutlinedIcon, 'Products the AI suggests to each consumer', 'Review AI recommendations'],
       ['serviceRequests', 'Service requests', HandymanOutlinedIcon, 'Second-life requests from consumers'],
       ...(isAdmin ? [['notifications', 'Announcements', CampaignOutlinedIcon, 'Messages to every app user']] : []),
     ] },
     isAdmin
-      ? { title: 'Administration', line: 'Manage companies, staff and consumer accounts', Icon: BusinessOutlinedIcon, items: [
-        ['companies', 'Companies', ApartmentOutlinedIcon, 'Brand companies on the platform'],
-        ['employeeAuditLog', 'Employees', GroupsOutlinedIcon, 'Staff accounts of each company'],
-        ['users', 'Consumers', PersonOutlineIcon, 'Consumer app accounts'],
+      ? { title: 'Administration', line: 'Manage companies, staff and consumer accounts.', Icon: BusinessOutlinedIcon, Art: ApartmentIcon, items: [
+        ['companies', 'Companies', ApartmentOutlinedIcon, 'Brand companies on the platform', 'Manage companies'],
+        ['employeeAuditLog', 'Employees', GroupsOutlinedIcon, 'Staff accounts of each company', 'Manage employees'],
+        ['users', 'Consumers', PersonOutlineIcon, 'Consumer app accounts', 'Manage consumers'],
       ] }
-      : { title: 'Your organization', line: 'Manage your company profile, staff and workflows', Icon: BusinessOutlinedIcon, items: [
-        ['brand', 'Company profile', StorefrontOutlinedIcon, 'What consumers see of your brand'],
-        ['employeeAuditLog', 'Employees', GroupsOutlinedIcon, 'Staff accounts and passwords'],
-        ['brand:workflows', 'Workflows', AccountTreeOutlinedIcon, 'The workflows your staff record'],
+      : { title: 'Your organization', line: 'Manage your company profile, staff and workflows.', Icon: BusinessOutlinedIcon, Art: ApartmentIcon, items: [
+        ['brand', 'Company profile', StorefrontOutlinedIcon, 'What consumers see of your brand', 'Manage company profile'],
+        ['employeeAuditLog', 'Employees', GroupsOutlinedIcon, 'Staff accounts and passwords', 'Manage employees'],
+        ['brand:workflows', 'Workflows', AccountTreeOutlinedIcon, 'The workflows your staff record', 'Manage workflows'],
       ] },
   ]).map((g) => ({ ...g, items: g.items.filter(([page]) => canSee(page)) })).filter((g) => g.items.length);
   const rows = Math.max(1, ...groups.map((g) => g.items.length));
@@ -265,7 +271,11 @@ export default function HomePage({
       b.style.fontSize = '';
       const icon = b.querySelector('.MuiButton-startIcon');
       if (icon) icon.style.display = '';
+      const arrow = b.querySelector('.MuiButton-endIcon');
+      if (arrow) arrow.style.display = '';
       const over = () => b.scrollWidth > b.clientWidth + 1;
+      // The arrow goes first, then the words get smaller.
+      if (over() && arrow) arrow.style.display = 'none';
       let size = parseFloat(window.getComputedStyle(b).fontSize) || 15;
       while (over() && size > 11.5) {
         size -= 0.5;
@@ -274,8 +284,10 @@ export default function HomePage({
       if (over() && icon) icon.style.display = 'none';
     });
   });
-  const pairCols = side ? 1 : 2;
-  const taskRows = Math.ceil(rows / pairCols);
+  // Card rows: icon, title, line, main button, then the other tasks.
+  const cardRows = 3 + rows;
+  // Narrow cards: the menu's short names and no chevrons, so nothing is cut.
+  const narrowCards = !!tasksW && (side ? tasksW / groups.length : tasksW / 2) < 250;
   // Phones: the page scrolls like any other.
   const fit = useMediaQuery('(min-width:600px)');
 
@@ -314,76 +326,85 @@ export default function HomePage({
           ))}
         </Box>
 
-        {/* More room under the figures (client 2026-12-16). */}
-        <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 2, flexWrap: 'wrap', minWidth: 0, mt: 'clamp(6px, 1.8vh, 22px)' }}>
-          <Typography component="h2" sx={{ fontSize: 'clamp(18px, 2.4vh, 26px)', fontWeight: 300, color: '#1c1c1e', lineHeight: 1.2 }}>What would you like to do?</Typography>
+        {/* "Quick actions" and what it is for (client 2026-12-16 mockup). */}
+        <Box sx={{ minWidth: 0, mt: 'clamp(6px, 1.8vh, 22px)' }}>
+          <Typography component="h2" sx={{ fontSize: 'clamp(20px, 3vh, 32px)', fontWeight: 300, color: '#0f1b2d', lineHeight: 1.2 }}>Quick actions</Typography>
+          <Typography sx={{ fontSize: 'clamp(13px, 1.8vh, 18px)', fontWeight: 300, color: '#5f6b7a', lineHeight: 1.3, mt: '2px' }}>What would you like to do?</Typography>
         </Box>
 
-        {/* The tasks. Every card has the same rows, so the buttons line up
-            across the cards. */}
-        {/* One grid for all the cards (each card a subgrid of it): every
-            card's title block is as tall as the tallest, so the buttons line
-            up across the cards whatever the length of the words. */}
-        <Box component="section" ref={tasksRef} aria-label="Main tasks" sx={{
-          display: 'grid', columnGap: 'clamp(10px, 1.6vw, 20px)', rowGap: 'clamp(8px, 1.3vh, 16px)', minHeight: 0,
+        {/* The tasks: one card per group, its main task as a button and the
+            others as rows under it. One grid for all the cards (each card a
+            subgrid of it), so titles, buttons and rows line up across the
+            cards whatever the length of the words. */}
+        <Box component="section" ref={tasksRef} aria-label="Quick actions" sx={{
+          display: 'grid', columnGap: 'clamp(10px, 1.6vw, 22px)', rowGap: 'clamp(8px, 1.3vh, 16px)', minHeight: 0,
           gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: `repeat(${side ? groups.length : 2}, minmax(0, 1fr))` },
-          // Cards end after the card with the most buttons (client 2026-12-16:
-          // no empty space at the bottom of a card), so no stretching row.
           alignContent: 'start',
-          ...(fit ? { gridTemplateRows: Array(side ? 1 : Math.ceil(groups.length / 2)).fill(`auto repeat(${taskRows}, auto)`).join(' ') } : {}),
+          ...(fit ? { gridTemplateRows: Array(side ? 1 : Math.ceil(groups.length / 2)).fill(`repeat(${cardRows}, auto)`).join(' ') } : {}),
         }}>
-          {groups.map((g) => (
-            <Box key={g.title} sx={{
-              // No container query on the card itself: containment would turn the subgrid off.
-              bgcolor: '#fff', borderRadius: '24px', boxShadow: SOFT, minWidth: 0, minHeight: 0, overflow: 'hidden',
-              border: `1px solid ${NAVY}`, // dark blue outline (client 2026-12-16)
-              // 10px more room above the title and below the last line; on
-              // large screens 10px more again at the bottom (client 2026-12-16;
-              // smaller screens stay as they are).
-              p: 'calc(clamp(12px, 1.8vh, 26px) + 10px) clamp(12px, 1.3vw, 26px)',
-              '@media (min-width:1536px)': { pb: 'calc(clamp(12px, 1.8vh, 26px) + 20px)' },
-              display: 'grid', gridTemplateColumns: `repeat(${pairCols}, minmax(0, 1fr))`, columnGap: 1,
-              ...(fit
-                ? { gridRow: `span ${taskRows + 1}`, gridTemplateRows: 'subgrid' }
-                : { gridTemplateRows: `auto repeat(${taskRows}, auto)`, rowGap: 1 }),
-              // The task rows close together (client 2026-12-16: no big gaps
-              // between the buttons on large screens).
-              ...(fit ? { rowGap: 'calc(clamp(8px, 1.7vh, 20px) + 10px)' } : {}),
-            }}>
-              <Box sx={{ gridColumn: '1 / -1', alignSelf: 'start', display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0, mb: 'clamp(2px, 0.6vh, 8px)', '@media (min-width:1536px)': { mb: 'calc(clamp(2px, 0.6vh, 8px) - 10px)' } /* large screens: 10px less above the first button (client 2026-12-16) */ }}>
-                <Box aria-hidden sx={{ width: 'clamp(34px, 4.6vh, 48px)', height: 'clamp(34px, 4.6vh, 48px)', borderRadius: '12px', bgcolor: '#e8f1fb', color: NAVY, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
-                  <g.Icon sx={{ fontSize: 'clamp(20px, 2.8vh, 28px)' }} />
+          {groups.map((g) => {
+            const [main, ...rest] = g.items;
+            const [mainPage, mainLabel, MainIcon, , mainCta] = main;
+            return (
+              <Box key={g.title} sx={{
+                // No container query on the card itself: containment would turn the subgrid off.
+                position: 'relative', bgcolor: '#fff', borderRadius: '24px', boxShadow: '0 10px 30px rgba(31,51,97,0.08)', border: '1px solid #e8eef5',
+                minWidth: 0, minHeight: 0, overflow: 'hidden',
+                p: 'clamp(14px, 2.2vh, 28px) clamp(14px, 1.4vw, 26px) clamp(12px, 1.8vh, 22px)',
+                display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', rowGap: 0,
+                ...(fit ? { gridRow: `span ${cardRows}`, gridTemplateRows: 'subgrid' } : { gridTemplateRows: `repeat(${cardRows}, auto)` }),
+              }}>
+                {/* A large soft picture of the card's subject, top right. */}
+                <Box aria-hidden sx={{
+                  position: 'absolute', top: 0, right: 0, width: 'clamp(120px, 11vw, 220px)', height: 'clamp(100px, 14vh, 170px)', pointerEvents: 'none',
+                  background: 'radial-gradient(ellipse at 70% 30%, rgba(155,196,238,0.45), rgba(232,241,251,0.35) 55%, rgba(255,255,255,0) 75%)',
+                  display: side ? 'flex' : 'none', alignItems: 'center', justifyContent: 'center',
+                  '@media (max-height:560px)': { display: 'none' },
+                }}>
+                  <g.Art sx={{ fontSize: 'clamp(64px, 9vh, 110px)', color: '#8db8e6', opacity: 0.75, transform: 'translate(12%, -4%) rotate(-6deg)', filter: 'drop-shadow(0 8px 14px rgba(42,120,189,0.25))' }} />
                 </Box>
-                <Box sx={{ minWidth: 0 }}>
-                  <Typography component="h3" sx={{ fontSize: 'clamp(17px, 2.3vh, 24px)', fontWeight: 300, color: '#1c1c1e', lineHeight: 1.2, '@media (min-width:1536px)': { mb: '5px' } /* large screens: 5px under the title (client 2026-12-16) */ }}>{g.title}</Typography>
-                  <Typography sx={{ fontSize: 'clamp(12.5px, 1.6vh, 16px)', fontWeight: 300, color: '#5f6b7a', lineHeight: 1.3, '@media (max-height:500px)': { display: 'none' } }}>{g.line}</Typography>
+                <Box aria-hidden sx={{ position: 'relative', width: 'clamp(38px, 5.4vh, 54px)', height: 'clamp(38px, 5.4vh, 54px)', borderRadius: '14px', bgcolor: '#e8f1fb', color: NAVY, display: side ? 'flex' : 'none', alignItems: 'center', justifyContent: 'center', mb: 'clamp(8px, 1.8vh, 22px)', '@media (max-height:560px)': { display: 'none' } }}>
+                  <g.Icon sx={{ fontSize: 'clamp(22px, 3vh, 30px)' }} />
                 </Box>
-              </Box>
-              {g.items.map(([page, label, Icon, what]) => (
-                <Box key={page} sx={{ minHeight: 0, minWidth: 0 }}>
+                <Typography component="h3" sx={{ position: 'relative', fontSize: 'clamp(18px, 2.6vh, 26px)', fontWeight: 300, color: '#0f1b2d', lineHeight: 1.2, mb: 'clamp(4px, 0.8vh, 10px)' }}>{g.title}</Typography>
+                <Typography sx={{ position: 'relative', fontSize: 'clamp(13px, 1.7vh, 16px)', fontWeight: 300, color: '#4a5563', lineHeight: 1.45, mb: 'clamp(10px, 2.4vh, 30px)', display: side ? 'block' : 'none', '@media (max-height:600px)': { display: 'none' } }}>{g.line}</Typography>
+                <Box sx={{ minWidth: 0, mb: 'clamp(4px, 1vh, 12px)' }}>
                   <Button
                     variant="contained"
                     fullWidth
-                    startIcon={<Icon />}
-                    onClick={() => onOpen(page)}
+                    startIcon={<MainIcon />}
+                    endIcon={<ArrowForwardIcon />}
+                    onClick={() => onOpen(mainPage)}
                     sx={{
-                      '&&': { height: 'clamp(34px, 5.2vh, 58px)', minHeight: 34 },
-                      // A little more room on the left (client 2026-12-16).
-                      justifyContent: 'flex-start', pl: 'clamp(14px, 1.5vw, 28px)', pr: 'clamp(10px, 1vw, 20px)', whiteSpace: 'nowrap', overflow: 'hidden',
-                      fontSize: 'clamp(13px, 1.8vh, 18px)',
+                      '&&': { height: 'clamp(38px, 5.4vh, 56px)', minHeight: 38, borderRadius: '14px' },
+                      justifyContent: 'flex-start', pl: 'clamp(14px, 1.3vw, 24px)', pr: 'clamp(12px, 1.1vw, 20px)', whiteSpace: 'nowrap', overflow: 'hidden',
+                      fontSize: 'clamp(13px, 1.8vh, 17px)',
+                      '& .MuiButton-endIcon': { ml: 'auto', pl: 1 },
                     }}
                   >
-                    {label}
+                    {(!narrowCards && mainCta) || mainLabel}
                   </Button>
-                  {/* What it is for, when the window has the room. */}
-                  <Typography sx={{
-                    display: pairCols > 1 ? 'none' : 'block', mt: 0.5, pl: 'clamp(14px, 1.5vw, 28px)', pr: 1, fontSize: 'clamp(12px, 1.5vh, 15px)', fontWeight: 300, color: '#5f6b7a', lineHeight: 1.3,
-                    '@media (max-height:720px)': { display: 'none' },
-                  }}>{what}</Typography>
                 </Box>
-              ))}
-            </Box>
-          ))}
+                {Array.from({ length: cardRows - 4 }, (_, i) => {
+                  const item = rest[i];
+                  if (!item) return <Box key={`empty-${i}`} aria-hidden />;
+                  const [page, label, Icon, , cta] = item;
+                  return (
+                    <ButtonBase key={page} onClick={() => onOpen(page)}
+                      sx={{
+                        display: 'flex', alignItems: 'center', gap: 'clamp(8px, 0.9vw, 14px)', width: '100%', minWidth: 0, textAlign: 'left',
+                        minHeight: 'clamp(36px, 5.2vh, 54px)', px: 'clamp(6px, 0.6vw, 10px)', borderBottom: '1px solid #e8eef5', borderRadius: 0,
+                        '&:hover': { bgcolor: '#f3f7fc' }, '&:focus-visible': { outline: `2px solid ${NAVY}`, outlineOffset: -2 },
+                      }}>
+                      <Icon sx={{ color: '#3d4a5c', fontSize: 'clamp(19px, 2.4vh, 24px)', flex: 'none' }} />
+                      <Typography sx={{ flex: 1, minWidth: 0, fontSize: 'clamp(13px, 1.8vh, 17px)', fontWeight: 400, color: '#1c2430', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{(!narrowCards && cta) || label}</Typography>
+                      {!narrowCards && <ChevronRightIcon sx={{ color: '#5f6b7a', fontSize: 'clamp(18px, 2.3vh, 22px)', flex: 'none' }} />}
+                    </ButtonBase>
+                  );
+                })}
+              </Box>
+            );
+          })}
         </Box>
       </Box>
     </>
