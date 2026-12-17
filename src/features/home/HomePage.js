@@ -283,6 +283,9 @@ export default function HomePage({
   const side = groups.length < 4 || !tasksW || tasksW >= 740;
   // A card's main button width, for the Dashboard button.
   const [mainBtnW, setMainBtnW] = useState(0);
+  // Space from the cards' right edge to the last card's main button, so the
+  // Dashboard button lines up with it (client 2026-12-16).
+  const [dashInset, setDashInset] = useState(0);
   // Small windows (client 2026-12-16): a button's words a little smaller
   // rather than cut; the icon goes only if even that is not enough.
   useLayoutEffect(() => {
@@ -316,6 +319,10 @@ export default function HomePage({
     const first = root.querySelector('.MuiButton-root');
     const w = first ? Math.round(first.getBoundingClientRect().width) : 0;
     if (w && w !== mainBtnW) setMainBtnW(w);
+    const all = root.querySelectorAll('.MuiButton-root');
+    const last = all[all.length - 1];
+    const inset = last ? Math.max(0, Math.round(root.getBoundingClientRect().right - last.getBoundingClientRect().right)) : 0;
+    if (inset !== dashInset) setDashInset(inset);
   });
   // Card rows: icon, title, line, main button, then the other tasks.
   const cardRows = 3 + rows;
@@ -371,7 +378,7 @@ export default function HomePage({
           {/* As wide and tall as a card's main button, with its arrow (client 2026-12-16). */}
           <Button variant="contained" startIcon={<DashboardIcon />} endIcon={<ArrowForwardIcon />} onClick={() => onOpen('dashboard')}
             sx={{
-              flexShrink: 0, width: mainBtnW || 'auto', '&&': { height: 'clamp(38px, 5.4vh, 56px)', minHeight: 38 },
+              flexShrink: 0, width: mainBtnW || 'auto', mr: `${dashInset}px`, '&&': { height: 'clamp(38px, 5.4vh, 56px)', minHeight: 38 },
               justifyContent: 'flex-start', pl: 'clamp(14px, 1.3vw, 24px)', pr: 'clamp(12px, 1.1vw, 20px)', whiteSpace: 'nowrap',
               fontSize: 'clamp(13px, 1.8vh, 17px)', '& .MuiButton-endIcon': { ml: 'auto', pl: 1 },
             }}>Dashboard</Button>
