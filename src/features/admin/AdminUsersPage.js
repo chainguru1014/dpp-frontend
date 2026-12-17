@@ -11,9 +11,9 @@ import { createPortal } from 'react-dom';
 import AskField from '../../components/AskField';
 import { DataGrid } from '@mui/x-data-grid';
 import TopPager from '../../components/TopPager';
-import { Edit, Refresh } from '@mui/icons-material';
+import { Edit, Refresh, FileDownloadOutlined } from '@mui/icons-material';
 import UserEditDialog from '../../components/UserEditDialog';
-import { getAdminUserData, removeUser, updateUserProfile } from '../../helper';
+import { downloadUserData, getAdminUserData, removeUser, updateUserProfile } from '../../helper';
 import useFitRows from '../../hooks/useFitRows';
 import { GRID_ROW_H, GRID_HEAD_H } from '../../components/tableStyle';
 import { confirmAction, notifySuccess } from '../../utils/feedbackBus';
@@ -40,7 +40,7 @@ const AdminLoadingOverlay = () => (
   </Box>
 );
 
-const NormalUsersTable = ({ users, loading, onEdit, onRemove }) => {
+const NormalUsersTable = ({ users, loading, onEdit, onDownload, onRemove }) => {
   // As many rows as fit this window (client 2026-12-09): no empty space
   // under the table, no scroll bar.
   const [gridRef, pageSize, rowH] = useFitRows(GRID_ROW_H, 0, 28 + GRID_HEAD_H, 3);
@@ -57,13 +57,19 @@ const NormalUsersTable = ({ users, loading, onEdit, onRemove }) => {
     {
       field: 'actions',
       headerName: 'Actions',
-      width: 110,
+      width: 160,
       sortable: false,
       renderCell: (data) => (
         <Box sx={{ display: 'flex', gap: 0.5 }}>
           <Tooltip title="Edit">
             <IconButton aria-label={`Edit ${data.row.name || 'user'}`} onClick={() => onEdit(data.row)} sx={{ color: '#1b4f72' }}>
               <Edit />
+            </IconButton>
+          </Tooltip>
+          {/* A copy of their data, for a GDPR request (2026-12-17). */}
+          <Tooltip title="Download data">
+            <IconButton aria-label={`Download the data of ${data.row.name || data.row.email || 'this consumer'}`} onClick={() => onDownload(data.row)} sx={{ color: '#1b4f72' }}>
+              <FileDownloadOutlined />
             </IconButton>
           </Tooltip>
           {/* onRemove asks first. */}
@@ -190,10 +196,13 @@ const AdminUsersPage = () => {
         users={filteredUsers}
         loading={loading}
         onEdit={(user) => setEditingUser(user)}
+        onDownload={async (user) => {
+          if (await downloadUserData(user)) notifySuccess('Data downloaded.');
+        }}
         onRemove={async (user) => {
           const sure = await confirmAction({
             title: 'Remove this consumer?',
-            message: `${user.name || user.email || 'This consumer'} will be removed. This cannot be undone.`,
+            message: `${user.name || user.email || 'This consumer'} will be removed with their saved products, requests and notifications; their scans stay for the brands without their name or exact place. This cannot be undone.`,
             confirmText: 'Remove consumer',
             danger: true,
           });

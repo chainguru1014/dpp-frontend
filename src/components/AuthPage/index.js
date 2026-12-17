@@ -8,7 +8,7 @@ import AuthShell from '../AuthShell';
 import yometelLogo from '../../assets/yometel-logo-white.png';
 import { compactMediaQuery } from '../../theme';
 import { notifyError } from '../../utils/feedbackBus';
-import { PRIVACY_URL, SUPPORT_URL } from '../../constants/legal';
+import { LEGAL_URL, PRIVACY_URL, SUPPORT_URL, TERMS_URL } from '../../constants/legal';
 
 // Colours on the see-through sign-in card: dark blue text, lines and icons;
 // the logo is the dark-blue transparent version.
@@ -233,6 +233,15 @@ const AuthPage = ({
     onCompleteProfile(registerData);
   };
 
+  // Privacy policy, terms, provider and support, before anyone signs in.
+  const legalLinks = (
+    <Typography variant="body2" sx={{ color: AUTH_MUTED, textShadow, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: 2, rowGap: 0.5 }}>
+      {[['Privacy policy', PRIVACY_URL], ['Terms of use', TERMS_URL], ['Legal notice', LEGAL_URL], ['Support', SUPPORT_URL]].map(([label, href]) => (
+        <Box key={label} component="a" href={href} target="_blank" rel="noopener noreferrer" sx={{ color: 'inherit', textDecoration: 'underline' }}>{label}</Box>
+      ))}
+    </Typography>
+  );
+
   const setReg = (key) => (e) => setRegisterData((prev) => ({ ...prev, [key]: e.target.value }));
 
   const logo = (
@@ -309,7 +318,8 @@ const AuthPage = ({
             {/* GDPR Art. 13: where the details go, at the moment they are asked for. */}
             <Typography variant="body2" sx={{ color: AUTH_MUTED, textShadow, mb: 0.5 }}>
               We use these details only to run your account. Read how we handle them in our{' '}
-              <Box component="a" href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" sx={{ color: 'inherit', textDecoration: 'underline' }}>Privacy policy</Box>.
+              <Box component="a" href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" sx={{ color: 'inherit', textDecoration: 'underline' }}>Privacy policy</Box>; by finishing you accept our{' '}
+              <Box component="a" href={TERMS_URL} target="_blank" rel="noopener noreferrer" sx={{ color: 'inherit', textDecoration: 'underline' }}>Terms of use</Box>.
             </Typography>
             <Button type="submit" variant="contained" fullWidth sx={bigButtonSx}>
               Finish setting up my account
@@ -370,10 +380,7 @@ const AuthPage = ({
             Test sign-in, available until launch.
           </Typography>
           {/* The privacy policy and support, before anyone signs in (GDPR Art. 13). */}
-          <Typography variant="body2" sx={{ color: AUTH_MUTED, textShadow, display: 'flex', justifyContent: 'center', gap: 2 }}>
-            <Box component="a" href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" sx={{ color: 'inherit', textDecoration: 'underline' }}>Privacy policy</Box>
-            <Box component="a" href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" sx={{ color: 'inherit', textDecoration: 'underline' }}>Support</Box>
-          </Typography>
+          {legalLinks}
         </Box>
       </AuthShell>
     );
@@ -442,10 +449,7 @@ const AuthPage = ({
                 </Button>
               )}
               {/* The privacy policy and support, before anyone signs in (GDPR Art. 13). */}
-              <Typography variant="body2" sx={{ color: AUTH_MUTED, textShadow, display: 'flex', gap: 1.5 }}>
-                <Box component="a" href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" sx={{ color: 'inherit', textDecoration: 'underline' }}>Privacy policy</Box>
-                <Box component="a" href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" sx={{ color: 'inherit', textDecoration: 'underline' }}>Support</Box>
-              </Typography>
+              {legalLinks}
             </Box>
           </>
         ) : (

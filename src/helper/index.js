@@ -545,6 +545,29 @@ export const removeUser = async (id) => {
     }
 };
 
+// A copy of everything held about one consumer (GDPR access / portability,
+// 2026-12-17), saved as a JSON file. True when the file was made.
+export const downloadUserData = async (user) => {
+    try {
+        const res = await axios.get(`${Backend_URL}user/${user._id}/export`);
+        const blob = new Blob([JSON.stringify(res.data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        const name = String(user.name || user.email || 'consumer').replace(/[^A-Za-z0-9._-]+/g, '-').slice(0, 40);
+        link.href = url;
+        link.download = `yometel-data-${name}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        return true;
+    } catch (err) {
+        console.log(err);
+        notifyError('The data could not be downloaded. Please try again.');
+        return false;
+    }
+};
+
 export const updateCompanyAvatar = async (companyId, avatarUrl) => {
     try {
         await axios.put(`${Backend_URL}company/${companyId}`, { avatar: avatarUrl });
