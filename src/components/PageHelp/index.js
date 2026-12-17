@@ -8,8 +8,8 @@ import CloseIcon from '@mui/icons-material/Close';
 // default text for a consumer ('appUser').
 const PAGE_HELP = {
   dashboard: {
-    title: 'Dashboard',
-    text: 'Your main figures at a glance: scans, products, countries and where your products are scanned. Type or say what to show in the box at the top, for example “knitwear in Germany”.',
+    title: 'Analytics Dashboard',
+    text: 'All your figures in detail: scan trends, scans by country and category, traceability and the detailed tables. Type or say what to show in the box at the top, for example “knitwear in Germany”.',
     appUser: 'Your products and the codes you have scanned, at a glance.',
   },
   products: {

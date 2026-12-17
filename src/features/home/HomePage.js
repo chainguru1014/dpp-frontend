@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Box, Button, ButtonBase, Typography, useMediaQuery } from '@mui/material';
-import DashboardIcon from '@mui/icons-material/Dashboard';
+import AnalyticsIcon from '@mui/icons-material/Analytics';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner';
 import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined';
@@ -29,7 +29,7 @@ import PageHeader from '../../components/PageHeader';
 import HomeArt from './HomeArt';
 import AskField from '../../components/AskField';
 import { useRoomHeight } from '../../hooks/useFitRows';
-import { getAllCompanies, getAnalytics, getCaptureStats, getServiceRequests, listBrands, listEmployees } from '../../helper';
+import { getAllCompanies, getAnalytics, getCaptureStats, getServiceRequests, listBrands } from '../../helper';
 import { useAuth } from '../auth/AuthContext';
 
 // The first page after signing in (client 2026-12-16, mockup "Yometel admin
@@ -58,14 +58,12 @@ export default function HomePage({
   // ----- Figures -----
   const [totals, setTotals] = useState(null);
   const [staff, setStaff] = useState(null);
-  const [employees, setEmployees] = useState(null);
   const [requests, setRequests] = useState(null);
   useEffect(() => {
     let live = true;
     getAnalytics(isAdmin ? null : 'Company', isAdmin ? null : ownerId).then((d) => { if (live) setTotals(d?.totals || {}); });
     getCaptureStats(token, { mine: isWorkingEmployee }).then((d) => { if (live) setStaff(d || {}); });
     if (leads) {
-      listEmployees(token).then((list) => { if (live) setEmployees(Array.isArray(list) ? list.length : 0); });
       getServiceRequests(token, { status: 'open' }).then((r) => { if (live) setRequests(r?.ok ? r.data.length : null); });
     }
     return () => { live = false; };
@@ -84,6 +82,8 @@ export default function HomePage({
     Icon: QrCode2Icon, page: 'generateCode',
   };
 
+  // Four figures, a quick summary (client 2026-12-17); every figure in detail
+  // is on the Analytics Dashboard.
   const figures = (isWorkingEmployee ? [
     { label: 'Today', value: staffToday, sub: 'My scan records', Icon: ScheduleIcon, page: 'captureHistory' },
     { label: 'This week', value: staffWeek, sub: 'My scan records', Icon: EventRepeatIcon, page: 'captureHistory' },
@@ -92,16 +92,12 @@ export default function HomePage({
   ] : isAdmin ? [
     { label: 'Products', value: productCount, sub: 'All companies', Icon: Inventory2OutlinedIcon, page: 'products' },
     codesFigure,
-    { label: 'Consumers', value: totals?.users, sub: 'App accounts', Icon: PersonOutlineIcon, page: 'users' },
     { label: 'Consumer scans', value: totals?.scans, sub: scanDelta != null ? `${scanDelta > 0 ? '+' : ''}${Math.round(scanDelta)}% in 30 days` : 'All time', Icon: QrCodeScannerIcon, page: 'history' },
     { label: 'Companies', value: totals?.companies, sub: 'On the platform', Icon: ApartmentOutlinedIcon, page: 'companies' },
-    { label: 'Staff scans', value: staff?.total, sub: staffWeek != null ? `${fmt(staffWeek)} this week` : 'Staff scan records', Icon: FactCheckOutlinedIcon, page: 'captureHistory' },
   ] : [
     { label: 'Products', value: productCount, sub: 'Your company', Icon: Inventory2OutlinedIcon, page: 'products' },
     codesFigure,
     { label: 'Consumer scans', value: totals?.scans, sub: scanDelta != null ? `${scanDelta > 0 ? '+' : ''}${Math.round(scanDelta)}% in 30 days` : 'Your products', Icon: QrCodeScannerIcon, page: 'history' },
-    { label: 'Employees', value: employees, sub: 'Staff accounts', Icon: GroupsOutlinedIcon, page: 'employeeAuditLog' },
-    { label: 'Staff scans', value: staff?.total, sub: staffWeek != null ? `${fmt(staffWeek)} this week` : 'Staff scan records', Icon: FactCheckOutlinedIcon, page: 'captureHistory' },
     { label: 'Requests to do', value: requests, sub: 'Service requests', Icon: HandymanOutlinedIcon, page: 'serviceRequests' },
   ]).filter((f) => canSee(f.page));
 
@@ -149,7 +145,7 @@ export default function HomePage({
 
   // ----- Search: pages and functions -----
   const fns = useMemo(() => {
-    const list = [['dashboard', 'Dashboard', 'figures charts analytics overview statistics']];
+    const list = [['dashboard', 'Analytics Dashboard', 'figures charts analytics dashboard trends countries reports statistics']];
     groups.forEach((g) => g.items.forEach(([page, label, , what]) => list.push([page, label, `${g.title} ${what}`])));
     if (onNewProduct) list.push(['newProduct', 'Add a product', 'new product create']);
     if (canSee('security')) list.push(['security', 'Suspected copies', 'counterfeit fake security copy']);
@@ -376,12 +372,12 @@ export default function HomePage({
           <Typography sx={{ fontSize: 'clamp(13px, 1.8vh, 18px)', fontWeight: 300, color: '#5f6b7a', lineHeight: 1.3, mt: '2px' }}>What would you like to do?</Typography>
           </Box>
           {/* As wide and tall as a card's main button, with its arrow (client 2026-12-16). */}
-          <Button variant="contained" startIcon={<DashboardIcon />} endIcon={<ArrowForwardIcon />} onClick={() => onOpen('dashboard')}
+          <Button variant="contained" startIcon={<AnalyticsIcon />} endIcon={<ArrowForwardIcon />} onClick={() => onOpen('dashboard')}
             sx={{
               flexShrink: 0, width: mainBtnW || 'auto', mr: `${dashInset}px`, '&&': { height: 'clamp(38px, 5.4vh, 56px)', minHeight: 38 },
               justifyContent: 'flex-start', pl: 'clamp(14px, 1.3vw, 24px)', pr: 'clamp(12px, 1.1vw, 20px)', whiteSpace: 'nowrap',
               fontSize: 'clamp(13px, 1.8vh, 17px)', '& .MuiButton-endIcon': { ml: 'auto', pl: 1 },
-            }}>Dashboard</Button>
+            }}>View analytics</Button>
         </Box>
 
         {/* The tasks: one card per group, its main task as a button and the

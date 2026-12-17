@@ -54,6 +54,8 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import SearchIcon from '@mui/icons-material/Search';
 import MenuIcon from '@mui/icons-material/Menu';
 import DashboardIcon from '@mui/icons-material/Dashboard';
+import HomeIcon from '@mui/icons-material/Home';
+import AnalyticsIcon from '@mui/icons-material/Analytics';
 import RfidIcon from '../components/icons/RfidIcon';
 import Inventory2Icon from '@mui/icons-material/Inventory2';
 import FormatListNumberedIcon from '@mui/icons-material/FormatListNumbered';
@@ -263,7 +265,7 @@ const GLASS = {
 };
 // Menu names, for pages whose header doesn't report its own title.
 const NAV_LABELS = {
-  home: 'Home', dashboard: 'Dashboard', products: 'Products', generateCode: 'Generate codes', captureHistory: 'Staff scan records',
+  home: 'Home', dashboard: 'Analytics Dashboard', products: 'Products', generateCode: 'Generate codes', captureHistory: 'Staff scan records',
   shipmentInspection: 'Shipments', rfidScan: 'RFID scanning', history: 'Scans and security', lca: 'Sustainability',
   serviceRequests: 'Service requests', recommendations: 'AI recommendations', notifications: 'Announcements',
   companies: 'Companies', processSteps: 'Workflows', employeeAuditLog: 'Employees', users: 'Consumers', brand: 'Company profile',
@@ -2503,17 +2505,22 @@ const InnerPage = () => {
         ['history', 'My scans', HistoryIcon, true],
         ['recommendations', 'Recommendations', AutoAwesomeIcon, true],
       ] : [
-        ['dashboard', 'Dashboard', DashboardIcon, true],
+        // Home = where to start; Analytics Dashboard = the figures in detail
+        // (client 2026-12-17).
+        ['home', 'Home', HomeIcon, true],
         ['products', 'Products', Inventory2Icon, true, ['newProduct']],
         // Each product's journey and activity (client 2026-12-11).
         ['itemSearch', 'Product analysis', TravelExploreIcon, true],
         ['generateCode', 'Generate codes', QrCode2Icon, canSeeGenerateCode],
         ['captureHistory', 'My scan records', FactCheckIcon, canSeeCaptureHistory],
         ['rfidScan', 'RFID scanning', RfidIcon, canSeeRfidScan],
+        ['dashboard', 'Analytics Dashboard', AnalyticsIcon, true],
       ],
     },
   ] : [
-    { title: null, items: [['dashboard', 'Dashboard', DashboardIcon, true]] },
+    // Home first, the Analytics Dashboard in its own section last
+    // (client 2026-12-17), so the two are never mixed up.
+    { title: null, items: [['home', 'Home', HomeIcon, true]] },
     {
       key: 'products',
       title: 'Products',
@@ -2559,6 +2566,11 @@ const InnerPage = () => {
         ['brand', 'Company profile', StorefrontIcon, canSeeItemSearch],
         ['employeeAuditLog', 'Employees', BadgeIcon, canSeeStaffManagement],
       ],
+    },
+    {
+      key: 'analytics',
+      title: 'Analytics',
+      items: [['dashboard', 'Analytics Dashboard', AnalyticsIcon, true]],
     },
   ];
 
