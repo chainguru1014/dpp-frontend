@@ -54,7 +54,6 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import SearchIcon from '@mui/icons-material/Search';
 import MenuIcon from '@mui/icons-material/Menu';
 import DashboardIcon from '@mui/icons-material/Dashboard';
-import HomeIcon from '@mui/icons-material/Home';
 import AnalyticsIcon from '@mui/icons-material/Analytics';
 import RfidIcon from '../components/icons/RfidIcon';
 import Inventory2Icon from '@mui/icons-material/Inventory2';
@@ -2505,9 +2504,7 @@ const InnerPage = () => {
         ['history', 'My scans', HistoryIcon, true],
         ['recommendations', 'Recommendations', AutoAwesomeIcon, true],
       ] : [
-        // Home = where to start; Analytics Dashboard = the figures in detail
-        // (client 2026-12-17).
-        ['home', 'Home', HomeIcon, true],
+        // No Home item: the logo opens Home (client 2026-12-17).
         ['products', 'Products', Inventory2Icon, true, ['newProduct']],
         // Each product's journey and activity (client 2026-12-11).
         ['itemSearch', 'Product analysis', TravelExploreIcon, true],
@@ -2518,9 +2515,8 @@ const InnerPage = () => {
       ],
     },
   ] : [
-    // Home first, the Analytics Dashboard in its own section last
-    // (client 2026-12-17), so the two are never mixed up.
-    { title: null, items: [['home', 'Home', HomeIcon, true]] },
+    // No Home item, the logo opens Home; the Analytics Dashboard in its own
+    // section last (client 2026-12-17).
     {
       key: 'products',
       title: 'Products',
