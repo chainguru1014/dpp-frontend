@@ -2504,19 +2504,21 @@ const InnerPage = () => {
         ['history', 'My scans', HistoryIcon, true],
         ['recommendations', 'Recommendations', AutoAwesomeIcon, true],
       ] : [
-        // No Home item: the logo opens Home (client 2026-12-17).
+        // No Home item: the logo opens Home; the Analytics Dashboard first,
+        // under the logo (client 2026-12-17).
+        ['dashboard', 'Analytics Dashboard', AnalyticsIcon, true],
         ['products', 'Products', Inventory2Icon, true, ['newProduct']],
         // Each product's journey and activity (client 2026-12-11).
         ['itemSearch', 'Product analysis', TravelExploreIcon, true],
         ['generateCode', 'Generate codes', QrCode2Icon, canSeeGenerateCode],
         ['captureHistory', 'My scan records', FactCheckIcon, canSeeCaptureHistory],
         ['rfidScan', 'RFID scanning', RfidIcon, canSeeRfidScan],
-        ['dashboard', 'Analytics Dashboard', AnalyticsIcon, true],
       ],
     },
   ] : [
-    // No Home item, the logo opens Home; the Analytics Dashboard in its own
-    // section last (client 2026-12-17).
+    // No Home item, the logo opens Home; the Analytics Dashboard first,
+    // under the logo (client 2026-12-17).
+    { title: null, items: [['dashboard', 'Analytics Dashboard', AnalyticsIcon, true]] },
     {
       key: 'products',
       title: 'Products',
@@ -2562,11 +2564,6 @@ const InnerPage = () => {
         ['brand', 'Company profile', StorefrontIcon, canSeeItemSearch],
         ['employeeAuditLog', 'Employees', BadgeIcon, canSeeStaffManagement],
       ],
-    },
-    {
-      key: 'analytics',
-      title: 'Analytics',
-      items: [['dashboard', 'Analytics Dashboard', AnalyticsIcon, true]],
     },
   ];
 
