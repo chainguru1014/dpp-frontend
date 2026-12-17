@@ -8,6 +8,7 @@ import AuthShell from '../AuthShell';
 import yometelLogo from '../../assets/yometel-logo-white.png';
 import { compactMediaQuery } from '../../theme';
 import { notifyError } from '../../utils/feedbackBus';
+import { PRIVACY_URL, SUPPORT_URL } from '../../constants/legal';
 
 // Colours on the see-through sign-in card: dark blue text, lines and icons;
 // the logo is the dark-blue transparent version.
@@ -268,17 +269,19 @@ const AuthPage = ({
                   InputProps={{ readOnly: !!accountEmail }} helperText={accountEmail ? 'The email you signed up with.' : undefined} autoComplete="email" />
               </Grid>
               <Grid item xs={12} sm={6}>
-                <TextField label="Phone number" required fullWidth value={registerData.phoneNumber} onChange={setReg('phoneNumber')} sx={fieldSx} autoComplete="tel" />
+                <TextField label="Phone number" required fullWidth value={registerData.phoneNumber} onChange={setReg('phoneNumber')} sx={fieldSx} autoComplete="tel"
+                  type="tel" helperText="With the country code, e.g. +49 30 1234567" />
               </Grid>
               <Grid item xs={12} sm={6}>
-                <TextField label="Date of birth" type="date" required fullWidth value={registerData.dateOfBirth} onChange={setReg('dateOfBirth')}
+                <TextField label="Date of birth (optional)" type="date" fullWidth value={registerData.dateOfBirth} onChange={setReg('dateOfBirth')}
                   InputLabelProps={{ shrink: true }} sx={fieldSx} autoComplete="bday" />
               </Grid>
               <Grid item xs={12} sm={6}>
-                <TextField select label="Gender" required fullWidth value={registerData.gender} onChange={setReg('gender')} sx={fieldSx}>
+                <TextField select label="Gender (optional)" fullWidth value={registerData.gender} onChange={setReg('gender')} sx={fieldSx}>
+                  <MenuItem value="">Prefer not to say</MenuItem>
                   <MenuItem value="female">Female</MenuItem>
                   <MenuItem value="male">Male</MenuItem>
-                  <MenuItem value="other">Other / prefer not to say</MenuItem>
+                  <MenuItem value="other">Other</MenuItem>
                 </TextField>
               </Grid>
               <Grid item xs={12}>
@@ -287,14 +290,14 @@ const AuthPage = ({
               <Grid item xs={12}>
                 <TextField label="Street and house number" required fullWidth value={registerData.addressStreet} onChange={setReg('addressStreet')} sx={fieldSx} autoComplete="street-address" />
               </Grid>
-              <Grid item xs={12} sm={6}>
+              <Grid item xs={12} sm={5}>
+                <TextField label="Postal code" required fullWidth value={registerData.addressZipCode} onChange={setReg('addressZipCode')} sx={fieldSx} autoComplete="postal-code" />
+              </Grid>
+              <Grid item xs={12} sm={7}>
                 <TextField label="City" required fullWidth value={registerData.addressCity} onChange={setReg('addressCity')} sx={fieldSx} autoComplete="address-level2" />
               </Grid>
               <Grid item xs={12} sm={6}>
-                <TextField label="Region or province" required fullWidth value={registerData.addressState} onChange={setReg('addressState')} sx={fieldSx} autoComplete="address-level1" />
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <TextField label="Postal code" required fullWidth value={registerData.addressZipCode} onChange={setReg('addressZipCode')} sx={fieldSx} autoComplete="postal-code" />
+                <TextField label="Region (optional)" fullWidth value={registerData.addressState} onChange={setReg('addressState')} sx={fieldSx} autoComplete="address-level1" />
               </Grid>
               <Grid item xs={12} sm={6}>
                 <TextField label="Country" required fullWidth value={registerData.addressCountry} onChange={setReg('addressCountry')} sx={fieldSx} autoComplete="country-name" />
@@ -303,6 +306,11 @@ const AuthPage = ({
           </Box>
 
           <Box sx={{ flexShrink: 0, pt: 2.5, display: 'flex', flexDirection: 'column', gap: 1 }}>
+            {/* GDPR Art. 13: where the details go, at the moment they are asked for. */}
+            <Typography variant="body2" sx={{ color: AUTH_MUTED, textShadow, mb: 0.5 }}>
+              We use these details only to run your account. Read how we handle them in our{' '}
+              <Box component="a" href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" sx={{ color: 'inherit', textDecoration: 'underline' }}>Privacy policy</Box>.
+            </Typography>
             <Button type="submit" variant="contained" fullWidth sx={bigButtonSx}>
               Finish setting up my account
             </Button>
@@ -360,6 +368,11 @@ const AuthPage = ({
           {!!previewError && <Alert severity="error">{previewError}</Alert>}
           <Typography variant="body2" color={AUTH_MUTED} sx={{ textShadow, textAlign: 'center' }}>
             Test sign-in, available until launch.
+          </Typography>
+          {/* The privacy policy and support, before anyone signs in (GDPR Art. 13). */}
+          <Typography variant="body2" sx={{ color: AUTH_MUTED, textShadow, display: 'flex', justifyContent: 'center', gap: 2 }}>
+            <Box component="a" href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" sx={{ color: 'inherit', textDecoration: 'underline' }}>Privacy policy</Box>
+            <Box component="a" href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" sx={{ color: 'inherit', textDecoration: 'underline' }}>Support</Box>
           </Typography>
         </Box>
       </AuthShell>
@@ -428,6 +441,11 @@ const AuthPage = ({
                   Privacy preferences
                 </Button>
               )}
+              {/* The privacy policy and support, before anyone signs in (GDPR Art. 13). */}
+              <Typography variant="body2" sx={{ color: AUTH_MUTED, textShadow, display: 'flex', gap: 1.5 }}>
+                <Box component="a" href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" sx={{ color: 'inherit', textDecoration: 'underline' }}>Privacy policy</Box>
+                <Box component="a" href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" sx={{ color: 'inherit', textDecoration: 'underline' }}>Support</Box>
+              </Typography>
             </Box>
           </>
         ) : (

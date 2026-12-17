@@ -56,6 +56,7 @@ import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import { Backend_URL, getFileUrl, normalizeProductVideos, normalizeProductImages } from '../../helper';
 import { DPP_TEXT_SCALE, dppButtonFill, dppFontCss, dppPalette, normalizeDppTheme } from '../../utils/dppTheme';
 import MediaLightbox from '../MediaLightbox';
+import { fmtDay } from '../../utils/euDate';
 
 // The colours this preview is drawn with: the app's own tokens (src/theme.ts)
 // or, when the brand has its own look, the same tokens with its colours
@@ -929,7 +930,7 @@ export function DppOverviewView({ productInfo, theme, onClose, onBack, device = 
         {certifications.length > 0 ? certifications.map((c, i) => {
           const expired = !!c.validUntil && c.validUntil < today;
           const covered = materials.filter((m) => m?.certificate && m.certificate === c.title).map((m) => m.material).filter(Boolean);
-          const meta = [c.issuer && `Issued by ${c.issuer}`, c.number && `Certificate no. ${c.number}`, c.validUntil && `${expired ? 'Expired' : 'Valid until'} ${c.validUntil}`].filter(Boolean).join(' · ');
+          const meta = [c.issuer && `Issued by ${c.issuer}`, c.number && `Certificate no. ${c.number}`, c.validUntil && `${expired ? 'Expired' : 'Valid until'} ${fmtDay(c.validUntil)}`].filter(Boolean).join(' · ');
           return (
             <Box key={i} sx={{ display: 'flex', gap: 1, alignItems: 'flex-start', py: 0.75, borderBottom: i < certifications.length - 1 ? `1px solid ${C.border}` : 'none' }}>
               <VerifiedIcon sx={{ fontSize: 18, color: expired ? '#1b4f72' : '#1b4f72', mt: 0.25 }} />

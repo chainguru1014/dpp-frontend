@@ -187,7 +187,7 @@ export const parseIdentifierCsvText = (text, kind, gtin14 = '') => {
 
   const data = table.slice(start);
   if (!data.length) return { rows: [], errors: [{ line: 0, message: `The file has a heading row but no ${spec.plural}. Please add one per row.` }] };
-  if (data.length > CSV_MAX_ROWS) return { rows: [], errors: [{ line: 0, message: `The file has ${data.length.toLocaleString('en-US')} rows. Up to ${CSV_MAX_ROWS.toLocaleString('en-US')} can be imported at once; please split it into smaller files.` }] };
+  if (data.length > CSV_MAX_ROWS) return { rows: [], errors: [{ line: 0, message: `The file has ${data.length.toLocaleString('en-GB')} rows. Up to ${CSV_MAX_ROWS.toLocaleString('en-GB')} can be imported at once; please split it into smaller files.` }] };
 
   const seen = new Map();
   const rows = [];

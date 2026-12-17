@@ -40,7 +40,7 @@ import { useAuth } from '../auth/AuthContext';
 
 const NAVY = '#1b4f72';
 const SOFT = '0 8px 24px rgba(31,51,97,0.08)';
-const fmt = (n) => (n == null ? '–' : Number(n).toLocaleString('en-US'));
+const fmt = (n) => (n == null ? '–' : Number(n).toLocaleString('en-GB'));
 const localDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 export default function HomePage({

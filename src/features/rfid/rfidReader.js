@@ -120,7 +120,7 @@ export const formatPrice = (price, currency) => {
   const n = Number(price);
   if (price === '' || price == null || !Number.isFinite(n)) return '';
   try {
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency: currency || 'EUR' }).format(n);
+    return new Intl.NumberFormat('en-IE', { style: 'currency', currency: currency || 'EUR' }).format(n);
   } catch (e) {
     return `${n} ${currency || ''}`.trim();
   }

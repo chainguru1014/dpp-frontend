@@ -272,7 +272,7 @@ const SystemNotificationsPage = () => {
                           />
                         </Tooltip>
                         <Tooltip title="Edit">
-                          <IconButton aria-label={`Edit ${row.title}`} onClick={() => openEdit(row)}>
+                          <IconButton aria-label={`Edit ${row.title}`} onClick={() => openEdit(row)} sx={{ color: '#1b4f72' }}>
                             <EditIcon fontSize="small" />
                           </IconButton>
                         </Tooltip>

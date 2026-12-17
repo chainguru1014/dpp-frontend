@@ -91,7 +91,7 @@ export default function NeedsAttention({
       onClick={() => onCompletePassport && onCompletePassport(worstPassport.product)} />);
   }
   if (unprinted.count > 0) {
-    rows.push(<Row key="print" icon={PrintIcon} tone="info" title={`${unprinted.count.toLocaleString()} ${unprinted.count === 1 ? 'code is' : 'codes are'} not printed yet`}
+    rows.push(<Row key="print" icon={PrintIcon} tone="info" title={`${unprinted.count.toLocaleString('en-GB')} ${unprinted.count === 1 ? 'code is' : 'codes are'} not printed yet`}
       sub={unprinted.top ? `Most of them: ${unprinted.top.product.name}` : undefined} action="Download"
       onClick={() => onGenerateCodesFor && onGenerateCodesFor(unprinted.top?.product)} />);
   }

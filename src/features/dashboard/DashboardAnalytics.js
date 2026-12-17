@@ -321,7 +321,7 @@ const Stat = ({ icon: Icon, label, value, delta, sub, onClick, compact = false }
       {!compact && <Icon sx={{ fontSize: 34, color: 'primary.main', flexShrink: 0 }} />}
       <Box sx={{ minWidth: 0 }}>
         <Typography sx={{ fontSize: compact ? 15 : 13.5, color: 'text.secondary', lineHeight: 1.25 }} noWrap>{label}</Typography>
-        <Typography sx={{ fontSize: 24, fontWeight: 300, color: '#1c2430', lineHeight: 1.25 }} noWrap>{typeof value === 'number' ? value.toLocaleString() : value}</Typography>
+        <Typography sx={{ fontSize: 24, fontWeight: 300, color: '#1c2430', lineHeight: 1.25 }} noWrap>{typeof value === 'number' ? value.toLocaleString('en-GB') : value}</Typography>
         {compact ? null : delta != null ? (
           <Typography className="stat-sub" sx={{ fontSize: 12.5, color: delta >= 0 ? 'primary.main' : 'error.main' }} noWrap>{delta === 0 ? 'No change (30 days)' : `${delta > 0 ? '+' : ''}${delta}% (30 days)`}</Typography>
         ) : sub ? (
@@ -365,7 +365,7 @@ const CountryRows = ({ items, compact = false, limit }) => {
           <Box sx={{ height: 12, borderRadius: 1, bgcolor: '#eef1f6', overflow: 'hidden' }}>
             <Box sx={{ height: '100%', width: `${(it.count / max) * 100}%`, bgcolor: 'primary.main', opacity: 0.55 + 0.45 * (it.count / max), borderRadius: 1 }} />
           </Box>
-          <Typography sx={{ fontSize: fs, textAlign: 'right' }}>{it.count.toLocaleString()}</Typography>
+          <Typography sx={{ fontSize: fs, textAlign: 'right' }}>{it.count.toLocaleString('en-GB')}</Typography>
           <Typography sx={{ fontSize: fs, textAlign: 'right', color: 'text.secondary' }}>{`${((it.count / total) * 100).toFixed(1)}%`}</Typography>
         </React.Fragment>
       ))}
@@ -701,10 +701,10 @@ export default function DashboardAnalytics({
                       </TableCell>
                       <TableCell>{row.skuStyleNumber || '—'}</TableCell>
                       <TableCell sx={{ whiteSpace: 'nowrap' }}>{row.originCountry || '—'}</TableCell>
-                      <TableCell align="center" sx={{ fontWeight: 300 }}>{Number(row.totalScanned || 0).toLocaleString()}</TableCell>
+                      <TableCell align="center" sx={{ fontWeight: 300 }}>{Number(row.totalScanned || 0).toLocaleString('en-GB')}</TableCell>
 
                       {traceabilityColumns.map((c) => (
-                        <TableCell key={c} className="dest-col" align="center">{Number(row.destinationBreakdown?.[c] || 0).toLocaleString()}</TableCell>
+                        <TableCell key={c} className="dest-col" align="center">{Number(row.destinationBreakdown?.[c] || 0).toLocaleString('en-GB')}</TableCell>
                       ))}
 
                     </TableRow>

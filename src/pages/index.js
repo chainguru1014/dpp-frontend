@@ -186,6 +186,7 @@ import ProductShowcase from '../features/products/ProductShowcase';
 import ProductPreviewDialog from '../features/products/ProductPreviewDialog';
 import { clearBackSteps, noteBackPage, runPageBack, useBackTrail } from '../utils/pageBack';
 import { clearPageChoices, pageCompanyChoice, pageProductIn, rememberPageCompany, rememberPageProduct } from '../utils/selectionMemory';
+import { fmtDay } from '../utils/euDate';
 
 // PrintModal pulls in the heavy PDF stack (@react-pdf/renderer) — lazy-loaded
 // so that weight only downloads when a user actually opens the print dialog.
@@ -283,7 +284,7 @@ const InnerPage = () => {
     addressZipCode: '',
     addressCountry: '',
     phoneNumber: '',
-    gender: 'male',
+    gender: '',
     dateOfBirth: '',
   });
   const {
@@ -1028,13 +1029,10 @@ const InnerPage = () => {
       !data?.lastName ||
       !data?.addressStreet ||
       !data?.addressCity ||
-      !data?.addressState ||
       !data?.addressZipCode ||
       !data?.addressCountry ||
-      !data?.phoneNumber ||
-      !data?.gender ||
-      !data?.dateOfBirth
-    ) {
+      !data?.phoneNumber
+    ) { // Region, gender and date of birth are optional (GDPR data minimisation, 2026-12-17).
       notify('Please fill in every field marked with *.', 'warning');
       return;
     }
@@ -1643,14 +1641,14 @@ const InnerPage = () => {
     // label (QR, RFID, NFC); an "item" is the physical piece it is on.
     const s = await getProductRemovalSummary(target._id);
     const codes = s ? s.codes : (Number(target.total_minted_amount) || 0);
-    const n = (count, one, many) => `${Number(count).toLocaleString()} ${count === 1 ? one : many}`;
+    const n = (count, one, many) => `${Number(count).toLocaleString('en-GB')} ${count === 1 ? one : many}`;
     const details = s ? [
       s.codes > 0 && n(s.codes, 'QR code', 'QR codes'),
       s.securityCodes > 0 && n(s.securityCodes, 'Security QR code', 'Security QR codes'),
       s.tags > 0 && n(s.tags, 'paired tag (RFID, NFC or barcode)', 'paired tags (RFID, NFC or barcode)'),
       s.scans > 0 && n(s.scans, 'scan record', 'scan records'),
-      (s.owners > 0 || s.transfers > 0) && `Ownership records and transfers (${(s.owners + s.transfers).toLocaleString()})`,
-      s.consumerSaves > 0 && `Consumers’ likes, carts and saved items (${s.consumerSaves.toLocaleString()})`,
+      (s.owners > 0 || s.transfers > 0) && `Ownership records and transfers (${(s.owners + s.transfers).toLocaleString('en-GB')})`,
+      s.consumerSaves > 0 && `Consumers’ likes, carts and saved items (${s.consumerSaves.toLocaleString('en-GB')})`,
       s.serviceRequests > 0 && n(s.serviceRequests, 'service request', 'service requests'),
       s.shipments > 0 && n(s.shipments, 'shipment', 'shipments'),
     ].filter(Boolean) : (codes > 0 ? [n(codes, 'code', 'codes'), 'All scan and ownership records'] : []);
@@ -3131,7 +3129,7 @@ const InnerPage = () => {
                 <ProductBar
                   product={generateCodeProduct}
                   onChange={products.length > 1 ? () => setPickingCodeProduct(true) : undefined}
-                  right={<Typography color="text.secondary">{(Number(generateCodeProduct.total_minted_amount) || 0).toLocaleString()} codes</Typography>}
+                  right={<Typography color="text.secondary">{(Number(generateCodeProduct.total_minted_amount) || 0).toLocaleString('en-GB')} codes</Typography>}
                 />
               ) : (
                 // The same product chooser as on every page.
@@ -3262,7 +3260,7 @@ const InnerPage = () => {
                     </Typography>
                     {warnings.slice(0, 5).map((w, i) => (
                       <Typography key={i} variant="body2">
-                        {w.product.name}: {w.cert.title} — {w.status === 'expired' ? 'expired' : 'valid until'} {w.cert.validUntil}
+                        {w.product.name}: {w.cert.title} — {w.status === 'expired' ? 'expired' : 'valid until'} {fmtDay(w.cert.validUntil)}
                       </Typography>
                     ))}
                     {warnings.length > 5 && <Typography variant="body2">…and {warnings.length - 5} more.</Typography>}
@@ -3312,7 +3310,7 @@ const InnerPage = () => {
                   <ProductBar
                     product={products.find((p) => p._id === selectedProduct._id) || selectedProduct}
                     onChange={() => setSelectedProduct(null)}
-                    right={<Typography color="text.secondary">{(Number((products.find((p) => p._id === selectedProduct._id) || selectedProduct).total_minted_amount) || 0).toLocaleString()} codes</Typography>}
+                    right={<Typography color="text.secondary">{(Number((products.find((p) => p._id === selectedProduct._id) || selectedProduct).total_minted_amount) || 0).toLocaleString('en-GB')} codes</Typography>}
                   />
                   <ProductShowcase
                     product={products.find((p) => p._id === selectedProduct._id) || selectedProduct}
@@ -3497,7 +3495,7 @@ const InnerPage = () => {
                         onClick={() => (isProductFormDirty ? updateProductHandler({ thenCodes: true }) : openCodesFor(selectedProduct))}
                         sx={{ width: '100%', minHeight: 52, display: 'flex', alignItems: 'center', gap: 1.5, px: 1.5, border: 0, borderRadius: 2.5, cursor: 'pointer', bgcolor: 'transparent', color: '#16324a', font: 'inherit', fontSize: 15.5, '&:hover': { bgcolor: '#f2f5f9' } }}>
                         <QrCode2Icon /><span style={{ flex: 1 }}>Codes</span>
-                        <Typography variant="body2" color="text.secondary">{(Number(selectedProduct?.total_minted_amount) || 0).toLocaleString()}</Typography>
+                        <Typography variant="body2" color="text.secondary">{(Number(selectedProduct?.total_minted_amount) || 0).toLocaleString('en-GB')}</Typography>
                       </Box>
                     </>
                   )}

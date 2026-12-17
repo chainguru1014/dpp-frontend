@@ -21,3 +21,10 @@ export const fmtDayMonth = (value) => {
   const d = asDate(value);
   return d ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
 };
+/** A typed day ("2026-09-22", as date fields store it) as "22 Sept 2026";
+ * read as that calendar day wherever the reader is. Other text stays as typed. */
+export const fmtDay = (value) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || '').trim());
+  if (!m) return value || '';
+  return fmtDate(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) || value;
+};

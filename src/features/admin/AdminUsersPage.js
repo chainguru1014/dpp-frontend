@@ -62,7 +62,7 @@ const NormalUsersTable = ({ users, loading, onEdit, onRemove }) => {
       renderCell: (data) => (
         <Box sx={{ display: 'flex', gap: 0.5 }}>
           <Tooltip title="Edit">
-            <IconButton aria-label={`Edit ${data.row.name || 'user'}`} onClick={() => onEdit(data.row)}>
+            <IconButton aria-label={`Edit ${data.row.name || 'user'}`} onClick={() => onEdit(data.row)} sx={{ color: '#1b4f72' }}>
               <Edit />
             </IconButton>
           </Tooltip>

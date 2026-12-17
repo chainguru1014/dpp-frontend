@@ -29,9 +29,14 @@ import { processStepTypeLabel } from '../../utils/processStepTypes';
 import { pageCompanyChoice, rememberPageCompany } from '../../utils/selectionMemory';
 import { fmtDateTime } from '../../utils/euDate';
 
-const dateKeyForToday = () => {
-  const d = new Date();
-  return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+const dayKey = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+const dateKeyForToday = () => dayKey(new Date());
+// The record's day in the viewer's own time zone, as the When column shows
+// it (EU time zones, 2026-12-17); the stored dateKey is the phone's or the
+// server's day and can differ around midnight.
+const recordDay = (doc) => {
+  const d = doc?.capturedAt ? new Date(doc.capturedAt) : null;
+  return d && !Number.isNaN(d.getTime()) ? dayKey(d) : doc?.dateKey;
 };
 
 const employeeLabel = (e) => e.name || e.employeeCode || (e.email ? e.email.split('@')[0] : 'Unknown');
@@ -111,7 +116,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
       if (!stats.has(key)) stats.set(key, { total: 0, today: 0 });
       const entry = stats.get(key);
       entry.total += 1;
-      if (doc.dateKey === todayKey) entry.today += 1;
+      if (recordDay(doc) === todayKey) entry.today += 1;
     });
     const current = employees
       .filter((e) => inCompany(e.company_id))
@@ -144,7 +149,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
   }, [companyDocs, employees, supervisorIds, companyFilter, todayKey]);
 
   const maxTotal = Math.max(1, ...byWorker.map((w) => w.total));
-  const todayCount = companyDocs.filter((d) => d.dateKey === todayKey).length;
+  const todayCount = companyDocs.filter((d) => recordDay(d) === todayKey).length;
 
   const filteredDocs = useMemo(() => {
     const list = workerFilter === 'all' ? companyDocs : companyDocs.filter((d) => String(d.employee_id) === workerFilter);

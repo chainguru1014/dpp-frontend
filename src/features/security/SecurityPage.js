@@ -91,10 +91,10 @@ export function SecurityFigures({ totals, data, view = 'security' }) {
           </Section>
         )}
         <Box sx={grid}>
-          <Kpi icon={QrCodeScannerIcon} value={totals.scans.toLocaleString()} label="Scans" />
-          <Kpi icon={QrCodeScannerIcon} value={totals.itemsScanned.toLocaleString()} label="Codes scanned" />
-          <Kpi icon={ReplayIcon} value={totals.repeatItems.toLocaleString()} label="Scanned more than once" />
-          <Kpi icon={PublicIcon} value={countries.length.toLocaleString()} label={countries.length === 1 ? 'Country' : 'Countries'} />
+          <Kpi icon={QrCodeScannerIcon} value={totals.scans.toLocaleString('en-GB')} label="Scans" />
+          <Kpi icon={QrCodeScannerIcon} value={totals.itemsScanned.toLocaleString('en-GB')} label="Codes scanned" />
+          <Kpi icon={ReplayIcon} value={totals.repeatItems.toLocaleString('en-GB')} label="Scanned more than once" />
+          <Kpi icon={PublicIcon} value={countries.length.toLocaleString('en-GB')} label={countries.length === 1 ? 'Country' : 'Countries'} />
         </Box>
       </Box>
     );
@@ -112,10 +112,10 @@ export function SecurityFigures({ totals, data, view = 'security' }) {
         </Section>
       )}
       <Box sx={grid}>
-        <Kpi icon={GppMaybeIcon} value={totals.highRisk.toLocaleString()} label={totals.highRisk === 1 ? 'Likely copy' : 'Likely copies'} color="primary.main" />
-        <Kpi icon={GppMaybeIcon} value={totals.mediumRisk.toLocaleString()} label="Worth a look" color="primary.main" />
-        <Kpi icon={BlockIcon} value={totals.blocked.toLocaleString()} label={`Marked as ${totals.blocked === 1 ? 'a copy' : 'copies'}`} color="text.secondary" />
-        <Kpi icon={VerifiedUserIcon} value={totals.securityVerified.toLocaleString()} label="Security QR passed" sub={totals.securityFailed ? `${totals.securityFailed} failed` : undefined} color="primary.main" />
+        <Kpi icon={GppMaybeIcon} value={totals.highRisk.toLocaleString('en-GB')} label={totals.highRisk === 1 ? 'Likely copy' : 'Likely copies'} color="primary.main" />
+        <Kpi icon={GppMaybeIcon} value={totals.mediumRisk.toLocaleString('en-GB')} label="Worth a look" color="primary.main" />
+        <Kpi icon={BlockIcon} value={totals.blocked.toLocaleString('en-GB')} label={`Marked as ${totals.blocked === 1 ? 'a copy' : 'copies'}`} color="text.secondary" />
+        <Kpi icon={VerifiedUserIcon} value={totals.securityVerified.toLocaleString('en-GB')} label="Security QR passed" sub={totals.securityFailed ? `${totals.securityFailed} failed` : undefined} color="primary.main" />
       </Box>
     </Box>
   );
@@ -155,7 +155,7 @@ function Bars({ rows, unit, unitOne = unit, color = '#2f80c8', emptyText }) {
             <Box sx={{ width: `${(r.value / max) * 100}%`, height: '100%', bgcolor: color, borderRadius: 1, minWidth: r.value ? 4 : 0 }} />
           </Box>
           <Typography variant="body2" sx={{ width: 90, flexShrink: 0, textAlign: 'right', fontWeight: 300 }}>
-            {r.value.toLocaleString()} {r.value === 1 ? unitOne : unit}
+            {r.value.toLocaleString('en-GB')} {r.value === 1 ? unitOne : unit}
           </Typography>
         </Box>
       ))}
@@ -204,7 +204,7 @@ const Level = ({ row }) => {
 function SuspectRow({ row, onDetails }) {
   const facts = [
     `Code #${row.qrcodeId}`,
-    `${row.scans.toLocaleString()} ${row.scans === 1 ? 'scan' : 'scans'}`,
+    `${row.scans.toLocaleString('en-GB')} ${row.scans === 1 ? 'scan' : 'scans'}`,
     row.countries.length ? `${row.countries.length} ${row.countries.length === 1 ? 'country' : 'countries'}` : '',
     row.lastScan ? `last ${formatWhen(row.lastScan)}` : '',
   ].filter(Boolean).join(' · ');
@@ -265,7 +265,7 @@ function SuspectDialog({ row, token, canBlock, busy, onToggle, onClose, onOpenIt
       </DialogTitle>
       <DialogContent sx={{ pt: '8px !important' }}>
         <Box sx={{ display: 'flex', gap: 2.5, flexWrap: 'wrap', mb: 1.5 }}>
-          <Fact icon={QrCodeScannerIcon}>{row.scans.toLocaleString()} {row.scans === 1 ? 'scan' : 'scans'}</Fact>
+          <Fact icon={QrCodeScannerIcon}>{row.scans.toLocaleString('en-GB')} {row.scans === 1 ? 'scan' : 'scans'}</Fact>
           {row.countries.length > 0 && <Fact icon={PlaceOutlinedIcon}>{row.countries.join(', ')}</Fact>}
           {row.lastScan && <Fact icon={ScheduleIcon}>Last scanned {formatWhen(row.lastScan)}</Fact>}
         </Box>

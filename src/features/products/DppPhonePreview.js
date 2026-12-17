@@ -7,6 +7,7 @@ import ImageIcon from '@mui/icons-material/Image';
 import { getFileUrl } from '../../helper';
 import { readyServices } from '../../utils/circularity';
 import { dppFontCss, dppSectionLabel, normalizeDppTheme } from '../../utils/dppTheme';
+import { fmtDay } from '../../utils/euDate';
 
 const text = (v) => String(v ?? '').trim();
 const list = (v) => (Array.isArray(v) ? v : []);
@@ -53,7 +54,7 @@ function sectionBody(key, p, color, live) {
   if (key === 'journey') {
     const rows = [
       ['Type', p.productType], ['Color', p.color], ['Size', p.size], ['Style / SKU', p.skuStyleNumber],
-      ['Made on', p.manufactureDate], ['Fit', p.detailFacts?.fit], ['Durability', p.detailFacts?.durability],
+      ['Made on', fmtDay(p.manufactureDate)], ['Fit', p.detailFacts?.fit], ['Durability', p.detailFacts?.durability],
     ].filter(([, v]) => text(v));
     if (!rows.length && !text(p.aboutProduct)) return null;
     return (
@@ -94,7 +95,7 @@ function sectionBody(key, p, color, live) {
     const services = readyServices(p);
     const s = p.sustainabilityImpact || {};
     const impact = list(s.items).filter((it) => text(it?.value));
-    const legacy = [['CO2 avoided', s.co2Avoided], ['Water saved', s.waterSaved], ['Energy saved', s.energySaved]].filter(([, v]) => text(v));
+    const legacy = [['CO₂ avoided', s.co2Avoided], ['Water saved', s.waterSaved], ['Energy saved', s.energySaved]].filter(([, v]) => text(v));
     if (!services.length && !impact.length && !legacy.length) return null;
     return (
       <>
@@ -131,7 +132,7 @@ function sectionBody(key, p, color, live) {
           const expired = text(c.validUntil) && c.validUntil < todayIso();
           const meta = [
             text(c.issuer) && `Issued by ${c.issuer}`,
-            text(c.validUntil) && `${expired ? 'Expired' : 'Valid until'} ${c.validUntil}`,
+            text(c.validUntil) && `${expired ? 'Expired' : 'Valid until'} ${fmtDay(c.validUntil)}`,
           ].filter(Boolean).join(' · ');
           return text(c.fileUrl)
             ? <LinkRow key={i} label={`${c.title}${meta ? ` — ${meta}` : ''}`} href={getFileUrl(c.fileUrl)} color={color} live={live} linkText="View ›" />
@@ -152,8 +153,8 @@ function sectionBody(key, p, color, live) {
     const rows = [
       ['Country of origin', t.originCountry || t.madeIn],
       ['Shipping', t.shippingLog || [t.route?.origin, t.route?.destination].filter((v) => text(v)).join(' → ')],
-      ['CO2 from production', t.co2Production],
-      ['CO2 from transport', t.co2Transportation || t.route?.emissions],
+      ['CO₂ from production', t.co2Production],
+      ['CO₂ from transport', t.co2Transportation || t.route?.emissions],
     ].filter(([, v]) => text(v));
     if (!rows.length && !suppliers.length) return null;
     return (

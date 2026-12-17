@@ -38,7 +38,7 @@ export default function ProductSidePanel({ product, onClose, onEdit, onCodes, on
     ['Price', price],
     ['Material', material],
     ['Made in', product.traceabilityEsg?.madeIn || product.materialSize?.manufacturingCountry || ''],
-    ['Codes', minted ? `${minted.toLocaleString()} · ${printed.toLocaleString()} printed` : 'None yet'],
+    ['Codes', minted ? `${minted.toLocaleString('en-GB')} · ${printed.toLocaleString('en-GB')} printed` : 'None yet'],
   ].filter(([, v]) => v);
 
   const row = { display: 'flex', alignItems: 'center', gap: 1.5, minHeight: 38, px: 2, width: '100%', textAlign: 'left', justifyContent: 'flex-start' };

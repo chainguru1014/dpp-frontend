@@ -397,7 +397,7 @@ export const ownerTransfer = async (payload) => {
 // destination_country, city } — all optional, applied server-side.
 export const getAnalytics = async (ownerKind, ownerId, filters = {}) => {
     try {
-        const params = { ...(ownerKind && ownerId ? { owner_kind: ownerKind, owner_id: ownerId } : {}), ...filters };
+        const params = { ...(ownerKind && ownerId ? { owner_kind: ownerKind, owner_id: ownerId } : {}), tz: new Date().getTimezoneOffset(), ...filters };
         const res = await axios.get(`${Backend_URL}qrcode/analytics`, { params });
         return res?.data?.data || null;
     } catch (err) {
@@ -969,7 +969,7 @@ export const getCapturesCount = async (token, { mine = false } = {}) => {
 
 export const getCaptureStats = async (token, { mine = false } = {}) => {
     try {
-        const res = await axios.get(`${Backend_URL}captures/stats${mine ? '?mine=true' : ''}`, {
+        const res = await axios.get(`${Backend_URL}captures/stats?tz=${new Date().getTimezoneOffset()}${mine ? '&mine=true' : ''}`, {
             headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         });
         return res.data?.data || null;

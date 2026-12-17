@@ -17,6 +17,7 @@ import {
 import { getFileUrl, normalizeProductImages, normalizeProductVideos } from '../../helper';
 import { readyServices } from '../../utils/circularity';
 import { formatPrice } from './rfidReader';
+import { fmtDay } from '../../utils/euDate';
 
 const TABS = [
   { key: 'journey', label: 'Journey' },
@@ -234,7 +235,7 @@ function JourneyTab({ info }) {
   const tips = careTipsOf(info);
   const details = {
     materials: materials.map((m) => [m.material || '—', m.percent != null ? `${m.percent}%` : '']),
-    manufacturing: [['Made in', esg.originCountry || esg.madeIn], ['Manufactured', info.manufactureDate], ['CO2 (production)', formatUnitSpacing(esg.co2Production)]],
+    manufacturing: [['Made in', esg.originCountry || esg.madeIn], ['Manufactured', fmtDay(info.manufactureDate)], ['CO₂ (production)', formatUnitSpacing(esg.co2Production)]],
     transportation: [['Shipping', esg.shippingLog], ['Distance', esg.distance], ['Emissions', formatUnitSpacing(esg.route?.emissions || esg.co2Transportation)]],
     use: tips.slice(0, 3).map((tip) => [tip.primary, '']),
     endOfLife: services.map((s) => [s.meta.shopperTitle, s.partnerName || '']),
@@ -308,11 +309,11 @@ function OriginTab({ info }) {
   const impact = info.sustainabilityImpact || {};
   const sourced = Array.from(new Set(toArray(esg.materialOrigins).map((o) => o.country || o.origin).filter(Boolean)));
   const tiles = [
-    ['CO2 (production)', formatUnitSpacing(esg.co2Production)],
-    ['CO2 (transport)', formatUnitSpacing(esg.co2Transportation)],
+    ['CO₂ (production)', formatUnitSpacing(esg.co2Production)],
+    ['CO₂ (transport)', formatUnitSpacing(esg.co2Transportation)],
     ...(Array.isArray(impact.items) && impact.items.length
       ? impact.items.map((it) => [it.label, formatUnitSpacing(it.value)])
-      : [['CO2 avoided', impact.co2Avoided], ['Water saved', impact.waterSaved], ['Energy saved', impact.energySaved]]),
+      : [['CO₂ avoided', impact.co2Avoided], ['Water saved', impact.waterSaved], ['Energy saved', impact.energySaved]]),
   ].filter(([, v]) => v);
   return (
     <Grid container spacing={2}>
@@ -437,7 +438,7 @@ function ComplianceTab({ info }) {
         <Section title="Certifications">
           {certifications.length ? certifications.map((c, i) => {
             const expired = !!c.validUntil && c.validUntil < today;
-            const meta = [c.issuer && `Issued by ${c.issuer}`, c.number && `No. ${c.number}`, c.validUntil && `${expired ? 'Expired' : 'Valid until'} ${c.validUntil}`].filter(Boolean).join(' · ');
+            const meta = [c.issuer && `Issued by ${c.issuer}`, c.number && `No. ${c.number}`, c.validUntil && `${expired ? 'Expired' : 'Valid until'} ${fmtDay(c.validUntil)}`].filter(Boolean).join(' · ');
             return (
               <Stack key={i} direction="row" spacing={1.25} sx={{ py: 1, borderBottom: i < certifications.length - 1 ? 1 : 0, borderColor: 'divider' }}>
                 <VerifiedIcon sx={{ color: expired ? 'warning.main' : 'success.main', mt: 0.25 }} />

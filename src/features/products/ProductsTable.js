@@ -133,7 +133,7 @@ export function ProductRow({ product, selected = false, onClick, onOwnerClick, i
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: small ? 0.25 : 0.5 }}>
               <PassportScore product={product} width={44} />
               <Typography variant="caption" color="text.secondary" component="span" noWrap>
-                {passportCompleteness(product).percent < 100 ? '· ' : ''}{(product.total_minted_amount || 0).toLocaleString()} codes
+                {passportCompleteness(product).percent < 100 ? '· ' : ''}{(product.total_minted_amount || 0).toLocaleString('en-GB')} codes
               </Typography>
             </Box>
           )}
@@ -190,14 +190,14 @@ export function ProductRow({ product, selected = false, onClick, onOwnerClick, i
           <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5, mt: 'auto' }}>
             <PassportScore product={product} width={50} />
             <Typography variant="caption" color="text.secondary" component="span">
-              {(product.total_minted_amount || 0).toLocaleString()} codes
+              {(product.total_minted_amount || 0).toLocaleString('en-GB')} codes
             </Typography>
           </Box>
         ) : (
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mt: 'auto' }}>
             <PassportScore product={product} width={50} />
             <Typography variant="caption" color="text.secondary" component="span" sx={{ textAlign: 'right' }}>
-              {(product.total_minted_amount || 0).toLocaleString()} codes
+              {(product.total_minted_amount || 0).toLocaleString('en-GB')} codes
             </Typography>
           </Box>
         )}
@@ -256,10 +256,10 @@ export function ProductRow({ product, selected = false, onClick, onOwnerClick, i
           </Box>
           <Box sx={{ textAlign: 'right', flexShrink: 0, minWidth: 92, display: { xs: 'none', sm: 'block' } }}>
             <Typography variant="h6" component="span" sx={{ display: 'block', lineHeight: 1.1 }}>
-              {(product.total_minted_amount || 0).toLocaleString()}
+              {(product.total_minted_amount || 0).toLocaleString('en-GB')}
             </Typography>
             <Typography variant="body2" color="text.secondary" component="span">
-              codes · {(product.printed_amount || 0).toLocaleString()} printed
+              codes · {(product.printed_amount || 0).toLocaleString('en-GB')} printed
             </Typography>
           </Box>
         </>
@@ -436,7 +436,7 @@ export default function ProductsTable({
                 {showOwner && <Typography noWrap sx={{ display: { xs: 'none', md: 'block' } }}>{p.brandInfo?.name || p.company_id?.name || '—'}</Typography>}
                 <Typography noWrap sx={{ display: { xs: 'none', md: 'block' } }}>{category(p)}</Typography>
                 <Box sx={{ display: { xs: 'none', md: 'block' } }}><PassportScore product={p} width={90} /></Box>
-                <Typography sx={{ display: { xs: 'none', md: 'block' } }}>{(Number(p.total_minted_amount) || 0).toLocaleString()}</Typography>
+                <Typography sx={{ display: { xs: 'none', md: 'block' } }}>{(Number(p.total_minted_amount) || 0).toLocaleString('en-GB')}</Typography>
                 <Typography color="text.secondary" sx={{ display: { xs: 'none', md: 'block' } }}>{updated(p)}</Typography>
                 <ChevronRightIcon sx={{ display: { xs: 'block', md: 'none' }, color: 'text.secondary' }} />
               </ButtonBase>

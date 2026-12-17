@@ -46,6 +46,7 @@ import { readyServices } from '../../utils/circularity';
 import lcaImage from '../../assets/LCA.png';
 import esgImage from '../../assets/ESG.png';
 import { pageProductChoice, rememberPageProduct } from '../../utils/selectionMemory';
+import { fmtDay } from '../../utils/euDate';
 
 const LCA_LEARN_MORE_URL =
   'https://www.greenstory.io/blogs/how-leo-workwear-uses-verified-data-to-showcase-sustainability-with-green-story';
@@ -415,7 +416,7 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
                 <Grid item xs={12} sm={6} lg={2.4}>
                   <Stage canEdit={canEdit && !!onEditProduct} icon={FactoryIcon} step={2} title="Manufacture" arrow empty={!current.madeIn && current.co2Production == null && !current.p.manufactureDate}>
                     <Line label="Made in" value={current.madeIn} />
-                    <Line label="Date" value={current.p.manufactureDate} />
+                    <Line label="Date" value={fmtDay(current.p.manufactureDate)} />
                     <Line label="CO₂" value={stageCo2(current.co2Production)} />
                   </Stage>
                 </Grid>
