@@ -234,7 +234,9 @@ const AuthPage = ({
   };
 
   // Privacy policy, terms, provider and support, before anyone signs in.
-  const legalLinks = (
+  // Hidden for now (user, 2026-12-17); set SHOW_LEGAL_LINKS to true to show them again.
+  const SHOW_LEGAL_LINKS = false;
+  const legalLinks = SHOW_LEGAL_LINKS && (
     <Typography variant="body2" sx={{ color: AUTH_MUTED, textShadow, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: 2, rowGap: 0.5 }}>
       {[['Privacy policy', PRIVACY_URL], ['Terms of use', TERMS_URL], ['Legal notice', LEGAL_URL], ['Support', SUPPORT_URL]].map(([label, href]) => (
         <Box key={label} component="a" href={href} target="_blank" rel="noopener noreferrer" sx={{ color: 'inherit', textDecoration: 'underline' }}>{label}</Box>
