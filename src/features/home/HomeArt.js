@@ -63,41 +63,50 @@ function Parcel({ id }) {
   );
 }
 
-function CodeTiles({ id }) {
-  // An upright square seen from above at an angle: two tiles, one raised.
-  const tile = (dx, dy, face, edge) => (
-    <g transform={`translate(${dx} ${dy})`}>
-      <polygon points="0,30 50,8 100,30 50,52" fill={edge} transform="translate(0 7)" />
-      <polygon points="0,30 50,8 100,30 50,52" fill={face} />
-    </g>
-  );
-  // Code dots on the front tile, in its own skewed grid.
-  const cell = (i, j) => {
-    const u = 0.1 + i * 0.1;
-    const v = 0.1 + j * 0.1;
-    // corners: top (50,8) right (100,30) bottom (50,52) left (0,30)
-    const x = 0 + u * 50 + v * 50;
-    const y = 30 - u * 22 + v * 22;
-    return [x, y];
-  };
-  const on = new Set(['0,3', '1,5', '2,4', '3,6', '4,2', '4,4', '5,1', '5,5', '6,3', '6,6', '3,3', '2,6', '5,3']);
-  const dots = [];
-  for (let i = 0; i < 8; i += 1) {
-    for (let j = 0; j < 8; j += 1) {
-      const finder = (i < 2 && j < 2) || (i > 5 && j < 2) || (i < 2 && j > 5);
-      if (finder || on.has(`${i},${j}`)) {
-        const [x, y] = cell(i, j);
-        dots.push(<polygon key={`${i}-${j}`} points={`${x},${y} ${x + 5},${y - 2.2} ${x + 10},${y} ${x + 5},${y + 2.2}`} fill={A} opacity={finder ? 0.95 : 0.8} />);
+// A real-looking 21 x 21 QR code: the three corner squares, the timing
+// lines and a fixed scatter of modules (the same picture every time).
+const QR = (() => {
+  const n = 21;
+  const g = Array.from({ length: n }, () => Array(n).fill(0));
+  let seed = 7;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  for (let y = 0; y < n; y += 1) for (let x = 0; x < n; x += 1) g[y][x] = rnd() < 0.48 ? 1 : 0;
+  const finder = (ox, oy) => {
+    for (let y = -1; y <= 7; y += 1) {
+      for (let x = -1; x <= 7; x += 1) {
+        const X = ox + x;
+        const Y = oy + y;
+        if (X < 0 || Y < 0 || X >= n || Y >= n) continue;
+        const ring = Math.max(Math.abs(x - 3), Math.abs(y - 3));
+        g[Y][X] = (x < 0 || y < 0 || x > 6 || y > 6) ? 0 : (ring === 3 || ring <= 1 ? 1 : 0);
       }
     }
-  }
+  };
+  finder(0, 0); finder(14, 0); finder(0, 14);
+  for (let i = 8; i < 13; i += 1) { g[6][i] = i % 2 === 0 ? 1 : 0; g[i][6] = i % 2 === 0 ? 1 : 0; }
+  return g;
+})();
+
+function CodeTiles({ id }) {
+  const size = 66;
+  const m = size / 25; // a quiet border of 2 modules each side
+  const cells = [];
+  QR.forEach((row, y) => row.forEach((on, x) => {
+    if (on) cells.push(<rect key={`${x}-${y}`} x={(x + 2) * m} y={(y + 2) * m} width={m + 0.15} height={m + 0.15} fill="#2f6fb3" />);
+  }));
   return (
     <g>
-      <Shadow id={id} cy={116} />
-      {tile(30, 58, '#b9d5f3', '#93bde9')}
-      <g transform="translate(26 28)">
-        {tile(0, 0, '#f4f9ff', '#a9cbef')}
-        <g transform="translate(5 0)">{dots}</g>
+      <Shadow id={id} cy={116} rx={50} />
+      {/* the card behind */}
+      <g transform="translate(58 30) rotate(10 33 33)">
+        <rect width={size} height={size} rx="9" fill="#b9d5f3" />
+      </g>
+      {/* the code card in front, slightly turned */}
+      <g transform="translate(40 26) rotate(-8 33 33)">
+        <rect x="0" y="4" width={size} height={size} rx="9" fill="#93bde9" />
+        <rect width={size} height={size} rx="9" fill="#ffffff" />
+        <rect width={size} height={size} rx="9" fill={`url(#${id}-right)`} opacity="0.35" />
+        {cells}
       </g>
     </g>
   );

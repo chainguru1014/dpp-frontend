@@ -109,37 +109,37 @@ export default function HomePage({
   // mockup): each card's first task is its main button, the others are rows
   // under it. [page, menu label, Icon, what it is for (search), card label]
   const groups = (isWorkingEmployee ? [
-    { title: 'My work', line: 'Review the scans you have recorded in the app.', Icon: FactCheckOutlinedIcon, Art: 'checklist', items: [
+    { title: 'My work', line: 'See every scan you have recorded in the app, by date, and read RFID tags with a connected reader.', Icon: FactCheckOutlinedIcon, Art: 'checklist', items: [
       ['captureHistory', 'My scan records', FactCheckOutlinedIcon, 'All scans you recorded, by date', 'View my scan records'],
       ['rfidScan', 'RFID scanning', NfcIcon, 'Read RFID tags with a connected reader'],
     ] },
-    { title: 'Products', line: 'Look up your company’s products and their journey.', Icon: Inventory2OutlinedIcon, Art: 'parcel', items: [
+    { title: 'Products', line: 'Browse your company’s products and see where each one was scanned, when, and by whom.', Icon: Inventory2OutlinedIcon, Art: 'parcel', items: [
       ['products', 'Products', Inventory2OutlinedIcon, 'Your company’s product list', 'View products'],
       ['itemSearch', 'Product analysis', TravelExploreIcon, 'See where each of your products was scanned, when, and by whom'],
     ] },
   ] : [
-    { title: 'Products', line: 'Manage products, create their codes and record their impact.', Icon: Inventory2OutlinedIcon, Art: 'parcel', items: [
+    { title: 'Products', line: 'Add and update your products, create QR, GS1, RFID and NFC codes for them, and record their life cycle and environmental impact.', Icon: Inventory2OutlinedIcon, Art: 'parcel', items: [
       ['products', 'Products', Inventory2OutlinedIcon, 'Add, edit and review your products', 'Manage products'],
       ['generateCode', 'Generate codes', QrCode2Icon, 'QR, GS1, RFID, NFC and barcodes'],
       ['lca', 'Sustainability', EnergySavingsLeafOutlinedIcon, 'Life cycle and ESG figures'],
     ] },
-    { title: 'Traceability', line: 'Follow each product’s journey and check every consumer and staff scan.', Icon: RouteOutlinedIcon, Art: 'codes', items: [
+    { title: 'Traceability', line: 'See where each product has been, review consumer scans and suspected copies, and check the scans your staff record in the app.', Icon: RouteOutlinedIcon, Art: 'codes', items: [
       ['itemSearch', 'Product analysis', BarChartIcon, 'Each product’s journey and activity', 'View product analysis'],
       ['history', 'Scans and security', GppMaybeOutlinedIcon, 'Consumer scans and suspected copies', 'Scans & security'],
       ['captureHistory', 'Staff scan records', FactCheckOutlinedIcon, 'Scans recorded by staff in the app'],
     ] },
-    { title: 'Consumers', line: isAdmin ? 'Answer second-life requests, review AI product suggestions and send announcements.' : 'Answer second-life requests and review AI product suggestions.', Icon: PeopleOutlineIcon, Art: 'people', items: [
+    { title: 'Consumers', line: isAdmin ? 'Answer consumers’ repair, resale, rental and recycling requests, review the products the AI suggests to them, and send announcements to every app user.' : 'Answer consumers’ repair, resale, rental and recycling requests, and review the products the AI suggests to them.', Icon: PeopleOutlineIcon, Art: 'people', items: [
       ['serviceRequests', 'Service requests', HandymanOutlinedIcon, 'Second-life requests from consumers', 'Review service requests'],
       ['recommendations', 'AI recommendations', AutoAwesomeOutlinedIcon, 'Products the AI suggests to each consumer'],
       ...(isAdmin ? [['notifications', 'Announcements', CampaignOutlinedIcon, 'Messages to every app user']] : []),
     ] },
     isAdmin
-      ? { title: 'Administration', line: 'Manage companies, staff and consumer accounts.', Icon: BusinessOutlinedIcon, Art: 'buildings', items: [
+      ? { title: 'Administration', line: 'Manage the companies on the platform, their staff accounts, and the consumers who use the app.', Icon: BusinessOutlinedIcon, Art: 'buildings', items: [
         ['companies', 'Companies', ApartmentOutlinedIcon, 'Brand companies on the platform', 'Manage companies'],
         ['employeeAuditLog', 'Employees', GroupsOutlinedIcon, 'Staff accounts of each company', 'Manage employees'],
         ['users', 'Consumers', PersonOutlineIcon, 'Consumer app accounts', 'Manage consumers'],
       ] }
-      : { title: 'Your organization', line: 'Manage your company profile, staff and workflows.', Icon: BusinessOutlinedIcon, Art: 'buildings', items: [
+      : { title: 'Your organization', line: 'Keep your company profile up to date, manage your staff accounts and passwords, and set the workflows your staff record.', Icon: BusinessOutlinedIcon, Art: 'buildings', items: [
         ['brand', 'Company profile', StorefrontOutlinedIcon, 'What consumers see of your brand', 'Manage company profile'],
         ['employeeAuditLog', 'Employees', GroupsOutlinedIcon, 'Staff accounts and passwords', 'Manage employees'],
         ['brand:workflows', 'Workflows', AccountTreeOutlinedIcon, 'The workflows your staff record', 'Manage workflows'],
@@ -281,6 +281,8 @@ export default function HomePage({
     return () => ro.disconnect();
   }, []);
   const side = groups.length < 4 || !tasksW || tasksW >= 740;
+  // A card's main button width, for the Dashboard button.
+  const [mainBtnW, setMainBtnW] = useState(0);
   // Small windows (client 2026-12-16): a button's words a little smaller
   // rather than cut; the icon goes only if even that is not enough.
   useLayoutEffect(() => {
@@ -302,6 +304,18 @@ export default function HomePage({
       }
       if (over() && icon) icon.style.display = 'none';
     });
+    // Row names: a little smaller rather than cut.
+    root.querySelectorAll('.qa-row-label').forEach((t) => {
+      t.style.fontSize = '';
+      let size = parseFloat(window.getComputedStyle(t).fontSize) || 15;
+      while (t.scrollWidth > t.clientWidth + 1 && size > 11) {
+        size -= 0.5;
+        t.style.fontSize = `${size}px`;
+      }
+    });
+    const first = root.querySelector('.MuiButton-root');
+    const w = first ? Math.round(first.getBoundingClientRect().width) : 0;
+    if (w && w !== mainBtnW) setMainBtnW(w);
   });
   // Card rows: icon, title, line, main button, then the other tasks.
   const cardRows = 3 + rows;
@@ -354,7 +368,13 @@ export default function HomePage({
           <Typography component="h2" sx={{ fontSize: { xs: 24, md: 30 }, '@media (min-width:900px) and (max-width:1366px)': { fontSize: 25 }, '@media (min-width:900px) and (max-width:1279px)': { fontSize: 22 }, fontWeight: 300, color: '#1c1c1e', lineHeight: 1.2 }}>Quick actions</Typography>
           <Typography sx={{ fontSize: 'clamp(13px, 1.8vh, 18px)', fontWeight: 300, color: '#5f6b7a', lineHeight: 1.3, mt: '2px' }}>What would you like to do?</Typography>
           </Box>
-          <Button variant="contained" startIcon={<DashboardIcon />} onClick={() => onOpen('dashboard')} sx={{ flexShrink: 0 }}>Dashboard</Button>
+          {/* As wide and tall as a card's main button, with its arrow (client 2026-12-16). */}
+          <Button variant="contained" startIcon={<DashboardIcon />} endIcon={<ArrowForwardIcon />} onClick={() => onOpen('dashboard')}
+            sx={{
+              flexShrink: 0, width: mainBtnW || 'auto', '&&': { height: 'clamp(38px, 5.4vh, 56px)', minHeight: 38 },
+              justifyContent: 'flex-start', pl: 'clamp(14px, 1.3vw, 24px)', pr: 'clamp(12px, 1.1vw, 20px)', whiteSpace: 'nowrap',
+              fontSize: 'clamp(13px, 1.8vh, 17px)', '& .MuiButton-endIcon': { ml: 'auto', pl: 1 },
+            }}>Dashboard</Button>
         </Box>
 
         {/* The tasks: one card per group, its main task as a button and the
@@ -400,7 +420,10 @@ export default function HomePage({
                   </Box>
                   <Box component={HomeArt} kind={g.Art} sx={{ position: 'absolute', right: '8%', top: '8%', width: 'auto', height: '74%' }} />
                 </Box>
-                <Box aria-hidden sx={{ position: 'relative', width: 'clamp(38px, 5.4vh, 54px)', height: 'clamp(38px, 5.4vh, 54px)', borderRadius: '14px', bgcolor: '#e8f1fb', color: NAVY, display: side ? 'flex' : 'none', alignItems: 'center', justifyContent: 'center', mb: 'clamp(8px, 1.8vh, 22px)', '@media (max-height:560px)': { display: 'none' } }}>
+                <Box aria-hidden sx={{ position: 'relative', width: 'clamp(38px, 5.4vh, 54px)', height: 'clamp(38px, 5.4vh, 54px)', borderRadius: '14px', bgcolor: '#e8f1fb', color: NAVY, display: side ? 'flex' : 'none', alignItems: 'center', justifyContent: 'center',
+                  // Narrow cards: the title starts under the picture (client 2026-12-16).
+                  mb: narrowCards ? 'calc(clamp(8px, 1.8vh, 22px) + 30px)' : 'clamp(8px, 1.8vh, 22px)',
+                  '@media (max-height:560px)': { display: 'none' } }}>
                   <g.Icon sx={{ fontSize: 'clamp(22px, 3vh, 30px)' }} />
                 </Box>
                 <Typography component="h3" sx={{ position: 'relative', fontSize: 'clamp(18px, 2.6vh, 26px)', fontWeight: 300, color: '#0f1b2d', lineHeight: 1.2, mb: 'clamp(4px, 0.8vh, 10px)' }}>{g.title}</Typography>
@@ -413,7 +436,8 @@ export default function HomePage({
                     endIcon={<ArrowForwardIcon />}
                     onClick={() => onOpen(mainPage)}
                     sx={{
-                      '&&': { height: 'clamp(38px, 5.4vh, 56px)', minHeight: 38, borderRadius: '14px' },
+                      // The same pill as the Dashboard button (client 2026-12-16).
+                      '&&': { height: 'clamp(38px, 5.4vh, 56px)', minHeight: 38 },
                       justifyContent: 'flex-start', pl: 'clamp(14px, 1.3vw, 24px)', pr: 'clamp(12px, 1.1vw, 20px)', whiteSpace: 'nowrap', overflow: 'hidden',
                       fontSize: 'clamp(13px, 1.8vh, 17px)',
                       '& .MuiButton-endIcon': { ml: 'auto', pl: 1 },
@@ -429,14 +453,16 @@ export default function HomePage({
                   return (
                     <ButtonBase key={page} onClick={() => onOpen(page)}
                       sx={{
-                        display: 'flex', alignItems: 'center', gap: 'clamp(8px, 0.9vw, 14px)', width: '100%', minWidth: 0, textAlign: 'left',
+                        // Icon, words and arrow in line with the main button's (client 2026-12-16):
+                        // its padding less the 4px its icons stand out, and its 8px icon gap.
+                        display: 'flex', alignItems: 'center', gap: '8px', width: '100%', minWidth: 0, textAlign: 'left',
                         // A line between the rows only (mockup).
-                        minHeight: 'clamp(36px, 5.2vh, 54px)', px: 'clamp(6px, 0.6vw, 10px)', borderBottom: i < rest.length - 1 ? '1px solid #e8eef5' : 'none', borderRadius: 0,
+                        minHeight: 'clamp(36px, 5.2vh, 54px)', pl: 'calc(clamp(14px, 1.3vw, 24px) - 4px)', pr: 'calc(clamp(12px, 1.1vw, 20px) - 4px)', borderBottom: i < rest.length - 1 ? '1px solid #e8eef5' : 'none', borderRadius: 0,
                         '&:hover': { bgcolor: '#f3f7fc' }, '&:focus-visible': { outline: `2px solid ${NAVY}`, outlineOffset: -2 },
                       }}>
-                      <Icon sx={{ color: '#3d4a5c', fontSize: 'clamp(19px, 2.4vh, 24px)', flex: 'none' }} />
-                      <Typography sx={{ flex: 1, minWidth: 0, fontSize: 'clamp(13px, 1.8vh, 17px)', fontWeight: 400, color: '#1c2430', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{(!narrowCards && cta) || label}</Typography>
-                      {!narrowCards && <ChevronRightIcon sx={{ color: '#5f6b7a', fontSize: 'clamp(18px, 2.3vh, 22px)', flex: 'none' }} />}
+                      <Icon sx={{ color: '#3d4a5c', fontSize: 20, flex: 'none' }} />
+                      <Typography className="qa-row-label" sx={{ flex: 1, minWidth: 0, fontSize: 'clamp(13px, 1.8vh, 17px)', fontWeight: 400, color: '#1c2430', whiteSpace: 'nowrap', overflow: 'hidden' }}>{(!narrowCards && cta) || label}</Typography>
+                      {!narrowCards && <ArrowForwardIcon sx={{ color: '#3d4a5c', fontSize: 20, flex: 'none' }} />}
                     </ButtonBase>
                   );
                 })}
