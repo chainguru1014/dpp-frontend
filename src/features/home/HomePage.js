@@ -301,8 +301,7 @@ export default function HomePage({
             <ButtonBase key={label} onClick={() => onOpen(page)} aria-label={`${label}: ${fmt(value)}. Opens ${page}`}
               sx={{
                 containerType: 'inline-size', display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 'clamp(8px, 1vw, 16px)', textAlign: 'left',
-                height: 'clamp(74px, 13vh, 150px)', px: 'clamp(12px, 1.4vw, 28px)', borderRadius: '24px', bgcolor: '#fff', boxShadow: SOFT, minWidth: 0,
-                border: `1px solid ${NAVY}`, // dark blue outline (client 2026-12-16)
+                height: 'clamp(74px, 13vh, 150px)', px: 'clamp(12px, 1.4vw, 28px)', borderRadius: '24px', bgcolor: '#fff', boxShadow: SOFT, minWidth: 0, // no outline on the figures (client 2026-12-16)
                 '&:hover': { bgcolor: '#f6f9fd' }, '&:focus-visible': { outline: `2px solid ${NAVY}`, outlineOffset: 2 },
               }}>
               <Icon sx={{ color: NAVY, fontSize: 'clamp(26px, 3.6vh, 44px)', flexShrink: 0, '@container (max-width: 125px)': { display: 'none' } }} />
@@ -338,8 +337,11 @@ export default function HomePage({
               // No container query on the card itself: containment would turn the subgrid off.
               bgcolor: '#fff', borderRadius: '24px', boxShadow: SOFT, minWidth: 0, minHeight: 0, overflow: 'hidden',
               border: `1px solid ${NAVY}`, // dark blue outline (client 2026-12-16)
-              // 10px more room above the title and below the last line (client 2026-12-16).
+              // 10px more room above the title and below the last line; on
+              // large screens 10px more again at the bottom (client 2026-12-16;
+              // smaller screens stay as they are).
               p: 'calc(clamp(12px, 1.8vh, 26px) + 10px) clamp(12px, 1.3vw, 26px)',
+              '@media (min-width:1536px)': { pb: 'calc(clamp(12px, 1.8vh, 26px) + 20px)' },
               display: 'grid', gridTemplateColumns: `repeat(${pairCols}, minmax(0, 1fr))`, columnGap: 1,
               ...(fit
                 ? { gridRow: `span ${taskRows + 1}`, gridTemplateRows: 'subgrid' }
@@ -348,7 +350,7 @@ export default function HomePage({
               // between the buttons on large screens).
               ...(fit ? { rowGap: 'calc(clamp(8px, 1.7vh, 20px) + 10px)' } : {}),
             }}>
-              <Box sx={{ gridColumn: '1 / -1', alignSelf: 'start', display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0, mb: 'clamp(2px, 0.6vh, 8px)' }}>
+              <Box sx={{ gridColumn: '1 / -1', alignSelf: 'start', display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0, mb: 'clamp(2px, 0.6vh, 8px)', '@media (min-width:1536px)': { mb: 'calc(clamp(2px, 0.6vh, 8px) - 10px)' } /* large screens: 10px less above the first button (client 2026-12-16) */ }}>
                 <Box aria-hidden sx={{ width: 'clamp(34px, 4.6vh, 48px)', height: 'clamp(34px, 4.6vh, 48px)', borderRadius: '12px', bgcolor: '#e8f1fb', color: NAVY, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
                   <g.Icon sx={{ fontSize: 'clamp(20px, 2.8vh, 28px)' }} />
                 </Box>
