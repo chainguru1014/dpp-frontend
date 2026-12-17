@@ -145,7 +145,7 @@ export default function HomePage({
 
   // ----- Search: pages and functions -----
   const fns = useMemo(() => {
-    const list = [['dashboard', 'Analytics Dashboard', 'figures charts analytics dashboard trends countries reports statistics']];
+    const list = [['dashboard', 'Analytics dashboard', 'figures charts analytics dashboard trends countries reports statistics']];
     groups.forEach((g) => g.items.forEach(([page, label, , what]) => list.push([page, label, `${g.title} ${what}`])));
     if (onNewProduct) list.push(['newProduct', 'Add a product', 'new product create']);
     if (canSee('security')) list.push(['security', 'Suspected copies', 'counterfeit fake security copy']);

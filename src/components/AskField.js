@@ -16,7 +16,7 @@ import { Backend_URL } from '../helper';
 // The admin pages the AI may open (key, name, what it is for).
 export const AI_PAGES = [
   ['home', 'Home', 'the starting page: main figures and quick actions'],
-  ['dashboard', 'Analytics Dashboard', 'detailed figures, charts, scan trends, countries and traceability tables'],
+  ['dashboard', 'Analytics dashboard', 'detailed figures, charts, scan trends, countries and traceability tables'],
   ['products', 'Products', 'the product list; add or edit products'],
   ['generateCode', 'Generate codes', 'QR codes, GS1 links, RFID, NFC and barcodes of a product'],
   ['lca', 'Sustainability', 'carbon footprint and life cycle of products'],

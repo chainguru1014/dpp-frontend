@@ -265,7 +265,7 @@ const GLASS = {
 };
 // Menu names, for pages whose header doesn't report its own title.
 const NAV_LABELS = {
-  home: 'Home', dashboard: 'Analytics Dashboard', products: 'Products', generateCode: 'Generate codes', captureHistory: 'Staff scan records',
+  home: 'Home', dashboard: 'Analytics dashboard', products: 'Products', generateCode: 'Generate codes', captureHistory: 'Staff scan records',
   shipmentInspection: 'Shipments', rfidScan: 'RFID scanning', history: 'Scans and security', lca: 'Sustainability',
   serviceRequests: 'Service requests', recommendations: 'AI recommendations', notifications: 'Announcements',
   companies: 'Companies', processSteps: 'Workflows', employeeAuditLog: 'Employees', users: 'Consumers', brand: 'Company profile',
@@ -2504,7 +2504,7 @@ const InnerPage = () => {
       ] : [
         // No Home item: the logo opens Home; the Analytics Dashboard first,
         // under the logo (client 2026-12-17).
-        ['dashboard', 'Analytics Dashboard', AnalyticsIcon, true],
+        ['dashboard', 'Analytics dashboard', AnalyticsIcon, true],
         ['products', 'Products', Inventory2Icon, true, ['newProduct']],
         // Each product's journey and activity (client 2026-12-11).
         ['itemSearch', 'Product analysis', TravelExploreIcon, true],
@@ -2516,7 +2516,7 @@ const InnerPage = () => {
   ] : [
     // No Home item, the logo opens Home; the Analytics Dashboard first,
     // under the logo (client 2026-12-17).
-    { title: null, items: [['dashboard', 'Analytics Dashboard', AnalyticsIcon, true]] },
+    { title: null, items: [['dashboard', 'Analytics dashboard', AnalyticsIcon, true]] },
     {
       key: 'products',
       title: 'Products',
