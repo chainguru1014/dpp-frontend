@@ -355,7 +355,7 @@ export default function HomePage({
                   <g.Icon sx={{ fontSize: 'clamp(20px, 2.8vh, 28px)' }} />
                 </Box>
                 <Box sx={{ minWidth: 0 }}>
-                  <Typography component="h3" sx={{ fontSize: 'clamp(17px, 2.3vh, 24px)', fontWeight: 300, color: '#1c1c1e', lineHeight: 1.2 }}>{g.title}</Typography>
+                  <Typography component="h3" sx={{ fontSize: 'clamp(17px, 2.3vh, 24px)', fontWeight: 300, color: '#1c1c1e', lineHeight: 1.2, '@media (min-width:1536px)': { mb: '5px' } /* large screens: 5px under the title (client 2026-12-16) */ }}>{g.title}</Typography>
                   <Typography sx={{ fontSize: 'clamp(12.5px, 1.6vh, 16px)', fontWeight: 300, color: '#5f6b7a', lineHeight: 1.3, '@media (max-height:500px)': { display: 'none' } }}>{g.line}</Typography>
                 </Box>
               </Box>
