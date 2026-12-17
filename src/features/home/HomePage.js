@@ -24,10 +24,9 @@ import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined';
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import NfcIcon from '@mui/icons-material/Nfc';
 import BarChartIcon from '@mui/icons-material/BarChart';
-import GroupsIcon from '@mui/icons-material/Groups';
-import ApartmentIcon from '@mui/icons-material/Apartment';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import PageHeader from '../../components/PageHeader';
+import HomeArt from './HomeArt';
 import AskField from '../../components/AskField';
 import { useRoomHeight } from '../../hooks/useFitRows';
 import { getAllCompanies, getAnalytics, getCaptureStats, getServiceRequests, listBrands, listEmployees } from '../../helper';
@@ -110,37 +109,37 @@ export default function HomePage({
   // mockup): each card's first task is its main button, the others are rows
   // under it. [page, menu label, Icon, what it is for (search), card label]
   const groups = (isWorkingEmployee ? [
-    { title: 'My work', line: 'Review the scans you have recorded in the app.', Icon: FactCheckOutlinedIcon, Art: FactCheckOutlinedIcon, items: [
+    { title: 'My work', line: 'Review the scans you have recorded in the app.', Icon: FactCheckOutlinedIcon, Art: 'checklist', items: [
       ['captureHistory', 'My scan records', FactCheckOutlinedIcon, 'All scans you recorded, by date', 'View my scan records'],
       ['rfidScan', 'RFID scanning', NfcIcon, 'Read RFID tags with a connected reader'],
     ] },
-    { title: 'Products', line: 'Look up your company’s products and their journey.', Icon: Inventory2OutlinedIcon, Art: Inventory2OutlinedIcon, items: [
+    { title: 'Products', line: 'Look up your company’s products and their journey.', Icon: Inventory2OutlinedIcon, Art: 'parcel', items: [
       ['products', 'Products', Inventory2OutlinedIcon, 'Your company’s product list', 'View products'],
       ['itemSearch', 'Product analysis', TravelExploreIcon, 'See where each of your products was scanned, when, and by whom'],
     ] },
   ] : [
-    { title: 'Products', line: 'Manage products, create their codes and record their impact.', Icon: Inventory2OutlinedIcon, Art: Inventory2OutlinedIcon, items: [
+    { title: 'Products', line: 'Manage products, create their codes and record their impact.', Icon: Inventory2OutlinedIcon, Art: 'parcel', items: [
       ['products', 'Products', Inventory2OutlinedIcon, 'Add, edit and review your products', 'Manage products'],
       ['generateCode', 'Generate codes', QrCode2Icon, 'QR, GS1, RFID, NFC and barcodes'],
       ['lca', 'Sustainability', EnergySavingsLeafOutlinedIcon, 'Life cycle and ESG figures'],
     ] },
-    { title: 'Traceability', line: 'Follow each product’s journey and check every consumer and staff scan.', Icon: RouteOutlinedIcon, Art: QrCode2Icon, items: [
+    { title: 'Traceability', line: 'Follow each product’s journey and check every consumer and staff scan.', Icon: RouteOutlinedIcon, Art: 'codes', items: [
       ['itemSearch', 'Product analysis', BarChartIcon, 'Each product’s journey and activity', 'View product analysis'],
       ['history', 'Scans and security', GppMaybeOutlinedIcon, 'Consumer scans and suspected copies', 'Scans & security'],
       ['captureHistory', 'Staff scan records', FactCheckOutlinedIcon, 'Scans recorded by staff in the app'],
     ] },
-    { title: 'Consumers', line: isAdmin ? 'Review AI product suggestions, answer second-life requests and send announcements.' : 'Review AI product suggestions and answer second-life requests.', Icon: PeopleOutlineIcon, Art: GroupsIcon, items: [
-      ['recommendations', 'AI recommendations', AutoAwesomeOutlinedIcon, 'Products the AI suggests to each consumer', 'Review AI recommendations'],
-      ['serviceRequests', 'Service requests', HandymanOutlinedIcon, 'Second-life requests from consumers'],
+    { title: 'Consumers', line: isAdmin ? 'Answer second-life requests, review AI product suggestions and send announcements.' : 'Answer second-life requests and review AI product suggestions.', Icon: PeopleOutlineIcon, Art: 'people', items: [
+      ['serviceRequests', 'Service requests', HandymanOutlinedIcon, 'Second-life requests from consumers', 'Review service requests'],
+      ['recommendations', 'AI recommendations', AutoAwesomeOutlinedIcon, 'Products the AI suggests to each consumer'],
       ...(isAdmin ? [['notifications', 'Announcements', CampaignOutlinedIcon, 'Messages to every app user']] : []),
     ] },
     isAdmin
-      ? { title: 'Administration', line: 'Manage companies, staff and consumer accounts.', Icon: BusinessOutlinedIcon, Art: ApartmentIcon, items: [
+      ? { title: 'Administration', line: 'Manage companies, staff and consumer accounts.', Icon: BusinessOutlinedIcon, Art: 'buildings', items: [
         ['companies', 'Companies', ApartmentOutlinedIcon, 'Brand companies on the platform', 'Manage companies'],
         ['employeeAuditLog', 'Employees', GroupsOutlinedIcon, 'Staff accounts of each company', 'Manage employees'],
         ['users', 'Consumers', PersonOutlineIcon, 'Consumer app accounts', 'Manage consumers'],
       ] }
-      : { title: 'Your organization', line: 'Manage your company profile, staff and workflows.', Icon: BusinessOutlinedIcon, Art: ApartmentIcon, items: [
+      : { title: 'Your organization', line: 'Manage your company profile, staff and workflows.', Icon: BusinessOutlinedIcon, Art: 'buildings', items: [
         ['brand', 'Company profile', StorefrontOutlinedIcon, 'What consumers see of your brand', 'Manage company profile'],
         ['employeeAuditLog', 'Employees', GroupsOutlinedIcon, 'Staff accounts and passwords', 'Manage employees'],
         ['brand:workflows', 'Workflows', AccountTreeOutlinedIcon, 'The workflows your staff record', 'Manage workflows'],
@@ -200,8 +199,31 @@ export default function HomePage({
     m.run();
   };
   const searchRef = useRef(null);
-  // Small laptops: the box is narrower, so a shorter hint that fits whole.
-  const narrowSearch = useMediaQuery('(max-width:1279px)');
+  // The whole hint at every size (client 2026-12-16): its words get a
+  // little smaller when the box is too narrow for them.
+  const [hintSize, setHintSize] = useState(null);
+  const hintWatch = useRef({ input: null, ro: null });
+  // The box may be drawn in the top bar after this page, so look each time
+  // and watch the box once it is there.
+  useLayoutEffect(() => {
+    const input = searchRef.current?.querySelector('input');
+    if (!input || hintWatch.current.input === input || typeof ResizeObserver === 'undefined') return;
+    hintWatch.current.ro?.disconnect();
+    const fit = () => {
+      const cs = window.getComputedStyle(input);
+      const room = input.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 2;
+      const ctx = document.createElement('canvas').getContext('2d');
+      const base = parseFloat(cs.fontSize) || 16;
+      ctx.font = `${cs.fontWeight} ${base}px ${cs.fontFamily}`;
+      const w = ctx.measureText(input.placeholder || '').width;
+      setHintSize(w > room && room > 0 ? Math.max(9, Math.floor((base * room / w) * 2) / 2) : null);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(input);
+    hintWatch.current = { input, ro };
+  });
+  useEffect(() => () => hintWatch.current.ro?.disconnect(), []);
   const search = (
     <Box ref={searchRef} key="search" className="ask-field-wrap" sx={{ position: 'relative', flex: '1 1 220px', minWidth: 150, '@media (min-width:1024px)': { flex: '0 1 auto', width: 300 }, '@media (min-width:1024px) and (max-width:1279px)': { minWidth: 150 }, '@media (min-width:1536px)': { width: 340 } }}
       onKeyDownCapture={(e) => {
@@ -218,10 +240,10 @@ export default function HomePage({
         onSubmit={() => { if (matches.length) open(matches[Math.min(pick, matches.length - 1)]); }}
         page="home"
         hint="find a page, a task, a product or a company in the admin and open it"
-        placeholder={narrowSearch ? 'Search' : 'Page, product or company'}
+        placeholder="Page, product or company"
         ariaLabel="Find a page, product or company"
         size="small"
-        sx={{ width: '100%', '&&&': { minWidth: 0 }, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
+        sx={{ width: '100%', '&&&': { minWidth: 0 }, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 }, ...(hintSize ? { '& input::placeholder': { fontSize: `${hintSize}px` } } : {}) }}
       />
       {matches.length > 0 && (
         <Box role="listbox" aria-label="Search results" sx={{ position: 'absolute', zIndex: 30, left: 0, right: 0, top: 'calc(100% + 6px)', py: 0.75, borderRadius: '18px', bgcolor: '#fff', border: '1px solid #d4dde7', boxShadow: '0 10px 28px rgba(31,51,97,0.18)' }}>
@@ -241,9 +263,6 @@ export default function HomePage({
   );
   const actions = (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, width: '100%', minWidth: 0, '@media (min-width:1024px)': { width: 'auto' } }}>
-      <Button variant="contained" startIcon={<DashboardIcon />} onClick={() => onOpen('dashboard')}
-                // The icon at every size (client 2026-12-16); smaller laptops: a little narrower.
-        sx={{ flexShrink: 0, '@media (min-width:1024px) and (max-width:1279px)': { px: 1.75, '& .MuiButton-startIcon': { mr: 0.75 } } }}>Dashboard</Button>
       {search}
     </Box>
   );
@@ -306,6 +325,7 @@ export default function HomePage({
       >
         {/* The figures; each opens its page. */}
         <Box component="section" aria-label="Your figures" sx={{
+          mt: '10px', // 10px under the page title (client 2026-12-16)
           display: 'grid', gap: 'clamp(10px, 1.6vw, 20px)',
           gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: `repeat(${figures.length}, minmax(0, 1fr))` },
         }}>
@@ -327,9 +347,14 @@ export default function HomePage({
         </Box>
 
         {/* "Quick actions" and what it is for (client 2026-12-16 mockup). */}
-        <Box sx={{ minWidth: 0, mt: 'clamp(6px, 1.8vh, 22px)' }}>
-          <Typography component="h2" sx={{ fontSize: 'clamp(20px, 3vh, 32px)', fontWeight: 300, color: '#0f1b2d', lineHeight: 1.2 }}>Quick actions</Typography>
+        {/* Dashboard at the right of this heading (client 2026-12-16). */}
+        <Box sx={{ minWidth: 0, mt: 'clamp(6px, 1.8vh, 22px)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
+          <Box sx={{ minWidth: 0 }}>
+          {/* The same size as the page title (client 2026-12-16). */}
+          <Typography component="h2" sx={{ fontSize: { xs: 24, md: 30 }, '@media (min-width:900px) and (max-width:1366px)': { fontSize: 25 }, '@media (min-width:900px) and (max-width:1279px)': { fontSize: 22 }, fontWeight: 300, color: '#1c1c1e', lineHeight: 1.2 }}>Quick actions</Typography>
           <Typography sx={{ fontSize: 'clamp(13px, 1.8vh, 18px)', fontWeight: 300, color: '#5f6b7a', lineHeight: 1.3, mt: '2px' }}>What would you like to do?</Typography>
+          </Box>
+          <Button variant="contained" startIcon={<DashboardIcon />} onClick={() => onOpen('dashboard')} sx={{ flexShrink: 0 }}>Dashboard</Button>
         </Box>
 
         {/* The tasks: one card per group, its main task as a button and the
@@ -342,26 +367,38 @@ export default function HomePage({
           alignContent: 'start',
           ...(fit ? { gridTemplateRows: Array(side ? 1 : Math.ceil(groups.length / 2)).fill(`repeat(${cardRows}, auto)`).join(' ') } : {}),
         }}>
+          {/* The gradients the card pictures are painted with. */}
+          <Box component="svg" aria-hidden sx={{ position: 'absolute', width: 0, height: 0 }}>
+            <defs>
+              <radialGradient id="homeWave" cx="1" cy="0" r="0.8">
+                <stop offset="0" stopColor="#d9e8f8" />
+                <stop offset="0.55" stopColor="#e9f2fb" />
+                <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+          </Box>
           {groups.map((g) => {
             const [main, ...rest] = g.items;
             const [mainPage, mainLabel, MainIcon, , mainCta] = main;
             return (
               <Box key={g.title} sx={{
                 // No container query on the card itself: containment would turn the subgrid off.
-                position: 'relative', bgcolor: '#fff', borderRadius: '24px', boxShadow: '0 10px 30px rgba(31,51,97,0.08)', border: '1px solid #e8eef5',
+                position: 'relative', bgcolor: '#fff', borderRadius: '24px', boxShadow: '0 10px 30px rgba(31,51,97,0.08)',
                 minWidth: 0, minHeight: 0, overflow: 'hidden',
                 p: 'clamp(14px, 2.2vh, 28px) clamp(14px, 1.4vw, 26px) clamp(12px, 1.8vh, 22px)',
                 display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', rowGap: 0,
                 ...(fit ? { gridRow: `span ${cardRows}`, gridTemplateRows: 'subgrid' } : { gridTemplateRows: `repeat(${cardRows}, auto)` }),
               }}>
-                {/* A large soft picture of the card's subject, top right. */}
+                {/* A large soft picture of the card's subject on a pale wave,
+                    top right (client mockup 2026-12-16). */}
                 <Box aria-hidden sx={{
-                  position: 'absolute', top: 0, right: 0, width: 'clamp(120px, 11vw, 220px)', height: 'clamp(100px, 14vh, 170px)', pointerEvents: 'none',
-                  background: 'radial-gradient(ellipse at 70% 30%, rgba(155,196,238,0.45), rgba(232,241,251,0.35) 55%, rgba(255,255,255,0) 75%)',
-                  display: side ? 'flex' : 'none', alignItems: 'center', justifyContent: 'center',
-                  '@media (max-height:560px)': { display: 'none' },
+                  position: 'absolute', top: 0, right: 0, width: 'clamp(150px, 12vw, 240px)', height: 'clamp(110px, 15vh, 180px)', pointerEvents: 'none',
+                  display: side ? 'block' : 'none', '@media (max-height:560px)': { display: 'none' },
                 }}>
-                  <g.Art sx={{ fontSize: 'clamp(64px, 9vh, 110px)', color: '#8db8e6', opacity: 0.75, transform: 'translate(12%, -4%) rotate(-6deg)', filter: 'drop-shadow(0 8px 14px rgba(42,120,189,0.25))' }} />
+                  <Box component="svg" viewBox="0 0 240 180" preserveAspectRatio="none" sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
+                    <path d="M70 0 C95 40 120 62 170 78 C205 90 225 120 240 150 L240 0 Z" fill="url(#homeWave)" />
+                  </Box>
+                  <Box component={HomeArt} kind={g.Art} sx={{ position: 'absolute', right: '8%', top: '8%', width: 'auto', height: '74%' }} />
                 </Box>
                 <Box aria-hidden sx={{ position: 'relative', width: 'clamp(38px, 5.4vh, 54px)', height: 'clamp(38px, 5.4vh, 54px)', borderRadius: '14px', bgcolor: '#e8f1fb', color: NAVY, display: side ? 'flex' : 'none', alignItems: 'center', justifyContent: 'center', mb: 'clamp(8px, 1.8vh, 22px)', '@media (max-height:560px)': { display: 'none' } }}>
                   <g.Icon sx={{ fontSize: 'clamp(22px, 3vh, 30px)' }} />
@@ -393,7 +430,8 @@ export default function HomePage({
                     <ButtonBase key={page} onClick={() => onOpen(page)}
                       sx={{
                         display: 'flex', alignItems: 'center', gap: 'clamp(8px, 0.9vw, 14px)', width: '100%', minWidth: 0, textAlign: 'left',
-                        minHeight: 'clamp(36px, 5.2vh, 54px)', px: 'clamp(6px, 0.6vw, 10px)', borderBottom: '1px solid #e8eef5', borderRadius: 0,
+                        // A line between the rows only (mockup).
+                        minHeight: 'clamp(36px, 5.2vh, 54px)', px: 'clamp(6px, 0.6vw, 10px)', borderBottom: i < rest.length - 1 ? '1px solid #e8eef5' : 'none', borderRadius: 0,
                         '&:hover': { bgcolor: '#f3f7fc' }, '&:focus-visible': { outline: `2px solid ${NAVY}`, outlineOffset: -2 },
                       }}>
                       <Icon sx={{ color: '#3d4a5c', fontSize: 'clamp(19px, 2.4vh, 24px)', flex: 'none' }} />
