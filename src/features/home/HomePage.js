@@ -365,7 +365,7 @@ export default function HomePage({
 
         {/* "Quick actions" and what it is for (client 2026-12-16 mockup). */}
         {/* Dashboard at the right of this heading (client 2026-12-16). */}
-        <Box sx={{ minWidth: 0, mt: 'clamp(6px, 1.8vh, 22px)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
+        <Box sx={{ minWidth: 0, mt: 'clamp(6px, 1.8vh, 22px)', '@media (min-height:700px)': { mb: '10px' } /* 10px more above the cards (client 2026-12-17); short windows unchanged */, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
           <Box sx={{ minWidth: 0 }}>
           {/* The same size as the page title (client 2026-12-16). */}
           <Typography component="h2" sx={{ fontSize: { xs: 24, md: 30 }, '@media (min-width:900px) and (max-width:1366px)': { fontSize: 25 }, '@media (min-width:900px) and (max-width:1279px)': { fontSize: 22 }, fontWeight: 300, color: '#1c1c1e', lineHeight: 1.2 }}>Quick actions</Typography>
