@@ -134,7 +134,7 @@ const Circle = ({ children, onClick, label, size = 40 }) => (
 );
 
 function TabBar({ light = false }) {
-  const tabs = [[HomeIcon, 'Home'], [QrCodeScannerIcon, 'Scan', true], [FavoriteIcon, 'Favorites'], [AccountCircleIcon, 'Account']];
+  const tabs = [[HomeIcon, 'Home'], [QrCodeScannerIcon, 'Scan', true], [FavoriteIcon, 'Favourites'], [AccountCircleIcon, 'Account']];
   return (
     <Box sx={{ position: 'absolute', left: 20, right: 20, bottom: 22, height: 64, borderRadius: '32px', bgcolor: light ? 'rgba(255,255,255,0.6)' : 'rgba(240,243,247,0.5)', backdropFilter: 'blur(20px)', border: '1px solid rgba(255,255,255,0.6)', display: 'flex', alignItems: 'center', px: 0.5, boxShadow: '0 8px 24px rgba(0,0,0,0.18)', zIndex: 4 }} aria-hidden>
       {tabs.map(([Icon, label, on]) => (
@@ -194,7 +194,7 @@ function DetailsPage({ p, step, open }) {
 
   if (!step) {
     const details = [
-      ['Type', text(p.productType)], ['Model', text(p.model)], ['Color', text(p.color)], ['Size', text(p.size)],
+      ['Type', text(p.productType)], ['Model', text(p.model)], ['Colour', text(p.color)], ['Size', text(p.size)],
       ['Style number', text(p.skuStyleNumber)], ['Item ID', text(p.pmc_code) || '#1'],
     ].filter(([, v]) => v).map(([label, value]) => ({ label, value }));
     return (

@@ -73,7 +73,7 @@ const DashboardPage = ({
   );
   const actions = isAppUser ? (
     <>
-      {onNavigateToFavorites && <Button variant="contained" startIcon={<FavoriteIcon />} onClick={onNavigateToFavorites}>Favorites</Button>}
+      {onNavigateToFavorites && <Button variant="contained" startIcon={<FavoriteIcon />} onClick={onNavigateToFavorites}>Favourites</Button>}
       {/* No My products button (client 2026-12-04). */}
       <Button variant="outlined" startIcon={<HistoryIcon />} onClick={onNavigateToScanHistory}>My scans</Button>
     </>

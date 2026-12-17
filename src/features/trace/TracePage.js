@@ -48,7 +48,7 @@ const STATUS_LABEL = {
   pending: 'Waiting for approval',
   confirmed: 'Completed',
   rejected: 'Declined',
-  cancelled: 'Canceled',
+  cancelled: 'Cancelled',
 };
 
 const STATUS_COLOR = {
@@ -179,7 +179,7 @@ export default function TracePage({ ownerKind = null, ownerId = null }) {
             <MenuItem value="pending">Waiting for approval</MenuItem>
             <MenuItem value="confirmed">Completed</MenuItem>
             <MenuItem value="rejected">Declined</MenuItem>
-            <MenuItem value="cancelled">Canceled</MenuItem>
+            <MenuItem value="cancelled">Cancelled</MenuItem>
           </TextField>
           <TextField select label="Type of transfer" sx={{ minWidth: 200 }} value={filters.method} onChange={setF('method')}>
             <MenuItem value="">All types</MenuItem>

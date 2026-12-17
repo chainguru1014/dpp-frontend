@@ -51,7 +51,7 @@ export default function FavoritesPage({ company, onOpenRecommendations, onOpenPr
   return (
     <Box>
       <PageHeader
-        title="Favorites"
+        title="Favourites"
         // The search box in the top bar, typed or said (client 2026-12-10).
         actions={(
           <>
@@ -60,11 +60,11 @@ export default function FavoritesPage({ company, onOpenRecommendations, onOpenPr
                 value={query}
                 onChange={setQuery}
                 placeholder='e.g. "black coat"'
-                ariaLabel="Search favorites"
+                ariaLabel="Search favourites"
                 canNavigate={false}
                 size="small"
             fitPlaceholder
-                filterFields={[{ key: 'q', label: 'Product, brand, category or color', type: 'text' }]}
+                filterFields={[{ key: 'q', label: 'Product, brand, category or colour', type: 'text' }]}
                 onFilters={(r, words) => setQuery(String(r.q || words || ''))}
                 sx={{ '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
               />
@@ -78,7 +78,7 @@ export default function FavoritesPage({ company, onOpenRecommendations, onOpenPr
       ) : items.length === 0 ? (
         <Box sx={{ bgcolor: '#fff', borderRadius: '24px', p: 6, textAlign: 'center' }}>
           <FavoriteIcon sx={{ fontSize: 48, color: '#2a78bd' }} />
-          <Typography sx={{ fontSize: 20, mt: 1 }}>No favorites yet</Typography>
+          <Typography sx={{ fontSize: 20, mt: 1 }}>No favourites yet</Typography>
           <Typography color="text.secondary">Tap ♥ on a product in the app and it shows here.</Typography>
         </Box>
       ) : (
@@ -95,7 +95,7 @@ export default function FavoritesPage({ company, onOpenRecommendations, onOpenPr
                 <Box sx={{ position: 'relative', height: 220, bgcolor: '#eef1f4' }}>
                   {v.image && <Box component="img" src={getSizedFileUrl(v.image, 320)} alt={v.name} sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
                   <IconButton
-                    aria-label="Remove from Favorites"
+                    aria-label="Remove from Favourites"
                     onClick={(e) => { e.preventDefault(); e.stopPropagation(); remove(it); }}
                     sx={{ position: 'absolute', top: 10, right: 10, bgcolor: 'rgba(255,255,255,0.85)', backdropFilter: 'blur(12px)', '&:hover': { bgcolor: '#fff' } }}
                   >

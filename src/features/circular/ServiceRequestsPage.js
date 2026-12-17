@@ -27,7 +27,7 @@ const TABS = [
   { value: 'open', label: 'To do' },
   { value: 'completed', label: 'Completed' },
   { value: 'declined', label: 'Declined' },
-  { value: 'cancelled', label: 'Canceled' },
+  { value: 'cancelled', label: 'Cancelled' },
 ];
 const OPEN = ['new', 'accepted', 'in_progress'];
 // The one natural next step for each status (with your answer, if written).

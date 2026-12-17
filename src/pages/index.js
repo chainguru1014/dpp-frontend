@@ -882,7 +882,7 @@ const InnerPage = () => {
     setBarTitles((m) => (m[page] === title ? m : { ...m, [page]: title }));
   }), []);
   const navLabelOf = (page) => {
-    const extra = { profile: 'My profile', allNotifications: 'Notifications', newProduct: 'New product', editProduct: 'Edit product', itemSearch: 'Product analysis', security: 'Scans and security', esg: 'Sustainability', chat: 'Consumer app preview', favorites: 'Favorites' };
+    const extra = { profile: 'My profile', allNotifications: 'Notifications', newProduct: 'New product', editProduct: 'Edit product', itemSearch: 'Product analysis', security: 'Scans and security', esg: 'Sustainability', chat: 'Consumer app preview', favorites: 'Favourites' };
     return extra[page] || NAV_LABELS[page] || '';
   };
 
@@ -2498,7 +2498,7 @@ const InnerPage = () => {
       title: null,
       items: isAppUser ? [
         ['dashboard', 'Dashboard', DashboardIcon, true],
-        ['favorites', 'Favorites', FavoriteIcon, true, ['productView']],
+        ['favorites', 'Favourites', FavoriteIcon, true, ['productView']],
         ['history', 'My scans', HistoryIcon, true],
         ['recommendations', 'Recommendations', AutoAwesomeIcon, true],
       ] : [
@@ -2557,7 +2557,7 @@ const InnerPage = () => {
       ],
     } : {
       key: 'brand',
-      title: 'Your organization',
+      title: 'Your organisation',
       items: [
         ['brand', 'Company profile', StorefrontIcon, canSeeItemSearch],
         ['employeeAuditLog', 'Employees', BadgeIcon, canSeeStaffManagement],
@@ -3806,7 +3806,7 @@ const InnerPage = () => {
                             value={productType} onChange={(e) => setProductType(e.target.value)} />
                         </Grid>
                         <Grid item xs={12} sm={6} md={4}>
-                          <TextField label="Color" placeholder="e.g. Midnight black" fullWidth
+                          <TextField label="Colour" placeholder="e.g. Midnight black" fullWidth
                             value={color} onChange={(e) => setColor(e.target.value)} />
                         </Grid>
                         <Grid item xs={12} sm={6} md={4}>
@@ -4697,7 +4697,7 @@ const Page = () => {
 const DOCUMENT_KINDS = [
   { value: 'care-guide', label: 'Care and repair guide (app: Lifecycle)' },
   { value: 'safety', label: 'Product safety information (app: Impact)' },
-  { value: 'composition', label: 'Fiber composition statement (app: Materials)' },
+  { value: 'composition', label: 'Fibre composition statement (app: Materials)' },
   { value: 'conformity', label: 'Declaration of conformity (app: Impact)' },
   { value: 'test-report', label: 'Test report (app: Impact)' },
   { value: 'warranty', label: 'Warranty (app: Lifecycle)' },

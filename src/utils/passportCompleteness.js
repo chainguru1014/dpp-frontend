@@ -20,7 +20,7 @@ export const PASSPORT_CHECKS = [
   { group: 'Product details', label: 'Product photo', step: 6, test: (p) => list(p.images).length > 0 },
   { group: 'Product details', label: 'Product description', step: 0, test: (p) => !!text(p.aboutProduct) },
   { group: 'Product details', label: 'Style / SKU number', step: 0, test: (p) => !!text(p.skuStyleNumber) },
-  { group: 'Product details', label: 'Color', step: 0, test: (p) => !!text(p.color) },
+  { group: 'Product details', label: 'Colour', step: 0, test: (p) => !!text(p.color) },
   { group: 'Product details', label: 'Size', step: 0, test: (p) => !!text(p.size) },
   { group: 'Product details', label: 'Manufacture date', step: 0, test: (p) => !!text(p.manufactureDate) },
   // (No brand item: the brand is set once on the Company page, client 2026-12-10.)

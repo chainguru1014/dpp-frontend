@@ -191,7 +191,7 @@ export default function ProductDetailDialog({ open, product, loadProduct, onClos
             <Divider sx={{ my: 1.5 }} />
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(3, 1fr)' }, columnGap: 2, rowGap: 1 }}>
               <Fact label="Type" value={info.productType} />
-              <Fact label="Color" value={info.color} />
+              <Fact label="Colour" value={info.color} />
               <Fact label="Size" value={info.size} />
               <Fact label="Model" value={info.model} />
               <Fact label="Made in" value={madeIn} />

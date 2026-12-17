@@ -42,7 +42,7 @@ const SAMPLE_PRODUCT = {
   name: 'Your product',
   model: 'Model name',
   productType: 'Product type',
-  color: 'Color',
+  color: 'Colour',
   size: 'M',
   aboutProduct: 'A short description of your product appears here.',
 };

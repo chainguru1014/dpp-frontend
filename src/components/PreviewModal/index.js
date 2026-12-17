@@ -679,7 +679,7 @@ export function DppOverviewView({ productInfo, theme, onClose, onBack, device = 
         <InfoOutlinedIcon sx={{ fontSize: 18, color: C.primary, mt: 0.25 }} />
         <Box>
           <Typography sx={{ fontSize: 12, fontWeight: 300, color: C.text }}>Understanding the product lifecycle</Typography>
-          <Typography sx={{ fontSize: 11, color: C.muted, mt: 0.25 }}>This page summarizes your product’s full lifecycle journey. Tap any step to explore details.</Typography>
+          <Typography sx={{ fontSize: 11, color: C.muted, mt: 0.25 }}>This page summarises your product’s full lifecycle journey. Tap any step to explore details.</Typography>
         </Box>
       </Box>
     </Box>

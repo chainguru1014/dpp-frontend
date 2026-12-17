@@ -135,7 +135,7 @@ export default function HomePage({
         ['employeeAuditLog', 'Employees', GroupsOutlinedIcon, 'Staff accounts of each company', 'Manage employees'],
         ['users', 'Consumers', PersonOutlineIcon, 'Consumer app accounts', 'Manage consumers'],
       ] }
-      : { title: 'Your organization', line: 'Keep your company profile up to date, manage your staff accounts and passwords, and set the workflows your staff record.', Icon: BusinessOutlinedIcon, Art: 'buildings', items: [
+      : { title: 'Your organisation', line: 'Keep your company profile up to date, manage your staff accounts and passwords, and set the workflows your staff record.', Icon: BusinessOutlinedIcon, Art: 'buildings', items: [
         ['brand', 'Company profile', StorefrontOutlinedIcon, 'What consumers see of your brand', 'Manage company profile'],
         ['employeeAuditLog', 'Employees', GroupsOutlinedIcon, 'Staff accounts and passwords', 'Manage employees'],
         ['brand:workflows', 'Workflows', AccountTreeOutlinedIcon, 'The workflows your staff record', 'Manage workflows'],

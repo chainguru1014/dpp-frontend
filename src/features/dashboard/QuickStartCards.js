@@ -145,7 +145,7 @@ export default function QuickStartCards({
   const codeOptions = [
     onGenerateCodes && { icon: QrCode2Icon, title: 'Generate codes', text: 'Create and print QR codes, barcodes and RFID tags for a product.', onClick: onGenerateCodes },
     // To the Product Journey page, which asks which product.
-    onAnalyzeProduct && { icon: InsightsIcon, title: 'Analyze a product', text: 'Choose a product and follow its journey and scans.', onClick: () => onAnalyzeProduct(null) },
+    onAnalyzeProduct && { icon: InsightsIcon, title: 'Analyse a product', text: 'Choose a product and follow its journey and scans.', onClick: () => onAnalyzeProduct(null) },
   ].filter(Boolean);
   const organizationOptions = [
     onManageCompanies && { icon: BusinessIcon, title: 'Manage companies', text: 'Add a company or update its details.', onClick: onManageCompanies },

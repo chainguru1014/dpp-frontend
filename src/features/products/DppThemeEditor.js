@@ -219,7 +219,7 @@ export default function DppThemeEditor({ theme, onChange, onSave, onReset, savin
         // A scroll arrow that can't be used takes no room (it left a gap at the
         // start or end of the tabs; client 2026-12-06).
         sx={{ '& .MuiTabs-scrollButtons.Mui-disabled': { width: 0, minWidth: 0, p: 0, overflow: 'hidden' } }}>
-        <Tab value="colours" label="Colors" />
+        <Tab value="colours" label="Colours" />
         <Tab value="style" label="Style" />
         <Tab value="layout" label="Layout" />
         <Tab value="content" label="Content" />

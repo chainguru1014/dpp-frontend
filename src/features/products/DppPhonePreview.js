@@ -53,7 +53,7 @@ const Empty = ({ color }) => (
 function sectionBody(key, p, color, live) {
   if (key === 'journey') {
     const rows = [
-      ['Type', p.productType], ['Color', p.color], ['Size', p.size], ['Style / SKU', p.skuStyleNumber],
+      ['Type', p.productType], ['Colour', p.color], ['Size', p.size], ['Style / SKU', p.skuStyleNumber],
       ['Made on', fmtDay(p.manufactureDate)], ['Fit', p.detailFacts?.fit], ['Durability', p.detailFacts?.durability],
     ].filter(([, v]) => text(v));
     if (!rows.length && !text(p.aboutProduct)) return null;

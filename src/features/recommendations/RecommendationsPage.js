@@ -58,7 +58,7 @@ function scoreProduct(p, prefs, favIds) {
     const fits = prefs.budget.some((b) => { const [lo, hi] = b.split('-').map(Number); return p.price >= lo && p.price <= hi; });
     if (fits) { score += 12; why.push('in your budget'); } else score -= 12;
   }
-  if (favIds.has(String(p._id))) { score += 8; why.push('like your favorites'); }
+  if (favIds.has(String(p._id))) { score += 8; why.push('like your favourites'); }
   return { score: Math.max(5, Math.min(98, score)), why: [...new Set(why)].slice(0, 3) };
 }
 
@@ -229,7 +229,7 @@ export default function RecommendationsPage({ company, isAdmin, isAppUser = fals
             <Box sx={{ bgcolor: '#fff', borderRadius: '24px', p: 3 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
                 <FavoriteIcon sx={{ color: '#2a78bd' }} />
-                <Typography sx={{ fontSize: 17 }}>{isAppUser ? 'Your favorites help' : 'Shoppers’ favorites help'}</Typography>
+                <Typography sx={{ fontSize: 17 }}>{isAppUser ? 'Your favourites help' : 'Shoppers’ favourites help'}</Typography>
               </Box>
               <Typography color="text.secondary">
                 {isAppUser
@@ -261,7 +261,7 @@ export default function RecommendationsPage({ company, isAdmin, isAppUser = fals
                       <Box sx={{ position: 'absolute', top: 12, left: 12, px: 1.5, height: 30, borderRadius: '15px', display: 'flex', alignItems: 'center', bgcolor: 'rgba(255,255,255,0.85)', backdropFilter: 'blur(12px)', fontSize: 14 }}>
                         {score}% match
                       </Box>
-                      <IconButton onClick={() => toggleSave(p)} aria-label={on ? 'Remove from Favorites' : 'Save to Favorites'} sx={{ position: 'absolute', top: 8, right: 8, bgcolor: 'rgba(255,255,255,0.85)', '&:hover': { bgcolor: '#fff' } }}>
+                      <IconButton onClick={() => toggleSave(p)} aria-label={on ? 'Remove from Favourites' : 'Save to Favourites'} sx={{ position: 'absolute', top: 8, right: 8, bgcolor: 'rgba(255,255,255,0.85)', '&:hover': { bgcolor: '#fff' } }}>
                         {on ? <FavoriteIcon sx={{ color: '#2a78bd' }} /> : <FavoriteBorderIcon sx={{ color: '#2a78bd' }} />}
                       </IconButton>
                     </Box>

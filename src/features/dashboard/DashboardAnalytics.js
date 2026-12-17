@@ -550,7 +550,7 @@ export default function DashboardAnalytics({
   const sixStats = isAppUser
     ? [
       { key: 'scans', icon: QrCodeScannerIcon, label: 'My scans', value: t.scans ?? 0, delta: t.deltas?.scans, onClick: onNavigateToScanHistory },
-      { key: 'favorites', icon: FavoriteIcon, label: 'Favorites', value: favCount, onClick: onNavigateToFavorites || onNavigateToProducts },
+      { key: 'favorites', icon: FavoriteIcon, label: 'Favourites', value: favCount, onClick: onNavigateToFavorites || onNavigateToProducts },
       { key: 'countries', icon: PublicIcon, label: 'Countries', value: t.countries ?? 0 },
     ]
     : [
