@@ -118,7 +118,9 @@ const NotificationBell = ({ onShowAll }) => {
     <>
       <Tooltip title="Notifications">
         <IconButton color="inherit" onClick={handleOpen} aria-label={unread ? `Notifications, ${unread} new` : 'Notifications'}>
-          <Badge badgeContent={unread} color="error" max={99}>
+          <Badge badgeContent={unread} color="error" max={99}
+            // A little up and to the right of the bell (client 2026-12-16).
+            sx={{ '& .MuiBadge-badge': { transform: 'scale(1) translate(72%, -72%)' } }}>
             <NotificationsNoneIcon />
           </Badge>
         </IconButton>

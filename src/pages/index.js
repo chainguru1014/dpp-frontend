@@ -83,6 +83,7 @@ import PhotoCameraIcon from '@mui/icons-material/PhotoCamera';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import EditIcon from '@mui/icons-material/Edit';
 import AddIcon from '@mui/icons-material/Add';
+import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import DownloadIcon from '@mui/icons-material/Download';
 import CategoryIcon from '@mui/icons-material/Category';
@@ -614,10 +615,14 @@ const InnerPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activePage, company]);
 
+  // When Back was last pressed (top bar or browser), for pages that ask
+  // something on arrival (the no-products popup).
+  const backPressedAtRef = useRef(0);
+  const browserBackRef = useRef(false);
   // Browser Back / Forward: follow the address bar.
   useEffect(() => {
     const fromUrl = pageFromPath(location.pathname);
-    if (fromUrl && fromUrl !== activePage) setActivePage(fromUrl);
+    if (fromUrl && fromUrl !== activePage) { browserBackRef.current = true; setActivePage(fromUrl); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname]);
 
@@ -1793,6 +1798,8 @@ const InnerPage = () => {
     }
   };
 
+  // Set once the product list has loaded without an error.
+  const productsKnownRef = useRef(false);
   const loadProductsForCurrentCompany = async () => {
     if (!company) {
       console.log('No company found, cannot load products');
@@ -1836,6 +1843,8 @@ const InnerPage = () => {
         }));
       }
 
+      // Loaded without an error: an empty list really means no products.
+      productsKnownRef.current = true;
       if (Array.isArray(res) && res.length > 0) {
         const ptmp = res.map((p, i) => ({
           id: i + 1,
@@ -1843,6 +1852,7 @@ const InnerPage = () => {
         }));
         setProducts(ptmp);
         loaded = ptmp;
+        productsKnownRef.current = true;
         // Default the Products page's info card to the first row of the table
         // (rows render in `ptmp` order) — only when nothing is already
         // selected, so this never clobbers a selection the user (or another
@@ -1862,6 +1872,47 @@ const InnerPage = () => {
     }
     return loaded;
   };
+
+  // No products yet (client 2026-12-16): opening Products goes straight to
+  // the New product form. A page that starts with choosing a product
+  // (Generate codes, Life cycle, Sustainability, Product analysis) first
+  // asks in a popup; "Add product" goes to Products, where the form opens,
+  // so Back from it leads to the list.
+  // Once per visit, and not when arriving with Back, so Back never loops.
+  const autoNewProductRef = useRef(false);
+  const promptedForRef = useRef(null);
+  const [noProductsFor, setNoProductsFor] = useState(null);
+  const pageNowRef = useRef(activePage);
+  const arrivedByBackRef = useRef(false);
+  useEffect(() => {
+    if (pageNowRef.current !== activePage) {
+      // Back (ours or the browser's) to a page: no popup there again.
+      arrivedByBackRef.current = Date.now() - backPressedAtRef.current < 2000 || browserBackRef.current;
+      browserBackRef.current = false;
+      pageNowRef.current = activePage;
+    }
+    if (activePage !== 'products' && activePage !== 'newProduct') autoNewProductRef.current = false;
+    if (promptedForRef.current !== activePage) promptedForRef.current = null;
+    if (!canEditProducts || isAppUser) return;
+    if (productsLoading || !productsKnownRef.current || products.length > 0) return;
+    if (['generateCode', 'lca', 'esg', 'itemSearch'].includes(activePage)) {
+      if (arrivedByBackRef.current) return;
+      if (promptedForRef.current === activePage) return;
+      promptedForRef.current = activePage;
+      setNoProductsFor(activePage);
+      return;
+    }
+    if (activePage !== 'products' || autoNewProductRef.current) return;
+    // Wait until the address bar shows Products too, or following it
+    // would close the form again.
+    if (pageFromPath(location.pathname) !== 'products') return;
+    autoNewProductRef.current = true;
+    resetFields();
+    setProductPanelMode('edit');
+    setPreviousPage('products');
+    setActivePage('newProduct');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activePage, location.pathname, productsLoading, products.length, canEditProducts, isAppUser]);
 
   // Which product and page of codes is loaded (see the two effects below).
   const codesPagedFor = useRef(null);
@@ -2337,6 +2388,7 @@ const InnerPage = () => {
   // page (a chosen product or company back to its chooser), then the page
   // visited before.
   const backPress = () => {
+    backPressedAtRef.current = Date.now();
     if (activePage === 'newProduct') {
       // Inside the product window: back to the step / part seen before,
       // then out of it (client 2026-12-09: one Back, previous UI first).
@@ -2394,7 +2446,8 @@ const InnerPage = () => {
   };
   // The logo opens the Home page (client 2026-12-16: no Home item in the menu).
   const sideLogo = (
-    <Box sx={{ px: 1.5, pt: 1.5, pb: 1, display: 'flex', alignItems: 'center' }}>
+    // Centred in the menu (client 2026-12-16).
+    <Box sx={{ px: 1.5, pt: 1.5, pb: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <ButtonBase
         aria-label="Home"
         onClick={() => openFromMenu(homePage)}
@@ -4424,6 +4477,19 @@ const InnerPage = () => {
           </Dialog>
         </Box>
       </Box>
+
+      {/* No products yet on a page that starts with choosing one. */}
+      <MessageDialog
+        open={!!noProductsFor && activePage === noProductsFor}
+        onClose={() => setNoProductsFor(null)}
+        icon={Inventory2OutlinedIcon}
+        title="Add a product first"
+        message={`There are no products yet. Please add your first product, then you can use ${noProductsFor ? navLabelOf(noProductsFor) : 'this page'}.`}
+        actions={[
+          { label: 'Add product', primary: true, onClick: () => { setNoProductsFor(null); autoNewProductRef.current = false; setActivePage('products'); } },
+          { label: 'Not now', onClick: () => setNoProductsFor(null) },
+        ]}
+      />
 
       {/* "What next?" — right after a product is added; the standard
           message popup (client 2026-12-10). */}

@@ -113,19 +113,19 @@ export default function HomePage({
       ['itemSearch', 'Product analysis', TravelExploreIcon, 'See where each of your products was scanned, when, and by whom'],
     ] },
   ] : [
-    { title: 'Products', line: 'Add products, create their codes and record their impact', Icon: Inventory2OutlinedIcon, items: [
+    { title: 'Products', line: 'Manage products, create their codes and record their impact', Icon: Inventory2OutlinedIcon, items: [
       ['products', 'Products', Inventory2OutlinedIcon, 'Add, edit and review your products'],
       ['generateCode', 'Generate codes', QrCode2Icon, 'QR, GS1, RFID, NFC and barcodes'],
       ['lca', 'Sustainability', EnergySavingsLeafOutlinedIcon, 'Life cycle and ESG figures'],
     ] },
-    { title: 'Traceability', line: 'Follow each product and see who scanned it, and where', Icon: RouteOutlinedIcon, items: [
+    { title: 'Traceability', line: 'Follow each product’s journey and check every consumer and staff scan', Icon: RouteOutlinedIcon, items: [
       ['itemSearch', 'Product analysis', TravelExploreIcon, 'Each product’s journey and activity'],
       ['history', 'Scans and security', GppMaybeOutlinedIcon, 'Consumer scans and suspected copies'],
       ['captureHistory', 'Staff scan records', FactCheckOutlinedIcon, 'Scans recorded by staff in the app'],
     ] },
-    { title: 'Consumers', line: isAdmin ? 'See what consumers are offered, answer their requests and send announcements' : 'See what consumers are offered and answer their requests', Icon: PeopleOutlineIcon, items: [
-      ['recommendations', 'AI recommendations', AutoAwesomeOutlinedIcon, 'What the AI suggests to a consumer'],
-      ['serviceRequests', 'Service requests', HandymanOutlinedIcon, 'Repair, resale, rental and recycling'],
+    { title: 'Consumers', line: isAdmin ? 'Review AI product suggestions, answer second-life requests and send announcements' : 'Review AI product suggestions and answer second-life requests', Icon: PeopleOutlineIcon, items: [
+      ['recommendations', 'AI recommendations', AutoAwesomeOutlinedIcon, 'Products the AI suggests to each consumer'],
+      ['serviceRequests', 'Service requests', HandymanOutlinedIcon, 'Second-life requests from consumers'],
       ...(isAdmin ? [['notifications', 'Announcements', CampaignOutlinedIcon, 'Messages to every app user']] : []),
     ] },
     isAdmin
@@ -194,8 +194,10 @@ export default function HomePage({
     m.run();
   };
   const searchRef = useRef(null);
+  // Small laptops: the box is narrower, so a shorter hint that fits whole.
+  const narrowSearch = useMediaQuery('(max-width:1279px)');
   const search = (
-    <Box ref={searchRef} key="search" className="ask-field-wrap" sx={{ position: 'relative', flex: '1 1 220px', minWidth: 150, '@media (min-width:1024px)': { flex: '0 1 auto', width: 300 }, '@media (min-width:1024px) and (max-width:1279px)': { minWidth: 104 }, '@media (min-width:1536px)': { width: 340 } }}
+    <Box ref={searchRef} key="search" className="ask-field-wrap" sx={{ position: 'relative', flex: '1 1 220px', minWidth: 150, '@media (min-width:1024px)': { flex: '0 1 auto', width: 300 }, '@media (min-width:1024px) and (max-width:1279px)': { minWidth: 150 }, '@media (min-width:1536px)': { width: 340 } }}
       onKeyDownCapture={(e) => {
         if (!matches.length) return;
         if (e.key === 'ArrowDown') { e.preventDefault(); setPick((p) => (p + 1) % matches.length); }
@@ -210,7 +212,7 @@ export default function HomePage({
         onSubmit={() => { if (matches.length) open(matches[Math.min(pick, matches.length - 1)]); }}
         page="home"
         hint="find a page, a task, a product or a company in the admin and open it"
-        placeholder="Find a page, product or company"
+        placeholder={narrowSearch ? 'Search' : 'Page, product or company'}
         ariaLabel="Find a page, product or company"
         size="small"
         sx={{ width: '100%', '&&&': { minWidth: 0 }, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
@@ -276,10 +278,6 @@ export default function HomePage({
   const taskRows = Math.ceil(rows / pairCols);
   // Phones: the page scrolls like any other.
   const fit = useMediaQuery('(min-width:600px)');
-  const roleLine = isAdmin ? 'Super admin · All companies'
-    : isSupervisor ? `Supervisor${companyName ? ` · ${companyName}` : ''}`
-      : isWorkingEmployee ? `Working employee${companyName ? ` · ${companyName}` : ''}`
-        : 'Company account';
 
   return (
     <>
@@ -304,6 +302,7 @@ export default function HomePage({
               sx={{
                 containerType: 'inline-size', display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 'clamp(8px, 1vw, 16px)', textAlign: 'left',
                 height: 'clamp(74px, 13vh, 150px)', px: 'clamp(12px, 1.4vw, 28px)', borderRadius: '24px', bgcolor: '#fff', boxShadow: SOFT, minWidth: 0,
+                border: `1px solid ${NAVY}`, // dark blue outline (client 2026-12-16)
                 '&:hover': { bgcolor: '#f6f9fd' }, '&:focus-visible': { outline: `2px solid ${NAVY}`, outlineOffset: 2 },
               }}>
               <Icon sx={{ color: NAVY, fontSize: 'clamp(26px, 3.6vh, 44px)', flexShrink: 0, '@container (max-width: 125px)': { display: 'none' } }} />
@@ -319,7 +318,6 @@ export default function HomePage({
         {/* More room under the figures (client 2026-12-16). */}
         <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 2, flexWrap: 'wrap', minWidth: 0, mt: 'clamp(6px, 1.8vh, 22px)' }}>
           <Typography component="h2" sx={{ fontSize: 'clamp(18px, 2.4vh, 26px)', fontWeight: 300, color: '#1c1c1e', lineHeight: 1.2 }}>What would you like to do?</Typography>
-          <Typography sx={{ fontSize: 'clamp(13px, 1.6vh, 17px)', fontWeight: 300, color: '#5f6b7a', lineHeight: 1.2 }}>{roleLine}</Typography>
         </Box>
 
         {/* The tasks. Every card has the same rows, so the buttons line up
@@ -339,7 +337,9 @@ export default function HomePage({
             <Box key={g.title} sx={{
               // No container query on the card itself: containment would turn the subgrid off.
               bgcolor: '#fff', borderRadius: '24px', boxShadow: SOFT, minWidth: 0, minHeight: 0, overflow: 'hidden',
-              p: 'clamp(12px, 1.8vh, 26px) clamp(12px, 1.3vw, 26px)',
+              border: `1px solid ${NAVY}`, // dark blue outline (client 2026-12-16)
+              // 10px more room above the title and below the last line (client 2026-12-16).
+              p: 'calc(clamp(12px, 1.8vh, 26px) + 10px) clamp(12px, 1.3vw, 26px)',
               display: 'grid', gridTemplateColumns: `repeat(${pairCols}, minmax(0, 1fr))`, columnGap: 1,
               ...(fit
                 ? { gridRow: `span ${taskRows + 1}`, gridTemplateRows: 'subgrid' }
@@ -348,7 +348,7 @@ export default function HomePage({
               // between the buttons on large screens).
               ...(fit ? { rowGap: 'calc(clamp(8px, 1.7vh, 20px) + 10px)' } : {}),
             }}>
-              <Box sx={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'flex-start', gap: 1.5, minWidth: 0, mb: 'clamp(2px, 0.6vh, 8px)' }}>
+              <Box sx={{ gridColumn: '1 / -1', alignSelf: 'start', display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0, mb: 'clamp(2px, 0.6vh, 8px)' }}>
                 <Box aria-hidden sx={{ width: 'clamp(34px, 4.6vh, 48px)', height: 'clamp(34px, 4.6vh, 48px)', borderRadius: '12px', bgcolor: '#e8f1fb', color: NAVY, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
                   <g.Icon sx={{ fontSize: 'clamp(20px, 2.8vh, 28px)' }} />
                 </Box>
