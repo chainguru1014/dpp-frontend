@@ -466,7 +466,7 @@ export default function BrandPage({
               </Box>
               <IconButton onClick={() => setWorkflowsOpen(false)} aria-label="Close"><CloseIcon /></IconButton>
             </DialogTitle>
-            <DialogContent dividers sx={{ bgcolor: '#f6f8fb' }}>
+            <DialogContent dividers sx={{ bgcolor: '#f6f8fb', '.MuiDialogTitle-root + &&': { pt: '12px' } }}>
               <ProcessStepsPage embedded token={token} isAdmin={isAdmin} companyId={String(brand.company_id || companyId || '')} />
             </DialogContent>
           </Dialog>

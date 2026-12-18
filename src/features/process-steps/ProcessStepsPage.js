@@ -32,6 +32,9 @@ const emptyStep = () => ({ entity: '', type: 'general' });
 // place, above the list, however long it gets.
 // embedded: shown inside the Brand profile page for one company (no page
 // title, no brand picker) — the Workflows menu item was removed 2026-11-25.
+// The step fields a little lower than the usual inputs (client 2026-12-17).
+const SLIM = { '& .MuiInputBase-input': { paddingTop: '7px', paddingBottom: '7px' } };
+
 const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId = '', embedded = false }) => {
   // As the page was left last time (client 2026-12-04); embedded: its company.
   const [companyId, setCompanyId] = useState(initialCompanyId || (embedded ? '' : pageCompanyChoice('workflows') || ''));
@@ -220,7 +223,7 @@ const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId 
                       placeholder="e.g. Frankfurt DC"
                       value={step.entity}
                       onChange={(e) => handleChange(index, 'entity', e.target.value)}
-                      sx={{ flex: '1 1 200px' }}
+                      sx={{ flex: '1 1 200px', ...SLIM }}
                     />
                     <TextField
                       select
@@ -228,7 +231,7 @@ const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId 
                       label="Step type"
                       value={step.type}
                       onChange={(e) => handleChange(index, 'type', e.target.value)}
-                      sx={{ flex: '1 1 180px' }}
+                      sx={{ flex: '1 1 180px', ...SLIM }}
                     >
                       {TYPE_OPTIONS.map((opt) => (
                         <MenuItem key={opt.value} value={opt.value}>{opt.label}</MenuItem>
