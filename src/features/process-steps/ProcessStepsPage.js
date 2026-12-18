@@ -155,8 +155,25 @@ const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId 
   // Embedded: follows the company the Brand page shows.
   useEffect(() => { if (embedded) setCompanyId(initialCompanyId); }, [embedded, initialCompanyId]);
 
+  // In the company's Workflows dialog (client 2026-12-17), from a medium
+  // window up: the dialog does not scroll; only the list of steps does, and
+  // the phone sits in the middle of the right side, as tall as there is room.
+  const side = useRef(null);
+  const [sideH, setSideH] = useState(0);
+  useEffect(() => {
+    const el = side.current;
+    if (!embedded || !el || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(() => setSideH(Math.floor(el.clientHeight)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
+  // The phone's width from the room: its label (28) and frame (20) aside,
+  // the screen keeps the iPhone's 390 x 844 shape; 300 at most.
+  const phoneW = embedded && sideH ? Math.max(180, Math.min(300, Math.floor(((sideH - 28 - 20 - 8) * 390) / 844) + 20)) : 300;
+  const FIT = { md: 'flex' };
+
   return (
-    <Box>
+    <Box sx={embedded ? { display: FIT, flexDirection: 'column', flex: { md: 1 }, minHeight: 0 } : undefined}>
       {!embedded && <PageHeader
         title="Workflows"
         description={isAdmin
@@ -173,8 +190,8 @@ const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId 
 
           {!!error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
-          <Box sx={{ display: 'flex', gap: 3, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-            <Paper variant="outlined" sx={{ flex: '999 1 560px', minWidth: 0, borderRadius: '24px', overflow: 'hidden' }}>
+          <Box sx={{ display: 'flex', gap: 3, alignItems: 'flex-start', flexWrap: 'wrap', ...(embedded && { flex: { md: 1 }, minHeight: 0, flexWrap: { md: 'nowrap' }, alignItems: { md: 'stretch' } }) }}>
+            <Paper variant="outlined" sx={{ flex: '999 1 560px', minWidth: 0, borderRadius: '24px', overflow: 'hidden', ...(embedded && { display: FIT, flexDirection: 'column' }) }}>
               {/* The card's bar: what is here and whether it is saved, then the
                   buttons. */}
               <Box sx={{
@@ -207,7 +224,7 @@ const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId 
               </Box>
 
               {/* One card per step: its number, place, type, and move / remove. */}
-              <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1 }}>
+              <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1, ...(embedded && { flex: { md: 1 }, minHeight: 0, overflowY: { md: 'auto' } }) }}>
                 {loading && <Loader label="Loading the workflows…" />}
                 {!loading && steps.map((step, index) => (
                   <Box
@@ -264,9 +281,14 @@ const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId 
             </Paper>
 
             {/* What staff see in the app's Select workflow page (iPhone 16). */}
-            <Box sx={{ flex: '0 0 300px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1, position: { lg: 'sticky' }, top: { lg: embedded ? 0 : 84 }, mx: 'auto' }}>
-              <Typography sx={{ color: '#5f6b78', fontSize: 14 }}>What staff see in the app</Typography>
-              <SelectWorkflowPhone steps={steps.filter((x) => x.entity.trim())} />
+            <Box
+              ref={side}
+              sx={embedded
+                ? { flex: '0 0 300px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1, mx: 'auto', minHeight: 0, overflow: 'hidden' }
+                : { flex: '0 0 300px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1, position: { lg: 'sticky' }, top: { lg: 84 }, mx: 'auto' }}
+            >
+              <Typography sx={{ color: '#5f6b78', fontSize: 14, lineHeight: '20px' }}>What staff see in the app</Typography>
+              <SelectWorkflowPhone steps={steps.filter((x) => x.entity.trim())} width={phoneW} />
             </Box>
           </Box>
         </>

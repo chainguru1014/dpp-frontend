@@ -456,7 +456,10 @@ export default function BrandPage({
           )}
 
           {/* Workflows: in a dialog, opened from the company bar. */}
-          <Dialog open={workflowsOpen} onClose={() => setWorkflowsOpen(false)} maxWidth="lg" fullWidth>
+          {/* From a medium window up the dialog takes the window's height and
+              does not scroll itself: only its list of steps does (client
+              2026-12-17), the phone preview stays in the middle on the right. */}
+          <Dialog open={workflowsOpen} onClose={() => setWorkflowsOpen(false)} maxWidth="lg" fullWidth PaperProps={{ sx: { height: { md: 'calc(100% - 64px)' } } }}>
             <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               <Box sx={{ flex: 1 }}>
                 Workflows
@@ -466,7 +469,7 @@ export default function BrandPage({
               </Box>
               <IconButton onClick={() => setWorkflowsOpen(false)} aria-label="Close"><CloseIcon /></IconButton>
             </DialogTitle>
-            <DialogContent dividers sx={{ bgcolor: '#f6f8fb', '.MuiDialogTitle-root + &&': { pt: 0 } }}>
+            <DialogContent dividers sx={{ bgcolor: '#f6f8fb', '.MuiDialogTitle-root + &&': { pt: 0 }, overflowY: { md: 'hidden' }, display: { md: 'flex' }, flexDirection: 'column' }}>
               <ProcessStepsPage embedded token={token} isAdmin={isAdmin} companyId={String(brand.company_id || companyId || '')} />
             </DialogContent>
           </Dialog>
