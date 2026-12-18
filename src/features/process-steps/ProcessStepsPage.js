@@ -33,7 +33,11 @@ const emptyStep = () => ({ entity: '', type: 'general' });
 // embedded: shown inside the Brand profile page for one company (no page
 // title, no brand picker) — the Workflows menu item was removed 2026-11-25.
 // The step fields a little lower than the usual inputs (client 2026-12-17).
-const SLIM = { '& .MuiInputBase-input': { paddingTop: '7px', paddingBottom: '7px' } };
+const SLIM = {
+  '& .MuiInputBase-root': { fontSize: 15 },
+  '& .MuiInputBase-input': { paddingTop: '6px', paddingBottom: '6px' },
+  '& .MuiInputLabel-root': { fontSize: 15 },
+};
 
 const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId = '', embedded = false }) => {
   // As the page was left last time (client 2026-12-04); embedded: its company.
@@ -203,14 +207,14 @@ const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId 
               </Box>
 
               {/* One card per step: its number, place, type, and move / remove. */}
-              <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1.25 }}>
+              <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1 }}>
                 {loading && <Loader label="Loading the workflows…" />}
                 {!loading && steps.map((step, index) => (
                   <Box
                     key={index}
                     sx={{
                       display: 'flex', alignItems: 'center', gap: 1, flexWrap: { xs: 'wrap', sm: 'nowrap' },
-                      px: 1.25, py: 0.75, borderRadius: '16px', border: '1px solid #e3e8ef', bgcolor: '#fff',
+                      px: 1.25, py: 0.5, borderRadius: '16px', border: '1px solid #e3e8ef', bgcolor: '#fff',
                       '&:hover': { borderColor: '#b9cbe0' },
                     }}
                   >
