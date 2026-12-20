@@ -151,6 +151,13 @@ import SustainabilityPage from '../features/sustainability/SustainabilityPage';
 import ItemTracePage from '../features/trace/ItemTracePage';
 import SecurityPage from '../features/security/SecurityPage';
 import ServiceRequestsPage from '../features/circular/ServiceRequestsPage';
+import RentalInventoryPage from '../features/rental/RentalInventoryPage';
+import RentalsPage from '../features/rental/RentalsPage';
+import CleaningPage from '../features/rental/CleaningPage';
+import RentalSettingsPage from '../features/rental/RentalSettingsPage';
+import AllInboxIcon from '@mui/icons-material/AllInbox';
+import EventNoteIcon from '@mui/icons-material/EventNote';
+import DryCleaningIcon from '@mui/icons-material/DryCleaning';
 import ShipmentInspectionPage from '../features/shipment/ShipmentInspectionPage';
 import RfidScanPage from '../features/rfid/RfidScanPage';
 import { isDesktopApp } from '../features/rfid/rfidReader';
@@ -201,6 +208,7 @@ const KNOWN_PAGES = [
   'home', 'dashboard', 'rfidScan', 'products', 'newProduct', 'generateCode', 'shipmentInspection', 'users', 'companies', 'employeeAuditLog',
   'processSteps', 'captureHistory', 'history', 'lca', 'esg', 'notifications',
   'allNotifications', 'recommendations', 'chat', 'profile', 'itemSearch', 'security', 'serviceRequests', 'brand', 'favorites', 'productView',
+  'rentalInventory', 'rentals', 'rentalCleaning', 'rentalSettings',
 ];
 const pageFromPath = (pathname) => {
   const match = String(pathname || '').match(/^\/admin\/([^/?#]+)/);
@@ -271,6 +279,7 @@ const NAV_LABELS = {
   shipmentInspection: 'Shipments', rfidScan: 'RFID scanning', history: 'Scans and security', lca: 'Sustainability',
   serviceRequests: 'Service requests', recommendations: 'AI recommendations', notifications: 'Announcements',
   companies: 'Companies', processSteps: 'Workflows', employeeAuditLog: 'Employees', users: 'Consumers', brand: 'Company profile',
+  rentalInventory: 'Rental inventory', rentals: 'Rentals', rentalCleaning: 'Cleaning and repair', rentalSettings: 'Rental settings',
 };
 const MOBILE_NAV_WIDTH = 260;
 
@@ -318,7 +327,7 @@ const InnerPage = () => {
   const isEmployeeActor = company?.actorKind === 'Employee';
   // Shared by every non-admin role: LCA, Notifications, Recommendations, Chat.
   const COMMON_PAGES = ['home', 'dashboard', 'products', 'profile', 'lca', 'esg', 'allNotifications', 'recommendations', 'chat'];
-  const EMPLOYEE_ALLOWED_PAGES = [...COMMON_PAGES, 'rfidScan', 'newProduct', 'generateCode', 'shipmentInspection', 'processSteps', 'history', 'captureHistory', 'employeeAuditLog', 'itemSearch', 'security', 'serviceRequests', 'brand'];
+  const EMPLOYEE_ALLOWED_PAGES = [...COMMON_PAGES, 'rfidScan', 'newProduct', 'generateCode', 'shipmentInspection', 'processSteps', 'history', 'captureHistory', 'employeeAuditLog', 'itemSearch', 'security', 'serviceRequests', 'brand', 'rentalInventory', 'rentals', 'rentalCleaning', 'rentalSettings'];
   const isSupervisor = isEmployeeActor && company?.employeeType === 'supervisor';
   // RFID Scan: company staff (working employees and Supervisors) in any
   // browser; other accounts only in the desktop app.
@@ -330,7 +339,7 @@ const InnerPage = () => {
   // (read-only), Generate Code and their own Capture History (plus Profile
   // and their notification inbox). Transfers/Recommendations/Chat are for
   // brands and consumers and only cluttered their menu.
-  const WORKING_EMPLOYEE_ALLOWED_PAGES = ['home', 'dashboard', 'rfidScan', 'products', 'itemSearch', 'profile', 'allNotifications', 'captureHistory'];
+  const WORKING_EMPLOYEE_ALLOWED_PAGES = ['home', 'dashboard', 'rfidScan', 'products', 'itemSearch', 'profile', 'allNotifications', 'captureHistory', 'rentalInventory'];
   // A normal DPP (app) user: the common pages (Products read-only), plus
   // Scan History.
   const APP_USER_ALLOWED_PAGES = [...COMMON_PAGES.filter((p) => p !== 'home'), 'history', 'favorites', 'productView'];
@@ -2513,6 +2522,8 @@ const InnerPage = () => {
         // Each product's journey and activity (client 2026-12-11).
         ['itemSearch', 'Product analysis', TravelExploreIcon, true],
         ['generateCode', 'Generate codes', QrCode2Icon, canSeeGenerateCode],
+        // The same inventory, read only (design A37).
+        ['rentalInventory', 'Rental inventory', AllInboxIcon, true],
         ['captureHistory', 'My scan records', FactCheckIcon, canSeeCaptureHistory],
         ['rfidScan', 'RFID scanning', RfidIcon, canSeeRfidScan],
       ],
@@ -2528,6 +2539,16 @@ const InnerPage = () => {
         ['products', 'Products', Inventory2Icon, true, ['newProduct']],
         ['generateCode', 'Generate codes', QrCode2Icon, canSeeGenerateCode],
         ['lca', 'Sustainability', EnergySavingsLeafIcon, true, ['esg']],
+      ],
+    },
+    // Pieces rented out, their rentals, and their cleaning (design 2026-12-20).
+    {
+      key: 'rental',
+      title: 'Rental',
+      items: [
+        ['rentalInventory', 'Rental inventory', AllInboxIcon, true],
+        ['rentals', 'Rentals', EventNoteIcon, true],
+        ['rentalCleaning', 'Cleaning and repair', DryCleaningIcon, true],
       ],
     },
     {
@@ -3076,6 +3097,13 @@ const InnerPage = () => {
           )}
 
           </PageHeaderContext.Provider>
+
+          {activePage === 'rentalInventory' && !isAppUser && (
+            <RentalInventoryPage token={token} isAdmin={isAdmin} readOnly={isWorkingEmployee} onOpenPage={go} />
+          )}
+          {activePage === 'rentals' && !isAppUser && !isWorkingEmployee && <RentalsPage token={token} onOpenPage={go} />}
+          {activePage === 'rentalCleaning' && !isAppUser && !isWorkingEmployee && <CleaningPage token={token} onOpenPage={go} />}
+          {activePage === 'rentalSettings' && !isAppUser && !isWorkingEmployee && <RentalSettingsPage token={token} />}
 
           {activePage === 'serviceRequests' && canSeeItemSearch && (
             <ServiceRequestsPage token={token} showCompany={isAdmin} onOpenProducts={() => go('products')} />

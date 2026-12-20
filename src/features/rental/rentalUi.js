@@ -1,0 +1,317 @@
+import React from 'react';
+import {
+  Box, Button, ButtonBase, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Radio, Checkbox, Typography,
+} from '@mui/material';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import CloseIcon from '@mui/icons-material/Close';
+import CheckIcon from '@mui/icons-material/Check';
+import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
+import { getSizedFileUrl } from '../../helper';
+import { TABLE_CARD_SX, TABLE_HEAD_SX } from '../../components/tableStyle';
+import { NAVY_OUTLINED } from '../../theme';
+
+// Building blocks of the rental pages, drawn as the design (Claude Design
+// "Rental inventory: full flow", A03-A38): white 24 px cards with a soft
+// shadow, figures with a round icon, plain tables, neutral status badges.
+
+export const NAVY = '#1b4f72';
+export const MUTED = '#5f6b7a';
+export const SOFT = '0 8px 24px rgba(31,51,97,0.08)';
+export const LINE = '#edf0f4';
+
+export const STATUS = {
+  available: 'Available', reserved: 'Reserved', on_the_way: 'On the way', on_rent: 'On rent',
+  inspection: 'In inspection', cleaning: 'In cleaning', repair: 'In repair', retired: 'Retired',
+};
+export const RENTAL_STATUS = {
+  requested: 'Waiting', approved: 'Reserved', ready: 'Ready', active: 'On rent', return_planned: 'Return planned',
+  inspection: 'In inspection', completed: 'Completed', declined: 'Declined', cancelled: 'Cancelled',
+};
+export const rentalStatus = (r) => {
+  if (!r) return '';
+  if (r.overdue) return 'Overdue';
+  if (r.extension?.status === 'asked' && ['active', 'return_planned'].includes(r.status)) return 'Extension asked';
+  if (r.status === 'ready' && r.pickup?.how === 'courier') return 'On the way';
+  return RENTAL_STATUS[r.status] || r.status;
+};
+
+export const day = (d, withYear = true) => {
+  if (!d) return '–';
+  const x = new Date(d);
+  if (Number.isNaN(x.getTime())) return '–';
+  return x.toLocaleDateString('en-GB', withYear ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' });
+};
+export const when = (d) => {
+  if (!d) return '–';
+  const x = new Date(d);
+  if (Number.isNaN(x.getTime())) return '–';
+  const now = new Date();
+  const time = x.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  if (x.toDateString() === now.toDateString()) return `Today, ${time}`;
+  const y = new Date(now.getTime() - 864e5);
+  if (x.toDateString() === y.toDateString()) return `Yesterday, ${time}`;
+  return `${day(x)}, ${time}`;
+};
+export const period = (from, until) => {
+  const a = new Date(from); const b = new Date(until);
+  if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return '–';
+  const sameYear = a.getFullYear() === b.getFullYear();
+  const sameMonth = sameYear && a.getMonth() === b.getMonth();
+  if (sameMonth) return `${a.getDate()} – ${day(b)}`;
+  return `${day(a, !sameYear)} – ${day(b)}`;
+};
+export const euro = (n) => (n == null ? '–' : `€${Number(n).toLocaleString('en-GB')}`);
+export const pieces = (n) => `${n} ${n === 1 ? 'piece' : 'pieces'}`;
+export const img = (file, w = 120) => (file ? getSizedFileUrl(file, w) : undefined);
+
+export function Card({ children, sx, grow }) {
+  return (
+    <Box sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: SOFT, p: '18px 22px', boxSizing: 'border-box', minWidth: 0, display: 'flex', flexDirection: 'column', ...(grow ? { flex: '1 1 auto' } : {}), ...sx }}>
+      {children}
+    </Box>
+  );
+}
+export function CardHead({ title, right }) {
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, minHeight: 32 }}>
+      <Typography component="h2" sx={{ fontSize: 19, fontWeight: 300, m: 0 }}>{title}</Typography>
+      {right}
+    </Box>
+  );
+}
+export const Muted = ({ children, sx }) => <Typography component="span" sx={{ fontSize: 15, color: MUTED, ...sx }}>{children}</Typography>;
+export const Words = ({ children, sx }) => <Typography sx={{ fontSize: 16, lineHeight: 1.5, color: '#3b4452', ...sx }}>{children}</Typography>;
+
+export function Disc({ Icon, size = 44 }) {
+  return (
+    <Box component="span" sx={{ width: size, height: size, flex: 'none', borderRadius: '50%', bgcolor: '#e8f1fb', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+      {Icon && <Icon sx={{ fontSize: size * 0.52, color: NAVY }} />}
+    </Box>
+  );
+}
+
+/** A figure: round icon, label, big number, one line; a click opens its page. */
+export function Figure({ Icon, label, value, sub, onClick }) {
+  return (
+    <ButtonBase onClick={onClick} disabled={!onClick} sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: SOFT, p: '16px 20px', display: 'flex', alignItems: 'center', gap: 2, justifyContent: 'flex-start', textAlign: 'left', minWidth: 0 }}>
+      <Disc Icon={Icon} size={48} />
+      <Box sx={{ minWidth: 0, flex: 1 }}>
+        <Typography noWrap sx={{ fontSize: 15, color: MUTED }}>{label}</Typography>
+        <Typography noWrap sx={{ fontSize: 30, fontWeight: 300, lineHeight: 1.15 }}>{value == null ? '–' : value}</Typography>
+        <Typography noWrap sx={{ fontSize: 14, color: MUTED }}>{sub}</Typography>
+      </Box>
+      {onClick && <ChevronRightIcon sx={{ color: NAVY, fontSize: 20 }} />}
+    </ButtonBase>
+  );
+}
+export const Figures = ({ children, cols = 4 }) => (
+  <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', lg: `repeat(${cols}, minmax(0, 1fr))` }, gap: '20px' }}>{children}</Box>
+);
+export const Grid2 = ({ children, cols = 'minmax(0, 7fr) minmax(0, 5fr)', gap = '20px', sx }) => (
+  <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: cols }, gap, alignItems: 'start', ...sx }}>{children}</Box>
+);
+export const Col = ({ children, gap = '16px' }) => <Box sx={{ display: 'flex', flexDirection: 'column', gap, minWidth: 0 }}>{children}</Box>;
+
+/** A neutral status badge (admin colours: dark blue, gray, black, white). */
+export function Badge({ children, strong }) {
+  const s = String(children || '');
+  const dark = strong ?? /overdue|late|not back|waiting|extension|in inspection|to send/i.test(s);
+  return (
+    <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', height: 28, px: 1.5, borderRadius: 14, fontSize: 14, whiteSpace: 'nowrap', bgcolor: dark ? NAVY : '#e8eef5', color: dark ? '#fff' : NAVY }}>
+      {children}
+    </Box>
+  );
+}
+
+/** A piece in a table: small photo, its code and size. */
+export function PieceCell({ unit, onClick }) {
+  if (!unit) return '–';
+  const inner = (
+    <>
+      <Box component="img" alt="" src={img(unit.image, 88)} sx={{ width: 44, height: 44, flex: 'none', borderRadius: '10px', objectFit: 'cover', objectPosition: 'center 20%', bgcolor: '#f5f3ef' }} />
+      <Box component="span" sx={{ whiteSpace: 'nowrap', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        {unit.code || unit.productName}<Box component="span" sx={{ color: MUTED }}>{unit.size ? ` · ${unit.size}` : ''}</Box>
+      </Box>
+    </>
+  );
+  return onClick ? (
+    <ButtonBase onClick={(e) => { e.stopPropagation(); onClick(); }} sx={{ display: 'inline-flex', alignItems: 'center', gap: 1.5, color: NAVY, fontSize: 16, minHeight: 40, maxWidth: '100%', justifyContent: 'flex-start' }}>{inner}</ButtonBase>
+  ) : <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1.5, fontSize: 16, minWidth: 0 }}>{inner}</Box>;
+}
+export const Link = ({ children, onClick }) => (
+  <ButtonBase onClick={(e) => { e.stopPropagation(); onClick?.(); }} sx={{ color: NAVY, fontSize: 16, fontWeight: 400, minHeight: 32, justifyContent: 'flex-start' }}>{children}</ButtonBase>
+);
+
+/**
+ * A plain table. columns: [[label, weight]], rows: [{ key, cells: [...], onClick }].
+ */
+export function Table({ columns, rows, rowH = 58, nested = false, empty = 'Nothing here yet.' }) {
+  const grid = columns.map(([, w]) => `minmax(0, ${w}fr)`).join(' ');
+  return (
+    <Box sx={{ ...TABLE_CARD_SX, ...(nested ? { boxShadow: 'none', border: '1px solid #e6ebf1' } : { boxShadow: SOFT }) }}>
+      <Box sx={{ ...TABLE_HEAD_SX, display: 'grid', gridTemplateColumns: grid, gap: 2, px: 2.75 }}>
+        {columns.map(([h], i) => <Typography key={i} noWrap sx={{ fontSize: 14, color: 'inherit' }}>{h}</Typography>)}
+      </Box>
+      {rows.length === 0 && <Typography sx={{ px: 2.75, py: 2, color: MUTED }}>{empty}</Typography>}
+      {rows.map((r, i) => (
+        <Box key={r.key || i} role={r.onClick ? 'button' : undefined} tabIndex={r.onClick ? 0 : undefined}
+          onClick={r.onClick}
+          onKeyDown={r.onClick ? (e) => { if (e.key === 'Enter') r.onClick(); } : undefined}
+          sx={{ display: 'grid', gridTemplateColumns: grid, gap: 2, alignItems: 'center', px: 2.75, minHeight: rowH, boxSizing: 'border-box', py: 0.5,
+            borderTop: `1px solid ${LINE}`, fontSize: 16, cursor: r.onClick ? 'pointer' : 'default', '&:hover': r.onClick ? { bgcolor: '#f3f7fc' } : undefined }}>
+          {r.cells.map((c, j) => (
+            <Box key={j} sx={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c}</Box>
+          ))}
+        </Box>
+      ))}
+    </Box>
+  );
+}
+
+/** Label and value rows. */
+export function KV({ rows }) {
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+      {rows.filter(Boolean).map(([k, v], i) => (
+        <Box key={k} sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, minHeight: 44, borderTop: i ? `1px solid ${LINE}` : 0, fontSize: 16 }}>
+          <Typography sx={{ fontSize: 16, color: MUTED, flex: 'none' }}>{k}</Typography>
+          <Typography component="div" sx={{ fontSize: 16, textAlign: 'right', minWidth: 0 }}>{v}</Typography>
+        </Box>
+      ))}
+    </Box>
+  );
+}
+
+/** A time line: done (filled), now (ring), next (empty). */
+export function Steps({ items }) {
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', mt: 1 }}>
+      {items.map(([title, sub, state], i) => (
+        <Box key={i} sx={{ display: 'flex', gap: 1.75, minHeight: 54 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 18, flex: 'none' }}>
+            <Box sx={{ width: 14, height: 14, mt: '5px', borderRadius: '50%', boxSizing: 'border-box', bgcolor: state === 'done' ? NAVY : '#fff', border: `2.5px solid ${state === 'next' ? '#c4cfdb' : NAVY}` }} />
+            {i < items.length - 1 && <Box sx={{ flex: 1, width: 2, bgcolor: state === 'done' ? NAVY : '#d3dbe5', my: '2px' }} />}
+          </Box>
+          <Box sx={{ minWidth: 0, pb: 1 }}>
+            <Typography sx={{ fontSize: 16, fontWeight: state === 'now' ? 400 : 300 }}>{title}</Typography>
+            <Typography sx={{ fontSize: 14, color: MUTED }}>{sub}</Typography>
+          </Box>
+        </Box>
+      ))}
+    </Box>
+  );
+}
+
+export function Choices({ items, value, onChange, multi = false, rowH = 52 }) {
+  return (
+    <Box sx={{ border: '1px solid #e3e8ef', borderRadius: '16px', overflow: 'hidden' }}>
+      {items.map(([key, label, sub], i) => {
+        const on = multi ? (value || []).includes(key) : value === key;
+        const toggle = () => (multi ? onChange(on ? value.filter((v) => v !== key) : [...(value || []), key]) : onChange(key));
+        return (
+          <ButtonBase key={key} onClick={toggle} sx={{ width: '100%', display: 'flex', alignItems: 'center', gap: 1, justifyContent: 'flex-start', textAlign: 'left', minHeight: rowH, px: 1.5, borderTop: i ? `1px solid ${LINE}` : 0 }}>
+            {multi ? <Checkbox checked={on} tabIndex={-1} size="small" sx={{ p: 0.5 }} /> : <Radio checked={on} tabIndex={-1} size="small" sx={{ p: 0.5 }} />}
+            <Typography sx={{ fontSize: 16, flex: 1 }}>{label}</Typography>
+            {sub && <Typography sx={{ fontSize: 14, color: MUTED }}>{sub}</Typography>}
+          </ButtonBase>
+        );
+      })}
+    </Box>
+  );
+}
+
+export function Pills({ items, value, onChange }) {
+  return (
+    <Box sx={{ display: 'inline-flex', gap: 1, flexWrap: 'wrap' }}>
+      {items.map(([key, label]) => {
+        const on = value === key;
+        return (
+          <ButtonBase key={key} onClick={(e) => { e.stopPropagation(); onChange(key); }} sx={{ height: 40, px: 2, borderRadius: 20, fontSize: 15, border: `1.5px solid ${on ? NAVY : '#c9d2dd'}`, bgcolor: on ? NAVY : '#fff', color: on ? '#fff' : '#1c1c1e' }}>
+            {label}
+          </ButtonBase>
+        );
+      })}
+    </Box>
+  );
+}
+
+/** A centred form dialog: title with X, content, buttons. */
+export function FormDialog({ open, title, onClose, children, actions, width = 600 }) {
+  return (
+    <Dialog open={!!open} onClose={onClose} maxWidth={false} PaperProps={{ sx: { width, maxWidth: 'calc(100% - 32px)' } }}>
+      <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1, pr: 1.5 }}>
+        <Box component="span" sx={{ flex: 1 }}>{title}</Box>
+        <IconButton aria-label="Close" onClick={onClose}><CloseIcon /></IconButton>
+      </DialogTitle>
+      <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: '4px !important' }}>{children}</DialogContent>
+      {actions && <DialogActions sx={{ justifyContent: 'center' }}>{actions}</DialogActions>}
+    </Dialog>
+  );
+}
+
+/** A centred message: round icon, title, words, buttons. */
+export function Tell({ open, alert, title, text, buttons = [], onClose }) {
+  return (
+    <Dialog open={!!open} onClose={onClose} maxWidth={false} PaperProps={{ sx: { width: 480, maxWidth: 'calc(100% - 32px)' } }}>
+      <Box sx={{ p: '30px', display: 'flex', flexDirection: 'column', gap: 1.75, alignItems: 'center', textAlign: 'center' }}>
+        <Box sx={{ width: 68, height: 68, borderRadius: '50%', bgcolor: '#2a78bd', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          {alert ? <ErrorOutlineIcon sx={{ color: '#fff', fontSize: 36 }} /> : <CheckIcon sx={{ color: '#fff', fontSize: 36 }} />}
+        </Box>
+        <Typography component="h2" sx={{ fontSize: 24, fontWeight: 300 }}>{title}</Typography>
+        <Typography sx={{ fontSize: 16, lineHeight: 1.5, textWrap: 'balance' }}>{text}</Typography>
+        <Box sx={{ display: 'flex', gap: 1.5, mt: 1, justifyContent: 'center', flexWrap: 'wrap' }}>
+          {buttons.map(([label, onClick, grey]) => (
+            <Button key={label} variant={grey ? 'outlined' : 'contained'} onClick={onClick} sx={grey ? NAVY_OUTLINED : undefined}>{label}</Button>
+          ))}
+        </Box>
+      </Box>
+    </Dialog>
+  );
+}
+
+export const Primary = ({ children, ...p }) => <Button variant="contained" {...p}>{children}</Button>;
+export const Outlined = ({ children, sx, ...p }) => <Button variant="outlined" sx={{ ...NAVY_OUTLINED, ...sx }} {...p}>{children}</Button>;
+
+/** Horizontal bars: label, value of max. */
+export function Bars({ items }) {
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mt: 1 }}>
+      {items.map(([label, value, max, right]) => (
+        <Box key={label}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', fontSize: 15, mb: 0.5 }}>
+            <span>{label}</span><Muted>{right ?? value}</Muted>
+          </Box>
+          <Box sx={{ height: 10, borderRadius: 5, bgcolor: '#e3e9f0', overflow: 'hidden' }}>
+            <Box sx={{ height: '100%', width: `${Math.max(2, Math.min(100, (100 * value) / Math.max(1, max)))}%`, borderRadius: 5, background: 'linear-gradient(90deg,#2a78bd,#1b4f72)' }} />
+          </Box>
+        </Box>
+      ))}
+    </Box>
+  );
+}
+
+/** Tabs drawn like the design's: gradient pill for the open one. */
+export function Tabs({ value, onChange, tabs }) {
+  return (
+    <Box role="tablist" sx={{ display: 'inline-flex', gap: 0.5, p: 0.5, borderRadius: 24, bgcolor: '#fff', boxShadow: SOFT, alignSelf: 'flex-start' }}>
+      {tabs.map(([key, label]) => {
+        const on = value === key;
+        return (
+          <ButtonBase key={key} role="tab" aria-selected={on} onClick={() => onChange(key)}
+            sx={{ height: 38, px: 2.25, borderRadius: 19, fontSize: 15.5, fontWeight: on ? 400 : 300, color: on ? '#fff' : '#1c1c1e', background: on ? 'linear-gradient(135deg,#2a78bd,#1b4f72)' : 'transparent' }}>
+            {label}
+          </ButtonBase>
+        );
+      })}
+    </Box>
+  );
+}
+
+export function Empty({ text, action }) {
+  return (
+    <Card sx={{ alignItems: 'center', textAlign: 'center', py: 4 }}>
+      <Typography sx={{ color: MUTED, mb: action ? 1.5 : 0 }}>{text}</Typography>
+      {action}
+    </Card>
+  );
+}

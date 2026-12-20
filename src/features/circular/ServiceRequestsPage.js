@@ -222,7 +222,7 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
   const [flt, setFlt] = useState({ from: '', to: '', q: '' });
   const ASK_FIELDS = [
     { key: 'dates', label: 'Date range', type: 'daterange' },
-    { key: 'kind', label: 'Service', type: 'choice', options: SERVICE_KINDS.map((k) => ({ key: k, label: SERVICE_META[k].title })) },
+    { key: 'kind', label: 'Service', type: 'choice', options: SERVICE_KINDS.filter((k) => k !== 'rent').map((k) => ({ key: k, label: SERVICE_META[k].title })) },
     { key: 'q', label: 'Product name, consumer name or request reference', type: 'text' },
   ];
   const applyAsk = (r) => {
@@ -257,7 +257,8 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
       setError(res.message);
       return;
     }
-    setRows(res.data);
+    // Rentals have their own pages (design A38).
+    setRows(res.data.filter((r) => r.kind !== 'rent'));
     setCounts(res.counts);
     setCanWrite(res.canWrite);
   };
@@ -272,7 +273,8 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
   loadRef.current = async () => {
     const res = await getServiceRequests(token, { status: tab, kind });
     if (!res.ok) return;
-    setRows(res.data);
+    // Rentals have their own pages (design A38).
+    setRows(res.data.filter((r) => r.kind !== 'rent'));
     setCounts(res.counts);
     setCanWrite(res.canWrite);
   };
@@ -284,7 +286,7 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
     <Box>
       <PageHeader
         title="Service requests"
-        description="Repair, resale, rental and recycling requests consumers sent from the app."
+        description="Repair, resale and recycling requests consumers sent from the app. Rentals are on the Rentals page."
         actions={(
           <AskField
             value={ask}

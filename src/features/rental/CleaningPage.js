@@ -1,0 +1,210 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { Box, MenuItem, TextField } from '@mui/material';
+import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
+import BuildOutlinedIcon from '@mui/icons-material/BuildOutlined';
+import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
+import ScheduleIcon from '@mui/icons-material/Schedule';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
+import BarChartIcon from '@mui/icons-material/BarChart';
+import AddIcon from '@mui/icons-material/Add';
+import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
+import PageHeader, { BarTabs } from '../../components/PageHeader';
+import AskField from '../../components/AskField';
+import Loader from '../../components/Loader';
+import { ShowMore } from '../../components/TopPager';
+import { useBackTrail } from '../../utils/pageBack';
+import { notifyError } from '../../utils/feedbackBus';
+import { rentalApi, openRentalItem, takeRentalItem } from './rentalApi';
+import {
+  Badge, Bars, Card, CardHead, Choices, Col, Figure, Figures, FormDialog, Grid2, KV, Link, Outlined, PieceCell,
+  Pills, Primary, Table, Tell, Words, day, euro, when, pieces,
+} from './rentalUi';
+
+const PAGE = 8;
+const DAY = 864e5;
+const isoDay = (d) => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+const batchStatus = (b) => (b.status === 'to_send' ? 'To send' : b.status === 'completed' ? 'Completed' : b.late ? 'Late' : b.notBack ? `${b.back} of ${b.total} back` : b.kind === 'repair' ? 'In repair' : b.back ? `${b.back} of ${b.total} back` : 'At the cleaner');
+const csv = (rows) => rows.map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+
+function BatchView({ token, bkey, onOpenUnit, onChanged }) {
+  const [b, setB] = useState(null);
+  const [dlg, setDlg] = useState('');
+  const [item, setItem] = useState(null);
+  const [choice, setChoice] = useState('wait');
+  const [shown, setShown] = useState(4);
+  const load = useCallback(async () => {
+    const res = await rentalApi.batch(token, bkey);
+    if (res.ok) setB(res.data); else notifyError(res.message);
+  }, [token, bkey]);
+  useEffect(() => { load(); }, [load]);
+  if (!b) return <Loader label="Loading the batch…" />;
+  const act = async (body, after) => {
+    const res = await rentalApi.batchAction(token, b.ref, body);
+    if (!res.ok) { notifyError(res.message); return; }
+    setB(res.data); setDlg(after || ''); onChanged?.();
+  };
+  const notBack = b.items.filter((i) => i.result !== 'back');
+  const back = b.items.filter((i) => i.result === 'back');
+  const report = () => {
+    const rows = [['Batch', 'Partner', 'Piece', 'Product', 'Size', 'Sent for', 'Result', 'Scanned'], ...b.items.map((i) => [b.ref, b.partner, i.code, i.productName, i.size, i.reason, i.result === 'back' ? 'Clean' : 'Not back', i.scannedAt ? when(i.scannedAt) : ''])];
+    const url = URL.createObjectURL(new Blob([csv(rows)], { type: 'text/csv' }));
+    const a = document.createElement('a'); a.href = url; a.download = `${b.ref}.csv`; a.click();
+  };
+  const actions = (
+    <Box sx={{ display: 'flex', gap: 1 }}>
+      {b.status === 'sent' && notBack.length > 0 && <Primary onClick={() => act({ action: 'scan_back', codes: notBack.filter((i) => i.result !== 'not_back').map((i) => i.code) })}>Mark as back</Primary>}
+      <Outlined startIcon={<FileDownloadOutlinedIcon />} onClick={report}>Save the list</Outlined>
+    </Box>
+  );
+  return (
+    <>
+      <PageHeader title={`${b.ref}, ${b.partner.split(',')[0]}`} actions={actions} />
+      <Col gap="18px">
+        <Figures>
+          <Figure Icon={CheckCircleOutlineIcon} label="Back" value={back.length} sub="Clean and checked" />
+          <Figure Icon={ErrorOutlineIcon} label="Not back" value={notBack.length} sub={notBack.length ? 'Please decide' : 'All back'} />
+          <Figure Icon={PersonOutlineIcon} label={b.status === 'to_send' ? 'Pick-up' : 'Received by'} value={<span style={{ fontSize: 22 }}>{b.status === 'to_send' ? when(b.pickupAt).split(', ').pop() : (back[0]?.scannedBy || b.sentBy || '–')}</span>} sub={b.status === 'to_send' ? day(b.pickupAt) : 'RFID'} />
+          <Figure Icon={ScheduleIcon} label={b.status === 'completed' ? 'Completed' : 'Back by'} value={<span style={{ fontSize: 22 }}>{day(b.status === 'completed' ? b.completedAt : b.backBy, false)}</span>} sub={b.from} />
+        </Figures>
+        <Grid2>
+          <Col>
+            {notBack.length > 0 && (
+              <Table rowH={66} columns={[[b.status === 'to_send' ? 'To send' : 'Not back', 34], ['Sent for', 28], ['Cleaner says', 20], ['Next', 18]]}
+                rows={notBack.map((i) => ({ key: i.code, cells: [<PieceCell unit={i} onClick={() => onOpenUnit(i.code)} />, i.reason, i.cleanerSays || '–', b.status === 'sent' ? <Outlined size="small" onClick={() => { setItem(i); setChoice('wait'); setDlg('decide'); }}>Decide</Outlined> : '–'] }))} />
+            )}
+            {back.length > 0 && (
+              <>
+                <Table rowH={70} columns={[['Back', 34], ['Sent for', 28], ['Result', 20], ['Scanned', 18]]}
+                  rows={back.slice(0, shown).map((i) => ({ key: i.code, cells: [<PieceCell unit={i} onClick={() => onOpenUnit(i.code)} />, i.reason, 'Clean', i.scannedAt ? when(i.scannedAt).replace(/^Today, /, '') : '–'] }))} />
+                <ShowMore shown={Math.min(shown, back.length)} total={back.length} onMore={() => setShown((n) => n + 4)} />
+              </>
+            )}
+          </Col>
+          <Card>
+            <CardHead title={b.kind === 'repair' ? 'Repair partner' : 'Cleaning partner'} />
+            <Box sx={{ mt: 1 }}><KV rows={[['Partner', b.partner], ['Sent', b.sentAt ? `${day(b.sentAt)}, ${pieces(b.total)}` : 'Not yet'], ['Cost', `${euro(b.cost)}, ${euro(b.costEach)} a piece`], ['Note', b.note || '–']]} /></Box>
+          </Card>
+        </Grid2>
+      </Col>
+      <FormDialog open={dlg === 'decide'} title={`${item?.code} is not back`} onClose={() => setDlg('')}
+        actions={<><Outlined onClick={() => setDlg('')}>Cancel</Outlined><Primary onClick={() => act(choice === 'wait' ? { action: 'not_back', code: item.code, reason: item.cleanerSays || 'Needs more time' } : { action: 'decide', code: item.code, choice }, 'saved')}>Save</Primary></>}>
+        <KV rows={[['Sent', `${day(b.sentAt)}, ${b.ref}`], ['Cleaner says', item?.cleanerSays || '–']]} />
+        <Choices value={choice} onChange={setChoice} rowH={54} items={[['wait', 'Wait 2 days', 'It comes in the next delivery'], ['repair', 'Send it to the atelier for repair', 'If the stain cannot be removed'], ['retire', 'Retire it', 'It can no longer be rented']]} />
+      </FormDialog>
+      <Tell open={dlg === 'saved'} title={choice === 'wait' ? `We wait for ${item?.code}` : 'Saved'} onClose={() => setDlg('')} text="You receive a message when staff scan it at the boutique." buttons={[['OK', () => setDlg('')]]} />
+    </>
+  );
+}
+
+export default function CleaningPage({ token, onOpenPage = () => {} }) {
+  const [tab, setTab] = useState('todo');
+  useBackTrail(tab, setTab);
+  const [sel, setSel] = useState(() => takeRentalItem('cleaning'));
+  useBackTrail(sel, setSel);
+  const [data, setData] = useState(null);
+  const [summary, setSummary] = useState(null);
+  const [shown, setShown] = useState(PAGE);
+  const [q, setQ] = useState('');
+  const [dlg, setDlg] = useState('');
+  const [form, setForm] = useState({ partner: '', from: 'Milano Boutique', pickup: isoDay(Date.now()), back: isoDay(Date.now() + 3 * DAY), which: 'all', note: '' });
+  const [made, setMade] = useState(null);
+  const [rep, setRep] = useState({ period: 'month', partner: 'all', as: 'csv' });
+  const load = useCallback(async () => {
+    const res = await rentalApi.batches(token, { tab: tab === 'done' ? 'done' : 'todo', limit: 200 });
+    if (res.ok) setData(res.data); else notifyError(res.message);
+  }, [token, tab]);
+  useEffect(() => { setData(null); setShown(PAGE); load(); }, [load]);
+  useEffect(() => { rentalApi.summary(token).then((r) => { if (r.ok) setSummary(r.data); }); }, [token, data]);
+  const openUnit = (code) => { openRentalItem('inventory', code); onOpenPage('rentalInventory'); };
+  if (sel) return <BatchView token={token} bkey={sel} onOpenUnit={openUnit} onChanged={load} />;
+
+  const items = (data?.items || []).filter((b) => !q || `${b.ref} ${b.partner} ${b.items.map((i) => i.code).join(' ')}`.toLowerCase().includes(q.toLowerCase()));
+  const u = summary?.units || {};
+  const waiting = (data?.waiting || []).filter((w) => w.status === 'cleaning' && (!form.from || w.place === form.from));
+  const create = async () => {
+    const res = await rentalApi.createBatch(token, { kind: 'cleaning', partner: form.partner || data?.partners?.[0]?.name, from: form.from, pickupAt: form.pickup, backBy: form.back, note: form.note });
+    if (!res.ok) { notifyError(res.message); return; }
+    setMade(res.data); setDlg('made'); load();
+  };
+  const saveReport = async () => {
+    const res = await rentalApi.batches(token, { tab: 'done', limit: 200 });
+    const all = [...(res.ok ? res.data.items : []), ...(data?.items || [])].filter((b) => rep.partner === 'all' || b.partner === rep.partner);
+    const rows = [['Batch', 'Partner', 'Kind', 'Sent', 'Back', 'Pieces', 'Cost'], ...all.map((b) => [b.ref, b.partner, b.kind, day(b.sentAt), day(b.completedAt), b.total, b.cost])];
+    const url = URL.createObjectURL(new Blob([csv(rows)], { type: 'text/csv' }));
+    const a = document.createElement('a'); a.href = url; a.download = 'care-report.csv'; a.click();
+    setDlg('reportReady');
+  };
+  const actions = (
+    <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+      <AskField value={q} onChange={setQ} placeholder="Batch, piece" ariaLabel="Find a batch or piece" canNavigate={false} size="small" fitPlaceholder sx={{ '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }} />
+      <Primary startIcon={<AddIcon />} onClick={() => { setForm((f) => ({ ...f, partner: f.partner || data?.partners?.find((p) => p.kind === 'cleaning')?.name || '' })); setDlg('new'); }}>New batch</Primary>
+    </Box>
+  );
+  const done = tab === 'done';
+  return (
+    <>
+      <PageHeader title="Cleaning and repair" actions={actions} />
+      <BarTabs dense value={tab} onChange={setTab} label="Cleaning and repair" tabs={[['todo', 'To do'], ['done', 'Completed']]} />
+      {!data ? <Loader label="Loading batches…" /> : (
+        <Col gap="18px">
+          {!done ? (
+            <Figures>
+              <Figure Icon={AutoAwesomeOutlinedIcon} label="In cleaning" value={u.cleaning || 0} sub={`${(data.partners || []).filter((p) => p.kind === 'cleaning').length} cleaners`} />
+              <Figure Icon={BuildOutlinedIcon} label="In repair" value={u.repair || 0} sub={(data.partners || []).find((p) => p.kind === 'repair')?.name || 'Atelier'} />
+              <Figure Icon={ErrorOutlineIcon} label="Not back" value={summary?.batches?.notBack || 0} sub={`${summary?.batches?.late || 0} late`} />
+              <Figure Icon={ScheduleIcon} label="Waiting" value={(data.waiting || []).length} sub="For the next batch" onClick={() => setDlg('new')} />
+            </Figures>
+          ) : (
+            <Figures>
+              <Figure Icon={CheckCircleOutlineIcon} label="Batches completed" value={data.total} sub="All time" />
+              <Figure Icon={AutoAwesomeOutlinedIcon} label="Pieces cleaned" value={items.filter((b) => b.kind === 'cleaning').reduce((n, b) => n + b.back, 0)} sub="Every return" />
+              <Figure Icon={BuildOutlinedIcon} label="Pieces repaired" value={items.filter((b) => b.kind === 'repair').reduce((n, b) => n + b.back, 0)} sub="Seams, hooks, zips" />
+              <Figure Icon={BarChartIcon} label="Cost a piece" value={euro(items[0]?.costEach || 19)} sub="Cleaning, on average" onClick={() => onOpenPage('rentalSettings')} />
+            </Figures>
+          )}
+          <Table rowH={60} columns={[['Batch', 12], ['Partner', 24], ['Pieces', 10], ['Sent', 15], ['Back', 15], [done ? 'Cost' : 'Status', 24]]}
+            rows={items.slice(0, shown).map((b) => ({ key: b._id, onClick: () => setSel(b.ref), cells: [<Link onClick={() => setSel(b.ref)}>{b.ref}</Link>, b.partner, done ? `${b.back} of ${b.total}` : b.total, b.sentAt ? day(b.sentAt, false) : `Today, ${when(b.pickupAt).split(', ').pop()}`, day(done ? b.completedAt : b.backBy, false), done ? euro(b.cost) : <Badge strong={b.late || b.status === 'to_send' || b.notBack > 0}>{batchStatus(b)}</Badge>] }))}
+            empty={done ? 'No completed batches yet.' : 'Nothing to clean or repair now.'} />
+          <ShowMore shown={Math.min(shown, items.length)} total={items.length} onMore={() => setShown((n) => n + PAGE)} />
+          {!done && (
+            <Grid2 cols="1fr 1fr">
+              <Card>
+                <CardHead title="Where the pieces are cleaned" right={<Outlined startIcon={<FileDownloadOutlinedIcon />} onClick={() => setDlg('report')}>Care report</Outlined>} />
+                <Box sx={{ mt: 1 }}><KV rows={(data.partners || []).map((p) => [p.name, pieces(items.filter((b) => b.partner === p.name).reduce((n, b) => n + b.total - b.back, 0))])} /></Box>
+              </Card>
+              <Card>
+                <CardHead title="Pieces back on time" />
+                <Bars items={(data.partners || []).map((p) => { const mine = items.filter((b) => b.partner === p.name); const late = mine.filter((b) => b.late).length; const pct = mine.length ? Math.round((100 * (mine.length - late)) / mine.length) : 100; return [p.name.split(',')[0], pct, 100, `${pct}%`]; })} />
+                <Words sx={{ mt: 1 }}>Cleaning is included in every rental.</Words>
+              </Card>
+            </Grid2>
+          )}
+        </Col>
+      )}
+      <FormDialog open={dlg === 'new'} title="New cleaning batch" onClose={() => setDlg('')}
+        actions={<><Outlined onClick={() => setDlg('')}>Cancel</Outlined><Primary disabled={!waiting.length} onClick={create}>Send to staff</Primary></>}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+          <TextField select label="Partner" value={form.partner} onChange={(e) => setForm({ ...form, partner: e.target.value })}>{(data?.partners || []).filter((p) => p.kind === 'cleaning').map((p) => <MenuItem key={p.name} value={p.name}>{p.name}</MenuItem>)}</TextField>
+          <TextField type="date" label="Pick-up" InputLabelProps={{ shrink: true }} value={form.pickup} onChange={(e) => setForm({ ...form, pickup: e.target.value })} />
+          <TextField type="date" label="Back by" InputLabelProps={{ shrink: true }} value={form.back} onChange={(e) => setForm({ ...form, back: e.target.value })} />
+          <TextField select label="From" value={form.from} onChange={(e) => setForm({ ...form, from: e.target.value })}>{(data?.places || ['Milano Boutique']).map((p) => <MenuItem key={p} value={p}>{p}</MenuItem>)}</TextField>
+        </Box>
+        <Choices value={form.which} onChange={(which) => setForm({ ...form, which })} rowH={58} items={[['all', 'All pieces that are waiting', pieces(waiting.length)]]} />
+        <TextField label="Note for the cleaner" multiline minRows={2} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} placeholder="e.g. Silk lamé by hand only." />
+      </FormDialog>
+      <Tell open={dlg === 'made'} title={`${made?.ref} is ready`} onClose={() => setDlg('')} text={`Staff scan the ${pieces(made?.total || 0)} into the bag. ${made?.partner} can collect them.`} buttons={[['OK', () => setDlg('')]]} />
+      <FormDialog open={dlg === 'report'} title="Care report" onClose={() => setDlg('')}
+        actions={<><Outlined onClick={() => setDlg('')}>Cancel</Outlined><Primary onClick={saveReport}>Create the report</Primary></>}>
+        <Words>It lists every batch with its partner, pieces and costs. It also fills the care part of each Digital Product Passport.</Words>
+        <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+          <TextField select label="Period" value={rep.period} onChange={(e) => setRep({ ...rep, period: e.target.value })}><MenuItem value="month">This month</MenuItem><MenuItem value="all">Since the start</MenuItem></TextField>
+          <TextField select label="Partner" value={rep.partner} onChange={(e) => setRep({ ...rep, partner: e.target.value })}><MenuItem value="all">All partners</MenuItem>{(data?.partners || []).map((p) => <MenuItem key={p.name} value={p.name}>{p.name}</MenuItem>)}</TextField>
+        </Box>
+        <Pills value={rep.as} onChange={(as) => setRep({ ...rep, as })} items={[['csv', 'CSV'], ['xls', 'Excel']]} />
+      </FormDialog>
+      <Tell open={dlg === 'reportReady'} title="The report is ready" onClose={() => setDlg('')} text="It is saved in your downloads." buttons={[['OK', () => setDlg('')]]} />
+    </>
+  );
+}
+

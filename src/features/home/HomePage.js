@@ -20,7 +20,6 @@ import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import PeopleOutlineIcon from '@mui/icons-material/PeopleOutline';
 import BusinessOutlinedIcon from '@mui/icons-material/BusinessOutlined';
 import CampaignOutlinedIcon from '@mui/icons-material/CampaignOutlined';
-import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined';
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import NfcIcon from '@mui/icons-material/Nfc';
 import BarChartIcon from '@mui/icons-material/BarChart';
@@ -31,6 +30,13 @@ import AskField from '../../components/AskField';
 import { useRoomHeight } from '../../hooks/useFitRows';
 import { getAllCompanies, getAnalytics, getCaptureStats, getServiceRequests, listBrands } from '../../helper';
 import { useAuth } from '../auth/AuthContext';
+import { rentalApi, openRentalItem } from '../rental/rentalApi';
+import AllInboxOutlinedIcon from '@mui/icons-material/AllInboxOutlined';
+import EventNoteOutlinedIcon from '@mui/icons-material/EventNoteOutlined';
+import DryCleaningOutlinedIcon from '@mui/icons-material/DryCleaningOutlined';
+import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
+import MoveToInboxOutlinedIcon from '@mui/icons-material/MoveToInboxOutlined';
+import TuneIcon from '@mui/icons-material/Tune';
 
 // The first page after signing in (client 2026-12-16, mockup "Yometel admin
 // Home page by role"): a welcome, the few figures that matter to this role
@@ -61,12 +67,34 @@ export default function HomePage({
   const [requests, setRequests] = useState(null);
   // Rental work waiting (approve, late, not back, returns to decide).
   const [rentalTodo, setRentalTodo] = useState(null);
+  const [rental, setRental] = useState(null);
   useEffect(() => {
     let live = true;
     getAnalytics(isAdmin ? null : 'Company', isAdmin ? null : ownerId).then((d) => { if (live) setTotals(d?.totals || {}); });
     getCaptureStats(token, { mine: isWorkingEmployee }).then((d) => { if (live) setStaff(d || {}); });
     if (leads || isAdmin) {
-      getServiceRequests(token, { status: 'open' }).then((r) => { if (live) setRequests(r?.ok ? r.data.length : null); });
+      // Rentals have their own pages: Service requests counts the others.
+      getServiceRequests(token, { status: 'open' }).then((r) => { if (live) setRequests(r?.ok ? r.data.filter((x) => x.kind !== 'rent').length : null); });
+    }
+    if (leads || isAdmin) {
+      // To do today (design A02_Home): approve a rental, a piece not back,
+      // a late return, a return to decide on.
+      Promise.all([rentalApi.summary(token), rentalApi.rentals(token, { tab: 'requests', limit: 1 }), rentalApi.rentals(token, { tab: 'due', limit: 40 })]).then(([sum, req, due]) => {
+        if (!live || !sum.ok) return;
+        setRental(sum.data);
+        const list = [];
+        const first = req.ok ? req.data.items[0] : null;
+        const one = (r) => (r?.items?.length > 1 ? `${r.items.length} pieces` : [r?.items?.[0]?.productName?.split(' ').slice(-1)[0]?.toLowerCase(), r?.items?.[0]?.size].filter(Boolean).join(' '));
+        if (first) list.push({ key: 'rn-req', title: (sum.data.rentals.requests + sum.data.rentals.extensionAsked) > 1 ? `Approve ${sum.data.rentals.requests + sum.data.rentals.extensionAsked} rentals` : 'Approve a rental', sub: `${first.ref}, ${one(first)}`, Icon: EventNoteOutlinedIcon, page: 'rentals', before: () => openRentalItem('rentals', first.ref) });
+        const nb = (sum.data.batches.open || []).find((b) => b.status === 'sent' && b.back < b.total && b.backBy && new Date(b.backBy) <= new Date());
+        if (nb) list.push({ key: 'rn-nb', title: nb.total - nb.back > 1 ? `${nb.total - nb.back} pieces are not back` : 'A piece is not back', sub: `${nb.ref}, from the ${nb.kind === 'repair' ? 'atelier' : 'cleaner'}`, Icon: ErrorOutlineIcon, page: 'rentalCleaning', before: () => openRentalItem('cleaning', nb.ref) });
+        const items = due.ok ? due.data.items : [];
+        const late = items.find((r) => r.overdue);
+        if (late) list.push({ key: 'rn-late', title: sum.data.rentals.overdue > 1 ? `${sum.data.rentals.overdue} returns are late` : 'A return is late', sub: `${late.ref}, ${late.daysLate} ${late.daysLate === 1 ? 'day' : 'days'}`, Icon: ScheduleIcon, page: 'rentals', before: () => openRentalItem('rentals', late.ref) });
+        const dec = items.find((r) => r.status === 'inspection');
+        if (dec) list.push({ key: 'rn-dec', title: 'Decide on a return', sub: `${dec.ref}, ${dec.items.length} ${dec.items.length === 1 ? 'piece' : 'pieces'}`, Icon: MoveToInboxOutlinedIcon, page: 'rentals', before: () => openRentalItem('rentals', dec.ref) });
+        setRentalTodo(list);
+      });
     }
     return () => { live = false; };
   }, [token, isAdmin, ownerId, isWorkingEmployee, leads]);
@@ -97,6 +125,12 @@ export default function HomePage({
     codesFigure,
     { label: 'Consumer scans', value: totals?.scans, sub: scanDelta != null ? `${scanDelta > 0 ? '+' : ''}${Math.round(scanDelta)}% in 30 days` : 'All time', Icon: QrCodeScannerIcon, page: 'history' },
     { label: 'Companies', value: totals?.companies, sub: 'On the platform', Icon: ApartmentOutlinedIcon, page: 'companies' },
+  ] : rental?.units?.total ? [
+    // A house that rents (design A02_Home): its pieces first.
+    { label: 'All pieces', value: rental.units.total, sub: `${fmt(rental.units.available || 0)} available`, Icon: AllInboxOutlinedIcon, page: 'rentalInventory' },
+    { label: 'On rent', value: rental.units.on_rent || 0, sub: `${fmt(rental.rentals.onRent)} consumers`, Icon: EventNoteOutlinedIcon, page: 'rentals' },
+    { label: 'Cleaning and repair', value: (rental.units.cleaning || 0) + (rental.units.repair || 0), sub: `${fmt(rental.units.cleaning || 0)} cleaning, ${fmt(rental.units.repair || 0)} repair`, Icon: DryCleaningOutlinedIcon, page: 'rentalCleaning' },
+    { label: 'Requests to do', value: rental.rentals.requests + rental.rentals.extensionAsked + (requests || 0), sub: `${fmt(rental.rentals.requests)} rentals, ${fmt(rental.rentals.extensionAsked)} to extend`, Icon: HandymanOutlinedIcon, page: 'rentals' },
   ] : [
     { label: 'Products', value: productCount, sub: 'Your company', Icon: Inventory2OutlinedIcon, page: 'products' },
     codesFigure,
@@ -110,7 +144,7 @@ export default function HomePage({
   // do, one line of detail and ›.
   const todo = [
     ...(rentalTodo || []),
-    requests ? { key: 'req', title: requests === 1 ? 'Answer a service request' : `Answer ${fmt(requests)} service requests`, sub: 'Repair, resale and recycling', Icon: HandymanOutlinedIcon, page: 'serviceRequests' } : null,
+    requests && (rentalTodo || []).length < 4 ? { key: 'req', title: requests === 1 ? 'Answer a service request' : `Answer ${fmt(requests)} service requests`, sub: 'Repair, resale and recycling', Icon: HandymanOutlinedIcon, page: 'serviceRequests' } : null,
     staffToday ? { key: 'scans', title: `${fmt(staffToday)} scans recorded today`, sub: isWorkingEmployee ? 'My scan records' : 'Staff scan records', Icon: FactCheckOutlinedIcon, page: 'captureHistory' } : null,
   ].filter((x) => x && canSee(x.page)).slice(0, 4);
 
@@ -129,16 +163,19 @@ export default function HomePage({
   ] : [
     { title: 'Products', line: 'Add and update your products, create QR, GS1, RFID and NFC codes for them, and record their life cycle and environmental impact.', Icon: Inventory2OutlinedIcon, Art: 'parcel', items: [
       ['products', 'Products', Inventory2OutlinedIcon, 'Add, edit and review your products', 'Manage products'],
+      ['rentalInventory', 'Rental inventory', AllInboxOutlinedIcon, 'Every piece for rent, its place and its consumer'],
       ['generateCode', 'Generate codes', QrCode2Icon, 'QR, GS1, RFID, NFC and barcodes'],
       ['lca', 'Sustainability', EnergySavingsLeafOutlinedIcon, 'Life cycle and ESG figures'],
     ] },
     { title: 'Traceability', line: 'See where each product has been, review consumer scans and suspected copies, and check the scans your staff record in the app.', Icon: RouteOutlinedIcon, Art: 'codes', items: [
       ['itemSearch', 'Product analysis', BarChartIcon, 'Each product’s journey and activity', 'View product analysis'],
+      ['rentalCleaning', 'Cleaning and repair', DryCleaningOutlinedIcon, 'Pieces at the cleaner or the atelier'],
       ['history', 'Scans and security', GppMaybeOutlinedIcon, 'Consumer scans and suspected copies', 'Scans & security'],
       ['captureHistory', 'Staff scan records', FactCheckOutlinedIcon, 'Scans recorded by staff in the app'],
     ] },
-    { title: 'Consumers', line: isAdmin ? 'Answer consumers’ repair, resale, rental and recycling requests, review the products the AI suggests to them, and send announcements to every app user.' : 'Answer consumers’ repair, resale, rental and recycling requests, and review the products the AI suggests to them.', Icon: PeopleOutlineIcon, Art: 'people', items: [
-      ['serviceRequests', 'Service requests', HandymanOutlinedIcon, 'Second-life requests from consumers', 'Review service requests'],
+    { title: 'Consumers', line: isAdmin ? 'Answer consumers’ repair, resale, rental and recycling requests, review the products the AI suggests to them, and send announcements to every app user.' : 'Approve rental requests, follow each rental until it comes back, and answer service requests.', Icon: PeopleOutlineIcon, Art: 'people', items: [
+      ['rentals', 'Rentals', EventNoteOutlinedIcon, 'Rental requests and every rental until it is back', 'Review rentals'],
+      ['serviceRequests', 'Service requests', HandymanOutlinedIcon, 'Second-life requests from consumers', 'Service requests'],
       ['recommendations', 'AI recommendations', AutoAwesomeOutlinedIcon, 'Products the AI suggests to each consumer'],
       ...(isAdmin ? [['notifications', 'Announcements', CampaignOutlinedIcon, 'Messages to every app user']] : []),
     ] },
@@ -148,10 +185,10 @@ export default function HomePage({
         ['employeeAuditLog', 'Employees', GroupsOutlinedIcon, 'Staff accounts of each company', 'Manage employees'],
         ['users', 'Consumers', PersonOutlineIcon, 'Consumer app accounts', 'Manage consumers'],
       ] }
-      : { title: 'Your organisation', line: 'Keep your company profile up to date, manage your staff accounts and passwords, and set the workflows your staff record.', Icon: BusinessOutlinedIcon, Art: 'buildings', items: [
+      : { title: 'Your organisation', line: 'Keep your company profile up to date, manage your staff accounts, and set your rental rules.', Icon: BusinessOutlinedIcon, Art: 'buildings', items: [
         ['brand', 'Company profile', StorefrontOutlinedIcon, 'What consumers see of your brand', 'Manage company profile'],
         ['employeeAuditLog', 'Employees', GroupsOutlinedIcon, 'Staff accounts and passwords', 'Manage employees'],
-        ['brand:workflows', 'Workflows', AccountTreeOutlinedIcon, 'The workflows your staff record', 'Manage workflows'],
+        ['rentalSettings', 'Rental settings', TuneIcon, 'Prices, deposits, cleaning partners and fees'],
       ] },
   ]).map((g) => ({ ...g, items: g.items.filter(([page]) => canSee(page)) })).filter((g) => g.items.length);
   const rows = Math.max(1, ...groups.map((g) => g.items.length));
@@ -381,8 +418,8 @@ export default function HomePage({
           <Typography component="h2" sx={{ fontSize: 'clamp(18px, 2.4vh, 22px)', fontWeight: 300, color: '#1c1c1e', lineHeight: 1.2, mb: 'clamp(8px, 1.4vh, 14px)' }}>To do today</Typography>
           {todo.length ? (
             <Box sx={{ display: 'grid', gap: 'clamp(10px, 1.6vw, 20px)', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' } }}>
-              {todo.map(({ key, title, sub, Icon, page }) => (
-                <ButtonBase key={key} onClick={() => onOpen(page)} aria-label={`${title}. ${sub}`}
+              {todo.map(({ key, title, sub, Icon, page, before }) => (
+                <ButtonBase key={key} onClick={() => { before?.(); onOpen(page); }} aria-label={`${title}. ${sub}`}
                   sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 1.5, textAlign: 'left', minWidth: 0, px: 2, py: 1.5, borderRadius: '20px', bgcolor: '#fff', boxShadow: SOFT, '&:hover': { bgcolor: '#f6f9fd' }, '&:focus-visible': { outline: `2px solid ${NAVY}`, outlineOffset: 2 } }}>
                   <Box sx={{ width: 44, height: 44, flex: 'none', borderRadius: '50%', bgcolor: '#e8f1fb', color: NAVY, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon sx={{ fontSize: 22 }} /></Box>
                   <Box sx={{ flex: 1, minWidth: 0 }}>
