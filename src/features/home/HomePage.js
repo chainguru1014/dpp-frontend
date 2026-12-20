@@ -59,6 +59,8 @@ export default function HomePage({
   const [totals, setTotals] = useState(null);
   const [staff, setStaff] = useState(null);
   const [requests, setRequests] = useState(null);
+  // Rental work waiting (approve, late, not back, returns to decide).
+  const [rentalTodo, setRentalTodo] = useState(null);
   useEffect(() => {
     let live = true;
     getAnalytics(isAdmin ? null : 'Company', isAdmin ? null : ownerId).then((d) => { if (live) setTotals(d?.totals || {}); });
@@ -104,10 +106,13 @@ export default function HomePage({
 
   // ----- To do today (client 2026-12-20: on top of Quick actions) -----
   // What is waiting now, each opening its page; nothing waiting, one line.
+  // As the design (A02_Home): up to four cards, each a round icon, what to
+  // do, one line of detail and ›.
   const todo = [
-    requests ? { key: 'req', label: `${fmt(requests)} service ${requests === 1 ? 'request' : 'requests'} to answer`, Icon: HandymanOutlinedIcon, page: 'serviceRequests' } : null,
-    staffToday ? { key: 'scans', label: `${fmt(staffToday)} ${isWorkingEmployee ? 'of my scans' : 'staff scans'} recorded today`, Icon: FactCheckOutlinedIcon, page: 'captureHistory' } : null,
-  ].filter((x) => x && canSee(x.page));
+    ...(rentalTodo || []),
+    requests ? { key: 'req', title: requests === 1 ? 'Answer a service request' : `Answer ${fmt(requests)} service requests`, sub: 'Repair, resale and recycling', Icon: HandymanOutlinedIcon, page: 'serviceRequests' } : null,
+    staffToday ? { key: 'scans', title: `${fmt(staffToday)} scans recorded today`, sub: isWorkingEmployee ? 'My scan records' : 'Staff scan records', Icon: FactCheckOutlinedIcon, page: 'captureHistory' } : null,
+  ].filter((x) => x && canSee(x.page)).slice(0, 4);
 
   // ----- Tasks, in the menu's groups (client 2026-12-16 "Quick actions"
   // mockup): each card's first task is its main button, the others are rows
@@ -372,15 +377,24 @@ export default function HomePage({
         </Box>
 
         {/* To do today, on top of Quick actions (client 2026-12-20). */}
-        <Box component="section" aria-label="To do today" sx={{ minWidth: 0, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.25, mt: 'clamp(4px, 1.2vh, 14px)' }}>
-          <Typography component="h2" sx={{ fontSize: 'clamp(17px, 2.2vh, 22px)', fontWeight: 300, color: '#1c1c1e', lineHeight: 1.2, mr: 1 }}>To do today</Typography>
-          {todo.length ? todo.map(({ key, label, Icon, page }) => (
-            <Button key={key} variant="outlined" startIcon={<Icon />} endIcon={<ArrowForwardIcon />} onClick={() => onOpen(page)}
-              sx={{ height: 40, borderRadius: 20, px: 2, fontSize: 15, fontWeight: 400, whiteSpace: 'nowrap', bgcolor: '#fff', borderColor: '#c9d6e4', color: NAVY }}>
-              {label}
-            </Button>
-          )) : (
-            <Typography sx={{ fontSize: 15, fontWeight: 300, color: '#5f6b7a' }}>Nothing is waiting for you.</Typography>
+        <Box component="section" aria-label="To do today" sx={{ minWidth: 0, mt: 'clamp(4px, 1.2vh, 14px)' }}>
+          <Typography component="h2" sx={{ fontSize: 'clamp(18px, 2.4vh, 22px)', fontWeight: 300, color: '#1c1c1e', lineHeight: 1.2, mb: 'clamp(8px, 1.4vh, 14px)' }}>To do today</Typography>
+          {todo.length ? (
+            <Box sx={{ display: 'grid', gap: 'clamp(10px, 1.6vw, 20px)', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' } }}>
+              {todo.map(({ key, title, sub, Icon, page }) => (
+                <ButtonBase key={key} onClick={() => onOpen(page)} aria-label={`${title}. ${sub}`}
+                  sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 1.5, textAlign: 'left', minWidth: 0, px: 2, py: 1.5, borderRadius: '20px', bgcolor: '#fff', boxShadow: SOFT, '&:hover': { bgcolor: '#f6f9fd' }, '&:focus-visible': { outline: `2px solid ${NAVY}`, outlineOffset: 2 } }}>
+                  <Box sx={{ width: 44, height: 44, flex: 'none', borderRadius: '50%', bgcolor: '#e8f1fb', color: NAVY, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon sx={{ fontSize: 22 }} /></Box>
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Typography noWrap sx={{ fontSize: 16.5, fontWeight: 400, color: '#1c1c1e', lineHeight: 1.3 }}>{title}</Typography>
+                    <Typography noWrap sx={{ fontSize: 14, fontWeight: 300, color: '#5f6b7a', lineHeight: 1.3 }}>{sub}</Typography>
+                  </Box>
+                  <ChevronRightIcon sx={{ color: NAVY, fontSize: 20, flex: 'none' }} />
+                </ButtonBase>
+              ))}
+            </Box>
+          ) : (
+            <Typography sx={{ fontSize: 15, fontWeight: 300, color: '#5f6b7a' }}>Nothing is waiting for you today.</Typography>
           )}
         </Box>
 
