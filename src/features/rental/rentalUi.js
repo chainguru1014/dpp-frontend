@@ -2,7 +2,6 @@ import React from 'react';
 import {
   Box, Button, ButtonBase, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Radio, Checkbox, Typography,
 } from '@mui/material';
-import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import CloseIcon from '@mui/icons-material/Close';
 import CheckIcon from '@mui/icons-material/Check';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
@@ -93,14 +92,13 @@ export function Disc({ Icon, size = 44 }) {
 /** A figure: round icon, label, big number, one line; a click opens its page. */
 export function Figure({ Icon, label, value, sub, onClick }) {
   return (
-    <ButtonBase onClick={onClick} disabled={!onClick} sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: SOFT, p: '16px 20px', display: 'flex', alignItems: 'center', gap: 2, justifyContent: 'flex-start', textAlign: 'left', minWidth: 0 }}>
+    <ButtonBase onClick={onClick} disabled={!onClick} sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: SOFT, p: '16px 20px', '&:hover': onClick ? { bgcolor: '#f6f9fd' } : undefined, display: 'flex', alignItems: 'center', gap: 2, justifyContent: 'flex-start', textAlign: 'left', minWidth: 0 }}>
       <Disc Icon={Icon} size={48} />
       <Box sx={{ minWidth: 0, flex: 1 }}>
         <Typography noWrap sx={{ fontSize: 15, color: MUTED }}>{label}</Typography>
         <Typography noWrap sx={{ fontSize: 30, fontWeight: 300, lineHeight: 1.15 }}>{value == null ? '–' : value}</Typography>
         <Typography noWrap sx={{ fontSize: 14, color: MUTED }}>{sub}</Typography>
       </Box>
-      {onClick && <ChevronRightIcon sx={{ color: NAVY, fontSize: 20 }} />}
     </ButtonBase>
   );
 }

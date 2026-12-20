@@ -21,7 +21,7 @@ export default function RentalSettingsPage({ token }) {
   };
   const setPrice = (i, k, v) => setS({ ...s, prices: s.prices.map((p, j) => (j === i ? { ...p, [k]: Number(String(v).replace(/[^\d]/g, '')) || 0 } : p)) });
   const num = (v) => Number(String(v).replace(/[^\d]/g, '')) || 0;
-  const cell = (i, k) => <TextField size="small" value={s.prices[i][k]} disabled={!canWrite} onChange={(e) => setPrice(i, k, e.target.value)} InputProps={{ startAdornment: '€' }} sx={{ width: 110, '& .MuiOutlinedInput-root': { height: 38, minHeight: 38 } }} />;
+  const cell = (i, k) => <TextField size="small" value={s.prices[i][k]} disabled={!canWrite} onChange={(e) => setPrice(i, k, e.target.value)} InputProps={{ startAdornment: '€' }} sx={{ width: '100%', maxWidth: 100, '& .MuiOutlinedInput-root': { height: 38, minHeight: 38 } }} />;
   const cleaners = (s.partners || []).filter((p) => p.kind === 'cleaning');
   const ruleKeys = [['cleanEvery', 'Clean every piece after every rental', 'It cannot be rented before'], ['photos', 'Photos at handover and return', 'Front, back and label'], ['retireAfter30', 'Retire a piece after 30 rentals', 'Or sell it as pre-owned']];
   const msgKeys = [['dayBefore', '1 day before the end of a rental'], ['late', 'When a return is late'], ['notBack', 'When a piece is not back from the cleaner'], ['extend', 'When a consumer asks to extend'], ['buy', 'When a consumer wants to buy the piece'], ['fewFree', 'When fewer than 2 pieces of a size are free']];
@@ -35,7 +35,7 @@ export default function RentalSettingsPage({ token }) {
           <Card>
             <CardHead title="Price per piece" />
             <Box sx={{ mt: 0.75 }}>
-              <Table nested rowH={52} columns={[['Piece', 34], ['4 days', 22], ['8 days', 22], ['Deposit', 22]]}
+              <Table nested rowH={52} columns={[['Piece', 40], ['4 days', 20], ['8 days', 20], ['Deposit', 20]]}
                 rows={(s.prices || []).map((p, i) => ({ key: p.product_id, cells: [p.name, cell(i, 'p4'), cell(i, 'p8'), cell(i, 'deposit')] }))} />
             </Box>
           </Card>

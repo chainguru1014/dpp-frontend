@@ -367,6 +367,8 @@ const InnerPage = () => {
   const canSeeItemSearch = !isAppUser && !isWorkingEmployee;
   // A code typed into the top bar, handed to the Product Journey page.
   const [headerSearch, setHeaderSearch] = useState('');
+  // Bumped by a menu click: the rental pages start on their list again.
+  const [menuStamp, setMenuStamp] = useState(0);
   const [itemSearchQuery, setItemSearchQuery] = useState('');
   // Where Product analysis was opened from, to go back there as it was
   // (client 2026-12-10: Suspected copies with the same code's window open).
@@ -2443,6 +2445,8 @@ const InnerPage = () => {
   // (client 2026-12-09).
   const openFromMenu = (page) => {
     clearPageChoices();
+    // The rental pages start on their list again.
+    setMenuStamp(Date.now());
     // Choosers the shell keeps itself start empty too (client
     // 2026-12-09: Sustainability kept its product).
     setSustainProductId('');
@@ -3099,10 +3103,10 @@ const InnerPage = () => {
           </PageHeaderContext.Provider>
 
           {activePage === 'rentalInventory' && !isAppUser && (
-            <RentalInventoryPage token={token} isAdmin={isAdmin} readOnly={isWorkingEmployee} onOpenPage={go} />
+            <RentalInventoryPage key={`ri-${menuStamp}`} token={token} isAdmin={isAdmin} readOnly={isWorkingEmployee} onOpenPage={go} />
           )}
-          {activePage === 'rentals' && !isAppUser && !isWorkingEmployee && <RentalsPage token={token} onOpenPage={go} />}
-          {activePage === 'rentalCleaning' && !isAppUser && !isWorkingEmployee && <CleaningPage token={token} onOpenPage={go} />}
+          {activePage === 'rentals' && !isAppUser && !isWorkingEmployee && <RentalsPage key={`rn-${menuStamp}`} token={token} onOpenPage={go} />}
+          {activePage === 'rentalCleaning' && !isAppUser && !isWorkingEmployee && <CleaningPage key={`cl-${menuStamp}`} token={token} onOpenPage={go} />}
           {activePage === 'rentalSettings' && !isAppUser && !isWorkingEmployee && <RentalSettingsPage token={token} />}
 
           {activePage === 'serviceRequests' && canSeeItemSearch && (
