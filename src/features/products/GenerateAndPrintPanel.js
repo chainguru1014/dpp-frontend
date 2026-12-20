@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useBackTrail } from '../../utils/pageBack';
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField, Typography, Pagination } from '@mui/material';
+import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField, Typography } from '@mui/material';
+import { ShowMore } from '../../components/TopPager';
 import { BarTabs } from '../../components/PageHeader';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
@@ -101,15 +102,14 @@ const GenerateAndPrintPanel = ({
   const BACKEND_SIZE = 100;
   const total = Number(totalAmount) || 0;
   const [displayPage, setDisplayPage] = useState(1);
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   // Security QR codes are already fully loaded client-side (no backend
   // batching to coordinate) — just paginate the array in place.
   const [securityPage, setSecurityPage] = useState(1);
   const securityTotal = (securityQRCodes || []).length;
-  const securityTotalPages = Math.max(1, Math.ceil(securityTotal / PAGE_SIZE));
-  const securityPageCodes = (securityQRCodes || []).slice((securityPage - 1) * PAGE_SIZE, securityPage * PAGE_SIZE);
-  const securityOffset = (securityPage - 1) * PAGE_SIZE;
+  // "Show more" in place of page numbers (client 2026-12-20).
+  const securityShown = Math.min(securityTotal, securityPage * PAGE_SIZE);
+  const securityPageCodes = (securityQRCodes || []).slice(0, securityShown);
 
   useEffect(() => {
     setDisplayPage(1);
@@ -128,18 +128,19 @@ const GenerateAndPrintPanel = ({
   const [own, setOwn] = useState(null);
   useEffect(() => {
     const id = selectedProduct?._id;
-    const from = (displayPage - 1) * PAGE_SIZE + 1;
+    // "Show more" (client 2026-12-20): codes 1 to the last one shown; the
+    // ones already shown stay while more load.
+    const from = 1;
     const to = Math.min(displayPage * PAGE_SIZE, total);
-    setOwn(null);
+    if (displayPage === 1) setOwn(null);
     if (!id || total === 0 || to < from) return undefined;
     let alive = true;
     Promise.all([getProductQRcodes(id, 0, from, to), getProductIdentifiers(id, 0, from, to)])
-      .then(([codes, ids]) => { if (alive && Array.isArray(codes)) setOwn({ codes, ids: Array.isArray(ids) ? ids : [] }); })
+      .then(([codes, ids]) => { if (alive && Array.isArray(codes)) setOwn({ id, codes, ids: Array.isArray(ids) ? ids : [] }); })
       .catch(() => {});
     return () => { alive = false; };
   }, [selectedProduct?._id, displayPage, total, PAGE_SIZE, qrcodes]);
-  const pageCodes = own ? own.codes : (qrcodes || []).slice(offsetInBackend, offsetInBackend + PAGE_SIZE);
-  const startItem = total === 0 ? 0 : (displayPage - 1) * PAGE_SIZE + 1;
+  const pageCodes = own && own.id === selectedProduct?._id ? own.codes : (qrcodes || []).slice(offsetInBackend, offsetInBackend + PAGE_SIZE);
   const endItem = Math.min(displayPage * PAGE_SIZE, total);
 
   // identifiers is the { qrcode_id, identifiers }[] batch for the same
@@ -227,21 +228,9 @@ const GenerateAndPrintPanel = ({
           {total > 0 && (
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, mb: 1.5 }}>
             <Typography variant="body2" color="text.secondary">
-              {`${total > PAGE_SIZE ? `Showing ${startItem}–${endItem} of ${total}` : total} QR code${total === 1 ? '' : 's'} · ${Math.min(total, Number(selectedProduct?.printed_amount) || 0)} printed`}
+              {`${total} QR code${total === 1 ? '' : 's'} · ${Math.min(total, Number(selectedProduct?.printed_amount) || 0)} printed`}
             </Typography>
             {/* No All / Not printed / Printed filter (client 2026-12-04). */}
-            {total > PAGE_SIZE && (
-              <Pagination
-                count={totalPages}
-                page={displayPage}
-                onChange={(e, p) => setDisplayPage(p)}
-                color="primary"
-                shape="rounded"
-                size="small"
-                siblingCount={1}
-                boundaryCount={1}
-              />
-            )}
           </Box>
           )}
           <PairTagsDialog open={pairOpen} onClose={() => setPairOpen(false)} product={selectedProduct} totalItems={total} />
@@ -286,6 +275,7 @@ const GenerateAndPrintPanel = ({
             ))}
           </Box>
           )}
+          {endItem < total && <ShowMore shown={endItem} total={total} noun="QR codes" onMore={() => setDisplayPage(displayPage + 1)} />}
         </Box>
       )}
 
@@ -327,20 +317,8 @@ const GenerateAndPrintPanel = ({
             <Box>
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, mb: 1.5 }}>
                 <Typography variant="body2" color="text.secondary">
-                  {securityTotal > PAGE_SIZE ? `Showing ${securityOffset + 1}–${Math.min(securityOffset + PAGE_SIZE, securityTotal)} of ${securityTotal} Security QR codes` : `${securityTotal} Security QR code${securityTotal === 1 ? '' : 's'}`}
+                  {`${securityTotal} Security QR code${securityTotal === 1 ? '' : 's'}`}
                 </Typography>
-                {securityTotal > PAGE_SIZE && (
-                  <Pagination
-                    count={securityTotalPages}
-                    page={securityPage}
-                    onChange={(e, p) => setSecurityPage(p)}
-                    color="primary"
-                    shape="rounded"
-                    size="small"
-                    siblingCount={1}
-                    boundaryCount={1}
-                  />
-                )}
               </Box>
               {/* The same table as QR codes. */}
               <CodeTable
@@ -365,6 +343,7 @@ const GenerateAndPrintPanel = ({
                   };
                 })}
               />
+              {securityShown < securityTotal && <ShowMore shown={securityShown} total={securityTotal} noun="Security QR codes" onMore={() => setSecurityPage(securityPage + 1)} />}
             </Box>
           ) : codesLoading ? (
             <Loader label="Loading the codes…" />

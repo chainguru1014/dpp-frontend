@@ -25,19 +25,22 @@ const EmployeeAuditLogPage = ({ token, showCompanyColumn, companyId }) => {
   const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 });
   // As many rows as fit the window (client 2026-12-09).
   const [gridRef, fitRows, rowH] = useFitRows(GRID_ROW_H, 0, 28 + GRID_HEAD_H, 3);
+  // "Show more" adds a screenful (client 2026-12-20): page 1, a bigger limit.
+  const [more, setMore] = useState(1);
   useEffect(() => {
     setPaginationModel((m) => (m.pageSize === fitRows ? m : { page: 0, pageSize: fitRows }));
+    setMore(1);
   }, [fitRows]);
 
   useEffect(() => {
     setLoading(true);
-    getEmployeeAuditLog(token, { page: paginationModel.page + 1, limit: paginationModel.pageSize, companyId })
+    getEmployeeAuditLog(token, { page: 1, limit: paginationModel.pageSize * more, companyId })
       .then((res) => {
         setRows(res.data || []);
         setTotal(res.pagination?.total || 0);
       })
       .finally(() => setLoading(false));
-  }, [token, paginationModel, companyId]);
+  }, [token, paginationModel, more, companyId]);
 
   const columns = [
     {
@@ -92,7 +95,6 @@ const EmployeeAuditLogPage = ({ token, showCompanyColumn, companyId }) => {
       <Typography color="text.secondary" sx={{ mb: 2 }}>
         When employees signed in and what they did. This record cannot be edited or deleted.
       </Typography>
-      <TopPager page={paginationModel.page + 1} pageSize={paginationModel.pageSize} total={total} onChange={(p) => setPaginationModel((m) => ({ ...m, page: p - 1 }))} noun="sign-ins" />
       <Box sx={TABLE_CARD_SX} ref={gridRef}>
         <DataGrid
           rowHeight={rowH}
@@ -103,8 +105,7 @@ const EmployeeAuditLogPage = ({ token, showCompanyColumn, companyId }) => {
           getRowId={(row) => row._id}
           rowCount={total}
           paginationMode="server"
-          paginationModel={paginationModel}
-          onPaginationModelChange={setPaginationModel}
+          paginationModel={{ page: 0, pageSize: paginationModel.pageSize * more }}
           hideFooter
           autoHeight
           sx={{ minHeight: 260 }}
@@ -117,6 +118,7 @@ const EmployeeAuditLogPage = ({ token, showCompanyColumn, companyId }) => {
           }}
         />
       </Box>
+      <TopPager page={more} pageSize={paginationModel.pageSize} total={total} onChange={setMore} noun="sign-ins" />
     </Box>
   );
 };

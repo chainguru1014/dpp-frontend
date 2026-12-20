@@ -54,8 +54,8 @@ const PageHeader = ({ title: ownTitle, description, actions, moreActions, icon, 
     >
       {(actions || more.length > 0) && (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: wide ? 'nowrap' : 'wrap', flexShrink: wide ? 1 : 0, minWidth: 0,
-          // The search box last, right of every button (client 2026-12-11).
-          '& > .ask-field, & > :has(.ask-field)': { order: 99 } }}>
+          // The search box first, the buttons on its right (client 2026-12-20).
+          '& > .ask-field, & > :has(.ask-field)': { order: -1 } }}>
           {actions}
           {/* One extra action with an icon (e.g. Reload): the icon itself,
               no "More actions" menu; it spins while the action runs. */}

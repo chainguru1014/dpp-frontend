@@ -1,7 +1,8 @@
 import React, { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useBackStep, useBackTrail, usePageBack } from '../../utils/pageBack';
 import useFitRows from '../../hooks/useFitRows';
-import { Alert, Box, Button, Chip, Dialog, DialogContent, DialogTitle, IconButton, Link, MenuItem, Pagination, Stack, TextField, Tooltip, Typography } from '@mui/material';
+import { Alert, Box, Button, Chip, Dialog, DialogContent, DialogTitle, IconButton, Link, MenuItem, Stack, TextField, Tooltip, Typography } from '@mui/material';
+import { ShowMoreButton } from '../../components/TopPager';
 import CloseIcon from '@mui/icons-material/Close';
 import HistoryIcon from '@mui/icons-material/History';
 import RefreshIcon from '@mui/icons-material/Refresh';
@@ -553,15 +554,15 @@ export default function ItemTracePage({
                   ) : <Box sx={{ mr: 'auto' }} />}
                   {/* The count alone when it all fits on one page (client 2026-12-09). */}
                   <Typography variant="body2" color="text.secondary">
-                    {!events.length ? '' : events.length > actFit ? `${(actPage - 1) * actFit + 1}–${Math.min(actPage * actFit, events.length)} of ${events.length}` : `${events.length} ${events.length === 1 ? 'entry' : 'entries'}`}
+                    {!events.length ? '' : `${events.length} ${events.length === 1 ? 'entry' : 'entries'}`}
                   </Typography>
-                  {events.length > actFit && (
-                    <Pagination count={Math.ceil(events.length / actFit)} page={Math.min(actPage, Math.ceil(events.length / actFit))} onChange={(e, p) => setActPage(p)} color="primary" shape="rounded" size="small" siblingCount={0} />
+                  {events.length > actPage * actFit && (
+                    <ShowMoreButton onClick={() => setActPage(actPage + 1)} />
                   )}
                 </Box>
-                <Box ref={actRef} sx={{ minHeight: 0, overflow: 'hidden' }}>
+                <Box ref={actRef} sx={{ minHeight: 0, overflow: actPage > 1 ? 'auto' : 'hidden' }}>
                   <Timeline
-                    events={events.slice((actPage - 1) * actFit, actPage * actFit)}
+                    events={events.slice(0, actPage * actFit)}
                     showItem={result.type === 'product'}
                     onOpenItem={(itemId) => openItem(result.product._id, itemId)}
                     onSelect={(ev) => { setSelectedEvent(ev); if (typeof ev.place?.latitude === 'number' && typeof ev.place?.longitude === 'number') setFocus({ lat: ev.place.latitude, lng: ev.place.longitude, t: Date.now() }); }}

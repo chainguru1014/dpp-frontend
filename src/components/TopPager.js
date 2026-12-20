@@ -1,33 +1,47 @@
 import React from 'react';
-import { Box, Pagination, Typography } from '@mui/material';
+import { Box, Button } from '@mui/material';
+import { KeyboardArrowDown } from '@mui/icons-material';
 
-// One pager for every table (client 2026-12-04): at the top right, right
-// above the table, "Showing 1–10 of 40 …" just left of the page numbers;
-// with only one page, "Showing …" alone at the right. `page` counts from 1.
-export default function TopPager({ page, pageSize, total, onChange, noun = 'items', sx }) {
+// "Show more" under every list (client 2026-12-20, in place of page numbers):
+// centred, plain grey words with ⌄, as the app's Cart (MoreLink); no
+// "7 of 96" count. `page` is how many screenfuls are shown (from 1); the
+// list shows the first page × pageSize rows. All shown: nothing.
+export default function TopPager({ page, pageSize, total, onChange, sx }) {
   if (!total) return null;
-  const pages = Math.max(1, Math.ceil(total / pageSize));
-  const current = Math.min(Math.max(1, page), pages);
-  const first = (current - 1) * pageSize + 1;
-  const last = Math.min(current * pageSize, total);
+  const shown = Math.min(Math.max(1, page) * pageSize, total);
+  if (shown >= total) return null;
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, mb: 1.5, minHeight: 32, ...sx }}>
-      <Typography variant="body2" color="text.secondary">
-        {/* The count alone when it all fits on one page (client 2026-12-10). */}
-        {pages > 1 ? `Showing ${first}–${last} of ${total.toLocaleString('en-GB')} ${noun}` : `${total.toLocaleString('en-GB')} ${total === 1 ? noun.replace(/s$/, '') : noun}`}
-      </Typography>
-      {pages > 1 && (
-        <Pagination
-          count={pages}
-          page={current}
-          onChange={(e, p) => onChange(p)}
-          color="primary"
-          shape="rounded"
-          size="small"
-          siblingCount={1}
-          boundaryCount={1}
-        />
-      )}
+    <Box sx={{ display: 'flex', justifyContent: 'center', mt: 1, ...sx }}>
+      <ShowMoreButton onClick={() => onChange(Math.max(1, page) + 1)} />
+    </Box>
+  );
+}
+
+/** The plain "⌄ Show more" button on its own (the app's MoreLink look). */
+export function ShowMoreButton({ onClick, label = 'Show more', sx }) {
+  return (
+    <Button
+      variant="text"
+      onClick={onClick}
+      startIcon={<KeyboardArrowDown />}
+      sx={{
+        '&&': { height: 40, minHeight: 40, background: 'none', boxShadow: 'none' },
+        px: 2, color: '#5f6b78', fontSize: 15, fontWeight: 400, textTransform: 'none', whiteSpace: 'nowrap',
+        '&:hover': { bgcolor: 'rgba(27,79,114,0.06)' },
+        ...sx,
+      }}
+    >
+      {label}
+    </Button>
+  );
+}
+
+/** Show more under a list that counts itself; nothing once all are shown. */
+export function ShowMore({ shown, total, onMore, sx }) {
+  if (!total || shown >= total) return null;
+  return (
+    <Box sx={{ display: 'flex', justifyContent: 'center', mt: 1, ...sx }}>
+      <ShowMoreButton onClick={onMore} />
     </Box>
   );
 }

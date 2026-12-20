@@ -78,7 +78,6 @@ export default function ProductHistoryDialog({ open, onClose, product }) {
         </Box>
       <DialogClose onClick={onClose} /></DialogTitle>
       <DialogContent dividers>
-        <TopPager page={histPage} pageSize={10} total={rows.length} onChange={setHistPage} noun="transfers" />
         <Box sx={{ height: 460 }}>
           <DataGrid
             rows={rows}
@@ -86,8 +85,8 @@ export default function ProductHistoryDialog({ open, onClose, product }) {
             loading={loading}
             getRowHeight={() => 'auto'}
             disableRowSelectionOnClick
-            paginationModel={{ page: histPage - 1, pageSize: 10 }}
-            onPaginationModelChange={(m) => setHistPage(m.page + 1)}
+            // "Show more" adds ten (client 2026-12-20).
+            paginationModel={{ page: 0, pageSize: 10 * histPage }}
             localeText={{ noRowsLabel: 'No ownership transfers yet' }}
             hideFooter
             sx={{
@@ -96,6 +95,7 @@ export default function ProductHistoryDialog({ open, onClose, product }) {
             }}
           />
         </Box>
+        <TopPager page={histPage} pageSize={10} total={rows.length} onChange={setHistPage} noun="transfers" />
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose} variant="contained">Close</Button>

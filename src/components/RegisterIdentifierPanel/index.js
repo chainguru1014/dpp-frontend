@@ -7,7 +7,6 @@ import {
   MenuItem,
   Button,
   Divider,
-  Pagination,
 } from '@mui/material';
 import DownloadIcon from '@mui/icons-material/Download';
 import PrintIcon from '@mui/icons-material/Print';
@@ -25,6 +24,7 @@ import {
   printProductIdentifiers,
 } from '../../helper';
 import { renderEan13ToDataUrl, toValidEan13 } from '../../utils/barcodeRenderer';
+import { ShowMore } from '../TopPager';
 import CodeTable, { CodeEmptyState, ImageThumb, QrThumb, useCodesPerPage } from '../../features/products/CodeTable';
 import CircularProgressWithLabel from '../CircularProgressBar';
 import ViewWeekIcon from '@mui/icons-material/ViewWeek';
@@ -137,8 +137,10 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
   // Each code's place in the print order (1 = printed first).
   const printPosition = useMemo(() => new Map(printOrderIdentifiers.map((item, i) => [item._id, i + 1])), [printOrderIdentifiers]);
   const printedCount = Number(product?.identifier_printed_amounts?.[lockedSourceType] || 0);
-  const totalPages = Math.max(1, Math.ceil(visibleIdentifiers.length / PAGE_SIZE));
-  const pageItems = visibleIdentifiers.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  // "Show more" in place of page numbers (client 2026-12-20): `page` is how
+  // many windows of codes show.
+  const shownCount = Math.min(visibleIdentifiers.length, page * PAGE_SIZE);
+  const pageItems = visibleIdentifiers.slice(0, shownCount);
 
   useEffect(() => {
     setPage(1);
@@ -496,22 +498,8 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
         <>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, mb: 1.5 }}>
             <Typography variant="body2" color="text.secondary">
-              {totalPages > 1
-                ? `Showing ${(page - 1) * PAGE_SIZE + 1}–${Math.min(page * PAGE_SIZE, visibleIdentifiers.length)} of ${visibleIdentifiers.length} ${PLURAL[lockedSourceType] || 'codes'}`
-                : `${visibleIdentifiers.length} ${PLURAL[lockedSourceType] || 'codes'}`}
+              {`${visibleIdentifiers.length} ${PLURAL[lockedSourceType] || 'codes'}`}
             </Typography>
-            {totalPages > 1 && (
-              <Pagination
-                count={totalPages}
-                page={page}
-                onChange={(e, p) => setPage(p)}
-                color="primary"
-                shape="rounded"
-                size="small"
-                siblingCount={1}
-                boundaryCount={1}
-              />
-            )}
           </Box>
           {/* The same table as QR codes: the code and its picture, its
               position (printing goes in this order), printed or not. */}
@@ -543,6 +531,9 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
               };
             })}
           />
+          {shownCount < visibleIdentifiers.length && (
+            <ShowMore shown={shownCount} total={visibleIdentifiers.length} noun={PLURAL[lockedSourceType] || 'codes'} onMore={() => setPage(page + 1)} />
+          )}
         </>
       ) : loadingIds ? (
         <Loader label="Loading the codes…" />

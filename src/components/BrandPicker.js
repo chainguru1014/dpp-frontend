@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Box, Button, ButtonBase, InputAdornment, MenuItem, Pagination, TextField, Typography, useMediaQuery } from '@mui/material';
+import { Box, Button, ButtonBase, InputAdornment, MenuItem, TextField, Typography, useMediaQuery } from '@mui/material';
 import { useFitGrid } from '../hooks/useFitRows';
 import AskField from './AskField';
+import { ShowMore } from './TopPager';
 import SearchIcon from '@mui/icons-material/Search';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import { BrandMark, profilePercent } from '../features/admin/CompanyManagementSection';
@@ -76,16 +77,18 @@ export function BrandPickerGrid({ options: allOptions = [], selectedId, onPick, 
   // no scroll bar, no empty space under the cards).
   // Cards keep one size; the window decides how many columns and rows fit
   // (client 2026-12-09).
-  const fit = useFitGrid({ itemW: CARD_W, itemH: CARD_H, gap: 8, below: 34 });
+  const fit = useFitGrid({ itemW: CARD_W, itemH: CARD_H, gap: 8, below: 90 });
   const gridRef = fit.ref;
   const cols = fit.cols;
   const cardH = CARD_H;
   const perPage = Math.max(1, fit.perPage);
-  const pages = Math.max(1, Math.ceil(shown.length / perPage));
-  const [page, setPage] = useState(1);
-  useEffect(() => { setPage(1); }, [query, industry]);
-  useEffect(() => { if (page > pages) setPage(pages); }, [page, pages]);
-  const visible = shown.slice((page - 1) * perPage, page * perPage);
+  // "Show more" in place of page numbers (client 2026-12-20): one window of
+  // cards first, then one more window each time. Once asked for more, the
+  // count stays put, so the cards do not jump when the page starts to scroll.
+  const [limit, setLimit] = useState(0);
+  useEffect(() => { setLimit(0); }, [query, industry]);
+  const count = limit || perPage;
+  const visible = shown.slice(0, count);
 
   // In the top bar, left of the bell (client 2026-12-09): the page's button
   // (e.g. Add company) and then the search. Narrow windows keep them here.
@@ -99,7 +102,6 @@ export function BrandPickerGrid({ options: allOptions = [], selectedId, onPick, 
   }, []);
   const barItems = (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-      {actions}
       <AskField
         page={aiPage}
         canNavigate={!!aiPage}
@@ -112,6 +114,8 @@ export function BrandPickerGrid({ options: allOptions = [], selectedId, onPick, 
         fitPlaceholder={!!(wide && slotEl)}
         sx={{ width: '100%', maxWidth: 560, flexShrink: 0, '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
       />
+      {/* The page's buttons on the right of the search (client 2026-12-20). */}
+      {actions}
     </Box>
   );
 
@@ -123,10 +127,7 @@ export function BrandPickerGrid({ options: allOptions = [], selectedId, onPick, 
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minHeight: 40, mb: 1 }}>
         {/* A short polite line saying what to do here (client 2026-12-09). */}
         <Typography variant="body2" color="text.secondary" noWrap sx={{ flex: 1, minWidth: 0 }}>{COMPANY_NOTES[aiPage] || 'Please choose a company.'}</Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ flexShrink: 0 }}>{pages > 1 ? `${(page - 1) * perPage + 1}–${Math.min(page * perPage, shown.length)} of ${shown.length} companies` : `${shown.length} ${shown.length === 1 ? 'company' : 'companies'}`}</Typography>
-        {pages > 1 && (
-          <Pagination count={pages} page={page} onChange={(e, p) => setPage(p)} color="primary" shape="rounded" size="small" siblingCount={1} boundaryCount={1} />
-        )}
+        <Typography variant="body2" color="text.secondary" sx={{ flexShrink: 0 }}>{`${shown.length} ${shown.length === 1 ? 'company' : 'companies'}`}</Typography>
       </Box>
       {shown.length === 0 ? (
         <Box sx={{ bgcolor: '#fff', borderRadius: '24px', border: '1px dashed', borderColor: 'divider', p: 4, textAlign: 'center' }}>
@@ -178,6 +179,7 @@ export function BrandPickerGrid({ options: allOptions = [], selectedId, onPick, 
           })}
         </Box>
       )}
+      {shown.length > count && <ShowMore shown={count} total={shown.length} noun="companies" onMore={() => setLimit(count + perPage)} />}
     </Box>
   );
 }

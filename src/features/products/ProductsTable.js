@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Box, ButtonBase, Link, Pagination, Typography } from '@mui/material';
+import { Box, ButtonBase, Link, Typography } from '@mui/material';
+import { ShowMore, ShowMoreButton } from '../../components/TopPager';
 import Inventory2Icon from '@mui/icons-material/Inventory2';
 import StorefrontIcon from '@mui/icons-material/Storefront';
 import EmptyState from '../../components/EmptyState';
@@ -284,7 +285,7 @@ const groupsOf = (list) => {
 };
 
 // The product list, as large photo rows (it used to be a dense grid table).
-// Click a row to select it; long lists are split into pages.
+// Click a row to select it; long lists end in "Show more" (client 2026-12-20).
 export default function ProductsTable({
   products,
   loading,
@@ -320,28 +321,31 @@ export default function ProductsTable({
       .sort((x, y) => cmp(x.b, y.b) || cmp(x.n, y.n) || x.i - y.i)
       .map((x) => x.p);
   }, [products]);
-  const [page, setPage] = useState(1);
-  // Grouped by company: each company has its own pages ({ company: page }).
+  // "Show more" in place of page numbers (client 2026-12-20): 0 = one
+  // window's worth; once asked for more, a fixed count that grows.
+  const [limit, setLimit] = useState(0);
+  // Grouped by company: how many companies, and each company's own count.
+  const [groupLimit, setGroupLimit] = useState(0);
   const [groupPages, setGroupPages] = useState({});
   // How many fit this window (client 2026-12-09: no scroll bar, no empty
   // space under the list): card rows × the columns shown, table rows, or
   // company groups — each measured from the first one on the page.
-  const below = 34 + extraBelow + (pagerSlot ? 0 : 60);
+  const below = 34 + extraBelow + 60;
   // Cards keep one size; the window decides how many columns and rows fit
   // (client 2026-12-09: no stretched cards, no empty band, no scroll bar).
   const cardFit = useFitGrid({ itemW: small ? 240 : 300, itemH: small ? 116 : 140, gap: 8, below });
   const cardsRef = cardFit.ref;
   const [tableRowsRef, tableRows] = useFitRows(73, 0, below, 3, true);
-  const [groupsRef, groupsFit] = useFitRows(160, small ? 10 : 20, 34 + (pagerSlot ? 0 : 48) + extraBelow, 1, true);
+  const [groupsRef, groupsFit] = useFitRows(160, small ? 10 : 20, 34 + 60 + extraBelow, 1, true);
   const PAGE_SIZE = Math.max(1, layout === 'table' ? tableRows : cardFit.perPage);
-  const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
-  // Back to the first page whenever the list itself changes (a search, a reload).
+  // Back to the first window whenever the list itself changes (a search, a reload).
   useEffect(() => {
-    setPage(1);
+    setLimit(0);
+    setGroupLimit(0);
     setGroupPages({});
   }, [rows.length]);
-  const current = Math.min(page, pages);
-  const shown = rows.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  const count = limit || PAGE_SIZE;
+  const shown = rows.slice(0, count);
   const [slotEl, setSlotEl] = useState(null);
   useEffect(() => {
     setSlotEl(pagerSlot ? document.getElementById(pagerSlot) : null);
@@ -359,44 +363,29 @@ export default function ProductsTable({
     );
   }
 
-  const range = `${(current - 1) * PAGE_SIZE + 1}–${Math.min(current * PAGE_SIZE, rows.length)} of ${rows.length}`;
-  // Grouped by company (cards): each company's own page numbers sit on the
-  // right of its line, so no list-wide pager.
+  // Grouped by company (cards): each company shows one row, with its own
+  // Show more under it, so no list-wide count of products.
   const perGroup = groupByBrand && layout !== 'table';
-  // The count shows even with one page (client 2026-12-09: total products).
-  const pager = !perGroup && rows.length > 0 && (slotEl
-    ? createPortal(
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        {/* One page: just how many (client 2026-12-09: "16 products"). */}
-        <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>{pages > 1 ? `${range} products` : `${rows.length} ${rows.length === 1 ? 'product' : 'products'}`}</Typography>
-        {pages > 1 && <Pagination count={pages} page={current} onChange={(e, p) => setPage(p)} color="primary" shape="rounded" siblingCount={0} />}
-      </Box>,
-      slotEl,
-    )
-    : (
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, mt: 2 }}>
-        <Typography variant="body2" color="text.secondary">{pages > 1 ? `${range} products` : `${rows.length} ${rows.length === 1 ? 'product' : 'products'}`}</Typography>
-        <Pagination count={pages} page={current} onChange={(e, p) => setPage(p)} color="primary" shape="rounded" size="large" />
-      </Box>
-    ));
-
-  // Grouped: as many companies a page as fit the window, with their own
-  // page numbers when there are more (client 2026-12-09).
-  const allGroups = perGroup ? groupsOf(rows) : [];
-  const groupPageCount = Math.max(1, Math.ceil(allGroups.length / Math.max(1, groupsFit)));
-  const gpCurrent = Math.min(page, groupPageCount);
-  const visibleGroups = allGroups.slice((gpCurrent - 1) * groupsFit, gpCurrent * groupsFit);
-  // The companies' page numbers: in the chooser's header when it has a
-  // place for them, in a style of their own (client 2026-12-09: easy to
-  // find, not like a company's own pages).
-  const groupPagerNode = perGroup && groupPageCount > 1 && (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, pl: 1.75, pr: 0.75, py: 0.5, borderRadius: '999px', bgcolor: '#fff', border: '1px solid #c9d6e4', boxShadow: '0 2px 8px rgba(27,79,114,0.08)' }}>
-      <Typography variant="body2" sx={{ color: '#1b4f72', whiteSpace: 'nowrap' }}>{`Companies ${(gpCurrent - 1) * groupsFit + 1}–${Math.min(gpCurrent * groupsFit, allGroups.length)} of ${allGroups.length}`}</Typography>
-      <Pagination count={groupPageCount} page={gpCurrent} onChange={(e, p) => setPage(p)} shape="circular" siblingCount={0}
-        sx={{ '& .MuiPaginationItem-root': { minWidth: 32, height: 32, fontSize: 15 }, '& .MuiPaginationItem-root.Mui-selected': { backgroundImage: 'linear-gradient(135deg,#2a78bd,#1b4f72)', color: '#fff' } }} />
-    </Box>
+  // How many, beside the search (client 2026-12-09: total products), and
+  // Show more under the list (client 2026-12-20).
+  const totalText = `${rows.length} ${rows.length === 1 ? 'product' : 'products'}`;
+  const pager = !perGroup && rows.length > 0 && (
+    <>
+      {slotEl && createPortal(<Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>{totalText}</Typography>, slotEl)}
+      {rows.length > count && <ShowMore shown={count} total={rows.length} noun="products" onMore={() => setLimit(count + PAGE_SIZE)} />}
+    </>
   );
-  const groupPager = groupPagerNode && (slotEl ? createPortal(groupPagerNode, slotEl) : <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1 }}>{groupPagerNode}</Box>);
+
+  // Grouped: as many companies as fit the window, then Show more.
+  const allGroups = perGroup ? groupsOf(rows) : [];
+  const groupCount = groupLimit || Math.max(1, groupsFit);
+  const visibleGroups = allGroups.slice(0, groupCount);
+  const groupPager = perGroup && (
+    <>
+      {slotEl && createPortal(<Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>{`${allGroups.length} ${allGroups.length === 1 ? 'company' : 'companies'}`}</Typography>, slotEl)}
+      {allGroups.length > groupCount && <ShowMore shown={groupCount} total={allGroups.length} noun="companies" onMore={() => setGroupLimit(groupCount + Math.max(1, groupsFit))} />}
+    </>
+  );
 
 
   if (layout === 'table') {
@@ -461,9 +450,8 @@ export default function ProductsTable({
         // Grouped by company: one row per company (client 2026-11-30: 4
         // products, then that company's own pages).
         const GP = Math.max(1, columns);
-        const gPages = perGroup ? Math.max(1, Math.ceil(group.items.length / GP)) : 1;
-        const gPage = perGroup ? Math.min(groupPages[group.brand] || 1, gPages) : 1;
-        const g = perGroup ? { ...group, total: group.items.length, items: group.items.slice((gPage - 1) * GP, gPage * GP) } : group;
+        const gShown = perGroup ? Math.min(group.items.length, (groupPages[group.brand] || 1) * GP) : group.items.length;
+        const g = perGroup ? { ...group, total: group.items.length, items: group.items.slice(0, gShown) } : group;
         return (
         // The groups (and cards) share the window's height: no empty band
         // under the last one (client 2026-12-09).
@@ -477,14 +465,15 @@ export default function ProductsTable({
               </Box>
               <Typography sx={{ fontSize: 18, fontWeight: 300, color: '#16324a' }}>{g.brand}</Typography>
               <Box sx={{ flex: 1, height: '1px', bgcolor: '#e3e8ef', ml: 1 }} />
-              {gPages > 1 && (
+              {g.total > GP && (
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
-                  {/* Its product count beside its own pages (client 2026-12-09). */}
+                  {/* Its product count, and Show more on the right (client 2026-12-20). */}
                   <Box sx={{ px: 1, py: 0.25, borderRadius: 999, bgcolor: '#e8f1fb', color: '#1b4f72', fontSize: 13, fontWeight: 300, whiteSpace: 'nowrap' }}>
-                    {g.total} {g.total === 1 ? 'product' : 'products'}
+                    {`${g.total} products`}
                   </Box>
-                  <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>{`${(gPage - 1) * GP + 1}–${Math.min(gPage * GP, g.total)} of ${g.total}`}</Typography>
-                  <Pagination count={gPages} page={gPage} onChange={(e, p) => setGroupPages((m) => ({ ...m, [group.brand]: p }))} color="primary" shape="rounded" siblingCount={0} />
+                  {gShown < g.total && (
+                    <ShowMoreButton onClick={() => setGroupPages((m) => ({ ...m, [group.brand]: (m[group.brand] || 1) + 1 }))} />
+                  )}
                 </Box>
               )}
             </Box>

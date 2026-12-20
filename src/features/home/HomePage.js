@@ -63,11 +63,12 @@ export default function HomePage({
     let live = true;
     getAnalytics(isAdmin ? null : 'Company', isAdmin ? null : ownerId).then((d) => { if (live) setTotals(d?.totals || {}); });
     getCaptureStats(token, { mine: isWorkingEmployee }).then((d) => { if (live) setStaff(d || {}); });
-    if (leads) {
+    if (leads || isAdmin) {
       getServiceRequests(token, { status: 'open' }).then((r) => { if (live) setRequests(r?.ok ? r.data.length : null); });
     }
     return () => { live = false; };
   }, [token, isAdmin, ownerId, isWorkingEmployee, leads]);
+
 
   const days = staff?.capturesByDay || [];
   const today = localDay(new Date());
@@ -100,6 +101,13 @@ export default function HomePage({
     { label: 'Consumer scans', value: totals?.scans, sub: scanDelta != null ? `${scanDelta > 0 ? '+' : ''}${Math.round(scanDelta)}% in 30 days` : 'Your products', Icon: QrCodeScannerIcon, page: 'history' },
     { label: 'Requests to do', value: requests, sub: 'Service requests', Icon: HandymanOutlinedIcon, page: 'serviceRequests' },
   ]).filter((f) => canSee(f.page));
+
+  // ----- To do today (client 2026-12-20: on top of Quick actions) -----
+  // What is waiting now, each opening its page; nothing waiting, one line.
+  const todo = [
+    requests ? { key: 'req', label: `${fmt(requests)} service ${requests === 1 ? 'request' : 'requests'} to answer`, Icon: HandymanOutlinedIcon, page: 'serviceRequests' } : null,
+    staffToday ? { key: 'scans', label: `${fmt(staffToday)} ${isWorkingEmployee ? 'of my scans' : 'staff scans'} recorded today`, Icon: FactCheckOutlinedIcon, page: 'captureHistory' } : null,
+  ].filter((x) => x && canSee(x.page));
 
   // ----- Tasks, in the menu's groups (client 2026-12-16 "Quick actions"
   // mockup): each card's first task is its main button, the others are rows
@@ -335,7 +343,7 @@ export default function HomePage({
         sx={{
           height: fit && room ? `${Math.max(room, 360)}px` : 'auto',
           display: 'grid',
-          gridTemplateRows: 'auto auto minmax(0, 1fr)',
+          gridTemplateRows: 'auto auto auto minmax(0, 1fr)',
           gap: 'clamp(10px, 2.2vh, 24px)',
           minWidth: 0,
         }}
@@ -361,6 +369,19 @@ export default function HomePage({
               </Box>
             </ButtonBase>
           ))}
+        </Box>
+
+        {/* To do today, on top of Quick actions (client 2026-12-20). */}
+        <Box component="section" aria-label="To do today" sx={{ minWidth: 0, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.25, mt: 'clamp(4px, 1.2vh, 14px)' }}>
+          <Typography component="h2" sx={{ fontSize: 'clamp(17px, 2.2vh, 22px)', fontWeight: 300, color: '#1c1c1e', lineHeight: 1.2, mr: 1 }}>To do today</Typography>
+          {todo.length ? todo.map(({ key, label, Icon, page }) => (
+            <Button key={key} variant="outlined" startIcon={<Icon />} endIcon={<ArrowForwardIcon />} onClick={() => onOpen(page)}
+              sx={{ height: 40, borderRadius: 20, px: 2, fontSize: 15, fontWeight: 400, whiteSpace: 'nowrap', bgcolor: '#fff', borderColor: '#c9d6e4', color: NAVY }}>
+              {label}
+            </Button>
+          )) : (
+            <Typography sx={{ fontSize: 15, fontWeight: 300, color: '#5f6b7a' }}>Nothing is waiting for you.</Typography>
+          )}
         </Box>
 
         {/* "Quick actions" and what it is for (client 2026-12-16 mockup). */}

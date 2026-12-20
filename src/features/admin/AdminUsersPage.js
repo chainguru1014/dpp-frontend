@@ -81,8 +81,6 @@ const NormalUsersTable = ({ users, loading, onEdit, onDownload, onRemove }) => {
 
   return (
     <>
-    {/* Pages on top right, like every table (client 2026-12-04). */}
-    <TopPager page={page} pageSize={pageSize} total={users.length} onChange={setPage} noun={users.length === 1 ? 'consumer' : 'consumers'} />
     <Box ref={gridRef}>
     <DataGrid
       loading={loading}
@@ -91,8 +89,8 @@ const NormalUsersTable = ({ users, loading, onEdit, onDownload, onRemove }) => {
       rows={users}
       rowHeight={rowH}
       columnHeaderHeight={GRID_HEAD_H}
-      paginationModel={{ page: page - 1, pageSize }}
-      onPaginationModelChange={(m) => setPage(m.page + 1)}
+      // "Show more" adds a screenful (client 2026-12-20): one page that grows.
+      paginationModel={{ page: 0, pageSize: pageSize * page }}
       hideFooter
       autoHeight
       // No ⋮ column menus: their room goes to the headings, so "First name",
@@ -102,6 +100,7 @@ const NormalUsersTable = ({ users, loading, onEdit, onDownload, onRemove }) => {
       getRowId={(data) => data._id}
     />
     </Box>
+    <TopPager page={page} pageSize={pageSize} total={users.length} onChange={setPage} noun="consumers" />
     </>
   );
 };

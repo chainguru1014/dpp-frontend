@@ -89,6 +89,8 @@ import UploadFileIcon from '@mui/icons-material/UploadFile';
 import DownloadIcon from '@mui/icons-material/Download';
 import CategoryIcon from '@mui/icons-material/Category';
 import LogoutIcon from '@mui/icons-material/Logout';
+import PolicyOutlinedIcon from '@mui/icons-material/PolicyOutlined';
+import { LEGAL_URL, PRIVACY_URL, TERMS_URL } from '../constants/legal';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import StorefrontIcon from '@mui/icons-material/Storefront';
 import Webcam from 'react-webcam';
@@ -855,6 +857,8 @@ const InnerPage = () => {
   }, [formBrand?._id, formBrand?.name, formBrand?.logoUrl, formBrand?.detail, formBrand?.websiteUrl, formBrand?.coverUrl]);
   const [sidebarOpen, setSidebarOpen] = useState(() => loadStateFromStorage('sidebarOpen', true));
   const [profileMenuAnchor, setProfileMenuAnchor] = useState(null);
+  // Privacy and legal opens right in the menu (client 2026-12-20).
+  const [legalOpen, setLegalOpen] = useState(false);
   // Mobile/tablet: the left nav becomes a toggleable overlay drawer.
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const theme = useTheme();
@@ -2748,15 +2752,15 @@ const InnerPage = () => {
               '@media (max-width:1300px)': { '& .MuiTab-root': { padding: '6px 11px', fontSize: '0.875rem' } },
             }} />
             <Box sx={{ flexGrow: 1 }} />
-            {/* On every page the search box sits last, just left of the
-                bell (client 2026-12-11). */}
+            {/* On every page the search box comes first and the page's
+                buttons sit on its right (client 2026-12-20). */}
             {/* From 1024 px everything is on this one line (client
                 2026-12-11); below 1280 px the buttons are a little smaller and
                 the search box gives way first. */}
             <Box id="toolbar-actions" sx={{
               display: 'none', '@media (min-width:1024px)': { display: 'flex' },
               alignItems: 'center', gap: 1, flexShrink: 1, minWidth: 0, flexWrap: 'nowrap',
-              '& > .ask-field, & > :has(.ask-field)': { order: 99 },
+              '& > .ask-field, & > :has(.ask-field)': { order: -1 },
               '& .ask-field': { flexShrink: 1, minWidth: 150 },
               // Buttons keep their words on one line; groups never wrap.
               '& .MuiButton-root': { whiteSpace: 'nowrap', flexShrink: 0 },
@@ -2849,6 +2853,19 @@ const InnerPage = () => {
               My profile
             </MenuItem>
             )}
+            {/* The legal pages behind one row that opens here (client
+                2026-12-20, as in the app's Settings). */}
+            <MenuItem onClick={() => setLegalOpen((o) => !o)} aria-expanded={legalOpen}>
+              <ListItemIcon><PolicyOutlinedIcon fontSize="small" /></ListItemIcon>
+              <Box component="span" sx={{ flex: 1 }}>Privacy and legal</Box>
+              {legalOpen ? <ExpandLessIcon fontSize="small" sx={{ ml: 2 }} /> : <ExpandMoreIcon fontSize="small" sx={{ ml: 2 }} />}
+            </MenuItem>
+            {legalOpen && [['Privacy policy', PRIVACY_URL], ['Terms of use', TERMS_URL], ['Legal notice', LEGAL_URL]].map(([label, url]) => (
+              <MenuItem key={url} component="a" href={url} target="_blank" rel="noopener noreferrer" onClick={() => setProfileMenuAnchor(null)}
+                sx={{ pl: 7.5, fontSize: 15, fontWeight: 300, bgcolor: '#f7f8fa' }}>
+                {label}
+              </MenuItem>
+            ))}
             <MenuItem
               onClick={() => {
                 setProfileMenuAnchor(null);
