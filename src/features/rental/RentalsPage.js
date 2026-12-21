@@ -249,9 +249,9 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
             </Card>
             <Card grow sx={tight ? { p: '14px 22px' } : undefined}>
               <CardHead title="Can we do it?" />
-              <Box sx={{ mx: '-22px', mt: 1 }}>
+              <Box sx={{ mx: '-22px', mt: 1, flex: '1 1 auto', display: 'flex', flexDirection: 'column' }}>
                 {[[`${r.items[0]?.size || 'Size'} on these dates`, c ? (c.free ? `${pieces(c.free)} free` : 'Not free') : '–', !!c?.free], ['Cleaning before the start', 'Planned', true], ['Earlier rentals', d.earlierCompleted ? `${d.earlierOnTime} of ${d.earlierCompleted} back on time` : 'First rental', true], ['Deposit card', 'Checked', true]].map(([k, v, good], i) => (
-                  <Box key={k} sx={{ minHeight: tight ? 38 : 48, display: 'flex', alignItems: 'center', gap: 1.5, px: '22px', borderTop: i ? `1px solid ${LINE}` : 0 }}>
+                  <Box key={k} sx={{ minHeight: tight ? 38 : 48, maxHeight: 72, flex: '1 1 0', display: 'flex', alignItems: 'center', gap: 1.5, px: '22px', borderTop: i ? `1px solid ${LINE}` : 0 }}>
                     <CheckCircleOutlineIcon sx={{ color: good ? NAVY : '#9aa6b2' }} /><Typography sx={{ flex: 1, fontSize: 16 }}>{k}</Typography><Muted>{v}</Muted>
                   </Box>
                 ))}
