@@ -91,11 +91,16 @@ export default function useFitRows(rowH, gap = 16, below = 24, min = 1, measureF
       const over = Math.ceil(se.scrollHeight - se.clientHeight);
       if (over > 0 && fixes.current < 3 && extra.current + over <= 240 && fit.rows > min) {
         fixes.current += 1;
-        extra.current += over;
+        // Take at least enough room for one row less: a few pixels less
+        // room often leaves the same number of rows (and the scroll bar).
+        const leftover = Math.max(0, fit.room - fit.rows * (fit.h + gap) + gap);
+        extra.current += Math.max(over, leftover + 1);
         measure();
       } else if (over <= 0 && extra.current > 0 && fixes.current < 6) {
         const spare = spareIn(se);
-        if (spare > 4) { fixes.current += 1; extra.current = Math.max(0, extra.current - spare); measure(); }
+        // Only when a whole row fits again (else the row taken off above
+        // comes back with the scroll bar).
+        if (spare >= fit.h + gap + 4) { fixes.current += 1; extra.current = Math.max(0, extra.current - (spare - 4)); measure(); }
       }
     }, 350);
     return () => clearTimeout(t);
