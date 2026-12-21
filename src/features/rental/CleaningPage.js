@@ -165,12 +165,18 @@ export default function CleaningPage({ token, onOpenPage = () => {} }) {
               <Figure Icon={BarChartIcon} label="Cost a piece" value={euro(items[0]?.costEach || 19)} sub="Cleaning, on average" onClick={() => onOpenPage('rentalSettings')} />
             </Figures>
           )}
-          <Table bodyRef={fitList.ref} rowH={60} columns={[['Batch', 12], ['Partner', 24], ['Pieces', 10], ['Sent', 15], ['Back', 15], [done ? 'Cost' : 'Status', 24]]}
-            rows={items.slice(0, shown).map((b) => ({ key: b._id, onClick: () => setSel(b.ref), cells: [<Link onClick={() => setSel(b.ref)}>{b.ref}</Link>, b.partner, done ? `${b.back} of ${b.total}` : b.total, b.sentAt ? day(b.sentAt, false) : `Today, ${when(b.pickupAt).split(', ').pop()}`, day(done ? b.completedAt : b.backBy, false), done ? euro(b.cost) : <Badge strong={b.late || b.status === 'to_send' || b.notBack > 0}>{batchStatus(b)}</Badge>] }))}
-            empty={done ? 'No completed batches yet.' : 'Nothing to clean or repair now.'} />
-          <ShowMore shown={Math.min(shown, items.length)} total={items.length} onMore={fitList.onMore} />
-          {!done && (
-            <Grid2 cols="1fr 1fr">
+          {/* The table and, beside it, where the pieces are and how often they
+              come back on time: the table gets the window's whole height
+              (user, 2026-12-21: no page scroll on small laptops). */}
+          <Grid2 cols={done ? '1fr' : 'minmax(0, 7fr) minmax(0, 4fr)'}>
+            <Col>
+            <Table bodyRef={fitList.ref} rowH={60} columns={[['Batch', 12], ['Partner', 24], ['Pieces', 10], ['Sent', 15], ['Back', 15], [done ? 'Cost' : 'Status', 24]]}
+              rows={items.slice(0, shown).map((b) => ({ key: b._id, onClick: () => setSel(b.ref), cells: [<Link onClick={() => setSel(b.ref)}>{b.ref}</Link>, b.partner, done ? `${b.back} of ${b.total}` : b.total, b.sentAt ? day(b.sentAt, false) : `Today, ${when(b.pickupAt).split(', ').pop()}`, day(done ? b.completedAt : b.backBy, false), done ? euro(b.cost) : <Badge strong={b.late || b.status === 'to_send' || b.notBack > 0}>{batchStatus(b)}</Badge>] }))}
+              empty={done ? 'No completed batches yet.' : 'Nothing to clean or repair now.'} />
+            <ShowMore shown={Math.min(shown, items.length)} total={items.length} onMore={fitList.onMore} />
+            </Col>
+            {!done && (
+              <Col>
               <Card>
                 <CardHead title="Where the pieces are cleaned" right={<Outlined startIcon={<FileDownloadOutlinedIcon />} onClick={() => setDlg('report')}>Care report</Outlined>} />
                 <Box sx={{ mt: 1 }}><KV rows={(data.partners || []).map((p) => [p.name, pieces(items.filter((b) => b.partner === p.name).reduce((n, b) => n + b.total - b.back, 0))])} /></Box>
@@ -180,8 +186,9 @@ export default function CleaningPage({ token, onOpenPage = () => {} }) {
                 <Bars items={(data.partners || []).map((p) => { const mine = items.filter((b) => b.partner === p.name); const late = mine.filter((b) => b.late).length; const pct = mine.length ? Math.round((100 * (mine.length - late)) / mine.length) : 100; return [p.name.split(',')[0], pct, 100, `${pct}%`]; })} />
                 <Words sx={{ mt: 1 }}>Cleaning is included in every rental.</Words>
               </Card>
-            </Grid2>
-          )}
+              </Col>
+            )}
+          </Grid2>
         </Col>
       )}
       <FormDialog open={dlg === 'new'} title="New cleaning batch" onClose={() => setDlg('')}
