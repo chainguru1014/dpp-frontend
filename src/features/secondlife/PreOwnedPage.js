@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import useViewOnly from '../auth/useViewOnly';
 import { Box, MenuItem, TextField } from '@mui/material';
 import LocalOfferOutlinedIcon from '@mui/icons-material/LocalOfferOutlined';
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
@@ -19,6 +20,7 @@ const PAGE = 8;
 const TABS = [['house', 'To list'], ['listed', 'Listed'], ['sold', 'Sold']];
 
 function PieceView({ token, code, onChanged }) {
+  const viewOnly = useViewOnly();
   const [d, setD] = useState(null);
   const [dlg, setDlg] = useState('');
   const [form, setForm] = useState({ price: '', place: '' });
@@ -39,9 +41,9 @@ function PieceView({ token, code, onChanged }) {
   };
   const actions = (
     <Box sx={{ display: 'flex', gap: 1 }}>
-      {p.status === 'listed' && <Outlined onClick={() => act({ action: 'unlist' }, '')}>Take out of the shop</Outlined>}
-      {p.status === 'listed' && <Primary onClick={() => act({ action: 'sold' }, 'sold')}>Mark as sold</Primary>}
-      {['house', 'listed'].includes(p.status) && <Primary onClick={() => setDlg('list')}>{p.status === 'listed' ? 'Change the price' : 'List as pre-owned'}</Primary>}
+      {!viewOnly && p.status === 'listed' && <Outlined onClick={() => act({ action: 'unlist' }, '')}>Take out of the shop</Outlined>}
+      {!viewOnly && p.status === 'listed' && <Primary onClick={() => act({ action: 'sold' }, 'sold')}>Mark as sold</Primary>}
+      {!viewOnly && ['house', 'listed'].includes(p.status) && <Primary onClick={() => setDlg('list')}>{p.status === 'listed' ? 'Change the price' : 'List as pre-owned'}</Primary>}
     </Box>
   );
   return (
@@ -84,6 +86,7 @@ function PieceView({ token, code, onChanged }) {
 }
 
 export default function PreOwnedPage({ token }) {
+  const viewOnly = useViewOnly();
   const [tab, setTab] = useState('house');
   useBackTrail(tab, setTab);
   const [sel, setSel] = useState(() => takeSecondLifeItem('preOwned'));
@@ -115,7 +118,7 @@ export default function PreOwnedPage({ token }) {
             <Table rowH={62} columns={[['Piece', 34], ['Grade', 16], ['Shop price new', 14], [tab === 'house' ? 'Suggested' : 'Price', 12], [tab === 'sold' ? 'Sold' : 'Boutique', 14], ['', 10]]}
               rows={items.slice(0, shown).map((p) => ({
                 key: p._id, onClick: () => setSel(p.code),
-                cells: [<PieceCell unit={p} onClick={() => setSel(p.code)} />, p.grade || '–', euro(p.retail), euro(tab === 'house' ? p.suggested : p.listing?.price), tab === 'sold' ? day(p.listing?.soldAt) : (p.listing?.place || '–'), <Link onClick={() => setSel(p.code)}>{tab === 'house' ? 'List' : 'Open'}</Link>],
+                cells: [<PieceCell unit={p} onClick={() => setSel(p.code)} />, p.grade || '–', euro(p.retail), euro(tab === 'house' ? p.suggested : p.listing?.price), tab === 'sold' ? day(p.listing?.soldAt) : (p.listing?.place || '–'), <Link onClick={() => setSel(p.code)}>{tab === 'house' && !viewOnly ? 'List' : 'Open'}</Link>],
               }))}
               empty={tab === 'house' ? 'Nothing to list now.' : tab === 'listed' ? 'No pieces in the shop yet.' : 'No pieces sold yet.'} />
             <ShowMore shown={Math.min(shown, items.length)} total={items.length} onMore={() => setShown((n) => n + PAGE)} />

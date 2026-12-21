@@ -350,14 +350,17 @@ const InnerPage = () => {
   // Scan History.
   const APP_USER_ALLOWED_PAGES = [...COMMON_PAGES.filter((p) => p !== 'home'), 'history', 'favorites', 'productView'];
   // Create/edit/delete products — never a working employee or an app user.
-  const canEditProducts = canManageProducts && !isWorkingEmployee;
+  // The super admin views every company's products but changes none: a
+  // company's products and codes are its own Supervisor's (user, 2026-12-21).
+  const canEditProducts = canManageProducts && !isWorkingEmployee && !isAdmin;
   // A company login (its admin email) acts as that company's Supervisor.
   const isCompanyAccount = !isAdmin && !isAppUser && !isEmployeeActor;
   // Generate Code page: super admin (every product), a company account /
   // Supervisor and a working employee (their own company's products —
   // `products` is scoped that way).
   // Generate codes: only the super admin and Supervisors (client 2026-12-09).
-  const canSeeGenerateCode = isAdmin || isSupervisor;
+  // Since 2026-12-21 the super admin no longer creates a company's codes.
+  const canSeeGenerateCode = isSupervisor;
   // Staff Management: super admin (every company), a company account or a
   // Supervisor (their own company's staff).
   const canSeeStaffManagement = isAdmin || isSupervisor || isCompanyAccount;
@@ -3249,7 +3252,9 @@ const InnerPage = () => {
                   ? 'The products you own.'
                   : canEditProducts
                     ? 'Click a product to see it, edit it or create its codes.'
-                    : 'Click a product to see it, preview its page or create its codes.'}
+                    : canSeeGenerateCode
+                      ? 'Click a product to see it, preview its page or create its codes.'
+                      : 'Click a product to see it or preview its page.'}
                 // New Product first, then the list tools in one row on its
                 // right: Import / Export (one spreadsheet group), Categories
                 // (super admin) and Reload.

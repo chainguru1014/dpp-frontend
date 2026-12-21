@@ -352,7 +352,7 @@ export default function BrandPage({
                   <Typography component="h2" sx={{ fontSize: 20, fontWeight: 300, color: '#16324a', mb: small ? 1 : 0 }}>Brand</Typography>
                   {!small && <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>What consumers see on every product of {isAdmin ? 'this company' : 'your company'}.</Typography>}
                   {!canEdit && (
-                    <Alert severity="info" sx={{ mb: 2.5 }}>Only a Supervisor or the company account can change these.</Alert>
+                    <Alert severity="info" sx={{ mb: 2.5 }}>Only a Supervisor of this company can change these.</Alert>
                   )}
                   {/* Cover photo, with the logo on it (as on the product pages). */}
                   <Box sx={{

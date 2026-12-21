@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import useViewOnly from '../auth/useViewOnly';
 import { Box, TextField, Typography } from '@mui/material';
 import RecyclingIcon from '@mui/icons-material/Recycling';
 import ScaleOutlinedIcon from '@mui/icons-material/ScaleOutlined';
@@ -20,6 +21,7 @@ const PAGE = 8;
 const BAG = { open: 'Filling', sent: 'Sent', received: 'At the partner', certified: 'Recycled' };
 
 function BagView({ token, bref, onChanged }) {
+  const viewOnly = useViewOnly();
   const [b, setB] = useState(null);
   const [dlg, setDlg] = useState('');
   const [output, setOutput] = useState('Recycled wool yarn');
@@ -38,8 +40,8 @@ function BagView({ token, bref, onChanged }) {
   const cert = b.status === 'certified' ? b.certificate : null;
   const actions = (
     <Box sx={{ display: 'flex', gap: 1 }}>
-      {b.status === 'open' && b.items.length > 0 && <Primary onClick={() => setDlg('send')}>{`Send to ${b.partner.split(',')[0]}`}</Primary>}
-      {['sent', 'received'].includes(b.status) && <Primary onClick={() => setDlg('certify')}>Add the certificate</Primary>}
+      {!viewOnly && b.status === 'open' && b.items.length > 0 && <Primary onClick={() => setDlg('send')}>{`Send to ${b.partner.split(',')[0]}`}</Primary>}
+      {!viewOnly && ['sent', 'received'].includes(b.status) && <Primary onClick={() => setDlg('certify')}>Add the certificate</Primary>}
       {cert && <Outlined onClick={() => window.print()}>Print the certificate</Outlined>}
     </Box>
   );

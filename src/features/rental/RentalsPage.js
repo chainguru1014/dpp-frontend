@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import useViewOnly from '../auth/useViewOnly';
 import { Box, MenuItem, TextField, Typography } from '@mui/material';
 import EventOutlinedIcon from '@mui/icons-material/EventOutlined';
 import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
@@ -175,6 +176,7 @@ function Wizard({ token, onClose, onDone }) {
 
 /** A request, a rental, or a return to decide on. */
 function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
+  const viewOnly = useViewOnly();
   const [d, setD] = useState(null);
   const [dlg, setDlg] = useState('');
   const [msg, setMsg] = useState('');
@@ -295,7 +297,7 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
     const stained = r.items.some((i) => /stain|wine|mark|damage/i.test(i.conditionBack || ''));
     return (
       <>
-        <PageHeader title={`Return ${r.ref}`} actions={<Primary onClick={() => act({ action: 'close', decisions: r.items.map((i) => ({ code: i.code, next: next[i.code] || 'cleaning' })), kept, keptFor: kept ? 'Stain treatment' : '' }, 'closed')}>Confirm</Primary>} />
+        <PageHeader title={`Return ${r.ref}`} actions={viewOnly ? null : <Primary onClick={() => act({ action: 'close', decisions: r.items.map((i) => ({ code: i.code, next: next[i.code] || 'cleaning' })), kept, keptFor: kept ? 'Stain treatment' : '' }, 'closed')}>Confirm</Primary>} />
         <Col gap="18px">
           <Figures>
             {[['Pieces back', `${back} of ${r.items.length}`], ['Consumer', r.consumer?.name || '–'], ['Checked by', r.returnCheck?.by || '–'], ['Checked', when(r.returnCheck?.at)]].map(([k, v]) => (
@@ -332,8 +334,8 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
   const extAsked = r.extension?.status === 'asked';
   const actions = (
     <Box sx={{ display: 'flex', gap: 1 }}>
-      {r.overdue && <Outlined onClick={() => { setMsg(`Your rental ${r.ref} ended on ${day(r.until)}. Please bring it back to ${r.returnTo || r.pickup?.place}, or ask to extend.`); setDlg('remind'); }}>Send a reminder</Outlined>}
-      {out && r.status !== 'return_planned' && <Outlined onClick={() => { setMsg(`Our courier collects it on ${day(r.until)}. Please do not wash or clean it.`); setDlg('end'); }}>End rental</Outlined>}
+      {!viewOnly && r.overdue && <Outlined onClick={() => { setMsg(`Your rental ${r.ref} ended on ${day(r.until)}. Please bring it back to ${r.returnTo || r.pickup?.place}, or ask to extend.`); setDlg('remind'); }}>Send a reminder</Outlined>}
+      {!viewOnly && out && r.status !== 'return_planned' && <Outlined onClick={() => { setMsg(`Our courier collects it on ${day(r.until)}. Please do not wash or clean it.`); setDlg('end'); }}>End rental</Outlined>}
       {out && d.canWrite && <Primary onClick={() => setDlg('extend')}>{extAsked ? 'Answer the extension' : 'Extend'}</Primary>}
       {['approved', 'ready'].includes(r.status) && d.canWrite && <Outlined onClick={() => act({ action: 'cancel' }, '')}>Cancel the rental</Outlined>}
     </Box>
@@ -410,6 +412,7 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
 }
 
 export default function RentalsPage({ token, onOpenPage = () => {} }) {
+  const viewOnly = useViewOnly();
   const [tab, setTab] = useState('requests');
   useBackTrail(tab, setTab);
   const [sel, setSel] = useState(() => takeRentalItem('rentals'));
@@ -481,7 +484,7 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
               </Figures>
               <Table rowH={66} columns={[['Rental', 13], ['Consumer', 22], ['Pieces', 20], ['Due back', 14], ['Status', 14], ['Next step', 17]]}
                 rows={list.map((r) => ({ key: r._id, onClick: () => open(r), cells: [<Link onClick={() => open(r)}>{r.ref}</Link>, who(r), itemsLabel(r), day(r.until), <Badge>{rentalStatus(r)}</Badge>,
-                  r.overdue ? <Outlined size="small" onClick={(e) => { e.stopPropagation(); setRemindMsg(`Your rental ${r.ref} ended on ${day(r.until)}. Please bring it back to ${r.returnTo || r.pickup?.place}, or ask to extend.`); setRemind(r); }}>Send a reminder</Outlined>
+                  viewOnly ? <Outlined size="small" onClick={(e) => { e.stopPropagation(); open(r); }}>Open</Outlined> : r.overdue ? <Outlined size="small" onClick={(e) => { e.stopPropagation(); setRemindMsg(`Your rental ${r.ref} ended on ${day(r.until)}. Please bring it back to ${r.returnTo || r.pickup?.place}, or ask to extend.`); setRemind(r); }}>Send a reminder</Outlined>
                     : r.status === 'inspection' ? <Outlined size="small" onClick={(e) => { e.stopPropagation(); open(r); }}>Decide</Outlined>
                       : <Outlined size="small" onClick={(e) => { e.stopPropagation(); open(r); }}>{r.status === 'return_planned' ? 'Open' : 'Plan the return'}</Outlined>] }))}
                 empty="Nothing is due back this week." />

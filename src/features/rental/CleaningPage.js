@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import useViewOnly from '../auth/useViewOnly';
 import { Box, MenuItem, TextField } from '@mui/material';
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import BuildOutlinedIcon from '@mui/icons-material/BuildOutlined';
@@ -28,6 +29,7 @@ const batchStatus = (b) => (b.status === 'to_send' ? 'To send' : b.status === 'c
 const csv = (rows) => rows.map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
 
 function BatchView({ token, bkey, onOpenUnit, onChanged }) {
+  const viewOnly = useViewOnly();
   const [b, setB] = useState(null);
   const [dlg, setDlg] = useState('');
   const [item, setItem] = useState(null);
@@ -53,7 +55,7 @@ function BatchView({ token, bkey, onOpenUnit, onChanged }) {
   };
   const actions = (
     <Box sx={{ display: 'flex', gap: 1 }}>
-      {b.status === 'sent' && notBack.length > 0 && <Primary onClick={() => act({ action: 'scan_back', codes: notBack.filter((i) => i.result !== 'not_back').map((i) => i.code) })}>Mark as back</Primary>}
+      {!viewOnly && b.status === 'sent' && notBack.length > 0 && <Primary onClick={() => act({ action: 'scan_back', codes: notBack.filter((i) => i.result !== 'not_back').map((i) => i.code) })}>Mark as back</Primary>}
       <Outlined startIcon={<FileDownloadOutlinedIcon />} onClick={report}>Save the list</Outlined>
     </Box>
   );
@@ -71,7 +73,7 @@ function BatchView({ token, bkey, onOpenUnit, onChanged }) {
           <Col>
             {notBack.length > 0 && (
               <Table rowH={66} columns={[[b.status === 'to_send' ? 'To send' : 'Not back', 34], ['Sent for', 28], ['Cleaner says', 20], ['Next', 18]]}
-                rows={notBack.map((i) => ({ key: i.code, cells: [<PieceCell unit={i} onClick={() => onOpenUnit(i.code)} />, i.reason, i.cleanerSays || '–', b.status === 'sent' ? <Outlined size="small" onClick={() => { setItem(i); setChoice('wait'); setDlg('decide'); }}>Decide</Outlined> : '–'] }))} />
+                rows={notBack.map((i) => ({ key: i.code, cells: [<PieceCell unit={i} onClick={() => onOpenUnit(i.code)} />, i.reason, i.cleanerSays || '–', b.status === 'sent' && !viewOnly ? <Outlined size="small" onClick={() => { setItem(i); setChoice('wait'); setDlg('decide'); }}>Decide</Outlined> : '–'] }))} />
             )}
             {back.length > 0 && (
               <>
@@ -98,6 +100,7 @@ function BatchView({ token, bkey, onOpenUnit, onChanged }) {
 }
 
 export default function CleaningPage({ token, onOpenPage = () => {} }) {
+  const viewOnly = useViewOnly();
   const [tab, setTab] = useState('todo');
   useBackTrail(tab, setTab);
   const [sel, setSel] = useState(() => takeRentalItem('cleaning'));
@@ -138,7 +141,7 @@ export default function CleaningPage({ token, onOpenPage = () => {} }) {
   const actions = (
     <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
       <AskField value={q} onChange={setQ} placeholder="Batch, piece" ariaLabel="Find a batch or piece" canNavigate={false} size="small" fitPlaceholder sx={{ '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }} />
-      <Primary startIcon={<AddIcon />} onClick={() => { setForm((f) => ({ ...f, partner: f.partner || data?.partners?.find((p) => p.kind === 'cleaning')?.name || '' })); setDlg('new'); }}>New batch</Primary>
+      {!viewOnly && <Primary startIcon={<AddIcon />} onClick={() => { setForm((f) => ({ ...f, partner: f.partner || data?.partners?.find((p) => p.kind === 'cleaning')?.name || '' })); setDlg('new'); }}>New batch</Primary>}
     </Box>
   );
   const done = tab === 'done';

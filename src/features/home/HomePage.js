@@ -91,14 +91,14 @@ export default function HomePage({
         const list = [];
         const first = req.ok ? req.data.items[0] : null;
         const one = (r) => (r?.items?.length > 1 ? `${r.items.length} pieces` : [r?.items?.[0]?.productName?.split(' ').slice(-1)[0]?.toLowerCase(), r?.items?.[0]?.size].filter(Boolean).join(' '));
-        if (first) list.push({ key: 'rn-req', title: (sum.data.rentals.requests + sum.data.rentals.extensionAsked) > 1 ? `Approve ${sum.data.rentals.requests + sum.data.rentals.extensionAsked} rentals` : 'Approve a rental', sub: `${first.ref}, ${one(first)}`, Icon: EventNoteOutlinedIcon, page: 'rentals', before: () => openRentalItem('rentals', first.ref) });
+        if (first) list.push({ key: 'rn-req', title: (sum.data.rentals.requests + sum.data.rentals.extensionAsked) > 1 ? (isAdmin ? `${sum.data.rentals.requests + sum.data.rentals.extensionAsked} rentals to approve` : `Approve ${sum.data.rentals.requests + sum.data.rentals.extensionAsked} rentals`) : (isAdmin ? 'A rental to approve' : 'Approve a rental'), sub: `${first.ref}, ${one(first)}`, Icon: EventNoteOutlinedIcon, page: 'rentals', before: () => openRentalItem('rentals', first.ref) });
         const nb = (sum.data.batches.open || []).find((b) => b.status === 'sent' && b.back < b.total && b.backBy && new Date(b.backBy) <= new Date());
         if (nb) list.push({ key: 'rn-nb', title: nb.total - nb.back > 1 ? `${nb.total - nb.back} pieces are not back` : 'A piece is not back', sub: `${nb.ref}, from the ${nb.kind === 'repair' ? 'atelier' : 'cleaner'}`, Icon: ErrorOutlineIcon, page: 'rentalCleaning', before: () => openRentalItem('cleaning', nb.ref) });
         const items = due.ok ? due.data.items : [];
         const late = items.find((r) => r.overdue);
         if (late) list.push({ key: 'rn-late', title: sum.data.rentals.overdue > 1 ? `${sum.data.rentals.overdue} returns are late` : 'A return is late', sub: `${late.ref}, ${late.daysLate} ${late.daysLate === 1 ? 'day' : 'days'}`, Icon: ScheduleIcon, page: 'rentals', before: () => openRentalItem('rentals', late.ref) });
         const dec = items.find((r) => r.status === 'inspection');
-        if (dec) list.push({ key: 'rn-dec', title: 'Decide on a return', sub: `${dec.ref}, ${dec.items.length} ${dec.items.length === 1 ? 'piece' : 'pieces'}`, Icon: MoveToInboxOutlinedIcon, page: 'rentals', before: () => openRentalItem('rentals', dec.ref) });
+        if (dec) list.push({ key: 'rn-dec', title: isAdmin ? 'A return to decide on' : 'Decide on a return', sub: `${dec.ref}, ${dec.items.length} ${dec.items.length === 1 ? 'piece' : 'pieces'}`, Icon: MoveToInboxOutlinedIcon, page: 'rentals', before: () => openRentalItem('rentals', dec.ref) });
         setRentalTodo(list);
       });
       secondLifeApi.summary(token).then((sl) => {
@@ -106,10 +106,10 @@ export default function HomePage({
         const d = sl.data;
         const list = [];
         const plural = (n, one, many) => (n === 1 ? one : many.replace('{n}', fmt(n)));
-        if (d.toQuote + d.toSend > 0) list.push({ key: 'sl-quote', title: plural(d.toQuote + d.toSend, 'Send a repair quote', 'Send {n} repair quotes'), sub: 'Pieces handed in for repair', Icon: RequestQuoteOutlinedIcon, page: 'serviceRequests' });
-        if (d.toCheck + d.toGiveBack > 0) list.push({ key: 'sl-offer', title: plural(d.toCheck, 'Make a final offer', 'Make {n} final offers'), sub: 'Pieces handed in to sell back', Icon: SellOutlinedIcon, page: 'serviceRequests' });
-        if (d.preOwned?.toList > 0) list.push({ key: 'sl-list', title: plural(d.preOwned.toList, 'List a pre-owned piece', 'List {n} pre-owned pieces'), sub: 'Bought back and checked', Icon: SellOutlinedIcon, page: 'preOwned' });
-        if (d.bag && d.bag.pieces >= d.bag.capacity) list.push({ key: 'sl-bag', title: 'Send the recycling bag', sub: `${d.bag.ref}, ${d.bag.pieces} pieces`, Icon: RecyclingIcon, page: 'recycling' });
+        if (d.toQuote + d.toSend > 0) list.push({ key: 'sl-quote', title: isAdmin ? plural(d.toQuote + d.toSend, 'A repair quote to send', '{n} repair quotes to send') : plural(d.toQuote + d.toSend, 'Send a repair quote', 'Send {n} repair quotes'), sub: 'Pieces handed in for repair', Icon: RequestQuoteOutlinedIcon, page: 'serviceRequests' });
+        if (d.toCheck + d.toGiveBack > 0) list.push({ key: 'sl-offer', title: isAdmin ? plural(d.toCheck, 'A final offer to make', '{n} final offers to make') : plural(d.toCheck, 'Make a final offer', 'Make {n} final offers'), sub: 'Pieces handed in to sell back', Icon: SellOutlinedIcon, page: 'serviceRequests' });
+        if (d.preOwned?.toList > 0) list.push({ key: 'sl-list', title: isAdmin ? plural(d.preOwned.toList, 'A pre-owned piece to list', '{n} pre-owned pieces to list') : plural(d.preOwned.toList, 'List a pre-owned piece', 'List {n} pre-owned pieces'), sub: 'Bought back and checked', Icon: SellOutlinedIcon, page: 'preOwned' });
+        if (d.bag && d.bag.pieces >= d.bag.capacity) list.push({ key: 'sl-bag', title: isAdmin ? 'A recycling bag is full' : 'Send the recycling bag', sub: `${d.bag.ref}, ${d.bag.pieces} pieces`, Icon: RecyclingIcon, page: 'recycling' });
         setSlTodo(list);
       });
     }
@@ -127,7 +127,8 @@ export default function HomePage({
   const codesFigure = {
     label: 'Codes created', value: totals?.codes,
     sub: totals?.codesLast30 ? `+${fmt(totals.codesLast30)} in 30 days` : (isAdmin ? 'All products' : 'Your products'),
-    Icon: QrCode2Icon, page: 'generateCode',
+    // The super admin has no Generate codes page (2026-12-21): Products.
+    Icon: QrCode2Icon, page: canSee('generateCode') ? 'generateCode' : 'products',
   };
 
   // Four figures, a quick summary (client 2026-12-17); every figure in detail
@@ -163,7 +164,7 @@ export default function HomePage({
     ...(rentalTodo || []).slice(0, 2),
     ...(slTodo || []),
     ...(rentalTodo || []).slice(2),
-    requests && !(slTodo || []).length && (rentalTodo || []).length < 4 ? { key: 'req', title: requests === 1 ? 'Answer a service request' : `Answer ${fmt(requests)} service requests`, sub: 'Repair, resale and recycling', Icon: HandymanOutlinedIcon, page: 'serviceRequests' } : null,
+    requests && !(slTodo || []).length && (rentalTodo || []).length < 4 ? { key: 'req', title: isAdmin ? (requests === 1 ? 'A service request to answer' : `${fmt(requests)} service requests to answer`) : requests === 1 ? 'Answer a service request' : `Answer ${fmt(requests)} service requests`, sub: 'Repair, resale and recycling', Icon: HandymanOutlinedIcon, page: 'serviceRequests' } : null,
     staffToday ? { key: 'scans', title: `${fmt(staffToday)} scans recorded today`, sub: isWorkingEmployee ? 'My scan records' : 'Staff scan records', Icon: FactCheckOutlinedIcon, page: 'captureHistory' } : null,
   ].filter((x) => x && canSee(x.page)).slice(0, 4);
 
@@ -180,8 +181,8 @@ export default function HomePage({
       ['itemSearch', 'Product analysis', TravelExploreIcon, 'See where each of your products was scanned, when, and by whom'],
     ] },
   ] : [
-    { title: 'Products', line: 'Add and update your products, create QR, GS1, RFID and NFC codes for them, and record their life cycle and environmental impact.', Icon: Inventory2OutlinedIcon, Art: 'parcel', items: [
-      ['products', 'Products', Inventory2OutlinedIcon, 'Add, edit and review your products', 'Manage products'],
+    { title: 'Products', line: isAdmin ? 'See every company’s products, their codes, rental pieces, life cycle and environmental impact. Each company’s Supervisor changes its own.' : 'Add and update your products, create QR, GS1, RFID and NFC codes for them, and record their life cycle and environmental impact.', Icon: Inventory2OutlinedIcon, Art: 'parcel', items: [
+      ['products', 'Products', Inventory2OutlinedIcon, isAdmin ? 'Every company’s products' : 'Add, edit and review your products', isAdmin ? 'View products' : 'Manage products'],
       ['rentalInventory', 'Rental inventory', AllInboxOutlinedIcon, 'Every piece for rent, its place and its consumer'],
       ['generateCode', 'Generate codes', QrCode2Icon, 'QR, GS1, RFID, NFC and barcodes'],
       ['lca', 'Sustainability', EnergySavingsLeafOutlinedIcon, 'Life cycle and ESG figures'],
@@ -192,8 +193,8 @@ export default function HomePage({
       ['history', 'Scans and security', GppMaybeOutlinedIcon, 'Consumer scans and suspected copies', 'Scans & security'],
       ['captureHistory', 'Staff scan records', FactCheckOutlinedIcon, 'Scans recorded by staff in the app'],
     ] },
-    { title: 'Consumers', line: isAdmin ? 'Answer consumers’ repair, resale, rental and recycling requests, review the products the AI suggests to them, and send announcements to every app user.' : 'Approve rental requests, follow each rental until it comes back, and answer service requests.', Icon: PeopleOutlineIcon, Art: 'people', items: [
-      ['rentals', 'Rentals', EventNoteOutlinedIcon, 'Rental requests and every rental until it is back', 'Review rentals'],
+    { title: 'Consumers', line: isAdmin ? 'Follow consumers’ rental, repair, resale and recycling requests at every company, review the products the AI suggests to them, and send announcements to every app user.' : 'Approve rental requests, follow each rental until it comes back, and answer service requests.', Icon: PeopleOutlineIcon, Art: 'people', items: [
+      ['rentals', 'Rentals', EventNoteOutlinedIcon, 'Rental requests and every rental until it is back', isAdmin ? 'View rentals' : 'Review rentals'],
       ['serviceRequests', 'Service requests', HandymanOutlinedIcon, 'Repair, resale and recycling requests from consumers', 'Service requests'],
       ['preOwned', 'Pre-owned', SellOutlinedIcon, 'Pieces bought back, to list in the boutique'],
       ['recommendations', 'AI recommendations', AutoAwesomeOutlinedIcon, 'Products the AI suggests to each consumer'],
@@ -435,8 +436,8 @@ export default function HomePage({
         </Box>
 
         {/* To do today, on top of Quick actions (client 2026-12-20). */}
-        <Box component="section" aria-label="To do today" sx={{ minWidth: 0, mt: 'clamp(4px, 1.2vh, 14px)' }}>
-          <Typography component="h2" sx={{ fontSize: 'clamp(18px, 2.4vh, 22px)', fontWeight: 300, color: '#1c1c1e', lineHeight: 1.2, mb: 'clamp(8px, 1.4vh, 14px)' }}>To do today</Typography>
+        <Box component="section" aria-label={isAdmin ? 'Waiting at the companies' : 'To do today'} sx={{ minWidth: 0, mt: 'clamp(4px, 1.2vh, 14px)' }}>
+          <Typography component="h2" sx={{ fontSize: 'clamp(18px, 2.4vh, 22px)', fontWeight: 300, color: '#1c1c1e', lineHeight: 1.2, mb: 'clamp(8px, 1.4vh, 14px)' }}>{isAdmin ? 'Waiting at the companies' : 'To do today'}</Typography>
           {todo.length ? (
             <Box sx={{ display: 'grid', gap: 'clamp(10px, 1.6vw, 20px)', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' } }}>
               {todo.map(({ key, title, sub, Icon, page, before }) => (

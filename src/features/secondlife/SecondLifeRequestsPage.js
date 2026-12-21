@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import useViewOnly from '../auth/useViewOnly';
 import { Box, IconButton, TextField } from '@mui/material';
 import BuildOutlinedIcon from '@mui/icons-material/BuildOutlined';
 import MoveToInboxOutlinedIcon from '@mui/icons-material/MoveToInboxOutlined';
@@ -37,6 +38,7 @@ const isoDay = (d) => { const x = new Date(d); return `${x.getFullYear()}-${Stri
 const handIn = (r) => (r.handIn?.how === 'post' ? 'By post' : r.handIn?.how === 'courier' ? 'Courier' : [r.handIn?.place, r.handIn?.day ? day(r.handIn.day, false) : ''].filter(Boolean).join(', ') || '–');
 
 function RequestView({ token, rkey, onChanged, onOpenPage }) {
+  const viewOnly = useViewOnly();
   const [d, setD] = useState(null);
   const [dlg, setDlg] = useState('');
   const [quote, setQuote] = useState({ items: [{ text: '', price: '' }], readyBy: isoDay(Date.now() + 10 * 864e5) });
@@ -69,16 +71,16 @@ function RequestView({ token, rkey, onChanged, onOpenPage }) {
   const g = (d.grades || []).find((x) => x.grade === offer.grade);
   const minus = offer.flaws.length * (d.flawDeduction ?? 100);
   const total = quote.items.reduce((n, i) => n + (Number(i.price) || 0), 0);
-  const canDecline = d.canWrite && !DONE.includes(st);
+  const canDecline = !viewOnly && d.canWrite && !DONE.includes(st);
   const actions = (
     <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
       {canDecline && <Outlined onClick={() => setDlg('decline')}>Decline</Outlined>}
-      {r.kind === 'repair' && st === 'received' && <Primary disabled={busy} onClick={() => act({ action: 'send_atelier' }, 'sent')}>Send to the atelier</Primary>}
-      {r.kind === 'repair' && ['received', 'at_atelier'].includes(st) && <Primary onClick={() => setDlg('quote')}>Send a quote</Primary>}
-      {r.kind === 'repair' && st === 'in_repair' && <Primary onClick={() => setDlg('done')}>Repair done</Primary>}
-      {r.kind === 'resell' && ['requested', 'received'].includes(st) && <Primary onClick={() => setDlg('offer')}>Make the final offer</Primary>}
-      {r.kind === 'resell' && ['returning', 'offer_sent'].includes(st) && <Outlined onClick={() => setDlg('giveBack')}>Give the piece back</Outlined>}
-      {r.kind === 'resell' && st === 'paid' && d.piece && <Primary onClick={() => { openSecondLifeItem('preOwned', d.piece.code); onOpenPage('preOwned'); }}>List as pre-owned</Primary>}
+      {!viewOnly && r.kind === 'repair' && st === 'received' && <Primary disabled={busy} onClick={() => act({ action: 'send_atelier' }, 'sent')}>Send to the atelier</Primary>}
+      {!viewOnly && r.kind === 'repair' && ['received', 'at_atelier'].includes(st) && <Primary onClick={() => setDlg('quote')}>Send a quote</Primary>}
+      {!viewOnly && r.kind === 'repair' && st === 'in_repair' && <Primary onClick={() => setDlg('done')}>Repair done</Primary>}
+      {!viewOnly && r.kind === 'resell' && ['requested', 'received'].includes(st) && <Primary onClick={() => setDlg('offer')}>Make the final offer</Primary>}
+      {!viewOnly && r.kind === 'resell' && ['returning', 'offer_sent'].includes(st) && <Outlined onClick={() => setDlg('giveBack')}>Give the piece back</Outlined>}
+      {!viewOnly && r.kind === 'resell' && st === 'paid' && d.piece && <Primary onClick={() => { openSecondLifeItem('preOwned', d.piece.code); onOpenPage('preOwned'); }}>List as pre-owned</Primary>}
       {r.kind === 'recycle' && d.bag && <Outlined onClick={() => { openSecondLifeItem('recycling', d.bag.ref); onOpenPage('recycling'); }}>{`Bag ${d.bag.ref}`}</Outlined>}
     </Box>
   );

@@ -171,13 +171,16 @@ const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId 
   // the screen keeps the iPhone's 390 x 844 shape; 300 at most.
   const phoneW = embedded && sideH ? Math.max(180, Math.min(300, Math.floor(((sideH - 28 - 20 - 8) * 390) / 844) + 20)) : 300;
   const FIT = { md: 'flex' };
+  // The super admin sees a company's workflows; only its Supervisor and staff
+  // change them (2026-12-21).
+  const readOnly = isAdmin;
 
   return (
     <Box sx={embedded ? { display: FIT, flexDirection: 'column', flex: { md: 1 }, minHeight: 0 } : undefined}>
       {!embedded && <PageHeader
         title="Workflows"
         description={isAdmin
-          ? 'The steps a company’s staff choose from when they open the app. Choose a company, then add, order and name its steps.'
+          ? 'The steps a company’s staff choose from when they open the app. Only the company’s own Supervisor and staff can change them.'
           : 'The steps your staff choose from when they open the app (Select workflow).'}
       />}
 
@@ -205,22 +208,26 @@ const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId 
                   </Typography>
                   <Chip
                     size="small"
-                    label={loading ? 'Loading…' : dirty ? 'Not saved yet' : 'All changes saved'}
+                    label={loading ? 'Loading…' : readOnly ? 'Only a Supervisor of this company can change these' : dirty ? 'Not saved yet' : 'All changes saved'}
                     style={loading ? { display: 'none' } : undefined}
-                    color={dirty ? 'warning' : 'success'}
+                    color={readOnly ? 'default' : dirty ? 'warning' : 'success'}
                     variant={dirty ? 'filled' : 'outlined'}
                     sx={{ mt: 0.5, fontWeight: 300 }}
                   />
                 </Box>
-                {dirty && (
+                {!readOnly && dirty && (
                   <Button startIcon={<UndoIcon />} onClick={reload} disabled={saving}>Undo changes</Button>
                 )}
-                <Button variant="outlined" sx={NAVY_OUTLINED} startIcon={<AddIcon />} onClick={handleAdd} disabled={steps.length >= MAX_STEPS || loading}>
-                  Add step
-                </Button>
-                <Button variant="contained" startIcon={<SaveIcon />} onClick={handleSave} disabled={saving || loading || !dirty}>
-                  {saving ? 'Saving…' : 'Save'}
-                </Button>
+                {!readOnly && (
+                  <>
+                    <Button variant="outlined" sx={NAVY_OUTLINED} startIcon={<AddIcon />} onClick={handleAdd} disabled={steps.length >= MAX_STEPS || loading}>
+                      Add step
+                    </Button>
+                    <Button variant="contained" startIcon={<SaveIcon />} onClick={handleSave} disabled={saving || loading || !dirty}>
+                      {saving ? 'Saving…' : 'Save'}
+                    </Button>
+                  </>
+                )}
               </Box>
 
               {/* One card per step: its number, place, type, and move / remove. */}
@@ -243,6 +250,7 @@ const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId 
                       label="Place"
                       placeholder="e.g. Frankfurt DC"
                       value={step.entity}
+                      disabled={readOnly}
                       onChange={(e) => handleChange(index, 'entity', e.target.value)}
                       sx={{ flex: '1 1 200px', ...SLIM }}
                     />
@@ -251,6 +259,7 @@ const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId 
                       size="small"
                       label="Step type"
                       value={step.type}
+                      disabled={readOnly}
                       onChange={(e) => handleChange(index, 'type', e.target.value)}
                       sx={{ flex: '1 1 180px', ...SLIM }}
                     >
@@ -258,7 +267,7 @@ const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId 
                         <MenuItem key={opt.value} value={opt.value}>{opt.label}</MenuItem>
                       ))}
                     </TextField>
-                    <Box sx={{ display: 'flex', flexShrink: 0 }}>
+                    {!readOnly && <Box sx={{ display: 'flex', flexShrink: 0 }}>
                       <Tooltip title="Move up">
                         <span>
                           <IconButton size="small" aria-label={`Move step ${index + 1} up`} disabled={index === 0} onClick={() => move(index, -1)}>
@@ -274,7 +283,7 @@ const ProcessStepsPage = ({ token, isAdmin = false, companyId: initialCompanyId 
                         </span>
                       </Tooltip>
                       <RemoveButton what={`step ${index + 1}`} message="It is taken off this workflow when you save." onRemove={() => handleRemove(index)} disabled={steps.length <= MIN_STEPS} />
-                    </Box>
+                    </Box>}
                   </Box>
                 ))}
               </Box>
