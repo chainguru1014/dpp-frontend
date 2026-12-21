@@ -45,13 +45,13 @@ export default function SecondLifeSettingsPage({ token }) {
           <Card>
             <CardHead title="Resale: what the house pays" />
             <Box sx={{ mt: 0.75 }}>
-              <Table nested rowH={52} columns={[['Condition', 34], ['Store credit', 22], ['Money', 22], ['Pre-owned price', 22]]}
-                rows={(s.resale?.grades || []).map((g, i) => ({ key: g.name, cells: [g.name, ...['credit', 'money', 'listing'].map((k) => <TextField key={k} size="small" value={g[k]} disabled={!canWrite} onChange={(e) => setGrade(i, k, e.target.value)} InputProps={{ endAdornment: '%' }} sx={{ width: '100%', maxWidth: 96, ...small }} />)] })).concat([{ key: 'worn', cells: ['Worn', 'Recycle instead', '', ''] }])} />
+              <Table nested rowH={52} columns={[['Condition', 34], ['Store credit', 22], ['Money', 22], ['Pre-owned', 22]]}
+                rows={(s.resale?.grades || []).map((g, i) => ({ key: g.name, cells: [g.name, ...['credit', 'money', 'listing'].map((k) => <TextField key={k} size="small" value={g[k]} disabled={!canWrite} onChange={(e) => setGrade(i, k, e.target.value)} InputProps={{ endAdornment: '%' }} sx={{ width: '100%', maxWidth: 96, ...small }} />)] }))} />
             </Box>
             <Box sx={{ mx: '-22px', mt: 1.5 }}>
               {row('Each flaw takes off', <TextField size="small" value={s.resale?.flawDeduction ?? 100} disabled={!canWrite} onChange={(e) => set('resale', 'flawDeduction', num(e.target.value))} InputProps={{ startAdornment: '€' }} sx={{ width: 110, ...small }} />)}
             </Box>
-            <Box component="p" sx={{ fontSize: 14, color: MUTED, m: '12px 0 0' }}>Percentages of the shop price new.</Box>
+            <Box component="p" sx={{ fontSize: 14, color: MUTED, m: '12px 0 0' }}>Percentages of the shop price new. Worn pieces are not bought back: the consumer is offered recycling instead.</Box>
           </Card>
           <Card>
             <CardHead title="Services offered" />
