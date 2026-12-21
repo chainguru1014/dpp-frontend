@@ -24,7 +24,11 @@ const LINE = '#e3e7ee';
 const cache = {};
 const loadPage = async (url) => {
   if (cache[url]) return cache[url];
-  const res = await fetch(url, { credentials: 'omit' });
+  // Never an old copy (one saved without the cross-site header would fail),
+  // and give up after 15 s instead of waiting for ever.
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), 15000);
+  const res = await fetch(url, { credentials: 'omit', cache: 'no-store', signal: stop.signal }).finally(() => clearTimeout(timer));
   if (!res.ok) throw new Error(String(res.status));
   const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
   const main = doc.querySelector('main');
@@ -106,13 +110,17 @@ const LegalPage = ({ page, onOpenPage }) => {
   const boxRef = useRef(null);
   const scrollRef = useRef(null);
   const [height, setHeight] = useState(480);
+  // The section list's right edge lines up with the start of the tabs in the
+  // top bar, the same on all three tabs (client 2026-12-21).
+  const [listW, setListW] = useState(264);
   const [active, setActive] = useState(0);
   // The sections listed beside the text where there is room for both.
   const withList = useMediaQuery('(min-width:1180px)');
 
   useEffect(() => {
     let on = true;
-    setState((s) => ({ ...s, loading: true, failed: false }));
+    // Another tab: never the last tab's text under this tab's title.
+    setState({ loading: true });
     loadPage(info.url)
       .then((d) => { if (on) setState({ loading: false, ...d }); })
       .catch(() => { if (on) setState({ loading: false, failed: true }); });
@@ -125,7 +133,11 @@ const LegalPage = ({ page, onOpenPage }) => {
     const fit = () => {
       const el = boxRef.current;
       if (!el) return;
-      setHeight(Math.max(320, Math.floor(window.innerHeight - el.getBoundingClientRect().top - 16)));
+      const card = el.getBoundingClientRect();
+      setHeight(Math.max(320, Math.floor(window.innerHeight - card.top - 16)));
+      const tabs = document.querySelector('#toolbar-tabs .MuiTabs-root') || document.getElementById('toolbar-tabs');
+      const x = tabs ? tabs.getBoundingClientRect().left : 0;
+      if (x > card.left) setListW(Math.max(220, Math.min(360, Math.round(x - card.left))));
     };
     fit();
     const t = setTimeout(fit, 300);
@@ -173,7 +185,7 @@ const LegalPage = ({ page, onOpenPage }) => {
         ) : (
           <>
             {withList && sections.length > 1 && (
-              <Box component="nav" aria-label="Sections" sx={{ width: 264, flexShrink: 0, borderRight: `1px solid ${LINE}`, overflowY: 'auto', py: 3, px: 2 }}>
+              <Box component="nav" aria-label="Sections" sx={{ width: listW, flexShrink: 0, borderRight: `1px solid ${LINE}`, overflowY: 'auto', py: 3, px: 2 }}>
                 <Typography sx={{ px: 1.5, mb: 1, fontSize: 12, fontWeight: 400, letterSpacing: '0.06em', textTransform: 'uppercase', color: MUTED }}>On this page</Typography>
                 {sections.map((s, i) => (
                   <ButtonBase key={s.id} onClick={() => goTo(i, s.id)} aria-current={i === active ? 'true' : undefined}

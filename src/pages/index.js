@@ -918,7 +918,7 @@ const InnerPage = () => {
     setBarTitles((m) => (m[page] === title ? m : { ...m, [page]: title }));
   }), []);
   const navLabelOf = (page) => {
-    const extra = { profile: 'My profile', allNotifications: 'Notifications', newProduct: 'New product', editProduct: 'Edit product', itemSearch: 'Product analysis', security: 'Scans and security', esg: 'Sustainability', chat: 'Consumer app preview', favorites: 'Favourites', privacy: 'Privacy policy', terms: 'Terms of use', legal: 'Legal notice' };
+    const extra = { profile: 'My profile', allNotifications: 'Notifications', newProduct: 'New product', editProduct: 'Edit product', itemSearch: 'Product analysis', security: 'Scans and security', esg: 'Sustainability', chat: 'Consumer app preview', favorites: 'Favourites', privacy: 'Privacy and legal', terms: 'Privacy and legal', legal: 'Privacy and legal' };
     return extra[page] || NAV_LABELS[page] || '';
   };
 
@@ -2792,7 +2792,7 @@ const InnerPage = () => {
                 <ChevronLeftIcon sx={{ fontSize: 28 }} />
               </IconButton>
             )}
-            <Typography component="h1" sx={{ fontSize: { xs: 24, md: 30 }, '@media (min-width:900px) and (max-width:1366px)': { fontSize: 25 }, '@media (min-width:900px) and (max-width:1279px)': { fontSize: 22 }, lineHeight: 1.2, color: '#1c1c1e', whiteSpace: 'nowrap', flexShrink: 0, overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: { xs: '50vw', md: 'none' } }}>
+            <Typography component="h1" sx={{ fontSize: { xs: 24, md: 30 }, '@media (min-width:900px) and (max-width:1366px)': { fontSize: 25 }, '@media (min-width:900px) and (max-width:1279px)': { fontSize: 22 }, lineHeight: 1.4 /* room for g, p and y: 1.2 cut their tails off (client 2026-12-21) */, color: '#1c1c1e', whiteSpace: 'nowrap', flexShrink: 0, overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: { xs: '50vw', md: 'none' } }}>
               {barTitles[activePage] || (activePage === 'newProduct' && isEditing ? 'Edit product' : navLabelOf(activePage))}
             </Typography>
             {/* The page's tabs and its buttons come up here (PageHeader
