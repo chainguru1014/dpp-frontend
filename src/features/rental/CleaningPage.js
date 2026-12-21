@@ -1,3 +1,4 @@
+import useLive from '../../utils/useLive';
 import React, { useCallback, useEffect, useState } from 'react';
 import useViewOnly from '../auth/useViewOnly';
 import { Box, MenuItem, TextField } from '@mui/material';
@@ -38,6 +39,7 @@ function BatchView({ token, bkey, onOpenUnit, onChanged }) {
     const res = await rentalApi.batch(token, bkey);
     if (res.ok) setB(res.data); else notifyError(res.message);
   }, [token, bkey]);
+  useLive(() => load());
   useEffect(() => { load(); }, [load]);
   if (!b) return <Loader label="Loading the batch…" />;
   const act = async (body, after) => {
@@ -116,6 +118,7 @@ export default function CleaningPage({ token, onOpenPage = () => {} }) {
     const res = await rentalApi.batches(token, { tab: tab === 'done' ? 'done' : 'todo', limit: 200 });
     if (res.ok) setData(res.data); else notifyError(res.message);
   }, [token, tab]);
+  useLive(() => load());
   useEffect(() => { setData(null); fitList.reset(); load(); }, [load]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { rentalApi.summary(token).then((r) => { if (r.ok) setSummary(r.data); }); }, [token, data]);
   const openUnit = (code) => { openRentalItem('inventory', code); onOpenPage('rentalInventory'); };

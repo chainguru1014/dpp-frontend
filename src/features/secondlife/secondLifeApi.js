@@ -16,13 +16,14 @@ const k = (key) => encodeURIComponent(key);
 
 export const secondLifeApi = {
   summary: (t) => call('get', 'summary', t),
-  requests: (t, params) => call('get', 'requests', t, { params }),
+  // Newest first in every admin table (client 2026-12-21).
+  requests: (t, params) => call('get', 'requests', t, { params: { order: 'recent', ...params } }),
   request: (t, key) => call('get', `requests/${k(key)}`, t),
   action: (t, key, body) => call('put', `requests/${k(key)}`, t, { body }, 'This could not be saved. Please try again.'),
   pieces: (t, status) => call('get', 'pieces', t, { params: { status } }),
   piece: (t, key) => call('get', `pieces/${k(key)}`, t),
   pieceAction: (t, key, body) => call('put', `pieces/${k(key)}`, t, { body }, 'This could not be saved. Please try again.'),
-  bags: (t) => call('get', 'bags', t),
+  bags: (t) => call('get', 'bags', t, { params: { order: 'recent' } }),
   bag: (t, key) => call('get', `bags/${k(key)}`, t),
   bagAction: (t, key, body) => call('put', `bags/${k(key)}`, t, { body }, 'This could not be saved. Please try again.'),
   settings: (t) => call('get', 'settings', t),

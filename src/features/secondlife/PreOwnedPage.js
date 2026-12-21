@@ -1,3 +1,4 @@
+import useLive from '../../utils/useLive';
 import React, { useCallback, useEffect, useState } from 'react';
 import useViewOnly from '../auth/useViewOnly';
 import { Box, MenuItem, TextField } from '@mui/material';
@@ -31,6 +32,7 @@ function PieceView({ token, code, onChanged }) {
     const p = res.data.piece;
     setForm({ price: String(p.listing?.price || res.data.suggested || ''), place: p.listing?.place || res.data.places?.[0] || '' });
   }, [token, code]);
+  useLive(() => load());
   useEffect(() => { load(); }, [load]);
   if (!d) return <Loader label="Loading the piece…" />;
   const p = d.piece;
@@ -97,6 +99,7 @@ export default function PreOwnedPage({ token }) {
     const res = await secondLifeApi.pieces(token, tab);
     if (res.ok) setData(res.data); else notifyError(res.message);
   }, [token, tab]);
+  useLive(() => load());
   useEffect(() => { setData(null); fitList.reset(); load(); }, [load]); // eslint-disable-line react-hooks/exhaustive-deps
   if (sel) return <PieceView token={token} code={sel} onChanged={load} />;
   const c = data?.counts || {};

@@ -1,3 +1,4 @@
+import useLive from '../../utils/useLive';
 import React, { useCallback, useEffect, useState } from 'react';
 import useViewOnly from '../auth/useViewOnly';
 import { Box, TextField, Typography } from '@mui/material';
@@ -30,6 +31,7 @@ function BagView({ token, bref, onChanged }) {
     const res = await secondLifeApi.bag(token, bref);
     if (res.ok) setB(res.data); else notifyError(res.message);
   }, [token, bref]);
+  useLive(() => load());
   useEffect(() => { load(); }, [load]);
   if (!b) return <Loader label="Loading the bag…" />;
   const act = async (body, after) => {
@@ -95,6 +97,7 @@ export default function RecyclingPage({ token }) {
     const res = await secondLifeApi.bags(token);
     if (res.ok) setData(res.data); else notifyError(res.message);
   }, [token]);
+  useLive(() => load());
   useEffect(() => { load(); }, [load]);
   if (sel) return <BagView token={token} bref={sel} onChanged={load} />;
   if (!data) return <><PageHeader title="Recycling" /><Loader label="Loading recycling…" /></>;

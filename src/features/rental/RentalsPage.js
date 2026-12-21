@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import useLive from '../../utils/useLive';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import useViewOnly from '../auth/useViewOnly';
 import { Box, MenuItem, TextField, Typography } from '@mui/material';
 import EventOutlinedIcon from '@mui/icons-material/EventOutlined';
@@ -200,7 +201,18 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
       setKept((r.items || []).some((i) => /stain|wine/i.test(i.conditionBack || '')) ? (res.data.fees?.stain || 45) : 0);
     } else notifyError(res.message);
   }, [token, rkey]);
+  useLive(() => load());
   useEffect(() => { load(); }, [load]);
+  // The request page fills the window below the title, no more (no scroll).
+  const fitRef = useRef(null);
+  const [fitH, setFitH] = useState(0);
+  useEffect(() => {
+    const fit = () => { const el = fitRef.current; if (el) setFitH(Math.max(420, Math.floor(window.innerHeight - el.getBoundingClientRect().top - 16))); };
+    fit();
+    const tm = setTimeout(fit, 250);
+    window.addEventListener('resize', fit);
+    return () => { clearTimeout(tm); window.removeEventListener('resize', fit); };
+  }, [d?.rental?.status]);
   if (!d) return <Loader label="Loading the rental…" />;
   const r = d.rental;
   const act = async (body, after) => {
@@ -222,8 +234,11 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
     const option = chosen || c?.options?.find((u) => u.status === 'available' && u.place === r.pickup?.place) || c?.options?.[0];
     return (
       <>
-        <PageHeader title={r.ref} actions={d.canWrite ? <Box sx={{ display: 'flex', gap: 1 }}><Outlined onClick={() => { setMsg(`${r.items[0]?.size || 'This size'} is booked on these dates.`); setDlg('decline'); }}>Decline</Outlined><Primary disabled={!c?.free} onClick={() => { setMsg(`Your rental is confirmed. ${r.pickup?.how === 'courier' ? `The piece arrives on ${day(r.from)}.` : `Please pick it up at ${r.pickup?.place} on ${day(r.from)}.`}`); setDlg('approve'); }}>Approve</Primary></Box> : null} />
-        <Grid2>
+        {/* Client 2026-12-21: the request and "Can we do it?" on the left;
+            the piece (photo, which piece, Change), earlier rentals and the two
+            buttons on the right; the page fits the window. */}
+        <PageHeader title={r.ref} />
+        <Box ref={fitRef} sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: '20px', alignItems: 'stretch', minHeight: { lg: fitH || undefined } }}>
           <Col>
             <Card>
               <CardHead title="Request" right={<Badge strong>Waiting</Badge>} />
@@ -231,42 +246,45 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
               {r.message && <Words sx={{ mt: 1 }}>“{r.message}”</Words>}
             </Card>
             <Card grow>
-              <CardHead title="The piece" />
-              <Box sx={{ display: 'flex', gap: 2, mt: 1.25 }}>
-                {r.items.map((it) => <Box key={it.productName + it.size} component="img" alt={it.productName} src={img(it.image, 500)} sx={{ flex: 1, minWidth: 0, height: 240, objectFit: 'cover', objectPosition: 'center 20%', bgcolor: '#f5f3ef', borderRadius: '16px' }} />)}
-              </Box>
-            </Card>
-          </Col>
-          <Col>
-            <Card>
               <CardHead title="Can we do it?" />
               <Box sx={{ mx: '-22px', mt: 1 }}>
                 {[[`${r.items[0]?.size || 'Size'} on these dates`, c ? (c.free ? `${pieces(c.free)} free` : 'Not free') : '–', !!c?.free], ['Cleaning before the start', 'Planned', true], ['Earlier rentals', d.earlierCompleted ? `${d.earlierOnTime} of ${d.earlierCompleted} back on time` : 'First rental', true], ['Deposit card', 'Checked', true]].map(([k, v, good], i) => (
-                  <Box key={k} sx={{ minHeight: 54, display: 'flex', alignItems: 'center', gap: 1.5, px: '22px', borderTop: i ? `1px solid ${LINE}` : 0 }}>
+                  <Box key={k} sx={{ minHeight: 48, display: 'flex', alignItems: 'center', gap: 1.5, px: '22px', borderTop: i ? `1px solid ${LINE}` : 0 }}>
                     <CheckCircleOutlineIcon sx={{ color: good ? NAVY : '#9aa6b2' }} /><Typography sx={{ flex: 1, fontSize: 16 }}>{k}</Typography><Muted>{v}</Muted>
                   </Box>
                 ))}
               </Box>
             </Card>
-            <Card>
-              <CardHead title="Piece" right={c?.options?.length > 1 ? <Link onClick={() => setDlg('choose')}>Change</Link> : null} />
-              <Words sx={{ mt: 0.5 }}>{option ? `${option.code}, ${option.size}, ${option.place}. ${option.condition || 'Very good'} condition.` : 'No piece of this size is free on these dates.'}</Words>
-            </Card>
+          </Col>
+          <Col>
             <Card grow>
+              <CardHead title="The piece" right={c?.options?.length > 1 && d.canWrite ? <Link onClick={() => setDlg('choose')}>Change</Link> : null} />
+              <Box sx={{ display: 'flex', gap: 2, mt: 1.25, flex: '1 1 0', minHeight: 150 }}>
+                {r.items.map((it) => <Box key={it.productName + it.size} component="img" alt={it.productName} src={img(it.image, 500)} sx={{ flex: 1, minWidth: 0, height: '100%', objectFit: 'contain', bgcolor: '#f5f3ef', borderRadius: '16px' }} />)}
+              </Box>
+              <Words sx={{ mt: 1.25 }}>{option ? `${option.code}, ${option.size}, ${option.place}. ${option.condition || 'Very good'} condition.` : 'No piece of this size is free on these dates.'}</Words>
+            </Card>
+            <Card>
               <CardHead title="Earlier rentals" right={d.earlierCompleted ? <Muted>{`${d.earlierOnTime} of ${d.earlierCompleted} back on time`}</Muted> : null} />
               <Box sx={{ mx: '-22px', mt: 0.5 }}>
                 {d.earlier.length === 0 && <Typography sx={{ px: '22px', py: 1.5, color: MUTED }}>The first rental of {first}.</Typography>}
                 {d.earlier.slice(0, 4).map((e, n) => (
                   <ButtonBase key={e._id} onClick={() => onNext(e.ref)} sx={{ width: '100%', minHeight: 44, display: 'flex', alignItems: 'center', gap: 1.5, px: '22px', fontSize: 16, justifyContent: 'flex-start', borderTop: n ? `1px solid ${LINE}` : 0 }}>
-                    <Box component="span" sx={{ width: 92, color: NAVY, fontWeight: 400, textAlign: 'left' }}>{e.ref}</Box>
-                    <Box component="span" sx={{ flex: 1, textAlign: 'left' }}>{itemsLabel(e)}</Box>
+                    <Box component="span" sx={{ width: 92, flexShrink: 0, color: NAVY, fontWeight: 400, textAlign: 'left' }}>{e.ref}</Box>
+                    <Box component="span" sx={{ flex: 1, minWidth: 0, textAlign: 'left', lineHeight: 1.3, py: 0.75 }}>{itemsLabel(e)}</Box>
                     <Badge>{rentalStatus(e)}</Badge><ChevronRightIcon sx={{ color: NAVY, fontSize: 18 }} />
                   </ButtonBase>
                 ))}
               </Box>
             </Card>
+            {d.canWrite && (
+              <Box sx={{ display: 'flex', gap: 1.5, '& > *': { flex: 1, minHeight: 48 } }}>
+                <Outlined onClick={() => { setMsg(`${r.items[0]?.size || 'This size'} is booked on these dates.`); setDlg('decline'); }}>Decline</Outlined>
+                <Primary disabled={!c?.free} onClick={() => { setMsg(`Your rental is confirmed. ${r.pickup?.how === 'courier' ? `The piece arrives on ${day(r.from)}.` : `Please pick it up at ${r.pickup?.place} on ${day(r.from)}.`}`); setDlg('approve'); }}>Approve</Primary>
+              </Box>
+            )}
           </Col>
-        </Grid2>
+        </Box>
         <FormDialog open={dlg === 'approve'} title={`Approve ${r.ref}?`} onClose={() => setDlg('')}
           actions={<><Outlined onClick={() => setDlg('')}>Cancel</Outlined><Primary onClick={() => act({ action: 'approve', units: option ? { 0: option._id } : undefined, message: msg }, 'approved')}>Approve</Primary></>}>
           <Words>{option ? `${option.code} is reserved at once. ` : ''}Staff at {r.pickup?.place} see the handover in the app.</Words>
@@ -432,6 +450,7 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
     const res = await rentalApi.rentals(token, { tab, q: q || undefined, limit: 200 });
     if (res.ok) { setRows(res.data.items); setTotal(res.data.total); } else notifyError(res.message);
   }, [token, tab, q]);
+  useLive(() => { loadRows(); loadSummary(); });
   useEffect(() => { loadSummary(); }, [loadSummary]);
   useEffect(() => { setRows(null); fitList.reset(); loadRows(); }, [loadRows]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => subscribeSocketEvent('notification', () => { loadRows(); loadSummary(); }), [loadRows, loadSummary]);

@@ -1,3 +1,4 @@
+import useLive from '../../utils/useLive';
 import React, { useCallback, useEffect, useState } from 'react';
 import useViewOnly from '../auth/useViewOnly';
 import { Box, IconButton, TextField } from '@mui/material';
@@ -52,6 +53,7 @@ function RequestView({ token, rkey, onChanged, onOpenPage }) {
       if (r.quote?.items?.length) setWork(r.quote.items.map((i) => i.text).join(', '));
     } else notifyError(res.message);
   }, [token, rkey]);
+  useLive(() => load());
   useEffect(() => { load(); }, [load]);
   if (!d) return <Loader label="Loading the request…" />;
   const r = d.request;
@@ -230,6 +232,7 @@ export default function SecondLifeRequestsPage({ token, showCompany, onOpenPage,
     if (res.ok) setData(res.data); else notifyError(res.message);
     if (sum.ok) setSummary(sum.data);
   }, [token, kind, seg, q]);
+  useLive(() => load());
   useEffect(() => { setData(null); fitList.reset(); load(); }, [load]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (sel) return <RequestView token={token} rkey={sel} onChanged={load} onOpenPage={onOpenPage} />;

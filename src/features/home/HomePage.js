@@ -1,3 +1,4 @@
+import useLive from '../../utils/useLive';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Box, Button, ButtonBase, Typography, useMediaQuery } from '@mui/material';
 import AnalyticsIcon from '@mui/icons-material/Analytics';
@@ -75,6 +76,10 @@ export default function HomePage({
   const [rental, setRental] = useState(null);
   // Repair, resell, recycle waiting (second-life design A02, 2026-12-21).
   const [slTodo, setSlTodo] = useState(null);
+  // Live (2026-12-21): a rental or second-life change reloads the figures
+  // and what is waiting.
+  const [liveTick, setLiveTick] = useState(0);
+  useLive(() => setLiveTick((n) => n + 1));
   useEffect(() => {
     let live = true;
     getAnalytics(isAdmin ? null : 'Company', isAdmin ? null : ownerId).then((d) => { if (live) setTotals(d?.totals || {}); });
@@ -86,7 +91,7 @@ export default function HomePage({
     if (leads || isAdmin) {
       // To do today (design A02_Home): approve a rental, a piece not back,
       // a late return, a return to decide on.
-      Promise.all([rentalApi.summary(token), rentalApi.rentals(token, { tab: 'requests', limit: 1 }), rentalApi.rentals(token, { tab: 'due', limit: 40 })]).then(([sum, req, due]) => {
+      Promise.all([rentalApi.summary(token), rentalApi.rentals(token, { tab: 'requests', limit: 1, order: 'work' }), rentalApi.rentals(token, { tab: 'due', limit: 40, order: 'work' })]).then(([sum, req, due]) => {
         if (!live || !sum.ok) return;
         setRental(sum.data);
         const list = [];
@@ -115,7 +120,7 @@ export default function HomePage({
       });
     }
     return () => { live = false; };
-  }, [token, isAdmin, ownerId, isWorkingEmployee, leads]);
+  }, [token, isAdmin, ownerId, isWorkingEmployee, leads, liveTick]);
 
 
   const days = staff?.capturesByDay || [];

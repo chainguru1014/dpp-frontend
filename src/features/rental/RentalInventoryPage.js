@@ -1,3 +1,4 @@
+import useLive from '../../utils/useLive';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Box, MenuItem, TextField, Typography } from '@mui/material';
 import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
@@ -57,6 +58,7 @@ function UnitView({ token, code, canWrite, onOpenRental, onOpenCleaning, onOpenP
     const res = await rentalApi.unit(token, code);
     if (res.ok) setData(res.data); else notifyError(res.message);
   }, [token, code]);
+  useLive(() => load());
   useEffect(() => { load(); }, [load]);
   if (!data) return <Loader label="Loading the piece…" />;
   const { unit, current, rentals } = data;
@@ -218,6 +220,7 @@ export default function RentalInventoryPage({ token, isAdmin = false, readOnly =
     const res = await rentalApi.units(token, { q: q || undefined, status: statusF.length ? statusF.join(',') : undefined, place: placeF.length ? placeF.join('|') : undefined, limit: 200 });
     if (res.ok) { setRows(res.data.items); setTotal(res.data.total); } else notifyError(res.message);
   }, [token, q, statusF, placeF]);
+  useLive(() => { loadRows(); loadSummary(); });
   useEffect(() => { loadSummary(); }, [loadSummary]);
   useEffect(() => { fitList.reset(); loadRows(); }, [loadRows]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (tab === 'places' && !places) rentalApi.places(token).then((r) => { if (r.ok) setPlaces(r.data); }); }, [tab, places, token]);
