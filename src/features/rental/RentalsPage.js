@@ -154,7 +154,7 @@ function Wizard({ token, onClose, onDone }) {
                 <TextField label="Deposit" value={deposit} onChange={(e) => setDeposit(e.target.value.replace(/[^\d]/g, ''))} InputProps={{ startAdornment: '€' }} />
                 <TextField label="Payment" value="Card, in the boutique" InputProps={{ readOnly: true }} />
               </Box>
-              <Choices multi value={['a', 'b', 'c', 'd', 'e', 'f']} onChange={() => {}} rowH={56} items={[['a', 'Cleaning after the rental is included', 'Done by the house, never by the consumer'], ['b', 'No washing, no alterations'], ['c', 'The piece remains the property of the house'], ['d', 'Damage is reported within 24 hours'], ['e', 'Late return: €25 a day from the deposit'], ['f', 'Reminder 1 day before the end']]} />
+              <Choices multi value={['a', 'b', 'c', 'd', 'e', 'f']} onChange={() => {}} rowH={56} items={[['a', 'Cleaning after the rental is included', 'Done by the company, never by the consumer'], ['b', 'No washing, no alterations'], ['c', 'The piece remains the property of the house'], ['d', 'Damage is reported within 24 hours'], ['e', 'Late return: €25 a day from the deposit'], ['f', 'Reminder 1 day before the end']]} />
             </>
           )}
           {step === 3 && (
@@ -438,7 +438,7 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
         </Box>
       </FormDialog>
       <FormDialog open={dlg === 'terms'} title="Rental terms" onClose={() => setDlg('')} actions={<Primary onClick={() => setDlg('')}>Close</Primary>}>
-        <KV rows={[['Cleaning', 'Included, after the return'], ['Washing and alterations', 'Not allowed'], ['Owner', 'The house'], ['Damage', 'Reported within 24 hours'], ['Late return', '€25 a day from the deposit'], ['Reminder', '1 day before the end']]} />
+        <KV rows={[['Cleaning', 'Included, after the return'], ['Washing and alterations', 'Not allowed'], ['Owner', 'The company'], ['Damage', 'Reported within 24 hours'], ['Late return', '€25 a day from the deposit'], ['Reminder', '1 day before the end']]} />
       </FormDialog>
     </>
   );
@@ -494,7 +494,7 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
           {tab === 'requests' && (
             <>
               <Figures>
-                <Figure Icon={EventOutlinedIcon} label="Requests to do" value={s.requests + s.extensionAsked} sub={s.oldestRequest ? `Oldest: ${day(s.oldestRequest, false)}` : 'None waiting'} />
+                <Figure Icon={EventOutlinedIcon} label="Requests to do" value={s.requests + s.extensionAsked} sub={s.oldestRequest ? `Oldest: ${day(s.oldestRequest, false)}` : s.extensionAsked ? (s.extensionAsked === 1 ? '1 extension asked' : `${s.extensionAsked} extensions asked`) : 'None waiting'} />
                 <Figure Icon={Inventory2OutlinedIcon} label="Pieces asked for" value={(rows || []).reduce((n, r) => n + (r.status === 'requested' ? r.items.length : 0), 0)} sub={`${summary.units.available || 0} available`} onClick={() => onOpenPage('rentalInventory')} />
                 <Figure Icon={CheckroomOutlinedIcon} label="Handovers today" value={s.handoversToday} sub={pieces(s.handoverPieces || 0)} onClick={() => setTab('active')} />
                 <Figure Icon={MoveToInboxOutlinedIcon} label="Returns today" value={s.returnsToday} sub={`${s.inspection} to decide`} onClick={() => setTab('due')} />

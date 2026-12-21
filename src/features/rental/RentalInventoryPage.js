@@ -264,7 +264,7 @@ export default function RentalInventoryPage({ token, isAdmin = false, readOnly =
       {summary && tab === 'all' && (
         <Col gap="18px">
           <Figures>
-            <Figure Icon={Inventory2OutlinedIcon} label="All pieces" value={u.total} sub={isAdmin ? 'Every house' : 'Owned by your house'} onClick={() => { setStatusF([]); setPlaceF([]); }} />
+            <Figure Icon={Inventory2OutlinedIcon} label="All pieces" value={u.total} sub={isAdmin ? 'Every company' : 'Owned by your company'} onClick={() => { setStatusF([]); setPlaceF([]); }} />
             <Figure Icon={EventOutlinedIcon} label="On rent" value={u.on_rent || 0} sub={u.total ? `${Math.round((100 * (u.on_rent || 0)) / u.total)}% of all pieces` : ''} onClick={() => onOpenPage('rentals')} />
             <Figure Icon={CheckCircleOutlineIcon} label="Available" value={u.available || 0} sub={(summary.places || []).filter((p) => p.available).slice(0, 2).map((p) => `${p.place.split(' ')[0]} ${p.available}`).join(', ')} onClick={() => setTab('places')} />
             <Figure Icon={AutoAwesomeOutlinedIcon} label="Cleaning and repair" value={(u.cleaning || 0) + (u.repair || 0)} sub={`${u.cleaning || 0} cleaning, ${u.repair || 0} repair`} onClick={() => onOpenPage('rentalCleaning')} />

@@ -43,7 +43,7 @@ export default function SecondLifeSettingsPage({ token }) {
       <Grid2 cols="1fr 1fr">
         <Col>
           <Card>
-            <CardHead title="Resale: what the house pays" />
+            <CardHead title="Resale: what the company pays" />
             <Box sx={{ mt: 0.75 }}>
               <Table nested rowH={52} columns={[['Condition', 34], ['Store credit', 22], ['Money', 22], ['Pre-owned', 22]]}
                 rows={(s.resale?.grades || []).map((g, i) => ({ key: g.name, cells: [g.name, ...['credit', 'money', 'listing'].map((k) => <TextField key={k} size="small" value={g[k]} disabled={!canWrite} onChange={(e) => setGrade(i, k, e.target.value)} InputProps={{ endAdornment: '%' }} sx={{ width: '100%', maxWidth: 96, ...small }} />)] }))} />
