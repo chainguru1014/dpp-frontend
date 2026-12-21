@@ -49,10 +49,10 @@ import { fmtDate } from '../../utils/euDate';
 import RemoveButton from '../../components/RemoveButton';
 
 const LEVELS = [
-  { value: 'info', label: 'Info', color: 'info' },
-  { value: 'success', label: 'Success', color: 'success' },
-  { value: 'warning', label: 'Warning', color: 'warning' },
-  { value: 'critical', label: 'Critical', color: 'error' },
+  { value: 'info', label: 'Information', color: 'default' },
+  { value: 'success', label: 'Good news', color: 'default' },
+  { value: 'warning', label: 'Please note', color: 'primary' },
+  { value: 'critical', label: 'Urgent', color: 'primary' },
 ];
 
 const levelMeta = (level) => LEVELS.find((l) => l.value === level) || LEVELS[0];
