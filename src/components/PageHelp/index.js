@@ -29,6 +29,7 @@ const PAGE_HELP = {
   generateCode: {
     title: 'Generate codes',
     text: 'Choose a product, pick a code type, say how many you need and press Create. Then press Print to download them as a PDF. Each code is unique and opens that product’s page when scanned.',
+    admin: 'Choose a product and a code type to see the codes its company has created and whether they have been printed. You can view and copy them; only the company’s Supervisor can create, print or remove codes.',
   },
   itemSearch: {
     title: 'Product analysis',

@@ -187,7 +187,7 @@ export default function HomePage({
     // The same groups as the menu (client 2026-12-21).
     { title: 'Products', line: isAdmin ? 'See every company’s products, their codes, life cycle and environmental impact, and what the AI suggests to consumers. Each company’s Supervisor changes its own.' : 'Add and update your products, create QR, GS1, RFID and NFC codes for them, record their life cycle and environmental impact, and see what the AI suggests to consumers.', Icon: Inventory2OutlinedIcon, Art: 'parcel', items: [
       ['products', 'Products', Inventory2OutlinedIcon, isAdmin ? 'Every company’s products' : 'Add, edit and review your products', isAdmin ? 'View products' : 'Manage products'],
-      ['generateCode', isAdmin ? 'Generated codes' : 'Generate codes', QrCode2Icon, isAdmin ? 'The codes each company created' : 'QR, GS1, RFID, NFC and barcodes'],
+      ['generateCode', isAdmin ? 'Product codes' : 'Generate codes', QrCode2Icon, isAdmin ? 'View the codes each company created' : 'QR, GS1, RFID, NFC and barcodes'],
       ['lca', 'Sustainability', EnergySavingsLeafOutlinedIcon, 'Life cycle and ESG figures'],
       ['recommendations', 'AI recommendations', AutoAwesomeOutlinedIcon, 'Products the AI suggests to each consumer'],
     ] },
@@ -197,7 +197,7 @@ export default function HomePage({
       ['captureHistory', 'Staff scan records', FactCheckOutlinedIcon, 'Scans recorded by staff in the app'],
       ['rfidScan', 'RFID scanning', NfcIcon, 'Read RFID tags with a connected reader'],
     ] },
-    { title: 'Rental and second life', line: isAdmin ? 'Follow every company’s rental pieces, rentals, cleaning and repairs, and consumers’ repair, resale and recycling requests.' : 'Approve rentals and follow each piece through cleaning and repair; answer repair, resale and recycling requests and list pre-owned pieces.', Icon: RecyclingIcon, Art: 'people', items: [
+    { title: 'Second life', line: isAdmin ? 'Follow every company’s rental pieces, rentals, cleaning and repairs, and consumers’ repair, resale and recycling requests.' : 'Approve rentals and follow each piece through cleaning and repair; answer repair, resale and recycling requests and list pre-owned pieces.', Icon: RecyclingIcon, Art: 'people', items: [
       ['rentals', 'Rentals', EventNoteOutlinedIcon, 'Rental requests and every rental until it is back', isAdmin ? 'View rentals' : 'Review rentals'],
       ['rentalInventory', 'Rental inventory', AllInboxOutlinedIcon, 'Every piece for rent, its place and its consumer'],
       ['rentalCleaning', 'Cleaning and repair', DryCleaningOutlinedIcon, 'Rental pieces at the cleaner or the atelier'],
@@ -487,8 +487,8 @@ export default function HomePage({
         {/* Dashboard at the right of this heading (client 2026-12-16). */}
         <Box sx={{ minWidth: 0, mt: 'clamp(6px, 1.8vh, 22px)', '@media (min-height:700px)': { mb: '10px' } /* 10px more above the cards (client 2026-12-17); short windows unchanged */, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
           <Box sx={{ minWidth: 0 }}>
-          {/* The same size as the page title (client 2026-12-16). */}
-          <Typography component="h2" sx={{ fontSize: { xs: 24, md: 30 }, '@media (min-width:900px) and (max-width:1366px)': { fontSize: 25 }, '@media (min-width:900px) and (max-width:1279px)': { fontSize: 22 }, fontWeight: 300, color: '#1c1c1e', lineHeight: 1.2 }}>Quick actions</Typography>
+          {/* The same size as "Waiting for you" above (client 2026-12-21). */}
+          <Typography component="h2" sx={{ fontSize: 'clamp(18px, 2.4vh, 22px)', fontWeight: 300, color: '#1c1c1e', lineHeight: 1.2 }}>Quick actions</Typography>
           <Typography sx={{ fontSize: 'clamp(13px, 1.8vh, 18px)', fontWeight: 300, color: '#5f6b7a', lineHeight: 1.3, mt: '2px' }}>What would you like to do?</Typography>
           </Box>
           {/* As wide and tall as a card's main button, with its arrow (client 2026-12-16). */}

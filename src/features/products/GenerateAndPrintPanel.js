@@ -379,6 +379,7 @@ const GenerateAndPrintPanel = ({
           product={selectedProduct}
           onProductChange={setSelectedProduct}
           enableCsvImport
+          readOnly={!canGenerate}
         />
       )}
       {tab === 'nfc' && (
@@ -389,6 +390,7 @@ const GenerateAndPrintPanel = ({
           product={selectedProduct}
           onProductChange={setSelectedProduct}
           enableCsvImport
+          readOnly={!canGenerate}
         />
       )}
       {tab === 'gs1dl' && (
@@ -399,6 +401,7 @@ const GenerateAndPrintPanel = ({
           product={selectedProduct}
           onProductChange={setSelectedProduct}
           enableCsvImport
+          readOnly={!canGenerate}
         />
       )}
       {tab === 'barcode' && (
@@ -409,6 +412,7 @@ const GenerateAndPrintPanel = ({
           product={selectedProduct}
           onProductChange={setSelectedProduct}
           enableCsvImport
+          readOnly={!canGenerate}
         />
       )}
     </Box>

@@ -77,7 +77,9 @@ function FitLine({ text, max = 26, min = 14, sx }) {
   return <Typography ref={ref} title={text} sx={{ ...sx, fontSize: size, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{text}</Typography>;
 }
 
-export default function ProductShowcase({ product, onEdit, onPreview, onCodes, onAnalyze, onRemove, onChange, onSustainability, actionsLeft = false }) {
+// codesLabel: "View codes" for the super admin, who cannot make codes.
+// allUnderPhotos: every button in one row under the photos (super admin).
+export default function ProductShowcase({ product, onEdit, onPreview, onCodes, onAnalyze, onRemove, onChange, onSustainability, actionsLeft = false, codesLabel = 'Generate codes', allUnderPhotos = false }) {
   // Small laptops (client 2026-12-05): the text 2/5 and three photos 3/5 of
   // the card, the photos as tall as the text; Edit and Preview side by side
   // under the text, the other buttons one under each photo.
@@ -128,7 +130,7 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
     // 2026-12-03); under the photos: Preview, Generate codes, Analyze, Remove.
     actionsLeft && onEdit && { label: 'Edit product', icon: <EditIcon fontSize="small" />, onClick: onEdit, primary: true },
     onPreview && { label: 'Preview product', icon: <PhoneIphoneIcon fontSize="small" />, onClick: onPreview },
-    onCodes && { label: 'Generate codes', icon: <QrCodeIcon fontSize="small" />, onClick: onCodes },
+    onCodes && { label: codesLabel, icon: <QrCodeIcon fontSize="small" />, onClick: onCodes },
     // Opens Product analysis: where its items went and what was done with
     // them (client 2026-12-11: named after the page it opens).
     onAnalyze && { label: 'Product analysis', icon: <TravelExploreIcon fontSize="small" />, onClick: onAnalyze },
@@ -138,14 +140,14 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
   // Small laptops: Preview sits beside Edit, under the text.
   // Edit and Preview under the text, the rest under the photos (client
   // 2026-12-09), each set on one line.
-  const leftButtons = [
+  const leftButtons = allUnderPhotos ? [] : [
     onEdit && { label: 'Edit product', icon: <EditIcon fontSize="small" />, onClick: onEdit },
     onPreview && { label: 'Preview product', icon: <PhoneIphoneIcon fontSize="small" />, onClick: onPreview },
   ].filter(Boolean);
   // A free place beside Preview (no Edit, e.g. a working employee): the next
   // button moves there, the same width (client 2026-12-11).
   const besidePreview = buttons.find((b) => b.label === 'Product analysis' || b.label === 'Sustainability');
-  if (!actionsLeft && leftButtons.length === 1 && besidePreview) leftButtons.push(besidePreview);
+  if (!allUnderPhotos && !actionsLeft && leftButtons.length === 1 && besidePreview) leftButtons.push(besidePreview);
   const underPhotos = buttons.filter((b) => !leftButtons.some((l) => l.label === b.label));
   // No buttons under the photos: the photos fill the card's whole height,
   // down to the foot of the buttons on the left (client 2026-12-11).

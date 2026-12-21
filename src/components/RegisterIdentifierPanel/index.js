@@ -106,7 +106,10 @@ const DEFAULT_VALUE_WIDTH = 240;
 // tab per identifier type), the type picker is replaced with a fixed label
 // and the list below only shows identifiers of that type, instead of a
 // mixed list with a type dropdown.
-const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, product, onProductChange, enableCsvImport = false }) => {
+// readOnly: the super admin sees every company's codes but makes, imports,
+// prints or removes none (client 2026-12-21: only the company's Supervisor).
+const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, product, onProductChange, enableCsvImport: csvAllowed = false, readOnly = false }) => {
+  const enableCsvImport = csvAllowed && !readOnly;
   // 8 cards a row, as many rows as fit the window (client 2026-12-09).
   const [codesRef, PAGE_SIZE, codeCardH] = useCodesPerPage();
   const [identifiers, setIdentifiers] = useState([]);
@@ -186,7 +189,7 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
   //  - NFC: as RFID (client 2026-12-11): the item's GS1 Digital Link to
   //    write onto a blank tag, serials N000001… so they never equal a GS1
   //    Digital Link of the same item; the phone reads the link off the tag.
-  const canGenerate = ['barcode', 'gs1dl', 'rfid', 'nfc'].includes(lockedSourceType);
+  const canGenerate = !readOnly && ['barcode', 'gs1dl', 'rfid', 'nfc'].includes(lockedSourceType);
   const gtinDigits = String(product?.gtin || '').replace(/\D/g, '');
   const ownGtin14 = gtinDigits.length >= 8 && gtinDigits.length <= 14 ? gtinDigits.padStart(14, '0') : '';
   // No GTIN on the product yet: an in-house one (GS1's restricted range,
@@ -368,6 +371,7 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
           - at the right: Print, Import CSV (RFID). */}
       {/* One line (client 2026-12-06); the type tabs no longer show a field
           to type in a code you already have — use Import CSV instead. */}
+      {!readOnly && (
       <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: lockedSourceType ? 'nowrap' : 'wrap', gap: 1.25, mb: 2 }}>
         {canGenerate && (
           <>
@@ -462,6 +466,7 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
           </Button>
         )}
       </Box>
+      )}
       {canGenerate && lockedSourceType !== 'barcode' && !ownGtin14 && (
         <Typography variant="body2" color="text.secondary" sx={{ mt: -1, mb: 1.5 }}>
           This product has no GTIN yet, so Create uses an in-house number ({gtin14}). To use your GS1 number, add the GTIN in Edit product &gt; Basics.
@@ -527,7 +532,7 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
                 downloadUrl: barcodeImg || undefined,
                 downloadQr: type === 'gs1dl' ? item.raw_value : undefined,
                 downloadName: `${type}-${item.raw_value}.png`,
-                onDelete: () => handleDelete(item._id),
+                onDelete: readOnly ? undefined : () => handleDelete(item._id),
               };
             })}
           />

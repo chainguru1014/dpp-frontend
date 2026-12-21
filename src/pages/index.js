@@ -686,6 +686,8 @@ const InnerPage = () => {
     // RFID Scan exists only in the desktop app; a browser bookmark or typed
     // /admin/rfidScan lands on Dashboard instead.
     const desktopOnlyBlocked = page === 'rfidScan' && !canSeeRfidScan;
+    // The legal pages are open to everyone signed in (client 2026-12-21).
+    if (['privacy', 'terms', 'legal'].includes(page)) return true;
     return !desktopOnlyBlocked && !hiddenForRole(page) && (allowed.includes(page) || page === 'newProduct');
   };
   useEffect(() => {
@@ -926,6 +928,10 @@ const InnerPage = () => {
     }
     if (activePage === 'lca' || activePage === 'esg') {
       return { title: 'Sustainability', tabs: [['lca', 'Life cycle'], ['esg', 'ESG']], active: activePage, onChange: (p) => go(p) };
+    }
+    // The three legal pages: one page with tabs, as in the account menu.
+    if (['privacy', 'terms', 'legal'].includes(activePage)) {
+      return { title: 'Privacy and legal', tabs: [['privacy', 'Privacy policy'], ['terms', 'Terms of use'], ['legal', 'Legal notice']], active: activePage, onChange: (p) => go(p) };
     }
     return null;
   })();
@@ -2541,7 +2547,7 @@ const InnerPage = () => {
         ['products', 'Products', Inventory2Icon, true, ['newProduct']],
         // Each product's journey and activity (client 2026-12-11).
         ['itemSearch', 'Product analysis', TravelExploreIcon, true],
-        ['generateCode', isAdmin ? 'Generated codes' : 'Generate codes', QrCode2Icon, canSeeGenerateCode],
+        ['generateCode', isAdmin ? 'Product codes' : 'Generate codes', QrCode2Icon, canSeeGenerateCode],
         // The same inventory, read only (design A37).
         ['rentalInventory', 'Rental inventory', AllInboxIcon, true],
         ['captureHistory', 'My scan records', FactCheckIcon, canSeeCaptureHistory],
@@ -2559,7 +2565,7 @@ const InnerPage = () => {
       title: 'Products',
       items: [
         ['products', 'Products', Inventory2Icon, true, ['newProduct']],
-        ['generateCode', isAdmin ? 'Generated codes' : 'Generate codes', QrCode2Icon, canSeeGenerateCode],
+        ['generateCode', isAdmin ? 'Product codes' : 'Generate codes', QrCode2Icon, canSeeGenerateCode],
         ['lca', 'Sustainability', EnergySavingsLeafIcon, true, ['esg']],
         // The products the AI suggests to each consumer (a preview).
         ['recommendations', 'AI recommendations', AutoAwesomeIcon, true, ['chat']],
@@ -2580,7 +2586,7 @@ const InnerPage = () => {
     // repair, resale, recycling requests and the pre-owned rail.
     {
       key: 'rental',
-      title: 'Rental and second life',
+      title: 'Second life',
       items: [
         ['rentalInventory', 'Rental inventory', AllInboxIcon, true],
         ['rentals', 'Rentals', EventNoteIcon, true],
@@ -3001,9 +3007,9 @@ const InnerPage = () => {
           )}
 
           {activePage === 'profile' && !isEmployeeActor && <ProfilePage />}
-          {['privacy', 'terms', 'legal'].includes(activePage) && <LegalPage page={activePage} />}
 
           <PageHeaderContext.Provider value={sharedHeader}>
+          {['privacy', 'terms', 'legal'].includes(activePage) && <LegalPage page={activePage} onOpenPage={go} />}
           {/* Staff and super admin: Consumer Preview, one page (choices, typing,
               voice and the assistant). Consumers keep Recommendations and Chat. */}
           {(activePage === 'recommendations' || activePage === 'chat') && !isAppUser && (
@@ -3197,8 +3203,8 @@ const InnerPage = () => {
           {activePage === 'generateCode' && canSeeGenerateCode && (
             <Box>
               <PageHeader
-                title={isAdmin ? 'Generated codes' : 'Generate codes'}
-                description={isAdmin ? 'The codes each company has created for its products. Only the company’s Supervisor can create or remove codes.' : 'Create codes for a product and download them to print.'}
+                title={isAdmin ? 'Product codes' : 'Generate codes'}
+                description={isAdmin ? 'View the codes each company has created for its products. Only the company’s Supervisor can create, print or remove them.' : 'Create codes for a product and download them to print.'}
               />
               {/* The product in one bar with "Change product" (design); the
                   list only while choosing. */}
@@ -3402,6 +3408,10 @@ const InnerPage = () => {
                     // Its sustainability page, this product open there (client
                     // 2026-12-09); not for a working employee, who has no such page.
                     onSustainability={isWorkingEmployee ? undefined : () => { setSustainProductId(selectedProduct._id); go('lca'); }}
+                    // The super admin only views codes: "View codes", and the
+                    // four buttons in one row under the photos (client 2026-12-21).
+                    codesLabel={isAdmin ? 'View codes' : 'Generate codes'}
+                    allUnderPhotos={isAdmin}
                     onCodes={!canSeeGenerateCode ? undefined : () => {
                       keepGenerateSelectionRef.current = true;
                       selectGenerateCodeProduct(selectedProduct);
