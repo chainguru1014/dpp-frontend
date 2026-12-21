@@ -122,6 +122,9 @@ export default function CleaningPage({ token, onOpenPage = () => {} }) {
   if (sel) return <BatchView token={token} bkey={sel} onOpenUnit={openUnit} onChanged={load} />;
 
   const items = (data?.items || []).filter((b) => !q || `${b.ref} ${b.partner} ${b.items.map((i) => i.code).join(' ')}`.toLowerCase().includes(q.toLowerCase()));
+  // Each partner once: the Yometel admin sees every company's partners,
+  // and the same cleaner can work for several houses.
+  const partnersOnce = (data?.partners || []).filter((p, n, all) => all.findIndex((x) => x.name === p.name) === n);
   const u = summary?.units || {};
   const waiting = (data?.waiting || []).filter((w) => w.status === 'cleaning' && (!form.from || w.place === form.from));
   const create = async () => {
@@ -179,11 +182,11 @@ export default function CleaningPage({ token, onOpenPage = () => {} }) {
               <Col>
               <Card>
                 <CardHead title="Where the pieces are cleaned" right={<Outlined startIcon={<FileDownloadOutlinedIcon />} onClick={() => setDlg('report')}>Care report</Outlined>} />
-                <Box sx={{ mt: 1 }}><KV rows={(data.partners || []).map((p) => [p.name, pieces(items.filter((b) => b.partner === p.name).reduce((n, b) => n + b.total - b.back, 0))])} /></Box>
+                <Box sx={{ mt: 1 }}><KV rows={partnersOnce.map((p) => [p.name, pieces(items.filter((b) => b.partner === p.name).reduce((n, b) => n + b.total - b.back, 0))]).filter((r) => r[1] !== pieces(0))} /></Box>
               </Card>
               <Card>
                 <CardHead title="Pieces back on time" />
-                <Bars items={(data.partners || []).map((p) => { const mine = items.filter((b) => b.partner === p.name); const late = mine.filter((b) => b.late).length; const pct = mine.length ? Math.round((100 * (mine.length - late)) / mine.length) : 100; return [p.name.split(',')[0], pct, 100, `${pct}%`]; })} />
+                <Bars items={partnersOnce.filter((p) => items.some((b) => b.partner === p.name)).map((p) => { const mine = items.filter((b) => b.partner === p.name); const late = mine.filter((b) => b.late).length; const pct = mine.length ? Math.round((100 * (mine.length - late)) / mine.length) : 100; return [p.name.split(',')[0], pct, 100, `${pct}%`]; })} />
               </Card>
               </Col>
             )}
