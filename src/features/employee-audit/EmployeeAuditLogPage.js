@@ -24,7 +24,7 @@ const EmployeeAuditLogPage = ({ token, showCompanyColumn, companyId }) => {
   const [total, setTotal] = useState(0);
   const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 });
   // As many rows as fit the window (client 2026-12-09).
-  const [gridRef, fitRows, rowH] = useFitRows(GRID_ROW_H, 0, 28 + GRID_HEAD_H, 3);
+  const [gridRef, fitRows, rowH] = useFitRows(GRID_ROW_H, 0, 40 + GRID_HEAD_H, 3);
   // "Show more" adds a screenful (client 2026-12-20): page 1, a bigger limit.
   const [more, setMore] = useState(1);
   useEffect(() => {

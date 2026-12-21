@@ -54,7 +54,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
   const small = useSmallLaptop();
   // As many scans a page as fit the window (client 2026-12-09): rows of one
   // height, no space under the table, no scroll bar.
-  const [gridRef, fitRows, rowH, fitReady] = useFitRows(SCAN_ROW_H, 0, 28 + GRID_HEAD_H, 2);
+  const [gridRef, fitRows, rowH, fitReady] = useFitRows(SCAN_ROW_H, 0, 40 + GRID_HEAD_H, 2);
   const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 4 });
   // "Show more" adds a screenful (client 2026-12-20): page 1, a bigger limit.
   const [more, setMore] = useState(1);

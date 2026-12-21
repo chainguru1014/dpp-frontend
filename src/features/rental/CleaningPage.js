@@ -184,7 +184,6 @@ export default function CleaningPage({ token, onOpenPage = () => {} }) {
               <Card>
                 <CardHead title="Pieces back on time" />
                 <Bars items={(data.partners || []).map((p) => { const mine = items.filter((b) => b.partner === p.name); const late = mine.filter((b) => b.late).length; const pct = mine.length ? Math.round((100 * (mine.length - late)) / mine.length) : 100; return [p.name.split(',')[0], pct, 100, `${pct}%`]; })} />
-                <Words sx={{ mt: 1 }}>Cleaning is included in every rental.</Words>
               </Card>
               </Col>
             )}
