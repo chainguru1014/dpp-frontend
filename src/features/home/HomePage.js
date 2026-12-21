@@ -28,7 +28,7 @@ import PageHeader from '../../components/PageHeader';
 import HomeArt from './HomeArt';
 import AskField from '../../components/AskField';
 import { useRoomHeight } from '../../hooks/useFitRows';
-import { fmtDay } from '../../utils/euDate';
+import { fmtDayMonth } from '../../utils/euDate';
 import { getAllCompanies, getAnalytics, getCaptureStats, getServiceRequests, listBrands } from '../../helper';
 import { useAuth } from '../auth/AuthContext';
 import { rentalApi, openRentalItem } from '../rental/rentalApi';
@@ -94,7 +94,7 @@ export default function HomePage({
         const one = (r) => (r?.items?.length > 1 ? `${r.items.length} pieces` : [r?.items?.[0]?.productName?.split(' ').slice(-1)[0]?.toLowerCase(), r?.items?.[0]?.size ? `size ${r.items[0].size}` : ''].filter(Boolean).join(', '));
         if (first) list.push({ key: 'rn-req', title: (sum.data.rentals.requests + sum.data.rentals.extensionAsked) > 1 ? (isAdmin ? `${sum.data.rentals.requests + sum.data.rentals.extensionAsked} rentals to approve` : `Approve ${sum.data.rentals.requests + sum.data.rentals.extensionAsked} rentals`) : (isAdmin ? 'A rental to approve' : 'Approve a rental'), sub: `Oldest: ${first.ref}, ${one(first)}`, Icon: EventNoteOutlinedIcon, page: 'rentals', before: () => openRentalItem('rentals', first.ref) });
         const nb = (sum.data.batches.open || []).find((b) => b.status === 'sent' && b.back < b.total && b.backBy && new Date(b.backBy) <= new Date());
-        if (nb) list.push({ key: 'rn-nb', title: `${nb.total - nb.back > 1 ? `${nb.total - nb.back} pieces are` : 'A piece is'} not back from the ${nb.kind === 'repair' ? 'atelier' : 'cleaner'}`, sub: `Batch ${nb.ref}, due back ${fmtDay(nb.backBy)}`, Icon: ErrorOutlineIcon, page: 'rentalCleaning', before: () => openRentalItem('cleaning', nb.ref) });
+        if (nb) list.push({ key: 'rn-nb', title: `${nb.total - nb.back > 1 ? `${nb.total - nb.back} pieces are` : 'A piece is'} not back from the ${nb.kind === 'repair' ? 'atelier' : 'cleaner'}`, sub: `${nb.ref}, due back ${fmtDayMonth(nb.backBy)}`, Icon: ErrorOutlineIcon, page: 'rentalCleaning', before: () => openRentalItem('cleaning', nb.ref) });
         const items = due.ok ? due.data.items : [];
         const late = items.find((r) => r.overdue);
         if (late) list.push({ key: 'rn-late', title: sum.data.rentals.overdue > 1 ? `${sum.data.rentals.overdue} returns are late` : 'A return is late', sub: `${late.ref}, ${late.daysLate} ${late.daysLate === 1 ? 'day' : 'days'} late`, Icon: ScheduleIcon, page: 'rentals', before: () => openRentalItem('rentals', late.ref) });
@@ -107,7 +107,7 @@ export default function HomePage({
         const d = sl.data;
         const list = [];
         const plural = (n, one, many) => (n === 1 ? one : many.replace('{n}', fmt(n)));
-        if (d.toQuote + d.toSend > 0) list.push({ key: 'sl-quote', title: isAdmin ? plural(d.toQuote + d.toSend, 'A repair quote to send', '{n} repair quotes to send') : plural(d.toQuote + d.toSend, 'Send a repair quote', 'Send {n} repair quotes'), sub: 'Handed in, or back from the atelier', Icon: ReceiptLongOutlinedIcon, page: 'serviceRequests' });
+        if (d.toQuote + d.toSend > 0) list.push({ key: 'sl-quote', title: isAdmin ? plural(d.toQuote + d.toSend, 'A repair quote to send', '{n} repair quotes to send') : plural(d.toQuote + d.toSend, 'Send a repair quote', 'Send {n} repair quotes'), sub: 'Pieces handed in for repair', Icon: ReceiptLongOutlinedIcon, page: 'serviceRequests' });
         if (d.toCheck + d.toGiveBack > 0) list.push({ key: 'sl-offer', title: isAdmin ? plural(d.toCheck, 'A final offer to make', '{n} final offers to make') : plural(d.toCheck, 'Make a final offer', 'Make {n} final offers'), sub: plural(d.toCheck, 'A piece handed in to sell back', '{n} pieces handed in to sell back'), Icon: SellOutlinedIcon, page: 'serviceRequests' });
         if (d.preOwned?.toList > 0) list.push({ key: 'sl-list', title: isAdmin ? plural(d.preOwned.toList, 'A pre-owned piece to list', '{n} pre-owned pieces to list') : plural(d.preOwned.toList, 'List a pre-owned piece', 'List {n} pre-owned pieces'), sub: 'Bought back and checked', Icon: SellOutlinedIcon, page: 'preOwned' });
         if (d.bag && d.bag.pieces >= d.bag.capacity) list.push({ key: 'sl-bag', title: isAdmin ? 'A recycling bag is full' : 'Send the recycling bag', sub: `${d.bag.ref}, ${d.bag.pieces} pieces`, Icon: RecyclingIcon, page: 'recycling' });
@@ -387,7 +387,8 @@ export default function HomePage({
         t.style.fontSize = `${size}px`;
       }
     });
-    // The to-do lines: a little smaller rather than cut.
+    // The to-do lines wrap on narrow windows; a long word is made a little
+    // smaller rather than cut.
     document.querySelectorAll('.fit-line').forEach((t) => {
       t.style.fontSize = '';
       let size = parseFloat(window.getComputedStyle(t).fontSize) || 15;
@@ -463,8 +464,8 @@ export default function HomePage({
                   sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 1.5, textAlign: 'left', minWidth: 0, px: 2, py: 1.5, borderRadius: '20px', bgcolor: '#fff', boxShadow: SOFT, '&:hover': { bgcolor: '#f6f9fd' }, '&:focus-visible': { outline: `2px solid ${NAVY}`, outlineOffset: 2 } }}>
                   <Box sx={{ width: 44, height: 44, flex: 'none', borderRadius: '50%', bgcolor: '#e8f1fb', color: NAVY, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon sx={{ fontSize: 22 }} /></Box>
                   <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Typography noWrap className="fit-line" sx={{ fontSize: 16.5, fontWeight: 400, color: '#1c1c1e', lineHeight: 1.3, textOverflow: 'clip' }}>{title}</Typography>
-                    <Typography noWrap className="fit-line" sx={{ fontSize: 14, fontWeight: 300, color: '#5f6b7a', lineHeight: 1.3, textOverflow: 'clip' }}>{sub}</Typography>
+                    <Typography className="fit-line" sx={{ fontSize: 16.5, fontWeight: 400, color: '#1c1c1e', lineHeight: 1.3 }}>{title}</Typography>
+                    <Typography className="fit-line" sx={{ fontSize: 14, fontWeight: 300, color: '#5f6b7a', lineHeight: 1.3 }}>{sub}</Typography>
                   </Box>
                   <ChevronRightIcon sx={{ color: NAVY, fontSize: 20, flex: 'none' }} />
                 </ButtonBase>
