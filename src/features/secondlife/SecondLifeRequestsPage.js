@@ -8,6 +8,7 @@ import LocalOfferOutlinedIcon from '@mui/icons-material/LocalOfferOutlined';
 import RecyclingIcon from '@mui/icons-material/Recycling';
 import RequestQuoteOutlinedIcon from '@mui/icons-material/RequestQuoteOutlined';
 import TuneIcon from '@mui/icons-material/Tune';
+import HistoryIcon from '@mui/icons-material/History';
 import CloseIcon from '@mui/icons-material/Close';
 import AddIcon from '@mui/icons-material/Add';
 import PageHeader, { BarTabs } from '../../components/PageHeader';
@@ -259,13 +260,16 @@ export default function SecondLifeRequestsPage({ token, showCompany, onOpenPage,
   const actions = (
     <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
       <AskField value={q} onChange={setQ} placeholder="Request, piece, consumer" ariaLabel="Find a request" canNavigate={false} size="small" fitPlaceholder sx={{ '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }} />
-      <Outlined onClick={() => setLegacy(true)}>Earlier requests</Outlined>
-      <Outlined startIcon={<TuneIcon />} onClick={() => onOpenPage('secondLifeSettings')}>Settings</Outlined>
     </Box>
   );
+  // Behind "⋯", so the top bar never runs under the bell (2026-12-20).
+  const more = [
+    { label: 'Earlier requests', icon: HistoryIcon, onClick: () => setLegacy(true) },
+    { label: 'Second life settings', icon: TuneIcon, onClick: () => onOpenPage('secondLifeSettings') },
+  ];
   return (
     <>
-      <PageHeader title="Service requests" actions={actions} />
+      <PageHeader title="Service requests" actions={actions} moreActions={more} />
       <BarTabs dense value={kind} onChange={(k) => { setKind(k); setSeg('todo'); }} label="Service requests" tabs={KINDS} />
       <Col gap="18px">
         <Figures>{figures.map(([Icon, label, value, sub, onClick]) => <Figure key={label} Icon={Icon} label={label} value={value} sub={sub} onClick={onClick} />)}</Figures>

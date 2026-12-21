@@ -113,7 +113,7 @@ export default function RecyclingPage({ token }) {
         <Grid2 cols="minmax(0, 7fr) minmax(0, 5fr)">
           <Col>
             <Table rowH={60} columns={[['Bag', 14], ['From', 22], ['Pieces', 12], ['Weight', 12], ['Sent', 16], ['Status', 24]]}
-              rows={bags.slice(0, shown).map((b) => ({ key: b._id, onClick: () => setSel(b.ref), cells: [<Link onClick={() => setSel(b.ref)}>{b.ref}</Link>, b.place, String(b.pieces), `${b.kg} kg`, b.sentAt ? day(b.sentAt, false) : '–', <Badge strong={b.status === 'open'}>{b.status === 'certified' ? `Recycled, ${b.certificate?.number || ''}` : BAG[b.status]}</Badge>] }))}
+              rows={bags.slice(0, shown).map((b) => ({ key: b._id, onClick: () => setSel(b.ref), cells: [<Link onClick={() => setSel(b.ref)}>{b.ref}</Link>, b.place, String(b.pieces), `${b.kg} kg`, b.sentAt ? day(b.sentAt, false) : '–', <Badge strong={b.status === 'open'}>{b.status === 'certified' ? 'Recycled' : BAG[b.status]}</Badge>] }))}
               empty="No bags yet." />
             <ShowMore shown={Math.min(shown, bags.length)} total={bags.length} onMore={() => setShown((n) => n + PAGE)} />
           </Col>
@@ -124,7 +124,7 @@ export default function RecyclingPage({ token }) {
             </Card>
             <Card>
               <CardHead title="From the boutiques" />
-              <KV rows={(y.places || []).map((p) => [p.place, `${p.pieces} pieces, ${p.kg} kg`]).concat([[`To ${data.partner || 'the partner'}`, data.partnerCity || '–']])} />
+              <KV rows={(y.places || []).map((p) => [p.place, `${p.pieces} pieces, ${p.kg} kg`])} />
             </Card>
           </Col>
         </Grid2>
