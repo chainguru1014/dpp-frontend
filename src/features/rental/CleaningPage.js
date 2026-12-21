@@ -56,7 +56,7 @@ function BatchView({ token, bkey, onOpenUnit, onChanged }) {
   };
   const actions = (
     <Box sx={{ display: 'flex', gap: 1 }}>
-      {!viewOnly && b.status === 'sent' && notBack.length > 0 && <Primary onClick={() => act({ action: 'scan_back', codes: notBack.filter((i) => i.result !== 'not_back').map((i) => i.code) })}>Mark as back</Primary>}
+      {!viewOnly && b.status === 'sent' && notBack.length > 0 && <Primary onClick={() => act({ action: 'scan_back', codes: notBack.filter((i) => i.result !== 'not_back' && !['repair', 'retire'].includes(i.decision)).map((i) => i.code) })}>Mark as back</Primary>}
       <Outlined startIcon={<FileDownloadOutlinedIcon />} onClick={report}>Save the list</Outlined>
     </Box>
   );
@@ -74,7 +74,7 @@ function BatchView({ token, bkey, onOpenUnit, onChanged }) {
           <Col>
             {notBack.length > 0 && (
               <Table rowH={66} columns={[[b.status === 'to_send' ? 'To send' : 'Not back', 34], ['Sent for', 28], ['Cleaner says', 20], ['Next', 18]]}
-                rows={notBack.map((i) => ({ key: i.code, cells: [<PieceCell unit={i} onClick={() => onOpenUnit(i.code)} />, i.reason, i.cleanerSays || '–', b.status === 'sent' && !viewOnly ? <Outlined size="small" onClick={() => { setItem(i); setChoice('wait'); setDlg('decide'); }}>Decide</Outlined> : '–'] }))} />
+                rows={notBack.map((i) => ({ key: i.code, cells: [<PieceCell unit={i} onClick={() => onOpenUnit(i.code)} />, i.reason, i.cleanerSays || '–', i.decision === 'repair' ? 'To the atelier' : i.decision === 'retire' ? 'Retired' : b.status === 'sent' && !viewOnly ? <Outlined size="small" onClick={() => { setItem(i); setChoice('wait'); setDlg('decide'); }}>Decide</Outlined> : '–'] }))} />
             )}
             {back.length > 0 && (
               <>
@@ -95,7 +95,8 @@ function BatchView({ token, bkey, onOpenUnit, onChanged }) {
         <KV rows={[['Sent', `${day(b.sentAt)}, ${b.ref}`], ['Cleaner says', item?.cleanerSays || '–']]} />
         <Choices value={choice} onChange={setChoice} rowH={54} items={[['wait', 'Wait 2 days', 'It comes in the next delivery'], ['repair', 'Send it to the atelier for repair', 'If the stain cannot be removed'], ['retire', 'Retire it', 'It can no longer be rented']]} />
       </FormDialog>
-      <Tell open={dlg === 'saved'} title={choice === 'wait' ? `We wait for ${item?.code}` : 'Saved'} onClose={() => setDlg('')} text="You receive a message when staff scan it at the boutique." buttons={[['OK', () => setDlg('')]]} />
+      <Tell open={dlg === 'saved'} title={choice === 'wait' ? `We wait for ${item?.code}` : choice === 'repair' ? `${item?.code} goes to the atelier` : `${item?.code} is retired`} onClose={() => setDlg('')}
+        text={choice === 'wait' ? 'You receive a message when staff scan it at the boutique.' : choice === 'repair' ? 'It now shows as Repair in Rental inventory.' : 'It can no longer be rented. It now shows as Retired in Rental inventory.'} buttons={[['OK', () => setDlg('')]]} />
     </>
   );
 }
