@@ -90,7 +90,7 @@ import DownloadIcon from '@mui/icons-material/Download';
 import CategoryIcon from '@mui/icons-material/Category';
 import LogoutIcon from '@mui/icons-material/Logout';
 import PolicyOutlinedIcon from '@mui/icons-material/PolicyOutlined';
-import { LEGAL_URL, PRIVACY_URL, TERMS_URL } from '../constants/legal';
+import LegalPage from '../components/LegalPage';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import StorefrontIcon from '@mui/icons-material/Storefront';
 import Webcam from 'react-webcam';
@@ -214,6 +214,7 @@ const KNOWN_PAGES = [
   'allNotifications', 'recommendations', 'chat', 'profile', 'itemSearch', 'security', 'serviceRequests', 'brand', 'favorites', 'productView',
   'rentalInventory', 'rentals', 'rentalCleaning', 'rentalSettings',
   'preOwned', 'recycling', 'secondLifeSettings',
+  'privacy', 'terms', 'legal',
 ];
 const pageFromPath = (pathname) => {
   const match = String(pathname || '').match(/^\/admin\/([^/?#]+)/);
@@ -915,7 +916,7 @@ const InnerPage = () => {
     setBarTitles((m) => (m[page] === title ? m : { ...m, [page]: title }));
   }), []);
   const navLabelOf = (page) => {
-    const extra = { profile: 'My profile', allNotifications: 'Notifications', newProduct: 'New product', editProduct: 'Edit product', itemSearch: 'Product analysis', security: 'Scans and security', esg: 'Sustainability', chat: 'Consumer app preview', favorites: 'Favourites' };
+    const extra = { profile: 'My profile', allNotifications: 'Notifications', newProduct: 'New product', editProduct: 'Edit product', itemSearch: 'Product analysis', security: 'Scans and security', esg: 'Sustainability', chat: 'Consumer app preview', favorites: 'Favourites', privacy: 'Privacy policy', terms: 'Terms of use', legal: 'Legal notice' };
     return extra[page] || NAV_LABELS[page] || '';
   };
 
@@ -2630,18 +2631,21 @@ const InnerPage = () => {
   // first).
   const navRows = navGroups.reduce((n, g) => n + g.items.filter((it) => it[3]).length, 0);
   const navHeads = navGroups.filter((g) => g.title && g.items.some((it) => it[3])).length;
-  // Paper (window − 24) − logo (58) − list padding (16 + 8) − a little air.
-  const navRoom = winH - 112;
+  // Paper (window − 24) − logo and its margins − list padding − a little
+  // air (measured at 720–1080 px high: 122–132 px, so 140).
+  const navRoom = winH - 140;
   const navFit = (head, gap) => Math.floor((navRoom - navHeads * (head + gap)) / Math.max(1, navRows)) - 2;
   const roomy = navFit(28, 8) >= 34;
   const navHeadH = roomy ? 28 : 20;
   const navHeadGap = roomy ? 8 : 4;
-  const navRowH = Math.max(26, Math.min(40, navFit(navHeadH, navHeadGap)));
+  const navRowH = Math.max(22, Math.min(40, navFit(navHeadH, navHeadGap)));
   const navList = (
     <List component="nav" aria-label="Main menu" sx={{
       pt: 2,
       '& .MuiListItemButton-root': { minHeight: navRowH, py: 0, my: '1px' },
-      '& .MuiListItemIcon-root .MuiSvgIcon-root': { fontSize: navRowH < 32 ? 20 : 22 },
+      '& .MuiListItemIcon-root .MuiSvgIcon-root': { fontSize: navRowH < 26 ? 18 : navRowH < 32 ? 20 : 22 },
+      '& .MuiListItemText-root': { my: 0 },
+      '& .MuiListItemText-primary': { lineHeight: navRowH < 26 ? 1.2 : 1.5 },
       '& .MuiListSubheader-root': { lineHeight: `${navHeadH}px`, mt: `${navHeadGap}px` },
     }}>
       {navGroups.map((group) => {
@@ -2903,8 +2907,10 @@ const InnerPage = () => {
               <Box component="span" sx={{ flex: 1 }}>Privacy and legal</Box>
               {legalOpen ? <ExpandLessIcon fontSize="small" sx={{ ml: 2 }} /> : <ExpandMoreIcon fontSize="small" sx={{ ml: 2 }} />}
             </MenuItem>
-            {legalOpen && [['Privacy policy', PRIVACY_URL], ['Terms of use', TERMS_URL], ['Legal notice', LEGAL_URL]].map(([label, url]) => (
-              <MenuItem key={url} component="a" href={url} target="_blank" rel="noopener noreferrer" onClick={() => setProfileMenuAnchor(null)}
+            {/* Each opens inside the admin layout (client 2026-12-21), not a
+                separate page. */}
+            {legalOpen && [['Privacy policy', 'privacy'], ['Terms of use', 'terms'], ['Legal notice', 'legal']].map(([label, page]) => (
+              <MenuItem key={page} selected={activePage === page} onClick={() => { setProfileMenuAnchor(null); go(page); }}
                 sx={{ pl: 7.5, fontSize: 15, fontWeight: 300, bgcolor: '#f7f8fa' }}>
                 {label}
               </MenuItem>
@@ -2995,6 +3001,7 @@ const InnerPage = () => {
           )}
 
           {activePage === 'profile' && !isEmployeeActor && <ProfilePage />}
+          {['privacy', 'terms', 'legal'].includes(activePage) && <LegalPage page={activePage} />}
 
           <PageHeaderContext.Provider value={sharedHeader}>
           {/* Staff and super admin: Consumer Preview, one page (choices, typing,
