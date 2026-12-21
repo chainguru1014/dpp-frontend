@@ -77,7 +77,7 @@ function BagView({ token, bref, onChanged }) {
           )}
         </Col>
       </Grid2>
-      <Tell open={dlg === 'send'} title={`Send ${b.ref} now?`} onClose={() => setDlg('')} text={`${b.items.length} pieces, ${b.kg} kg, to ${b.partner}. A new bag starts with the next piece.`} buttons={[['Send the bag', () => act({ action: 'send' }, '')], ['Cancel', () => setDlg(''), true]]} />
+      <Tell open={dlg === 'send'} title={`Send ${b.ref} now?`} onClose={() => setDlg('')} text={`${b.items.length === 1 ? '1 piece' : `${b.items.length} pieces`}, ${b.kg} kg, to ${b.partner}. A new bag starts with the next piece.`} buttons={[['Send the bag', () => act({ action: 'send' }, '')], ['Cancel', () => setDlg(''), true]]} />
       <FormDialog open={dlg === 'certify'} title="Add the certificate" onClose={() => setDlg('')}
         actions={<><Outlined onClick={() => setDlg('')}>Cancel</Outlined><Primary disabled={output.trim().length < 3} onClick={() => act({ action: 'certify', output: output.trim() }, 'certified')}>Save</Primary></>}>
         <Words>{`From ${b.partner}: what the ${b.items.length} pieces became. Each consumer gets a message, and the piece’s passport shows it.`}</Words>
@@ -129,7 +129,7 @@ export default function RecyclingPage({ token }) {
             </Card>
             <Card>
               <CardHead title="From the boutiques" />
-              <KV rows={(y.places || []).map((p) => [p.place, `${p.pieces} pieces, ${p.kg} kg`])} />
+              <KV rows={(y.places || []).map((p) => [p.place, `${p.pieces === 1 ? '1 piece' : `${p.pieces} pieces`}, ${p.kg} kg`])} />
             </Card>
           </Col>
         </Grid2>
