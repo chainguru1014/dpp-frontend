@@ -372,28 +372,28 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
       <PageHeader title={r.ref} />
       <Box ref={fitRef} sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 5fr) minmax(0, 7fr)' }, gap: '20px', alignItems: 'stretch', minHeight: { lg: fitH || undefined } }}>
         <Col>
-          <Card>
+          <Card sx={tight ? { p: '14px 22px' } : undefined}>
             <CardHead title="Rental" right={<Badge strong>{rentalStatus(r)}</Badge>} />
-            <Box sx={{ mt: 1 }}><KV rows={[['Consumer', who(r)], ['Pieces', r.items.length > 1 ? `${r.items.length}, ${itemsLabel(r).toLowerCase()}` : itemsLabel(r)], ['Period', `${period(r.from, r.until)}, ${r.days} days`], ['Pick-up', r.pickup?.how === 'courier' ? `Courier${r.pickup.address ? `, ${r.pickup.address}` : ''}` : `${r.pickup?.place}${r.pickup?.time ? `, ${r.pickup.time}` : ''}`], ['Rent', `${euro(r.price)}${r.extension?.status === 'approved' ? `, ${euro(r.extension.price)} extension` : ''}`], ['Deposit', `${euro(r.deposit)}, ${r.status === 'completed' ? (r.depositKept ? `${euro(r.depositKept)} kept` : 'refunded') : 'held'}`], r.overdue ? ['Late', `${r.daysLate} days, ${euro(r.lateFee)} so far`] : null, extAsked ? ['Extension', `${r.extension.days} days asked`] : null]} /></Box>
+            <Box sx={{ mt: tight ? 0.5 : 1 }}><KV rowH={tight ? 34 : 44} rows={[['Consumer', who(r)], ['Pieces', r.items.length > 1 ? `${r.items.length}, ${itemsLabel(r).toLowerCase()}` : itemsLabel(r)], ['Period', `${period(r.from, r.until)}, ${r.days} days`], ['Pick-up', r.pickup?.how === 'courier' ? `Courier${r.pickup.address ? `, ${r.pickup.address}` : ''}` : `${r.pickup?.place}${r.pickup?.time ? `, ${r.pickup.time}` : ''}`], ['Rent', `${euro(r.price)}${r.extension?.status === 'approved' ? `, ${euro(r.extension.price)} extension` : ''}`], ['Deposit', `${euro(r.deposit)}, ${r.status === 'completed' ? (r.depositKept ? `${euro(r.depositKept)} kept` : 'refunded') : 'held'}`], r.overdue ? ['Late', `${r.daysLate} days, ${euro(r.lateFee)} so far`] : null, extAsked ? ['Extension', `${r.extension.days} days asked`] : null]} /></Box>
           </Card>
-          <Card grow><CardHead title="Progress" /><Steps items={['declined', 'cancelled'].includes(r.status) ? (r.history || []).map((h) => [h.text, `${when(h.at)}, ${h.by}`, 'done']) : progress(r)} /></Card>
+          <Card grow sx={tight ? { p: '14px 22px' } : undefined}><CardHead title="Progress" /><Steps dense={tight} items={['declined', 'cancelled'].includes(r.status) ? (r.history || []).map((h) => [h.text, `${when(h.at)}, ${h.by}`, 'done']) : progress(r)} /></Card>
         </Col>
         <Col>
-          <Card>
+          <Card sx={tight ? { p: '14px 22px' } : undefined}>
             <CardHead title="Papers" />
-            <Box sx={{ display: 'flex', gap: 1.5, mt: 1.25, flexWrap: 'wrap' }}>
+            <Box sx={{ display: 'flex', gap: 1.5, mt: tight ? 0.75 : 1.25, flexWrap: 'wrap' }}>
               <Outlined startIcon={<DescriptionOutlinedIcon />} onClick={() => setDlg('terms')}>Rental terms</Outlined>
               <Outlined startIcon={<DrawOutlinedIcon />} disabled={!r.handover?.at} onClick={() => setDlg('record')}>Handover record</Outlined>
               <Outlined startIcon={<ImageOutlinedIcon />} disabled={!r.handover?.at} onClick={() => setDlg('record')}>Photos</Outlined>
             </Box>
           </Card>
-          <Table rowH={66} columns={[['Piece', 34], ['Place', 30], ['Condition', 18], ['Last scan', 18]]}
+          <Table rowH={tight ? 56 : 66} columns={[['Piece', 38], ['Place', 28], ['Condition', 17], ['Last scan', 17]]}
             rows={r.items.map((it) => { const u = (d.units || []).find((x) => x.code === it.code) || {}; return { key: it.code || it.productName, cells: [<PieceCell unit={{ ...it, image: it.image }} onClick={it.code ? () => onOpenUnit(it.code) : undefined} />, u.status === 'on_rent' ? 'With the consumer' : [u.place, u.spot].filter(Boolean).join(', ') || '–', it.conditionBack || it.conditionOut || u.condition || '–', u.lastScan?.at ? when(u.lastScan.at).replace(/^Today, /, '') : '–'] }; })} />
-          <Card grow>
+          <Card grow sx={tight ? { p: '14px 22px' } : undefined}>
             <CardHead title={`Messages to ${r.consumer?.name || 'the consumer'}`} />
             <Box sx={{ mx: '-22px', mt: 0.5 }}>
-              {[...(r.messages || []).map((m) => [m.text, m.at]), ...(r.history || []).filter((h) => ['approved', 'requested'].includes(h.status)).map((h) => [h.status === 'approved' ? 'Request confirmed' : 'We have your request', h.at])].sort((a, b) => new Date(b[1]) - new Date(a[1])).slice(0, 4).map(([t, a], n) => (
-                <Box key={n} sx={{ minHeight: 44, display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: '22px', fontSize: 16, borderTop: n ? `1px solid ${LINE}` : 0 }}><span>{t}</span><Muted>{when(a)}</Muted></Box>
+              {[...(r.messages || []).map((m) => [m.text, m.at]), ...(r.history || []).filter((h) => ['approved', 'requested'].includes(h.status)).map((h) => [h.status === 'approved' ? 'Request confirmed' : 'We have your request', h.at])].sort((a, b) => new Date(b[1]) - new Date(a[1])).slice(0, tight ? 3 : 4).map(([t, a], n) => (
+                <Box key={n} sx={{ minHeight: tight ? 38 : 44, py: 0.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, px: '22px', fontSize: tight ? 15 : 16, borderTop: n ? `1px solid ${LINE}` : 0 }}><span>{t}</span><Muted sx={{ flex: 'none', whiteSpace: 'nowrap' }}>{when(a)}</Muted></Box>
               ))}
             </Box>
           </Card>
@@ -424,13 +424,17 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
       </FormDialog>
       <Tell open={dlg === 'reminded'} title="Reminder sent" onClose={() => setDlg('')} text={`${r.consumer?.name || 'The consumer'} receives it in the app and by email.`} buttons={[['OK', () => setDlg('')]]} />
       {/* The whole photo shows (client 2026-12-21: it was cut to a strip). */}
-      <FormDialog open={dlg === 'record'} title="Handover record" width={760} onClose={() => setDlg('')}
+      <FormDialog open={dlg === 'record'} title="Handover record" width={980} onClose={() => setDlg('')}
         actions={<><Outlined onClick={() => setDlg('')}>Close</Outlined><Primary onClick={() => { setDlg(''); window.print(); }}>Save as PDF</Primary></>}>
+        {/* The details beside the photos, so the photos can be tall and
+            whole (client 2026-12-21). */}
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 3, alignItems: 'start' }}>
         <KV rows={[['Rental', r.ref], ['Handed over', `${when(r.handover?.at)}, ${r.pickup?.place}`], ['By', r.handover?.by || '–'], ['Received by', `${r.handover?.signedBy || r.consumer?.name}, signed`], ['Pieces', `${r.items.length} of ${r.items.length} scanned`], ['Condition', r.handover?.condition || 'Very good']]} />
-        <Box sx={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(3, (r.handover?.photos?.length || r.items.length))}, 1fr)`, gap: 1.5 }}>
-          {(r.handover?.photos?.length ? r.handover.photos : r.items.map((i) => i.image)).slice(0, 3).map((p, i) => (
-            <Box key={i}><Box component="img" alt="" src={img(p, 900)} sx={{ width: '100%', height: (r.handover?.photos?.length || r.items.length) > 1 ? 'min(34vh, 300px)' : 'min(44vh, 420px)', objectFit: 'contain', borderRadius: '12px', bgcolor: '#f5f3ef', display: 'block' }} /></Box>
+        <Box sx={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(2, (r.handover?.photos?.length || r.items.length))}, 1fr)`, gap: 1.5 }}>
+          {(r.handover?.photos?.length ? r.handover.photos : r.items.map((i) => i.image)).slice(0, 4).map((p, i) => (
+            <Box key={i}><Box component="img" alt="" src={img(p, 900)} sx={{ width: '100%', height: (r.handover?.photos?.length || r.items.length) > 2 ? 'clamp(150px, calc((100vh - 300px) / 2), 260px)' : 'clamp(240px, calc(100vh - 300px), 520px)', objectFit: 'contain', borderRadius: '12px', bgcolor: '#f5f3ef', display: 'block' }} /></Box>
           ))}
+        </Box>
         </Box>
       </FormDialog>
       <FormDialog open={dlg === 'terms'} title="Rental terms" onClose={() => setDlg('')} actions={<Primary onClick={() => setDlg('')}>Close</Primary>}>

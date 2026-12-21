@@ -197,18 +197,19 @@ export function KV({ rows, rowH = 44 }) {
 }
 
 /** A time line: done (filled), now (ring), next (empty). */
-export function Steps({ items }) {
+// dense: lower steps on a short window (1280x720, client 2026-12-21).
+export function Steps({ items, dense }) {
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', mt: 1 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', mt: dense ? 0.5 : 1 }}>
       {items.map(([title, sub, state], i) => (
-        <Box key={i} sx={{ display: 'flex', gap: 1.75, minHeight: 54 }}>
+        <Box key={i} sx={{ display: 'flex', gap: 1.75, minHeight: dense ? 40 : 54 }}>
           <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 18, flex: 'none' }}>
             <Box sx={{ width: 14, height: 14, mt: '5px', borderRadius: '50%', boxSizing: 'border-box', bgcolor: state === 'done' ? NAVY : '#fff', border: `2.5px solid ${state === 'next' ? '#c4cfdb' : NAVY}` }} />
             {i < items.length - 1 && <Box sx={{ flex: 1, width: 2, bgcolor: state === 'done' ? NAVY : '#d3dbe5', my: '2px' }} />}
           </Box>
-          <Box sx={{ minWidth: 0, pb: 1 }}>
-            <Typography sx={{ fontSize: 16, fontWeight: state === 'now' ? 400 : 300 }}>{title}</Typography>
-            <Typography sx={{ fontSize: 14, color: MUTED }}>{sub}</Typography>
+          <Box sx={{ minWidth: 0, pb: dense ? 0.25 : 1 }}>
+            <Typography sx={{ fontSize: dense ? 15 : 16, lineHeight: dense ? 1.3 : undefined, fontWeight: state === 'now' ? 400 : 300 }}>{title}</Typography>
+            <Typography sx={{ fontSize: dense ? 13 : 14, lineHeight: dense ? 1.3 : undefined, color: MUTED }}>{sub}</Typography>
           </Box>
         </Box>
       ))}
