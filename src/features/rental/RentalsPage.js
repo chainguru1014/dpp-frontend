@@ -213,6 +213,8 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
     window.addEventListener('resize', fit);
     return () => { clearTimeout(tm); window.removeEventListener('resize', fit); };
   }, [d?.rental?.status]);
+  // Short windows (e.g. 1280x720): lower rows, so the page still fits.
+  const tight = !!fitH && fitH < 700;
   if (!d) return <Loader label="Loading the rental…" />;
   const r = d.rental;
   const act = async (body, after) => {
@@ -240,16 +242,16 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
         <PageHeader title={r.ref} />
         <Box ref={fitRef} sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: '20px', alignItems: 'stretch', minHeight: { lg: fitH || undefined } }}>
           <Col>
-            <Card>
+            <Card sx={tight ? { p: '14px 22px' } : undefined}>
               <CardHead title="Request" right={<Badge strong>Waiting</Badge>} />
-              <Box sx={{ mt: 1 }}><KV rows={[['Consumer', who(r)], ['Piece', itemsLabel(r)], ['Period', `${period(r.from, r.until)}, ${r.days} days`], ['Pick-up', r.pickup?.how === 'courier' ? `Courier${r.pickup.address ? `, ${r.pickup.address}` : ''}` : `${r.pickup?.place}${r.pickup?.time ? `, ${r.pickup.time}` : ''}`], ['Rent', euro(r.price)], ['Deposit', `${euro(r.deposit)}, refunded after the return`], ['Received', when(r.createdAt)]]} /></Box>
+              <Box sx={{ mt: 1 }}><KV rowH={tight ? 34 : 44} rows={[['Consumer', who(r)], ['Piece', itemsLabel(r)], ['Period', `${period(r.from, r.until)}, ${r.days} days`], ['Pick-up', r.pickup?.how === 'courier' ? `Courier${r.pickup.address ? `, ${r.pickup.address}` : ''}` : `${r.pickup?.place}${r.pickup?.time ? `, ${r.pickup.time}` : ''}`], ['Rent', euro(r.price)], ['Deposit', `${euro(r.deposit)}, refunded after the return`], ['Received', when(r.createdAt)]]} /></Box>
               {r.message && <Words sx={{ mt: 1 }}>“{r.message}”</Words>}
             </Card>
-            <Card grow>
+            <Card grow sx={tight ? { p: '14px 22px' } : undefined}>
               <CardHead title="Can we do it?" />
               <Box sx={{ mx: '-22px', mt: 1 }}>
                 {[[`${r.items[0]?.size || 'Size'} on these dates`, c ? (c.free ? `${pieces(c.free)} free` : 'Not free') : '–', !!c?.free], ['Cleaning before the start', 'Planned', true], ['Earlier rentals', d.earlierCompleted ? `${d.earlierOnTime} of ${d.earlierCompleted} back on time` : 'First rental', true], ['Deposit card', 'Checked', true]].map(([k, v, good], i) => (
-                  <Box key={k} sx={{ minHeight: 48, display: 'flex', alignItems: 'center', gap: 1.5, px: '22px', borderTop: i ? `1px solid ${LINE}` : 0 }}>
+                  <Box key={k} sx={{ minHeight: tight ? 38 : 48, display: 'flex', alignItems: 'center', gap: 1.5, px: '22px', borderTop: i ? `1px solid ${LINE}` : 0 }}>
                     <CheckCircleOutlineIcon sx={{ color: good ? NAVY : '#9aa6b2' }} /><Typography sx={{ flex: 1, fontSize: 16 }}>{k}</Typography><Muted>{v}</Muted>
                   </Box>
                 ))}
@@ -257,20 +259,20 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
             </Card>
           </Col>
           <Col>
-            <Card grow>
+            <Card grow sx={tight ? { p: '14px 22px' } : undefined}>
               <CardHead title="The piece" right={c?.options?.length > 1 && d.canWrite ? <Link onClick={() => setDlg('choose')}>Change</Link> : null} />
-              <Box sx={{ display: 'flex', gap: 2, mt: 1.25, flex: '1 1 0', minHeight: 150 }}>
+              <Box sx={{ display: 'flex', gap: 2, mt: tight ? 0.75 : 1.25, flex: '1 1 0', minHeight: tight ? 100 : 150 }}>
                 {r.items.map((it) => <Box key={it.productName + it.size} component="img" alt={it.productName} src={img(it.image, 500)} sx={{ flex: 1, minWidth: 0, height: '100%', objectFit: 'contain', bgcolor: '#f5f3ef', borderRadius: '16px' }} />)}
               </Box>
-              <Words sx={{ mt: 1.25 }}>{option ? `${option.code}, ${option.size}, ${option.place}. ${option.condition || 'Very good'} condition.` : 'No piece of this size is free on these dates.'}</Words>
+              <Words sx={{ mt: tight ? 0.75 : 1.25 }}>{option ? `${option.code}, ${option.size}, ${option.place}. ${option.condition || 'Very good'} condition.` : 'No piece of this size is free on these dates.'}</Words>
             </Card>
-            <Card>
+            <Card sx={tight ? { p: '14px 22px' } : undefined}>
               <CardHead title="Earlier rentals" right={d.earlierCompleted ? <Muted>{`${d.earlierOnTime} of ${d.earlierCompleted} back on time`}</Muted> : null} />
               <Box sx={{ mx: '-22px', mt: 0.5 }}>
                 {d.earlier.length === 0 && <Typography sx={{ px: '22px', py: 1.5, color: MUTED }}>The first rental of {first}.</Typography>}
-                {d.earlier.slice(0, 4).map((e, n) => (
-                  <ButtonBase key={e._id} onClick={() => onNext(e.ref)} sx={{ width: '100%', minHeight: 44, display: 'flex', alignItems: 'center', gap: 1.5, px: '22px', fontSize: 16, justifyContent: 'flex-start', borderTop: n ? `1px solid ${LINE}` : 0 }}>
-                    <Box component="span" sx={{ width: 92, flexShrink: 0, color: NAVY, fontWeight: 400, textAlign: 'left' }}>{e.ref}</Box>
+                {d.earlier.slice(0, tight ? 3 : 4).map((e, n) => (
+                  <ButtonBase key={e._id} onClick={() => onNext(e.ref)} sx={{ width: '100%', minHeight: tight ? 36 : 44, display: 'flex', alignItems: 'center', gap: 1.5, px: '22px', fontSize: tight ? 15 : 16, justifyContent: 'flex-start', borderTop: n ? `1px solid ${LINE}` : 0 }}>
+                    <Box component="span" sx={{ width: tight ? 80 : 92, flexShrink: 0, color: NAVY, fontWeight: 400, textAlign: 'left' }}>{e.ref}</Box>
                     <Box component="span" sx={{ flex: 1, minWidth: 0, textAlign: 'left', lineHeight: 1.3, py: 0.75 }}>{itemsLabel(e)}</Box>
                     <Badge>{rentalStatus(e)}</Badge><ChevronRightIcon sx={{ color: NAVY, fontSize: 18 }} />
                   </ButtonBase>
@@ -278,7 +280,7 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
               </Box>
             </Card>
             {d.canWrite && (
-              <Box sx={{ display: 'flex', gap: 1.5, '& > *': { flex: 1, minHeight: 48 } }}>
+              <Box sx={{ display: 'flex', gap: 1.5, '& > *': { flex: 1, minHeight: tight ? 44 : 48 } }}>
                 <Outlined onClick={() => { setMsg(`${r.items[0]?.size || 'This size'} is booked on these dates.`); setDlg('decline'); }}>Decline</Outlined>
                 <Primary disabled={!c?.free} onClick={() => { setMsg(`Your rental is confirmed. ${r.pickup?.how === 'courier' ? `The piece arrives on ${day(r.from)}.` : `Please pick it up at ${r.pickup?.place} on ${day(r.from)}.`}`); setDlg('approve'); }}>Approve</Primary>
               </Box>

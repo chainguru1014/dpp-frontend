@@ -182,11 +182,12 @@ export function Table({ columns, rows, rowH = 58, nested = false, empty = 'Nothi
 }
 
 /** Label and value rows. */
-export function KV({ rows }) {
+// rowH: a lower row on short windows (a rental request at 1280x720).
+export function KV({ rows, rowH = 44 }) {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
       {rows.filter(Boolean).map(([k, v], i) => (
-        <Box key={k} sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, minHeight: 44, borderTop: i ? `1px solid ${LINE}` : 0, fontSize: 16 }}>
+        <Box key={k} sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, minHeight: rowH, borderTop: i ? `1px solid ${LINE}` : 0, fontSize: 16 }}>
           <Typography sx={{ fontSize: 16, color: MUTED, flex: 'none' }}>{k}</Typography>
           <Typography component="div" sx={{ fontSize: 16, textAlign: 'right', minWidth: 0 }}>{v}</Typography>
         </Box>
