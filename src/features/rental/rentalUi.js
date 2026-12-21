@@ -266,7 +266,9 @@ export function FormDialog({ open, title, onClose, children, actions, width = 60
 /** A centred message: round icon, title, words, buttons. */
 export function Tell({ open, alert, title, text, buttons = [], onClose }) {
   return (
-    <Dialog open={!!open} onClose={onClose} maxWidth={false} PaperProps={{ sx: { width: 480, maxWidth: 'calc(100% - 32px)' } }}>
+    // Stays until one of its buttons is pressed (client 2026-12-21): a click
+    // beside it does not close it.
+    <Dialog open={!!open} onClose={(e, why) => { if (why !== 'backdropClick') onClose?.(); }} maxWidth={false} PaperProps={{ sx: { width: 480, maxWidth: 'calc(100% - 32px)' } }}>
       <Box sx={{ p: '30px', display: 'flex', flexDirection: 'column', gap: 1.75, alignItems: 'center', textAlign: 'center' }}>
         <Box sx={{ width: 68, height: 68, borderRadius: '50%', bgcolor: '#2a78bd', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {alert ? <ErrorOutlineIcon sx={{ color: '#fff', fontSize: 36 }} /> : <CheckIcon sx={{ color: '#fff', fontSize: 36 }} />}

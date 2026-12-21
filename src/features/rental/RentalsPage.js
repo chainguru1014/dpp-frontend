@@ -231,7 +231,11 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
   const extPrice = (n) => Math.round((perDay * n * 0.6) / 5) * 5;
 
   // ----- A request -----
-  if (r.status === 'requested') {
+  // The "approved / declined / completed" dialog stays until its button is
+  // pressed (client 2026-12-21): the page reloads at once and the status
+  // moves on, so the view the dialog belongs to is kept while it is open.
+  const view = ['approved', 'declined'].includes(dlg) ? 'requested' : dlg === 'closed' ? 'inspection' : r.status;
+  if (view === 'requested') {
     const c = d.check?.[0];
     const option = chosen || c?.options?.find((u) => u.status === 'available' && u.place === r.pickup?.place) || c?.options?.[0];
     return (
@@ -311,7 +315,7 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
   }
 
   // ----- A return to decide on -----
-  if (r.status === 'inspection') {
+  if (view === 'inspection') {
     const back = r.items.filter((i) => i.back).length;
     const stained = r.items.some((i) => /stain|wine|mark|damage/i.test(i.conditionBack || ''));
     return (
