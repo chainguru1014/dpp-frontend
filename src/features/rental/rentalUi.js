@@ -149,7 +149,7 @@ export const Link = ({ children, onClick }) => (
  *  and more on "Show more" (user, 2026-12-21). Give `ref` to the Table as
  *  bodyRef; `shown` rows; `onMore` for ShowMore; `reset` when the list
  *  changes. */
-export function useFitList(rowH = 58, below = 76) {
+export function useFitList(rowH = 58, below = 64) {
   const [more, setMore] = useState(0);
   const [ref, n] = useFitRows(rowH, 0, below, 3, false, more > 0);
   return { ref, shown: n + more, onMore: () => setMore((m) => m + n), reset: () => setMore(0) };
