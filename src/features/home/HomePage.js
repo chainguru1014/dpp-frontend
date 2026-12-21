@@ -28,13 +28,14 @@ import PageHeader from '../../components/PageHeader';
 import HomeArt from './HomeArt';
 import AskField from '../../components/AskField';
 import { useRoomHeight } from '../../hooks/useFitRows';
+import { fmtDay } from '../../utils/euDate';
 import { getAllCompanies, getAnalytics, getCaptureStats, getServiceRequests, listBrands } from '../../helper';
 import { useAuth } from '../auth/AuthContext';
 import { rentalApi, openRentalItem } from '../rental/rentalApi';
 import { secondLifeApi } from '../secondlife/secondLifeApi';
 import SellOutlinedIcon from '@mui/icons-material/SellOutlined';
 import RecyclingIcon from '@mui/icons-material/Recycling';
-import RequestQuoteOutlinedIcon from '@mui/icons-material/RequestQuoteOutlined';
+import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
 import AllInboxOutlinedIcon from '@mui/icons-material/AllInboxOutlined';
 import EventNoteOutlinedIcon from '@mui/icons-material/EventNoteOutlined';
 import DryCleaningOutlinedIcon from '@mui/icons-material/DryCleaningOutlined';
@@ -90,15 +91,15 @@ export default function HomePage({
         setRental(sum.data);
         const list = [];
         const first = req.ok ? req.data.items[0] : null;
-        const one = (r) => (r?.items?.length > 1 ? `${r.items.length} pieces` : [r?.items?.[0]?.productName?.split(' ').slice(-1)[0]?.toLowerCase(), r?.items?.[0]?.size].filter(Boolean).join(' '));
-        if (first) list.push({ key: 'rn-req', title: (sum.data.rentals.requests + sum.data.rentals.extensionAsked) > 1 ? (isAdmin ? `${sum.data.rentals.requests + sum.data.rentals.extensionAsked} rentals to approve` : `Approve ${sum.data.rentals.requests + sum.data.rentals.extensionAsked} rentals`) : (isAdmin ? 'A rental to approve' : 'Approve a rental'), sub: `${first.ref}, ${one(first)}`, Icon: EventNoteOutlinedIcon, page: 'rentals', before: () => openRentalItem('rentals', first.ref) });
+        const one = (r) => (r?.items?.length > 1 ? `${r.items.length} pieces` : [r?.items?.[0]?.productName?.split(' ').slice(-1)[0]?.toLowerCase(), r?.items?.[0]?.size ? `size ${r.items[0].size}` : ''].filter(Boolean).join(', '));
+        if (first) list.push({ key: 'rn-req', title: (sum.data.rentals.requests + sum.data.rentals.extensionAsked) > 1 ? (isAdmin ? `${sum.data.rentals.requests + sum.data.rentals.extensionAsked} rentals to approve` : `Approve ${sum.data.rentals.requests + sum.data.rentals.extensionAsked} rentals`) : (isAdmin ? 'A rental to approve' : 'Approve a rental'), sub: `Oldest: ${first.ref}, ${one(first)}`, Icon: EventNoteOutlinedIcon, page: 'rentals', before: () => openRentalItem('rentals', first.ref) });
         const nb = (sum.data.batches.open || []).find((b) => b.status === 'sent' && b.back < b.total && b.backBy && new Date(b.backBy) <= new Date());
-        if (nb) list.push({ key: 'rn-nb', title: nb.total - nb.back > 1 ? `${nb.total - nb.back} pieces are not back` : 'A piece is not back', sub: `${nb.ref}, from the ${nb.kind === 'repair' ? 'atelier' : 'cleaner'}`, Icon: ErrorOutlineIcon, page: 'rentalCleaning', before: () => openRentalItem('cleaning', nb.ref) });
+        if (nb) list.push({ key: 'rn-nb', title: `${nb.total - nb.back > 1 ? `${nb.total - nb.back} pieces are` : 'A piece is'} not back from the ${nb.kind === 'repair' ? 'atelier' : 'cleaner'}`, sub: `Batch ${nb.ref}, due back ${fmtDay(nb.backBy)}`, Icon: ErrorOutlineIcon, page: 'rentalCleaning', before: () => openRentalItem('cleaning', nb.ref) });
         const items = due.ok ? due.data.items : [];
         const late = items.find((r) => r.overdue);
-        if (late) list.push({ key: 'rn-late', title: sum.data.rentals.overdue > 1 ? `${sum.data.rentals.overdue} returns are late` : 'A return is late', sub: `${late.ref}, ${late.daysLate} ${late.daysLate === 1 ? 'day' : 'days'}`, Icon: ScheduleIcon, page: 'rentals', before: () => openRentalItem('rentals', late.ref) });
+        if (late) list.push({ key: 'rn-late', title: sum.data.rentals.overdue > 1 ? `${sum.data.rentals.overdue} returns are late` : 'A return is late', sub: `${late.ref}, ${late.daysLate} ${late.daysLate === 1 ? 'day' : 'days'} late`, Icon: ScheduleIcon, page: 'rentals', before: () => openRentalItem('rentals', late.ref) });
         const dec = items.find((r) => r.status === 'inspection');
-        if (dec) list.push({ key: 'rn-dec', title: isAdmin ? 'A return to decide on' : 'Decide on a return', sub: `${dec.ref}, ${dec.items.length} ${dec.items.length === 1 ? 'piece' : 'pieces'}`, Icon: MoveToInboxOutlinedIcon, page: 'rentals', before: () => openRentalItem('rentals', dec.ref) });
+        if (dec) list.push({ key: 'rn-dec', title: isAdmin ? 'A returned rental to check' : 'Check a returned rental', sub: `${dec.ref}, ${dec.items.length} ${dec.items.length === 1 ? 'piece' : 'pieces'} back in the boutique`, Icon: MoveToInboxOutlinedIcon, page: 'rentals', before: () => openRentalItem('rentals', dec.ref) });
         setRentalTodo(list);
       });
       secondLifeApi.summary(token).then((sl) => {
@@ -106,8 +107,8 @@ export default function HomePage({
         const d = sl.data;
         const list = [];
         const plural = (n, one, many) => (n === 1 ? one : many.replace('{n}', fmt(n)));
-        if (d.toQuote + d.toSend > 0) list.push({ key: 'sl-quote', title: isAdmin ? plural(d.toQuote + d.toSend, 'A repair quote to send', '{n} repair quotes to send') : plural(d.toQuote + d.toSend, 'Send a repair quote', 'Send {n} repair quotes'), sub: 'Pieces handed in for repair', Icon: RequestQuoteOutlinedIcon, page: 'serviceRequests' });
-        if (d.toCheck + d.toGiveBack > 0) list.push({ key: 'sl-offer', title: isAdmin ? plural(d.toCheck, 'A final offer to make', '{n} final offers to make') : plural(d.toCheck, 'Make a final offer', 'Make {n} final offers'), sub: 'Pieces handed in to sell back', Icon: SellOutlinedIcon, page: 'serviceRequests' });
+        if (d.toQuote + d.toSend > 0) list.push({ key: 'sl-quote', title: isAdmin ? plural(d.toQuote + d.toSend, 'A repair quote to send', '{n} repair quotes to send') : plural(d.toQuote + d.toSend, 'Send a repair quote', 'Send {n} repair quotes'), sub: 'Handed in, or back from the atelier', Icon: ReceiptLongOutlinedIcon, page: 'serviceRequests' });
+        if (d.toCheck + d.toGiveBack > 0) list.push({ key: 'sl-offer', title: isAdmin ? plural(d.toCheck, 'A final offer to make', '{n} final offers to make') : plural(d.toCheck, 'Make a final offer', 'Make {n} final offers'), sub: plural(d.toCheck, 'A piece handed in to sell back', '{n} pieces handed in to sell back'), Icon: SellOutlinedIcon, page: 'serviceRequests' });
         if (d.preOwned?.toList > 0) list.push({ key: 'sl-list', title: isAdmin ? plural(d.preOwned.toList, 'A pre-owned piece to list', '{n} pre-owned pieces to list') : plural(d.preOwned.toList, 'List a pre-owned piece', 'List {n} pre-owned pieces'), sub: 'Bought back and checked', Icon: SellOutlinedIcon, page: 'preOwned' });
         if (d.bag && d.bag.pieces >= d.bag.capacity) list.push({ key: 'sl-bag', title: isAdmin ? 'A recycling bag is full' : 'Send the recycling bag', sub: `${d.bag.ref}, ${d.bag.pieces} pieces`, Icon: RecyclingIcon, page: 'recycling' });
         setSlTodo(list);
@@ -148,12 +149,14 @@ export default function HomePage({
     { label: 'All pieces', value: rental.units.total, sub: `${fmt(rental.units.available || 0)} available`, Icon: AllInboxOutlinedIcon, page: 'rentalInventory' },
     { label: 'On rent', value: rental.units.on_rent || 0, sub: `${fmt(rental.rentals.onRent)} consumers`, Icon: EventNoteOutlinedIcon, page: 'rentals' },
     { label: 'Cleaning and repair', value: (rental.units.cleaning || 0) + (rental.units.repair || 0), sub: `${fmt(rental.units.cleaning || 0)} cleaning, ${fmt(rental.units.repair || 0)} repair`, Icon: DryCleaningOutlinedIcon, page: 'rentalCleaning' },
-    { label: 'Requests to do', value: rental.rentals.requests + rental.rentals.extensionAsked + (requests || 0), sub: `${fmt(rental.rentals.requests)} rentals, ${fmt(rental.rentals.extensionAsked)} to extend`, Icon: HandymanOutlinedIcon, page: 'rentals' },
+    // Every request still open; the line says what they are (2026-12-21:
+    // "5 rentals, 1 to extend" did not add up to the 21 shown).
+    { label: 'Open requests', value: rental.rentals.requests + rental.rentals.extensionAsked + (requests || 0), sub: `${fmt(rental.rentals.requests + rental.rentals.extensionAsked)} rentals, ${fmt(requests || 0)} service`, Icon: HandymanOutlinedIcon, page: 'rentals' },
   ] : [
     { label: 'Products', value: productCount, sub: 'Your company', Icon: Inventory2OutlinedIcon, page: 'products' },
     codesFigure,
     { label: 'Consumer scans', value: totals?.scans, sub: scanDelta != null ? `${scanDelta > 0 ? '+' : ''}${Math.round(scanDelta)}% in 30 days` : 'Your products', Icon: QrCodeScannerIcon, page: 'history' },
-    { label: 'Requests to do', value: requests, sub: 'Service requests', Icon: HandymanOutlinedIcon, page: 'serviceRequests' },
+    { label: 'Open requests', value: requests, sub: 'Repair, resale, recycling', Icon: HandymanOutlinedIcon, page: 'serviceRequests' },
   ]).filter((f) => canSee(f.page));
 
   // ----- To do today (client 2026-12-20: on top of Quick actions) -----
@@ -384,6 +387,17 @@ export default function HomePage({
         t.style.fontSize = `${size}px`;
       }
     });
+    // The to-do lines: a little smaller rather than cut.
+    document.querySelectorAll('.fit-line').forEach((t) => {
+      t.style.fontSize = '';
+      let size = parseFloat(window.getComputedStyle(t).fontSize) || 15;
+      while (t.scrollWidth > t.clientWidth + 1 && size > 11.5) {
+        size -= 0.5;
+        t.style.fontSize = `${size}px`;
+      }
+    });
+    // A card row cut at the bottom: one row fewer.
+    if (fit && root.scrollHeight > root.clientHeight + 1 && Math.min(rows, rowCap) > 1) setRowCap(Math.min(rows, rowCap) - 1);
     const first = root.querySelector('.MuiButton-root');
     const w = first ? Math.round(first.getBoundingClientRect().width) : 0;
     if (w && w !== mainBtnW) setMainBtnW(w);
@@ -392,8 +406,12 @@ export default function HomePage({
     const inset = last ? Math.max(0, Math.round(root.getBoundingClientRect().right - last.getBoundingClientRect().right)) : 0;
     if (inset !== dashInset) setDashInset(inset);
   });
-  // Card rows: icon, title, line, main button, then the other tasks.
-  const cardRows = 3 + rows;
+  // Card rows: icon, title, line, main button, then the other tasks. Rows
+  // that do not fit the window are left out (they stay in the menu), so no
+  // row is cut and the page does not scroll (user, 2026-12-21).
+  const [rowCap, setRowCap] = useState(99);
+  useEffect(() => { setRowCap(99); }, [room, tasksW, rows]);
+  const cardRows = 3 + Math.max(1, Math.min(rows, rowCap));
   // Narrow cards: the menu's short names and no chevrons, so nothing is cut.
   const narrowCards = !!tasksW && (side ? tasksW / groups.length : tasksW / 2) < 250;
   // Phones: the page scrolls like any other.
@@ -436,8 +454,8 @@ export default function HomePage({
         </Box>
 
         {/* To do today, on top of Quick actions (client 2026-12-20). */}
-        <Box component="section" aria-label={isAdmin ? 'Waiting at the companies' : 'To do today'} sx={{ minWidth: 0, mt: 'clamp(4px, 1.2vh, 14px)' }}>
-          <Typography component="h2" sx={{ fontSize: 'clamp(18px, 2.4vh, 22px)', fontWeight: 300, color: '#1c1c1e', lineHeight: 1.2, mb: 'clamp(8px, 1.4vh, 14px)' }}>{isAdmin ? 'Waiting at the companies' : 'To do today'}</Typography>
+        <Box component="section" aria-label={isAdmin ? 'Waiting at the companies' : 'Waiting for you'} sx={{ minWidth: 0, mt: 'clamp(4px, 1.2vh, 14px)' }}>
+          <Typography component="h2" sx={{ fontSize: 'clamp(18px, 2.4vh, 22px)', fontWeight: 300, color: '#1c1c1e', lineHeight: 1.2, mb: 'clamp(8px, 1.4vh, 14px)' }}>{isAdmin ? 'Waiting at the companies' : 'Waiting for you'}</Typography>
           {todo.length ? (
             <Box sx={{ display: 'grid', gap: 'clamp(10px, 1.6vw, 20px)', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' } }}>
               {todo.map(({ key, title, sub, Icon, page, before }) => (
@@ -445,15 +463,15 @@ export default function HomePage({
                   sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 1.5, textAlign: 'left', minWidth: 0, px: 2, py: 1.5, borderRadius: '20px', bgcolor: '#fff', boxShadow: SOFT, '&:hover': { bgcolor: '#f6f9fd' }, '&:focus-visible': { outline: `2px solid ${NAVY}`, outlineOffset: 2 } }}>
                   <Box sx={{ width: 44, height: 44, flex: 'none', borderRadius: '50%', bgcolor: '#e8f1fb', color: NAVY, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon sx={{ fontSize: 22 }} /></Box>
                   <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Typography noWrap sx={{ fontSize: 16.5, fontWeight: 400, color: '#1c1c1e', lineHeight: 1.3 }}>{title}</Typography>
-                    <Typography noWrap sx={{ fontSize: 14, fontWeight: 300, color: '#5f6b7a', lineHeight: 1.3 }}>{sub}</Typography>
+                    <Typography noWrap className="fit-line" sx={{ fontSize: 16.5, fontWeight: 400, color: '#1c1c1e', lineHeight: 1.3, textOverflow: 'clip' }}>{title}</Typography>
+                    <Typography noWrap className="fit-line" sx={{ fontSize: 14, fontWeight: 300, color: '#5f6b7a', lineHeight: 1.3, textOverflow: 'clip' }}>{sub}</Typography>
                   </Box>
                   <ChevronRightIcon sx={{ color: NAVY, fontSize: 20, flex: 'none' }} />
                 </ButtonBase>
               ))}
             </Box>
           ) : (
-            <Typography sx={{ fontSize: 15, fontWeight: 300, color: '#5f6b7a' }}>Nothing is waiting for you today.</Typography>
+            <Typography sx={{ fontSize: 15, fontWeight: 300, color: '#5f6b7a' }}>Nothing is waiting for you.</Typography>
           )}
         </Box>
 

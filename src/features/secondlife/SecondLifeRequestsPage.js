@@ -7,9 +7,8 @@ import ScheduleIcon from '@mui/icons-material/Schedule';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import LocalOfferOutlinedIcon from '@mui/icons-material/LocalOfferOutlined';
 import RecyclingIcon from '@mui/icons-material/Recycling';
-import RequestQuoteOutlinedIcon from '@mui/icons-material/RequestQuoteOutlined';
+import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
 import TuneIcon from '@mui/icons-material/Tune';
-import HistoryIcon from '@mui/icons-material/History';
 import CloseIcon from '@mui/icons-material/Close';
 import AddIcon from '@mui/icons-material/Add';
 import PageHeader, { BarTabs } from '../../components/PageHeader';
@@ -19,7 +18,6 @@ import { ShowMore } from '../../components/TopPager';
 import { useBackTrail } from '../../utils/pageBack';
 import { notifyError } from '../../utils/feedbackBus';
 import { getSizedFileUrl } from '../../helper';
-import ServiceRequestsPage from '../circular/ServiceRequestsPage';
 import { secondLifeApi, STAGE, HOUSE_TURN, DONE, takeSecondLifeItem, openSecondLifeItem } from './secondLifeApi';
 import {
   Badge, Card, CardHead, Col, Figure, Figures, FormDialog, Grid2, KV, Link, Outlined, PieceCell, Pills, Primary, Steps, Table, Tell, Words, day, euro, when,
@@ -28,8 +26,8 @@ import {
 // Service requests (design A38, A70 – A75, 2026-12-21): consumers' repair,
 // resale and recycling requests for their own pieces. Staff take the pieces
 // in with the app; here the house quotes repairs, makes final offers, gives
-// pieces back and declines. Older requests (sent from a product page before
-// My pieces) stay under "Earlier requests".
+// pieces back and declines. Older requests sent from a product page were
+// moved into this flow on 2026-12-21 (backup on the host, db-backups/).
 
 const PAGE = 8;
 const KINDS = [['repair', 'Repair'], ['resell', 'Resell'], ['recycle', 'Recycle']];
@@ -221,8 +219,6 @@ export default function SecondLifeRequestsPage({ token, showCompany, onOpenPage,
   useBackTrail(seg, setSeg);
   const [sel, setSel] = useState(() => takeSecondLifeItem('requests'));
   useBackTrail(sel, setSel);
-  const [legacy, setLegacy] = useState(false);
-  useBackTrail(legacy, setLegacy);
   const [q, setQ] = useState('');
   const [data, setData] = useState(null);
   const [summary, setSummary] = useState(null);
@@ -237,19 +233,18 @@ export default function SecondLifeRequestsPage({ token, showCompany, onOpenPage,
   }, [token, kind, seg, q]);
   useEffect(() => { setData(null); setShown(PAGE); load(); }, [load]);
 
-  if (legacy) return <ServiceRequestsPage token={token} showCompany={showCompany} onOpenProducts={onOpenProducts} />;
   if (sel) return <RequestView token={token} rkey={sel} onChanged={load} onOpenPage={onOpenPage} />;
 
   const c = data?.counts?.[kind] || {};
   const n = (...st) => st.reduce((s, x) => s + (c[x] || 0), 0);
   const figures = kind === 'repair' ? [
     [MoveToInboxOutlinedIcon, 'To hand in', n('requested'), 'Coming to the boutique'],
-    [RequestQuoteOutlinedIcon, 'To quote', n('received', 'at_atelier'), 'Handed in or at the atelier'],
+    [ReceiptLongOutlinedIcon, 'To quote', n('received', 'at_atelier'), 'Handed in or at the atelier'],
     [ScheduleIcon, 'Quote sent', n('quote_sent'), 'Waiting for the consumer'],
     [BuildOutlinedIcon, 'In repair', n('in_repair', 'ready'), `${n('ready')} ready to collect`],
   ] : kind === 'resell' ? [
     [MoveToInboxOutlinedIcon, 'To hand in', n('requested'), 'Coming to the boutique'],
-    [RequestQuoteOutlinedIcon, 'To check and offer', n('received'), 'Handed in'],
+    [ReceiptLongOutlinedIcon, 'To check and offer', n('received'), 'Handed in'],
     [ScheduleIcon, 'Offer sent', n('offer_sent'), `${n('returning')} to give back`],
     [LocalOfferOutlinedIcon, 'Pre-owned to list', summary?.preOwned?.toList || 0, `${summary?.preOwned?.listed || 0} listed`, () => onOpenPage('preOwned')],
   ] : [
@@ -266,7 +261,6 @@ export default function SecondLifeRequestsPage({ token, showCompany, onOpenPage,
   );
   // Behind "⋯", so the top bar never runs under the bell (2026-12-20).
   const more = [
-    { label: 'Earlier requests', icon: HistoryIcon, onClick: () => setLegacy(true) },
     { label: 'Second life settings', icon: TuneIcon, onClick: () => onOpenPage('secondLifeSettings') },
   ];
   return (
