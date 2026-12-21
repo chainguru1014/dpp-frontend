@@ -184,30 +184,32 @@ export default function HomePage({
       ['itemSearch', 'Product analysis', TravelExploreIcon, 'See where each of your products was scanned, when, and by whom'],
     ] },
   ] : [
-    { title: 'Products', line: isAdmin ? 'See every company’s products, their codes, rental pieces, life cycle and environmental impact. Each company’s Supervisor changes its own.' : 'Add and update your products, create QR, GS1, RFID and NFC codes for them, and record their life cycle and environmental impact.', Icon: Inventory2OutlinedIcon, Art: 'parcel', items: [
+    // The same groups as the menu (client 2026-12-21).
+    { title: 'Products', line: isAdmin ? 'See every company’s products, their codes, life cycle and environmental impact, and what the AI suggests to consumers. Each company’s Supervisor changes its own.' : 'Add and update your products, create QR, GS1, RFID and NFC codes for them, record their life cycle and environmental impact, and see what the AI suggests to consumers.', Icon: Inventory2OutlinedIcon, Art: 'parcel', items: [
       ['products', 'Products', Inventory2OutlinedIcon, isAdmin ? 'Every company’s products' : 'Add, edit and review your products', isAdmin ? 'View products' : 'Manage products'],
-      ['rentalInventory', 'Rental inventory', AllInboxOutlinedIcon, 'Every piece for rent, its place and its consumer'],
-      ['generateCode', 'Generate codes', QrCode2Icon, 'QR, GS1, RFID, NFC and barcodes'],
+      ['generateCode', isAdmin ? 'Generated codes' : 'Generate codes', QrCode2Icon, isAdmin ? 'The codes each company created' : 'QR, GS1, RFID, NFC and barcodes'],
       ['lca', 'Sustainability', EnergySavingsLeafOutlinedIcon, 'Life cycle and ESG figures'],
+      ['recommendations', 'AI recommendations', AutoAwesomeOutlinedIcon, 'Products the AI suggests to each consumer'],
     ] },
     { title: 'Traceability', line: 'See where each product has been, review consumer scans and suspected copies, and check the scans your staff record in the app.', Icon: RouteOutlinedIcon, Art: 'codes', items: [
       ['itemSearch', 'Product analysis', BarChartIcon, 'Each product’s journey and activity', 'View product analysis'],
-      ['rentalCleaning', 'Cleaning and repair', DryCleaningOutlinedIcon, 'Pieces at the cleaner or the atelier'],
       ['history', 'Scans and security', GppMaybeOutlinedIcon, 'Consumer scans and suspected copies', 'Scans & security'],
       ['captureHistory', 'Staff scan records', FactCheckOutlinedIcon, 'Scans recorded by staff in the app'],
+      ['rfidScan', 'RFID scanning', NfcIcon, 'Read RFID tags with a connected reader'],
     ] },
-    { title: 'Consumers', line: isAdmin ? 'Follow consumers’ rental, repair, resale and recycling requests at every company, review the products the AI suggests to them, and send announcements to every app user.' : 'Approve rental requests, follow each rental until it comes back, and answer service requests.', Icon: PeopleOutlineIcon, Art: 'people', items: [
+    { title: 'Rental and second life', line: isAdmin ? 'Follow every company’s rental pieces, rentals, cleaning and repairs, and consumers’ repair, resale and recycling requests.' : 'Approve rentals and follow each piece through cleaning and repair; answer repair, resale and recycling requests and list pre-owned pieces.', Icon: RecyclingIcon, Art: 'people', items: [
       ['rentals', 'Rentals', EventNoteOutlinedIcon, 'Rental requests and every rental until it is back', isAdmin ? 'View rentals' : 'Review rentals'],
-      ['serviceRequests', 'Service requests', HandymanOutlinedIcon, 'Repair, resale and recycling requests from consumers', 'Service requests'],
+      ['rentalInventory', 'Rental inventory', AllInboxOutlinedIcon, 'Every piece for rent, its place and its consumer'],
+      ['rentalCleaning', 'Cleaning and repair', DryCleaningOutlinedIcon, 'Rental pieces at the cleaner or the atelier'],
+      ['serviceRequests', 'Service requests', HandymanOutlinedIcon, 'Consumers’ repair, resale and recycling requests'],
       ['preOwned', 'Pre-owned', SellOutlinedIcon, 'Pieces bought back, to list in the boutique'],
-      ['recommendations', 'AI recommendations', AutoAwesomeOutlinedIcon, 'Products the AI suggests to each consumer'],
-      ...(isAdmin ? [['notifications', 'Announcements', CampaignOutlinedIcon, 'Messages to every app user']] : []),
     ] },
     isAdmin
-      ? { title: 'Administration', line: 'Manage the companies on the platform, their staff accounts, and the consumers who use the app.', Icon: BusinessOutlinedIcon, Art: 'buildings', items: [
+      ? { title: 'Administration', line: 'Manage the companies on the platform, their staff accounts and the consumers who use the app, and send announcements.', Icon: BusinessOutlinedIcon, Art: 'buildings', items: [
         ['companies', 'Companies', ApartmentOutlinedIcon, 'Brand companies on the platform', 'Manage companies'],
         ['employeeAuditLog', 'Employees', GroupsOutlinedIcon, 'Staff accounts of each company', 'Manage employees'],
         ['users', 'Consumers', PersonOutlineIcon, 'Consumer app accounts', 'Manage consumers'],
+        ['notifications', 'Announcements', CampaignOutlinedIcon, 'Messages to every app user'],
       ] }
       : { title: 'Your organisation', line: 'Keep your company profile up to date, manage your staff accounts, and set your rental rules.', Icon: BusinessOutlinedIcon, Art: 'buildings', items: [
         ['brand', 'Company profile', StorefrontOutlinedIcon, 'What consumers see of your brand', 'Manage company profile'],

@@ -359,8 +359,10 @@ const InnerPage = () => {
   // Supervisor and a working employee (their own company's products —
   // `products` is scoped that way).
   // Generate codes: only the super admin and Supervisors (client 2026-12-09).
-  // Since 2026-12-21 the super admin no longer creates a company's codes.
-  const canSeeGenerateCode = isSupervisor;
+  // Since 2026-12-21 the super admin no longer creates a company's codes;
+  // the super admin still sees every product's codes (view only).
+  const canSeeGenerateCode = isSupervisor || isAdmin;
+  const canMakeCodes = canManageProducts && !isAdmin;
   // Staff Management: super admin (every company), a company account or a
   // Supervisor (their own company's staff).
   const canSeeStaffManagement = isAdmin || isSupervisor || isCompanyAccount;
@@ -887,6 +889,13 @@ const InnerPage = () => {
   const wideEditor = useMediaQuery('(min-width:1280px)');
   // Small laptops (the CEO's 1280 x 720, up to 1366 wide): shorter top-bar buttons.
   const compactBar = useMediaQuery('(max-width:1366px)');
+  // The window's height: the menu's rows are sized from it (below).
+  const [winH, setWinH] = useState(() => (typeof window !== 'undefined' ? window.innerHeight : 900));
+  useEffect(() => {
+    const on = () => setWinH(window.innerHeight);
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
   // The product editor as a page (wide screens, the full form).
   // Not tied to activePage: when the menu leaves the editor, the dialog must
   // close as the same in-page element. Switching it to a portal with a
@@ -2486,11 +2495,8 @@ const InnerPage = () => {
     '& .MuiListItemButton-root': {
       borderRadius: '21px',
       mx: 0,
-      my: 0.25,
-      py: 0.25,
       px: 1.25,
-      minHeight: 40,
-      [compactMediaQuery]: { my: 0.1, minHeight: 38 },
+      // Height and spacing: set by navList from the window's height.
     },
     '& .MuiListItemText-root': { my: 0 },
     '& .MuiListItemIcon-root': { color: '#1c1c1e', minWidth: 36, justifyContent: 'flex-start' },
@@ -2534,7 +2540,7 @@ const InnerPage = () => {
         ['products', 'Products', Inventory2Icon, true, ['newProduct']],
         // Each product's journey and activity (client 2026-12-11).
         ['itemSearch', 'Product analysis', TravelExploreIcon, true],
-        ['generateCode', 'Generate codes', QrCode2Icon, canSeeGenerateCode],
+        ['generateCode', isAdmin ? 'Generated codes' : 'Generate codes', QrCode2Icon, canSeeGenerateCode],
         // The same inventory, read only (design A37).
         ['rentalInventory', 'Rental inventory', AllInboxIcon, true],
         ['captureHistory', 'My scan records', FactCheckIcon, canSeeCaptureHistory],
@@ -2545,23 +2551,17 @@ const InnerPage = () => {
     // No Home item, the logo opens Home; the Analytics Dashboard first,
     // under the logo (client 2026-12-17).
     { title: null, items: [['dashboard', 'Analytics dashboard', AnalyticsIcon, true]] },
+    // One set of groups, the same as the Home page's cards (client
+    // 2026-12-21: each page in the group it belongs to, no confusion).
     {
       key: 'products',
       title: 'Products',
       items: [
         ['products', 'Products', Inventory2Icon, true, ['newProduct']],
-        ['generateCode', 'Generate codes', QrCode2Icon, canSeeGenerateCode],
+        ['generateCode', isAdmin ? 'Generated codes' : 'Generate codes', QrCode2Icon, canSeeGenerateCode],
         ['lca', 'Sustainability', EnergySavingsLeafIcon, true, ['esg']],
-      ],
-    },
-    // Pieces rented out, their rentals, and their cleaning (design 2026-12-20).
-    {
-      key: 'rental',
-      title: 'Rental',
-      items: [
-        ['rentalInventory', 'Rental inventory', AllInboxIcon, true],
-        ['rentals', 'Rentals', EventNoteIcon, true],
-        ['rentalCleaning', 'Cleaning and repair', DryCleaningIcon, true],
+        // The products the AI suggests to each consumer (a preview).
+        ['recommendations', 'AI recommendations', AutoAwesomeIcon, true, ['chat']],
       ],
     },
     {
@@ -2575,14 +2575,15 @@ const InnerPage = () => {
         ['rfidScan', 'RFID scanning', RfidIcon, canSeeRfidScan],
       ],
     },
+    // Rented pieces, their rentals and care; then consumers' own pieces:
+    // repair, resale, recycling requests and the pre-owned rail.
     {
-      key: 'shoppers',
-      title: 'Consumers',
+      key: 'rental',
+      title: 'Rental and second life',
       items: [
-        // What the company's consumers get, as a preview, and what they ask for.
-        ['recommendations', 'AI recommendations', AutoAwesomeIcon, true, ['chat']],
-        // Repair, resell, recycle (second-life design A38 / A77, 2026-12-21):
-        // recycling and the settings open from Service requests.
+        ['rentalInventory', 'Rental inventory', AllInboxIcon, true],
+        ['rentals', 'Rentals', EventNoteIcon, true],
+        ['rentalCleaning', 'Cleaning and repair', DryCleaningIcon, true],
         ['serviceRequests', 'Service requests', HandymanIcon, canSeeItemSearch, ['recycling', 'secondLifeSettings']],
         ['preOwned', 'Pre-owned', SellOutlinedIcon, canSeeItemSearch],
       ],
@@ -2623,20 +2624,25 @@ const InnerPage = () => {
     );
   };
 
+  // The whole menu fits the window at every size, big or small, with no
+  // scroll bar (client 2026-12-21): the rows share the height the window
+  // leaves under the logo (between 26 and 40 px; the headings get smaller
+  // first).
+  const navRows = navGroups.reduce((n, g) => n + g.items.filter((it) => it[3]).length, 0);
+  const navHeads = navGroups.filter((g) => g.title && g.items.some((it) => it[3])).length;
+  // Paper (window − 24) − logo (58) − list padding (16 + 8) − a little air.
+  const navRoom = winH - 112;
+  const navFit = (head, gap) => Math.floor((navRoom - navHeads * (head + gap)) / Math.max(1, navRows)) - 2;
+  const roomy = navFit(28, 8) >= 34;
+  const navHeadH = roomy ? 28 : 20;
+  const navHeadGap = roomy ? 8 : 4;
+  const navRowH = Math.max(26, Math.min(40, navFit(navHeadH, navHeadGap)));
   const navList = (
-    // Small laptops: slightly lower rows and headings, so the menu fits
-    // without a scroll bar (client 2026-12-06).
     <List component="nav" aria-label="Main menu" sx={{
-      // A little lower under the logo, every role (client 2026-12-06).
       pt: 2,
-      '@media (max-width:1366px)': { pt: 1.5, '& .MuiListItemButton-root': { minHeight: 34, py: 0.25 }, '& .MuiListSubheader-root': { lineHeight: '22px', mt: 0.5 } },
-      // Short windows (the Supervisor's menu is the longest: 13 items).
-      '@media (max-width:1366px) and (max-height:700px)': { pt: 0.75, '& .MuiListItemButton-root': { minHeight: 31, py: 0 }, '& .MuiListSubheader-root': { lineHeight: '20px', mt: 0.25 } },
-      // A browser window on a 1280 x 720 screen (about 600-640 px tall after
-      // the tabs and address bar): tighter again, still no scroll bar for the
-      // longest menu (super admin, 13 items) (client 2026-12-06).
-      '@media (max-width:1366px) and (max-height:660px)': { pt: 0.25, '& .MuiListItemButton-root': { minHeight: 28, py: 0 }, '& .MuiListSubheader-root': { lineHeight: '18px', mt: 0.25 } },
-      '@media (max-width:1366px) and (max-height:580px)': { pt: 0, '& .MuiListItemButton-root': { minHeight: 26 }, '& .MuiListSubheader-root': { lineHeight: '16px', mt: 0 } },
+      '& .MuiListItemButton-root': { minHeight: navRowH, py: 0, my: '1px' },
+      '& .MuiListItemIcon-root .MuiSvgIcon-root': { fontSize: navRowH < 32 ? 20 : 22 },
+      '& .MuiListSubheader-root': { lineHeight: `${navHeadH}px`, mt: `${navHeadGap}px` },
     }}>
       {navGroups.map((group) => {
         const visible = group.items.filter((item) => item[3]);
@@ -2647,7 +2653,7 @@ const InnerPage = () => {
             <ListSubheader
               component="div"
               disableSticky
-              sx={{ bgcolor: 'transparent', color: '#5f6b78', fontSize: 12, fontWeight: 300, letterSpacing: '0.4px', textTransform: 'uppercase', lineHeight: '28px', mt: 1, px: 1.5 }}
+              sx={{ bgcolor: 'transparent', color: '#5f6b78', fontSize: 12, fontWeight: 300, letterSpacing: '0.4px', textTransform: 'uppercase', px: 1.5 }}
             >
               {group.title}
             </ListSubheader>
@@ -2959,7 +2965,7 @@ const InnerPage = () => {
               // Getting set up: each step opens the place where it is done.
               onSetUpBrand={() => go('brand')}
               onCompletePassport={(prod) => openReadiness(prod)}
-              onGenerateCodesFor={!canSeeGenerateCode ? undefined : (prod) => {
+              onGenerateCodesFor={!canMakeCodes || !canSeeGenerateCode ? undefined : (prod) => {
                 keepGenerateSelectionRef.current = true;
                 selectGenerateCodeProduct(prod);
                 setPickingCodeProduct(false);
@@ -2984,7 +2990,7 @@ const InnerPage = () => {
               // role can actually see that page (same gates as the sidebar).
               onNavigateToScanHistory={!isWorkingEmployee ? () => go('history') : undefined}
               onNavigateToCaptureHistory={canSeeCaptureHistory ? () => go('captureHistory') : undefined}
-              onNavigateToGenerateCode={canSeeGenerateCode ? () => go('generateCode') : undefined}
+              onNavigateToGenerateCode={canSeeGenerateCode && canMakeCodes ? () => go('generateCode') : undefined}
             />
           )}
 
@@ -3184,8 +3190,8 @@ const InnerPage = () => {
           {activePage === 'generateCode' && canSeeGenerateCode && (
             <Box>
               <PageHeader
-                title="Generate codes"
-                description="Create codes for a product and download them to print."
+                title={isAdmin ? 'Generated codes' : 'Generate codes'}
+                description={isAdmin ? 'The codes each company has created for its products. Only the company’s Supervisor can create or remove codes.' : 'Create codes for a product and download them to print.'}
               />
               {/* The product in one bar with "Change product" (design); the
                   list only while choosing. */}
@@ -3234,10 +3240,10 @@ const InnerPage = () => {
                     onOpenPrint={() => setOpenPrintModal(true)}
                     securityQRCodes={securityQRCodes}
                     codesLoading={codesLoading}
-                    onGenerateSecurityQR={generateSecurityQRHandler}
-                    onDeleteQrCode={deleteQrCodeHandler}
-                    onDeleteSecurityQrCode={deleteSecurityQrCodeHandler}
-                    canGenerate={canManageProducts}
+                    onGenerateSecurityQR={canMakeCodes ? generateSecurityQRHandler : undefined}
+                    onDeleteQrCode={canMakeCodes ? deleteQrCodeHandler : undefined}
+                    onDeleteSecurityQrCode={canMakeCodes ? deleteSecurityQrCodeHandler : undefined}
+                    canGenerate={canMakeCodes}
                   />
                 </Box>
               )}
@@ -3252,7 +3258,9 @@ const InnerPage = () => {
                   ? 'The products you own.'
                   : canEditProducts
                     ? 'Click a product to see it, edit it or create its codes.'
-                    : canSeeGenerateCode
+                    : isAdmin
+                      ? 'Click a product to see it, preview its page or see its codes.'
+                      : canSeeGenerateCode
                       ? 'Click a product to see it, preview its page or create its codes.'
                       : 'Click a product to see it or preview its page.'}
                 // New Product first, then the list tools in one row on its
@@ -3604,10 +3612,10 @@ const InnerPage = () => {
                       onOpenPrint={() => setOpenPrintModal(true)}
                       securityQRCodes={securityQRCodes}
                     codesLoading={codesLoading}
-                      onGenerateSecurityQR={generateSecurityQRHandler}
-                      onDeleteQrCode={deleteQrCodeHandler}
-                      onDeleteSecurityQrCode={deleteSecurityQrCodeHandler}
-                      canGenerate={canManageProducts}
+                      onGenerateSecurityQR={canMakeCodes ? generateSecurityQRHandler : undefined}
+                      onDeleteQrCode={canMakeCodes ? deleteQrCodeHandler : undefined}
+                      onDeleteSecurityQrCode={canMakeCodes ? deleteSecurityQrCodeHandler : undefined}
+                      canGenerate={canMakeCodes}
                     />
                   </Box>
                 )}
