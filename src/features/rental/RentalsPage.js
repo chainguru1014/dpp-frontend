@@ -25,10 +25,9 @@ import { subscribeSocketEvent } from '../../utils/notificationSocket';
 import { rentalApi, takeRentalItem, openRentalItem } from './rentalApi';
 import {
   Badge, Bars, Card, CardHead, Choices, Col, Figure, Figures, FormDialog, Grid2, KV, Link, Muted, NAVY, MUTED, Outlined,
-  PieceCell, Pills, Primary, Steps, Table, Tell, Words, day, euro, img, period, rentalStatus, when, LINE, pieces,
+  PieceCell, Pills, Primary, Steps, Table, Tell, Words, day, euro, img, period, rentalStatus, when, LINE, pieces, useFitList
 } from './rentalUi';
 
-const PAGE = 8;
 const DAY = 864e5;
 const isoDay = (d) => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
 const itemsLabel = (r) => {
@@ -422,7 +421,7 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
   const [summary, setSummary] = useState(null);
   const [rows, setRows] = useState(null);
   const [total, setTotal] = useState(0);
-  const [shown, setShown] = useState(PAGE);
+  const fitList = useFitList(); const { shown } = fitList;
   const [q, setQ] = useState('');
   const [created, setCreated] = useState(null);
   const [remind, setRemind] = useState(null);
@@ -434,7 +433,7 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
     if (res.ok) { setRows(res.data.items); setTotal(res.data.total); } else notifyError(res.message);
   }, [token, tab, q]);
   useEffect(() => { loadSummary(); }, [loadSummary]);
-  useEffect(() => { setRows(null); setShown(PAGE); loadRows(); }, [loadRows]);
+  useEffect(() => { setRows(null); fitList.reset(); loadRows(); }, [loadRows]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => subscribeSocketEvent('notification', () => { loadRows(); loadSummary(); }), [loadRows, loadSummary]);
   const openUnit = (code) => { openRentalItem('inventory', code); onOpenPage('rentalInventory'); };
   const changed = () => { loadRows(); loadSummary(); };
@@ -465,13 +464,13 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
                 <Figure Icon={CheckroomOutlinedIcon} label="Handovers today" value={s.handoversToday} sub={pieces(s.handoverPieces || 0)} onClick={() => setTab('active')} />
                 <Figure Icon={MoveToInboxOutlinedIcon} label="Returns today" value={s.returnsToday} sub={`${s.inspection} to decide`} onClick={() => setTab('due')} />
               </Figures>
-              <Table columns={[['Rental', 12], ['Consumer', 22], ['Pieces', 22], ['Period', 18], ['Received', 11], ['Status', 15]]}
+              <Table bodyRef={fitList.ref} columns={[['Rental', 12], ['Consumer', 22], ['Pieces', 22], ['Period', 18], ['Received', 11], ['Status', 15]]}
                 rows={list.map((r) => ({ key: r._id, onClick: () => open(r), cells: [<Link onClick={() => open(r)}>{r.ref}</Link>, who(r), itemsLabel(r), r.status === 'requested' ? period(r.from, r.until) : `${r.extension.days} days more`, day(r.status === 'requested' ? r.createdAt : r.extension.at, false), <Badge strong>{r.status === 'requested' ? 'Waiting' : 'Extension asked'}</Badge>] }))}
                 empty="No requests waiting." />
             </>
           )}
           {tab === 'active' && (
-            <Table columns={[['Rental', 13], ['Consumer', 22], ['Pieces', 24], ['Due back', 15], ['Deposit', 11], ['Status', 15]]}
+            <Table bodyRef={fitList.ref} columns={[['Rental', 13], ['Consumer', 22], ['Pieces', 24], ['Due back', 15], ['Deposit', 11], ['Status', 15]]}
               rows={list.map((r) => ({ key: r._id, onClick: () => open(r), cells: [<Link onClick={() => open(r)}>{r.ref}</Link>, who(r), itemsLabel(r), day(r.until), euro(r.deposit), <Badge>{rentalStatus(r)}</Badge>] }))}
               empty="No active rentals." />
           )}
@@ -482,7 +481,7 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
                 <Figure Icon={MoveToInboxOutlinedIcon} label="Arrived today" value={s.inspection} sub="To decide" />
                 <Figure Icon={EventOutlinedIcon} label="Due in 7 days" value={s.dueIn7} sub="With consumers" onClick={() => setTab('active')} />
               </Figures>
-              <Table rowH={66} columns={[['Rental', 13], ['Consumer', 22], ['Pieces', 20], ['Due back', 14], ['Status', 14], ['Next step', 17]]}
+              <Table bodyRef={fitList.ref} rowH={66} columns={[['Rental', 13], ['Consumer', 22], ['Pieces', 20], ['Due back', 14], ['Status', 14], ['Next step', 17]]}
                 rows={list.map((r) => ({ key: r._id, onClick: () => open(r), cells: [<Link onClick={() => open(r)}>{r.ref}</Link>, who(r), itemsLabel(r), day(r.until), <Badge>{rentalStatus(r)}</Badge>,
                   viewOnly ? <Outlined size="small" onClick={(e) => { e.stopPropagation(); open(r); }}>Open</Outlined> : r.overdue ? <Outlined size="small" onClick={(e) => { e.stopPropagation(); setRemindMsg(`Your rental ${r.ref} ended on ${day(r.until)}. Please bring it back to ${r.returnTo || r.pickup?.place}, or ask to extend.`); setRemind(r); }}>Send a reminder</Outlined>
                     : r.status === 'inspection' ? <Outlined size="small" onClick={(e) => { e.stopPropagation(); open(r); }}>Decide</Outlined>
@@ -503,12 +502,12 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
                 <Figure Icon={ScheduleIcon} label="Back on time" value={`${s.onTime}%`} sub="Of completed rentals" />
                 <Figure Icon={BuildOutlinedIcon} label="In repair" value={summary.units.repair || 0} sub="After a return" onClick={() => onOpenPage('rentalCleaning')} />
               </Figures>
-              <Table columns={[['Rental', 13], ['Consumer', 24], ['Pieces', 22], ['Period', 17], ['Deposit', 12], ['Condition', 12]]}
+              <Table bodyRef={fitList.ref} columns={[['Rental', 13], ['Consumer', 24], ['Pieces', 22], ['Period', 17], ['Deposit', 12], ['Condition', 12]]}
                 rows={list.map((r) => ({ key: r._id, onClick: () => open(r), cells: [<Link onClick={() => open(r)}>{r.ref}</Link>, who(r), itemsLabel(r), period(r.from, r.until), r.depositKept ? `${euro(r.depositKept)} kept` : 'Refunded', (r.items || []).some((i) => /stain|wine|mark/i.test(i.conditionBack || '')) ? 'Stain' : 'Good'] }))}
                 empty="No completed rentals yet." />
             </>
           )}
-          <ShowMore shown={Math.min(shown, total)} total={total} onMore={() => setShown((n) => n + PAGE)} />
+          <ShowMore shown={Math.min(shown, total)} total={total} onMore={fitList.onMore} />
         </Col>
       )}
       <Tell open={!!created} title="The rental is created" onClose={() => setCreated(null)}

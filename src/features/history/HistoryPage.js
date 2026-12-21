@@ -195,6 +195,11 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
         headerName: 'When',
         width: small ? 136 : 150,
         valueGetter: (p) => fmtShort(p.row.scanned_at),
+        // Day on one line, time on the next: never cut on small laptops.
+        renderCell: (p) => {
+          const [d, t] = String(p.value || '').split(', ');
+          return <Box sx={{ py: 0.75 }}><Typography variant="body1">{d}</Typography>{t && <Typography variant="body2" color="text.secondary">{t}</Typography>}</Box>;
+        },
       },
       ...(isAppUser ? [] : [{
         field: 'user',
@@ -222,6 +227,13 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
           const l = p.row.location || {};
           const place = [l.city, l.country].filter(Boolean).join(', ');
           return place || (isAppUser ? '—' : p.row.ip) || '—';
+        },
+        // City, then the country under it: never cut.
+        renderCell: (p) => {
+          const l = p.row.location || {};
+          return l.city || l.country
+            ? <Box sx={{ py: 0.75, minWidth: 0 }}><Typography variant="body1" sx={{ overflowWrap: 'anywhere' }}>{l.city || l.country}</Typography>{l.city && l.country && <Typography variant="body2" color="text.secondary">{l.country}</Typography>}</Box>
+            : p.value;
         },
       },
       {

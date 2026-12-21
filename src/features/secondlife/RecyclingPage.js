@@ -12,12 +12,12 @@ import { ShowMore } from '../../components/TopPager';
 import { useBackTrail } from '../../utils/pageBack';
 import { notifyError } from '../../utils/feedbackBus';
 import { secondLifeApi, takeSecondLifeItem } from './secondLifeApi';
-import { Badge, Bars, Card, CardHead, Col, Figure, Figures, FormDialog, Grid2, KV, Link, MUTED, NAVY, Outlined, PieceCell, Primary, Table, Tell, Words, day, when } from '../rental/rentalUi';
+import { Badge, Bars, Card, CardHead, Col, Figure, Figures, FormDialog, Grid2, KV, Link, MUTED, NAVY, Outlined, PieceCell, Primary, Table, Tell, Words, day, when, useFitList
+} from '../rental/rentalUi';
 
 // Recycling (design A80 – A82): the bags of pieces handed in to recycle, the
 // partner they go to, what became of them (the partner's certificate) and
 // the year's materials.
-const PAGE = 8;
 const BAG = { open: 'Filling', sent: 'Sent', received: 'At the partner', certified: 'Recycled' };
 
 function BagView({ token, bref, onChanged }) {
@@ -25,7 +25,7 @@ function BagView({ token, bref, onChanged }) {
   const [b, setB] = useState(null);
   const [dlg, setDlg] = useState('');
   const [output, setOutput] = useState('Recycled wool yarn');
-  const [shown, setShown] = useState(PAGE);
+  const fitList = useFitList(); const { shown } = fitList;
   const load = useCallback(async () => {
     const res = await secondLifeApi.bag(token, bref);
     if (res.ok) setB(res.data); else notifyError(res.message);
@@ -50,10 +50,10 @@ function BagView({ token, bref, onChanged }) {
       <PageHeader title={`${b.ref}, ${b.place}`} actions={actions} />
       <Grid2>
         <Col gap="18px">
-          <Table rowH={62} columns={[['Piece', 40], ['Request', 16], ['Weight', 12], ['Handed in', 18], ['By', 14]]}
+          <Table bodyRef={fitList.ref} rowH={62} columns={[['Piece', 40], ['Request', 16], ['Weight', 12], ['Handed in', 18], ['By', 14]]}
             rows={b.items.slice(0, shown).map((i) => ({ key: i.ref, cells: [<PieceCell unit={i} />, i.ref, `${i.weight} kg`, day(i.at, false), i.by || '–'] }))}
             empty="The bag is empty." />
-          <ShowMore shown={Math.min(shown, b.items.length)} total={b.items.length} onMore={() => setShown((n) => n + PAGE)} />
+          <ShowMore shown={Math.min(shown, b.items.length)} total={b.items.length} onMore={fitList.onMore} />
         </Col>
         <Col gap="18px">
           <Card>
@@ -90,7 +90,7 @@ export default function RecyclingPage({ token }) {
   const [sel, setSel] = useState(() => takeSecondLifeItem('recycling'));
   useBackTrail(sel, setSel);
   const [data, setData] = useState(null);
-  const [shown, setShown] = useState(PAGE);
+  const fitList = useFitList(); const { shown } = fitList;
   const load = useCallback(async () => {
     const res = await secondLifeApi.bags(token);
     if (res.ok) setData(res.data); else notifyError(res.message);
@@ -114,10 +114,10 @@ export default function RecyclingPage({ token }) {
         </Figures>
         <Grid2 cols="minmax(0, 7fr) minmax(0, 5fr)">
           <Col>
-            <Table rowH={60} columns={[['Bag', 14], ['From', 22], ['Pieces', 12], ['Weight', 12], ['Sent', 16], ['Status', 24]]}
+            <Table bodyRef={fitList.ref} rowH={60} columns={[['Bag', 14], ['From', 22], ['Pieces', 12], ['Weight', 12], ['Sent', 16], ['Status', 24]]}
               rows={bags.slice(0, shown).map((b) => ({ key: b._id, onClick: () => setSel(b.ref), cells: [<Link onClick={() => setSel(b.ref)}>{b.ref}</Link>, b.place, String(b.pieces), `${b.kg} kg`, b.sentAt ? day(b.sentAt, false) : '–', <Badge strong={b.status === 'open'}>{b.status === 'certified' ? 'Recycled' : BAG[b.status]}</Badge>] }))}
               empty="No bags yet." />
-            <ShowMore shown={Math.min(shown, bags.length)} total={bags.length} onMore={() => setShown((n) => n + PAGE)} />
+            <ShowMore shown={Math.min(shown, bags.length)} total={bags.length} onMore={fitList.onMore} />
           </Col>
           <Col>
             <Card>

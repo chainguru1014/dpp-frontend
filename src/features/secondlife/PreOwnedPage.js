@@ -12,11 +12,11 @@ import { useBackTrail } from '../../utils/pageBack';
 import { notifyError } from '../../utils/feedbackBus';
 import { getSizedFileUrl } from '../../helper';
 import { secondLifeApi, takeSecondLifeItem } from './secondLifeApi';
-import { Badge, Card, CardHead, Col, Figure, Figures, FormDialog, Grid2, KV, Link, Outlined, PieceCell, Primary, Steps, Table, Tell, Words, day, euro, when } from '../rental/rentalUi';
+import { Badge, Card, CardHead, Col, Figure, Figures, FormDialog, Grid2, KV, Link, Outlined, PieceCell, Primary, Steps, Table, Tell, Words, day, euro, when, useFitList
+} from '../rental/rentalUi';
 
 // Pre-owned (design A77): pieces the house bought back, to list in the
 // boutique at a price, with their passport; then sold.
-const PAGE = 8;
 const TABS = [['house', 'To list'], ['listed', 'Listed'], ['sold', 'Sold']];
 
 function PieceView({ token, code, onChanged }) {
@@ -92,12 +92,12 @@ export default function PreOwnedPage({ token }) {
   const [sel, setSel] = useState(() => takeSecondLifeItem('preOwned'));
   useBackTrail(sel, setSel);
   const [data, setData] = useState(null);
-  const [shown, setShown] = useState(PAGE);
+  const fitList = useFitList(); const { shown } = fitList;
   const load = useCallback(async () => {
     const res = await secondLifeApi.pieces(token, tab);
     if (res.ok) setData(res.data); else notifyError(res.message);
   }, [token, tab]);
-  useEffect(() => { setData(null); setShown(PAGE); load(); }, [load]);
+  useEffect(() => { setData(null); fitList.reset(); load(); }, [load]); // eslint-disable-line react-hooks/exhaustive-deps
   if (sel) return <PieceView token={token} code={sel} onChanged={load} />;
   const c = data?.counts || {};
   const items = data?.items || [];
@@ -115,13 +115,13 @@ export default function PreOwnedPage({ token }) {
         </Figures>
         {!data ? <Loader label="Loading pieces…" /> : (
           <>
-            <Table rowH={62} columns={[['Piece', 34], ['Grade', 16], ['Shop price new', 14], [tab === 'house' ? 'Suggested' : 'Price', 12], [tab === 'sold' ? 'Sold' : 'Boutique', 14], ['', 10]]}
+            <Table bodyRef={fitList.ref} rowH={62} columns={[['Piece', 34], ['Grade', 16], ['Shop price new', 14], [tab === 'house' ? 'Suggested' : 'Price', 12], [tab === 'sold' ? 'Sold' : 'Boutique', 14], ['', 10]]}
               rows={items.slice(0, shown).map((p) => ({
                 key: p._id, onClick: () => setSel(p.code),
                 cells: [<PieceCell unit={p} onClick={() => setSel(p.code)} />, p.grade || '–', euro(p.retail), euro(tab === 'house' ? p.suggested : p.listing?.price), tab === 'sold' ? day(p.listing?.soldAt) : (p.listing?.place || '–'), <Link onClick={() => setSel(p.code)}>{tab === 'house' && !viewOnly ? 'List' : 'Open'}</Link>],
               }))}
               empty={tab === 'house' ? 'Nothing to list now.' : tab === 'listed' ? 'No pieces in the shop yet.' : 'No pieces sold yet.'} />
-            <ShowMore shown={Math.min(shown, items.length)} total={items.length} onMore={() => setShown((n) => n + PAGE)} />
+            <ShowMore shown={Math.min(shown, items.length)} total={items.length} onMore={fitList.onMore} />
           </>
         )}
       </Col>

@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import useFitRows from '../../hooks/useFitRows';
 import {
   Box, Button, ButtonBase, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Radio, Checkbox, Typography,
 } from '@mui/material';
@@ -95,9 +96,10 @@ export function Figure({ Icon, label, value, sub, onClick }) {
     <ButtonBase onClick={onClick} disabled={!onClick} sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: SOFT, p: '16px 20px', '&:hover': onClick ? { bgcolor: '#f6f9fd' } : undefined, display: 'flex', alignItems: 'center', gap: 2, justifyContent: 'flex-start', textAlign: 'left', minWidth: 0 }}>
       <Disc Icon={Icon} size={48} />
       <Box sx={{ minWidth: 0, flex: 1 }}>
-        <Typography noWrap sx={{ fontSize: 15, color: MUTED }}>{label}</Typography>
+        <Typography sx={{ fontSize: 15, color: MUTED, lineHeight: 1.3 }}>{label}</Typography>
         <Typography noWrap sx={{ fontSize: 30, fontWeight: 300, lineHeight: 1.15 }}>{value == null ? '–' : value}</Typography>
-        <Typography noWrap sx={{ fontSize: 14, color: MUTED }}>{sub}</Typography>
+        {/* Wraps onto a second line on small laptops rather than end in "…". */}
+        <Typography sx={{ fontSize: 14, color: MUTED, lineHeight: 1.3 }}>{sub}</Typography>
       </Box>
     </ButtonBase>
   );
@@ -143,7 +145,17 @@ export const Link = ({ children, onClick }) => (
 /**
  * A plain table. columns: [[label, weight]], rows: [{ key, cells: [...], onClick }].
  */
-export function Table({ columns, rows, rowH = 58, nested = false, empty = 'Nothing here yet.' }) {
+/** A list that shows as many rows as fit the window (no page scroll bar),
+ *  and more on "Show more" (user, 2026-12-21). Give `ref` to the Table as
+ *  bodyRef; `shown` rows; `onMore` for ShowMore; `reset` when the list
+ *  changes. */
+export function useFitList(rowH = 58, below = 76) {
+  const [more, setMore] = useState(0);
+  const [ref, n] = useFitRows(rowH, 0, below, 3, false, more > 0);
+  return { ref, shown: n + more, onMore: () => setMore((m) => m + n), reset: () => setMore(0) };
+}
+
+export function Table({ columns, rows, rowH = 58, nested = false, empty = 'Nothing here yet.', bodyRef }) {
   const grid = columns.map(([, w]) => `minmax(0, ${w}fr)`).join(' ');
   return (
     <Box sx={{ ...TABLE_CARD_SX, ...(nested ? { boxShadow: 'none', border: '1px solid #e6ebf1' } : { boxShadow: SOFT }) }}>
@@ -151,6 +163,7 @@ export function Table({ columns, rows, rowH = 58, nested = false, empty = 'Nothi
         {columns.map(([h], i) => <Typography key={i} noWrap sx={{ fontSize: 14, color: 'inherit' }}>{h}</Typography>)}
       </Box>
       {rows.length === 0 && <Typography sx={{ px: 2.75, py: 2, color: MUTED }}>{empty}</Typography>}
+      <Box ref={bodyRef}>
       {rows.map((r, i) => (
         <Box key={r.key || i} role={r.onClick ? 'button' : undefined} tabIndex={r.onClick ? 0 : undefined}
           onClick={r.onClick}
@@ -158,10 +171,12 @@ export function Table({ columns, rows, rowH = 58, nested = false, empty = 'Nothi
           sx={{ display: 'grid', gridTemplateColumns: grid, gap: 2, alignItems: 'center', px: 2.75, minHeight: rowH, boxSizing: 'border-box', py: 0.5,
             borderTop: `1px solid ${LINE}`, fontSize: 16, cursor: r.onClick ? 'pointer' : 'default', '&:hover': r.onClick ? { bgcolor: '#f3f7fc' } : undefined }}>
           {r.cells.map((c, j) => (
-            <Box key={j} sx={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c}</Box>
+            // Long words wrap onto a second line rather than end in "…".
+            <Box key={j} sx={{ minWidth: 0, overflowWrap: 'break-word', lineHeight: 1.35 }}>{c}</Box>
           ))}
         </Box>
       ))}
+      </Box>
     </Box>
   );
 }

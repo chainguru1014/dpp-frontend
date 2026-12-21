@@ -20,7 +20,7 @@ import { notifyError } from '../../utils/feedbackBus';
 import { getSizedFileUrl } from '../../helper';
 import { secondLifeApi, STAGE, HOUSE_TURN, DONE, takeSecondLifeItem, openSecondLifeItem } from './secondLifeApi';
 import {
-  Badge, Card, CardHead, Col, Figure, Figures, FormDialog, Grid2, KV, Link, Outlined, PieceCell, Pills, Primary, Steps, Table, Tell, Words, day, euro, when,
+  Badge, Card, CardHead, Col, Figure, Figures, FormDialog, Grid2, KV, Link, Outlined, PieceCell, Pills, Primary, Steps, Table, Tell, Words, day, euro, when, useFitList
 } from '../rental/rentalUi';
 
 // Service requests (design A38, A70 – A75, 2026-12-21): consumers' repair,
@@ -29,7 +29,6 @@ import {
 // pieces back and declines. Older requests sent from a product page were
 // moved into this flow on 2026-12-21 (backup on the host, db-backups/).
 
-const PAGE = 8;
 const KINDS = [['repair', 'Repair'], ['resell', 'Resell'], ['recycle', 'Recycle']];
 const DONE_STAGES = DONE.join(',');
 const isoDay = (d) => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
@@ -222,7 +221,7 @@ export default function SecondLifeRequestsPage({ token, showCompany, onOpenPage,
   const [q, setQ] = useState('');
   const [data, setData] = useState(null);
   const [summary, setSummary] = useState(null);
-  const [shown, setShown] = useState(PAGE);
+  const fitList = useFitList(); const { shown } = fitList;
   const load = useCallback(async () => {
     const [res, sum] = await Promise.all([
       secondLifeApi.requests(token, { kind, ...(seg === 'todo' ? { open: true } : { stage: DONE_STAGES }), q: q || undefined, limit: 100 }),
@@ -231,7 +230,7 @@ export default function SecondLifeRequestsPage({ token, showCompany, onOpenPage,
     if (res.ok) setData(res.data); else notifyError(res.message);
     if (sum.ok) setSummary(sum.data);
   }, [token, kind, seg, q]);
-  useEffect(() => { setData(null); setShown(PAGE); load(); }, [load]);
+  useEffect(() => { setData(null); fitList.reset(); load(); }, [load]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (sel) return <RequestView token={token} rkey={sel} onChanged={load} onOpenPage={onOpenPage} />;
 
@@ -274,13 +273,13 @@ export default function SecondLifeRequestsPage({ token, showCompany, onOpenPage,
         </Box>
         {!data ? <Loader label="Loading requests…" /> : (
           <>
-            <Table rowH={62} columns={[['Request', 11], ['Consumer', 17], ['Piece', 30], ['Hand-in', 18], ['Updated', 12], ['Status', 14]].concat(showCompany ? [['House', 10]] : [])}
+            <Table bodyRef={fitList.ref} rowH={62} columns={[['Request', 11], ['Consumer', 17], ['Piece', 30], ['Hand-in', 18], ['Updated', 12], ['Status', 14]].concat(showCompany ? [['House', 10]] : [])}
               rows={items.slice(0, shown).map((r) => ({
                 key: r._id, onClick: () => setSel(r.ref),
                 cells: [<Link onClick={() => setSel(r.ref)}>{r.ref}</Link>, r.contact?.name || 'Name not given', <PieceCell unit={{ ...r, code: r.code || r.productName }} />, handIn(r), day(r.updatedAt, false), <Badge strong={HOUSE_TURN.includes(r.stage)}>{STAGE[r.stage] || r.stage}</Badge>].concat(showCompany ? [r.house || '–'] : []),
               }))}
               empty={seg === 'todo' ? 'Nothing to do now.' : 'No completed requests yet.'} />
-            <ShowMore shown={Math.min(shown, items.length)} total={items.length} onMore={() => setShown((x) => x + PAGE)} />
+            <ShowMore shown={Math.min(shown, items.length)} total={items.length} onMore={fitList.onMore} />
           </>
         )}
       </Col>

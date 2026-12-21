@@ -18,11 +18,10 @@ import { notifyError } from '../../utils/feedbackBus';
 import { rentalApi, takeRentalItem, openRentalItem } from './rentalApi';
 import {
   Badge, Card, CardHead, Choices, Col, Figure, Figures, FormDialog, Grid2, KV, Link, Muted, NAVY, Outlined,
-  PieceCell, Pills, Primary, STATUS, Steps, Table, Tell, Words, day, euro, img, period, rentalStatus, when,
+  PieceCell, Pills, Primary, STATUS, Steps, Table, Tell, Words, day, euro, img, period, rentalStatus, when, useFitList
 } from './rentalUi';
 import QRCode from 'qrcode';
 
-const PAGE = 8;
 const STATUS_KEYS = ['available', 'reserved', 'on_rent', 'cleaning', 'repair', 'on_the_way', 'inspection'];
 
 function Drop({ label, onClick }) {
@@ -201,7 +200,7 @@ export default function RentalInventoryPage({ token, isAdmin = false, readOnly =
   const [summary, setSummary] = useState(null);
   const [rows, setRows] = useState(null);
   const [total, setTotal] = useState(0);
-  const [shown, setShown] = useState(PAGE);
+  const fitList = useFitList(); const { shown } = fitList;
   const [q, setQ] = useState('');
   const [statusF, setStatusF] = useState([]);
   const [placeF, setPlaceF] = useState([]);
@@ -220,7 +219,7 @@ export default function RentalInventoryPage({ token, isAdmin = false, readOnly =
     if (res.ok) { setRows(res.data.items); setTotal(res.data.total); } else notifyError(res.message);
   }, [token, q, statusF, placeF]);
   useEffect(() => { loadSummary(); }, [loadSummary]);
-  useEffect(() => { setShown(PAGE); loadRows(); }, [loadRows]);
+  useEffect(() => { fitList.reset(); loadRows(); }, [loadRows]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (tab === 'places' && !places) rentalApi.places(token).then((r) => { if (r.ok) setPlaces(r.data); }); }, [tab, places, token]);
   useEffect(() => {
     if (dlg !== 'add' || products.length) return;
@@ -275,13 +274,13 @@ export default function RentalInventoryPage({ token, isAdmin = false, readOnly =
           </Box>
           {!rows ? <Loader /> : (
             <>
-              <Table columns={[['Piece', 21], ['Status', 13], ['Place', 21], ['Consumer', 15], ['Due back', 13], ['Last scan', 17]]}
+              <Table bodyRef={fitList.ref} columns={[['Piece', 21], ['Status', 13], ['Place', 21], ['Consumer', 15], ['Due back', 13], ['Last scan', 17]]}
                 rows={rows.slice(0, shown).map((r) => ({
                   key: r._id, onClick: () => setCode(r.code),
                   cells: [<PieceCell unit={r} onClick={() => setCode(r.code)} />, <Badge strong={r.status === 'on_rent' && r.rental?.overdue ? true : undefined}>{r.status === 'on_rent' && r.rental?.overdue ? 'Overdue' : STATUS[r.status]}</Badge>,
                     r.status === 'on_rent' ? 'With the consumer' : [r.place, r.spot].filter(Boolean).join(', '), r.rental?.consumer || '–', r.rental && ['on_rent', 'reserved', 'on_the_way'].includes(r.status) ? (r.rental.overdue ? <Badge strong>Overdue</Badge> : day(r.rental.until)) : '–', when(r.lastScan?.at)],
                 }))} empty={q || statusF.length || placeF.length ? 'No pieces match.' : 'No pieces for rent yet. Add pieces to start.'} />
-              <ShowMore shown={Math.min(shown, total)} total={total} onMore={() => setShown((n) => n + PAGE)} />
+              <ShowMore shown={Math.min(shown, total)} total={total} onMore={fitList.onMore} />
             </>
           )}
         </Col>

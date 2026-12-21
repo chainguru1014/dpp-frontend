@@ -46,7 +46,7 @@ function spareIn(sc) {
   return Math.floor(r - bottom);
 }
 
-export default function useFitRows(rowH, gap = 16, below = 24, min = 1, measureFirst = false) {
+export default function useFitRows(rowH, gap = 16, below = 24, min = 1, measureFirst = false, paused = false) {
   const ref = useRef(null);
   // Room taken back when the page still overflows the window (padding and
   // margins under the list that `below` did not count; client 2026-12-09:
@@ -82,6 +82,9 @@ export default function useFitRows(rowH, gap = 16, below = 24, min = 1, measureF
   // a loading state never takes room for good; room not needed any more is
   // given back.
   useEffect(() => {
+    // `paused`: the person asked for more rows (Show more), so the page may
+    // scroll now; the count that fits stays as it was.
+    if (paused) return undefined;
     const t = setTimeout(() => {
       if (!ref.current) return;
       const se = scrollerOf(ref.current);

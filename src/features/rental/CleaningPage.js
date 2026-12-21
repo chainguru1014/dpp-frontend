@@ -19,10 +19,9 @@ import { notifyError } from '../../utils/feedbackBus';
 import { rentalApi, openRentalItem, takeRentalItem } from './rentalApi';
 import {
   Badge, Bars, Card, CardHead, Choices, Col, Figure, Figures, FormDialog, Grid2, KV, Link, Outlined, PieceCell,
-  Pills, Primary, Table, Tell, Words, day, euro, when, pieces,
+  Pills, Primary, Table, Tell, Words, day, euro, when, pieces, useFitList
 } from './rentalUi';
 
-const PAGE = 8;
 const DAY = 864e5;
 const isoDay = (d) => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
 const batchStatus = (b) => (b.status === 'to_send' ? 'To send' : b.status === 'completed' ? 'Completed' : b.late ? 'Late' : b.notBack ? `${b.back} of ${b.total} back` : b.kind === 'repair' ? 'In repair' : b.back ? `${b.back} of ${b.total} back` : 'At the cleaner');
@@ -107,7 +106,7 @@ export default function CleaningPage({ token, onOpenPage = () => {} }) {
   useBackTrail(sel, setSel);
   const [data, setData] = useState(null);
   const [summary, setSummary] = useState(null);
-  const [shown, setShown] = useState(PAGE);
+  const fitList = useFitList(); const { shown } = fitList;
   const [q, setQ] = useState('');
   const [dlg, setDlg] = useState('');
   const [form, setForm] = useState({ partner: '', from: 'Milano Boutique', pickup: isoDay(Date.now()), back: isoDay(Date.now() + 3 * DAY), which: 'all', note: '' });
@@ -117,7 +116,7 @@ export default function CleaningPage({ token, onOpenPage = () => {} }) {
     const res = await rentalApi.batches(token, { tab: tab === 'done' ? 'done' : 'todo', limit: 200 });
     if (res.ok) setData(res.data); else notifyError(res.message);
   }, [token, tab]);
-  useEffect(() => { setData(null); setShown(PAGE); load(); }, [load]);
+  useEffect(() => { setData(null); fitList.reset(); load(); }, [load]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { rentalApi.summary(token).then((r) => { if (r.ok) setSummary(r.data); }); }, [token, data]);
   const openUnit = (code) => { openRentalItem('inventory', code); onOpenPage('rentalInventory'); };
   if (sel) return <BatchView token={token} bkey={sel} onOpenUnit={openUnit} onChanged={load} />;
@@ -166,10 +165,10 @@ export default function CleaningPage({ token, onOpenPage = () => {} }) {
               <Figure Icon={BarChartIcon} label="Cost a piece" value={euro(items[0]?.costEach || 19)} sub="Cleaning, on average" onClick={() => onOpenPage('rentalSettings')} />
             </Figures>
           )}
-          <Table rowH={60} columns={[['Batch', 12], ['Partner', 24], ['Pieces', 10], ['Sent', 15], ['Back', 15], [done ? 'Cost' : 'Status', 24]]}
+          <Table bodyRef={fitList.ref} rowH={60} columns={[['Batch', 12], ['Partner', 24], ['Pieces', 10], ['Sent', 15], ['Back', 15], [done ? 'Cost' : 'Status', 24]]}
             rows={items.slice(0, shown).map((b) => ({ key: b._id, onClick: () => setSel(b.ref), cells: [<Link onClick={() => setSel(b.ref)}>{b.ref}</Link>, b.partner, done ? `${b.back} of ${b.total}` : b.total, b.sentAt ? day(b.sentAt, false) : `Today, ${when(b.pickupAt).split(', ').pop()}`, day(done ? b.completedAt : b.backBy, false), done ? euro(b.cost) : <Badge strong={b.late || b.status === 'to_send' || b.notBack > 0}>{batchStatus(b)}</Badge>] }))}
             empty={done ? 'No completed batches yet.' : 'Nothing to clean or repair now.'} />
-          <ShowMore shown={Math.min(shown, items.length)} total={items.length} onMore={() => setShown((n) => n + PAGE)} />
+          <ShowMore shown={Math.min(shown, items.length)} total={items.length} onMore={fitList.onMore} />
           {!done && (
             <Grid2 cols="1fr 1fr">
               <Card>
