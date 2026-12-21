@@ -25,7 +25,7 @@ import { notifyError } from '../../utils/feedbackBus';
 import { subscribeSocketEvent } from '../../utils/notificationSocket';
 import { rentalApi, takeRentalItem, openRentalItem } from './rentalApi';
 import {
-  Badge, Bars, Card, CardHead, Choices, Col, Figure, Figures, FormDialog, Grid2, KV, Link, Muted, NAVY, MUTED, Outlined,
+  Badge, Bars, Card, CardHead, Choices, Col, Figure, Figures, FormDialog, KV, Link, Muted, NAVY, MUTED, Outlined,
   PieceCell, Pills, Primary, Steps, Table, Tell, Words, day, euro, img, period, rentalStatus, when, LINE, pieces, useFitList
 } from './rentalUi';
 
@@ -355,18 +355,22 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
   // ----- A rental -----
   const out = ['active', 'return_planned'].includes(r.status);
   const extAsked = r.extension?.status === 'asked';
+  // The buttons sit under the right column, the most used one filled
+  // (client 2026-12-21: moved down from the top bar; the page fits the
+  // window with no scroll).
   const actions = (
-    <Box sx={{ display: 'flex', gap: 1 }}>
+    <Box sx={{ display: 'flex', gap: 1.5, '& > *': { flex: 1, minHeight: tight ? 44 : 48 } }}>
       {!viewOnly && r.overdue && <Outlined onClick={() => { setMsg(`Your rental ${r.ref} ended on ${day(r.until)}. Please bring it back to ${r.returnTo || r.pickup?.place}, or ask to extend.`); setDlg('remind'); }}>Send a reminder</Outlined>}
       {!viewOnly && out && r.status !== 'return_planned' && <Outlined onClick={() => { setMsg(`Our courier collects it on ${day(r.until)}. Please do not wash or clean it.`); setDlg('end'); }}>End rental</Outlined>}
       {out && d.canWrite && <Primary onClick={() => setDlg('extend')}>{extAsked ? 'Answer the extension' : 'Extend'}</Primary>}
       {['approved', 'ready'].includes(r.status) && d.canWrite && <Outlined onClick={() => act({ action: 'cancel' }, '')}>Cancel the rental</Outlined>}
     </Box>
   );
+  const hasActions = (!viewOnly && (r.overdue || (out && r.status !== 'return_planned'))) || (out && d.canWrite) || (['approved', 'ready'].includes(r.status) && d.canWrite);
   return (
     <>
-      <PageHeader title={r.ref} actions={actions} />
-      <Grid2 cols="minmax(0, 5fr) minmax(0, 7fr)">
+      <PageHeader title={r.ref} />
+      <Box ref={fitRef} sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 5fr) minmax(0, 7fr)' }, gap: '20px', alignItems: 'stretch', minHeight: { lg: fitH || undefined } }}>
         <Col>
           <Card>
             <CardHead title="Rental" right={<Badge strong>{rentalStatus(r)}</Badge>} />
@@ -393,8 +397,9 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
               ))}
             </Box>
           </Card>
+          {hasActions && actions}
         </Col>
-      </Grid2>
+      </Box>
 
       <FormDialog open={dlg === 'extend'} title={`Extend ${r.ref}`} onClose={() => setDlg('')}
         actions={<><Outlined onClick={() => (extAsked ? act({ action: 'decline_extend' }, '') : setDlg(''))}>{extAsked ? 'Decline' : 'Cancel'}</Outlined><Primary onClick={() => act({ action: 'extend', days, price: extPrice(days) }, 'extended')}>Extend</Primary></>}>
@@ -418,12 +423,13 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
         <TextField label="Message" multiline minRows={3} value={msg} onChange={(e) => setMsg(e.target.value)} />
       </FormDialog>
       <Tell open={dlg === 'reminded'} title="Reminder sent" onClose={() => setDlg('')} text={`${r.consumer?.name || 'The consumer'} receives it in the app and by email.`} buttons={[['OK', () => setDlg('')]]} />
-      <FormDialog open={dlg === 'record'} title="Handover record" width={680} onClose={() => setDlg('')}
+      {/* The whole photo shows (client 2026-12-21: it was cut to a strip). */}
+      <FormDialog open={dlg === 'record'} title="Handover record" width={760} onClose={() => setDlg('')}
         actions={<><Outlined onClick={() => setDlg('')}>Close</Outlined><Primary onClick={() => { setDlg(''); window.print(); }}>Save as PDF</Primary></>}>
         <KV rows={[['Rental', r.ref], ['Handed over', `${when(r.handover?.at)}, ${r.pickup?.place}`], ['By', r.handover?.by || '–'], ['Received by', `${r.handover?.signedBy || r.consumer?.name}, signed`], ['Pieces', `${r.items.length} of ${r.items.length} scanned`], ['Condition', r.handover?.condition || 'Very good']]} />
         <Box sx={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(3, (r.handover?.photos?.length || r.items.length))}, 1fr)`, gap: 1.5 }}>
           {(r.handover?.photos?.length ? r.handover.photos : r.items.map((i) => i.image)).slice(0, 3).map((p, i) => (
-            <Box key={i}><Box component="img" alt="" src={img(p, 300)} sx={{ width: '100%', height: 120, objectFit: 'cover', objectPosition: 'center 20%', borderRadius: '12px', bgcolor: '#f5f3ef' }} /></Box>
+            <Box key={i}><Box component="img" alt="" src={img(p, 900)} sx={{ width: '100%', height: (r.handover?.photos?.length || r.items.length) > 1 ? 'min(34vh, 300px)' : 'min(44vh, 420px)', objectFit: 'contain', borderRadius: '12px', bgcolor: '#f5f3ef', display: 'block' }} /></Box>
           ))}
         </Box>
       </FormDialog>
