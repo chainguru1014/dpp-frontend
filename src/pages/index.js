@@ -3218,6 +3218,7 @@ const InnerPage = () => {
                 // The same product chooser as on every page.
                 <ProductChooser
                   aiPage="generateCode"
+                  note={isAdmin ? 'Please choose a product to view its codes.' : undefined}
                   products={products}
                   loading={productsLoading}
                   selectedId={generateCodeProduct?._id}

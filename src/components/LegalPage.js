@@ -177,7 +177,7 @@ const LegalPage = ({ page, onOpenPage }) => {
                 <Typography sx={{ px: 1.5, mb: 1, fontSize: 12, fontWeight: 400, letterSpacing: '0.06em', textTransform: 'uppercase', color: MUTED }}>On this page</Typography>
                 {sections.map((s, i) => (
                   <ButtonBase key={s.id} onClick={() => goTo(i, s.id)} aria-current={i === active ? 'true' : undefined}
-                    sx={{ display: 'flex', width: '100%', justifyContent: 'flex-start', textAlign: 'left', borderRadius: 999, px: 1.5, py: 0.75, mb: 0.25,
+                    sx={{ display: 'flex', width: '100%', justifyContent: 'flex-start', textAlign: 'left', borderRadius: 999, px: 1.5, py: 0.75, mb: 0.25, fontFamily: 'inherit',
                       fontSize: 14, lineHeight: 1.4, fontWeight: i === active ? 400 : 300, color: i === active ? NAVY : INK,
                       bgcolor: i === active ? '#eef3f9' : 'transparent', '&:hover': { bgcolor: '#f4f7fb' } }}>
                     {s.label}
