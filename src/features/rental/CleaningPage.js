@@ -18,7 +18,7 @@ import { useBackTrail } from '../../utils/pageBack';
 import { notifyError } from '../../utils/feedbackBus';
 import { rentalApi, openRentalItem, takeRentalItem } from './rentalApi';
 import {
-  Badge, Bars, Card, CardHead, Choices, Col, Figure, Figures, FormDialog, Grid2, KV, Link, Outlined, PieceCell,
+  Badge, Card, CardHead, Choices, Col, Figure, Figures, FormDialog, Grid2, KV, Link, Outlined, PieceCell,
   Pills, Primary, Table, Tell, Words, day, euro, when, pieces, useFitList
 } from './rentalUi';
 
@@ -181,12 +181,15 @@ export default function CleaningPage({ token, onOpenPage = () => {} }) {
             {!done && (
               <Col>
               <Card>
-                <CardHead title="Where the pieces are cleaned" right={<Outlined startIcon={<FileDownloadOutlinedIcon />} onClick={() => setDlg('report')}>Care report</Outlined>} />
-                <Box sx={{ mt: 1 }}><KV rows={partnersOnce.map((p) => [p.name, pieces(items.filter((b) => b.partner === p.name).reduce((n, b) => n + b.total - b.back, 0))]).filter((r) => r[1] !== pieces(0))} /></Box>
-              </Card>
-              <Card>
-                <CardHead title="Pieces back on time" />
-                <Bars items={partnersOnce.filter((p) => items.some((b) => b.partner === p.name)).map((p) => { const mine = items.filter((b) => b.partner === p.name); const late = mine.filter((b) => b.late).length; const pct = mine.length ? Math.round((100 * (mine.length - late)) / mine.length) : 100; return [p.name.split(',')[0], pct, 100, `${pct}%`]; })} />
+                <CardHead title="Cleaning partners" right={<Outlined startIcon={<FileDownloadOutlinedIcon />} onClick={() => setDlg('report')}>Care report</Outlined>} />
+                {/* One card (was two): where the pieces are, and how often each
+                    partner brings them back on time. */}
+                <Box sx={{ mt: 1 }}><KV rows={partnersOnce.filter((p) => items.some((b) => b.partner === p.name)).map((p) => {
+                  const mine = items.filter((b) => b.partner === p.name);
+                  const out = mine.reduce((n, b) => n + b.total - b.back, 0);
+                  const pct = Math.round((100 * mine.filter((b) => !b.late).length) / mine.length);
+                  return [p.name, `${pieces(out)}, ${pct}% on time`];
+                })} /></Box>
               </Card>
               </Col>
             )}
