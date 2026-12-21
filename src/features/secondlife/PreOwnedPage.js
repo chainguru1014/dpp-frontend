@@ -1,0 +1,127 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { Box, MenuItem, TextField } from '@mui/material';
+import LocalOfferOutlinedIcon from '@mui/icons-material/LocalOfferOutlined';
+import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import EuroIcon from '@mui/icons-material/Euro';
+import PageHeader, { BarTabs } from '../../components/PageHeader';
+import Loader from '../../components/Loader';
+import { ShowMore } from '../../components/TopPager';
+import { useBackTrail } from '../../utils/pageBack';
+import { notifyError } from '../../utils/feedbackBus';
+import { getSizedFileUrl } from '../../helper';
+import { secondLifeApi, takeSecondLifeItem } from './secondLifeApi';
+import { Badge, Card, CardHead, Col, Figure, Figures, FormDialog, Grid2, KV, Link, Outlined, PieceCell, Primary, Steps, Table, Tell, Words, day, euro, when } from '../rental/rentalUi';
+
+// Pre-owned (design A77): pieces the house bought back, to list in the
+// boutique at a price, with their passport; then sold.
+const PAGE = 8;
+const TABS = [['house', 'To list'], ['listed', 'Listed'], ['sold', 'Sold']];
+
+function PieceView({ token, code, onChanged }) {
+  const [d, setD] = useState(null);
+  const [dlg, setDlg] = useState('');
+  const [form, setForm] = useState({ price: '', place: '' });
+  const load = useCallback(async () => {
+    const res = await secondLifeApi.piece(token, code);
+    if (!res.ok) { notifyError(res.message); return; }
+    setD(res.data);
+    const p = res.data.piece;
+    setForm({ price: String(p.listing?.price || res.data.suggested || ''), place: p.listing?.place || res.data.places?.[0] || '' });
+  }, [token, code]);
+  useEffect(() => { load(); }, [load]);
+  if (!d) return <Loader label="Loading the piece…" />;
+  const p = d.piece;
+  const act = async (body, after) => {
+    const res = await secondLifeApi.pieceAction(token, p.code, body);
+    if (!res.ok) { notifyError(res.message); return; }
+    await load(); setDlg(after || ''); onChanged?.();
+  };
+  const actions = (
+    <Box sx={{ display: 'flex', gap: 1 }}>
+      {p.status === 'listed' && <Outlined onClick={() => act({ action: 'unlist' }, '')}>Take out of the shop</Outlined>}
+      {p.status === 'listed' && <Primary onClick={() => act({ action: 'sold' }, 'sold')}>Mark as sold</Primary>}
+      {['house', 'listed'].includes(p.status) && <Primary onClick={() => setDlg('list')}>{p.status === 'listed' ? 'Change the price' : 'List as pre-owned'}</Primary>}
+    </Box>
+  );
+  return (
+    <>
+      <PageHeader title={`${p.productName}, ${p.code}`} actions={actions} />
+      <Grid2>
+        <Card>
+          <CardHead title="The piece" right={<Badge strong={p.status === 'house'}>{p.status === 'house' ? 'Ready to list' : p.status === 'listed' ? 'Listed' : p.status === 'sold' ? 'Sold' : p.status}</Badge>} />
+          <Box sx={{ display: 'flex', gap: 2.5, mt: 1, alignItems: 'flex-start' }}>
+            {p.image && <Box component="img" alt="" src={getSizedFileUrl(p.image, 360)} sx={{ width: 160, height: 200, borderRadius: '16px', objectFit: 'cover', objectPosition: 'center 20%', bgcolor: '#f5f3ef', flex: 'none' }} />}
+            <Box sx={{ flex: 1, minWidth: 0 }}>
+              <KV rows={[
+                ['Size', p.size || '–'],
+                ['Grade', [p.grade, ...(p.flaws || [])].filter(Boolean).join(', ') || '–'],
+                ['Shop price new', euro(d.retail)],
+                ['Suggested price', euro(d.suggested)],
+                ['Listed at', p.listing?.price ? `${euro(p.listing.price)}, ${p.listing.place}` : 'Not yet'],
+                ['Owners before', String(p.ownersBefore || 1)],
+              ]} />
+            </Box>
+          </Box>
+        </Card>
+        <Card>
+          <CardHead title="Passport" />
+          <Steps items={(p.history || []).slice().reverse().map((h, i) => [h.text, `${when(h.at)}${h.place ? `, ${h.place}` : ''}`, i === 0 ? 'now' : 'done'])} />
+        </Card>
+      </Grid2>
+      <FormDialog open={dlg === 'list'} title="List as pre-owned" onClose={() => setDlg('')}
+        actions={<><Outlined onClick={() => setDlg('')}>Cancel</Outlined><Primary disabled={!(Number(form.price) > 0)} onClick={() => act({ action: 'list', price: Number(form.price), place: form.place }, 'listed')}>{`List for ${euro(Number(form.price) || 0)}`}</Primary></>}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+          <TextField label="Price" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value.replace(/[^\d]/g, '') })} InputProps={{ startAdornment: '€' }} helperText={`Suggested ${euro(d.suggested)}`} />
+          <TextField select label="Boutique" value={form.place} onChange={(e) => setForm({ ...form, place: e.target.value })}>{(d.places || []).map((x) => <MenuItem key={x} value={x}>{x}</MenuItem>)}</TextField>
+        </Box>
+        <Words>Consumers see it as pre-owned, with its passport and the number of owners before.</Words>
+      </FormDialog>
+      <Tell open={dlg === 'listed'} title="Listed" onClose={() => setDlg('')} text={`${p.productName} is in the pre-owned shop at ${euro(p.listing?.price)}.`} buttons={[['OK', () => setDlg('')]]} />
+      <Tell open={dlg === 'sold'} title="Sold" onClose={() => setDlg('')} text="The sale is in the piece’s passport." buttons={[['OK', () => setDlg('')]]} />
+    </>
+  );
+}
+
+export default function PreOwnedPage({ token }) {
+  const [tab, setTab] = useState('house');
+  useBackTrail(tab, setTab);
+  const [sel, setSel] = useState(() => takeSecondLifeItem('preOwned'));
+  useBackTrail(sel, setSel);
+  const [data, setData] = useState(null);
+  const [shown, setShown] = useState(PAGE);
+  const load = useCallback(async () => {
+    const res = await secondLifeApi.pieces(token, tab);
+    if (res.ok) setData(res.data); else notifyError(res.message);
+  }, [token, tab]);
+  useEffect(() => { setData(null); setShown(PAGE); load(); }, [load]);
+  if (sel) return <PieceView token={token} code={sel} onChanged={load} />;
+  const c = data?.counts || {};
+  const items = data?.items || [];
+  const value = items.reduce((n, p) => n + (p.status === 'house' ? p.suggested : p.listing?.price || 0), 0);
+  return (
+    <>
+      <PageHeader title="Pre-owned" />
+      <BarTabs dense value={tab} onChange={setTab} label="Pre-owned" tabs={TABS} />
+      <Col gap="18px">
+        <Figures>
+          <Figure Icon={LocalOfferOutlinedIcon} label="To list" value={c.house || 0} sub="Bought back, checked" onClick={() => setTab('house')} />
+          <Figure Icon={StorefrontOutlinedIcon} label="Listed" value={c.listed || 0} sub="In the boutiques" onClick={() => setTab('listed')} />
+          <Figure Icon={CheckCircleOutlineIcon} label="Sold" value={c.sold || 0} sub="As pre-owned" onClick={() => setTab('sold')} />
+          <Figure Icon={EuroIcon} label={tab === 'sold' ? 'Sold for' : 'Value'} value={euro(value)} sub={TABS.find((t) => t[0] === tab)[1]} />
+        </Figures>
+        {!data ? <Loader label="Loading pieces…" /> : (
+          <>
+            <Table rowH={62} columns={[['Piece', 34], ['Grade', 16], ['Shop price new', 14], [tab === 'house' ? 'Suggested' : 'Price', 12], [tab === 'sold' ? 'Sold' : 'Boutique', 14], ['', 10]]}
+              rows={items.slice(0, shown).map((p) => ({
+                key: p._id, onClick: () => setSel(p.code),
+                cells: [<PieceCell unit={p} onClick={() => setSel(p.code)} />, p.grade || '–', euro(p.retail), euro(tab === 'house' ? p.suggested : p.listing?.price), tab === 'sold' ? day(p.listing?.soldAt) : (p.listing?.place || '–'), <Link onClick={() => setSel(p.code)}>{tab === 'house' ? 'List' : 'Open'}</Link>],
+              }))}
+              empty={tab === 'house' ? 'Nothing to list now.' : tab === 'listed' ? 'No pieces in the shop yet.' : 'No pieces sold yet.'} />
+            <ShowMore shown={Math.min(shown, items.length)} total={items.length} onMore={() => setShown((n) => n + PAGE)} />
+          </>
+        )}
+      </Col>
+    </>
+  );
+}

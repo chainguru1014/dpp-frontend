@@ -150,7 +150,11 @@ import HistoryPage from '../features/history/HistoryPage';
 import SustainabilityPage from '../features/sustainability/SustainabilityPage';
 import ItemTracePage from '../features/trace/ItemTracePage';
 import SecurityPage from '../features/security/SecurityPage';
-import ServiceRequestsPage from '../features/circular/ServiceRequestsPage';
+import SecondLifeRequestsPage from '../features/secondlife/SecondLifeRequestsPage';
+import PreOwnedPage from '../features/secondlife/PreOwnedPage';
+import RecyclingPage from '../features/secondlife/RecyclingPage';
+import SecondLifeSettingsPage from '../features/secondlife/SecondLifeSettingsPage';
+import SellOutlinedIcon from '@mui/icons-material/SellOutlined';
 import RentalInventoryPage from '../features/rental/RentalInventoryPage';
 import RentalsPage from '../features/rental/RentalsPage';
 import CleaningPage from '../features/rental/CleaningPage';
@@ -209,6 +213,7 @@ const KNOWN_PAGES = [
   'processSteps', 'captureHistory', 'history', 'lca', 'esg', 'notifications',
   'allNotifications', 'recommendations', 'chat', 'profile', 'itemSearch', 'security', 'serviceRequests', 'brand', 'favorites', 'productView',
   'rentalInventory', 'rentals', 'rentalCleaning', 'rentalSettings',
+  'preOwned', 'recycling', 'secondLifeSettings',
 ];
 const pageFromPath = (pathname) => {
   const match = String(pathname || '').match(/^\/admin\/([^/?#]+)/);
@@ -280,6 +285,7 @@ const NAV_LABELS = {
   serviceRequests: 'Service requests', recommendations: 'AI recommendations', notifications: 'Announcements',
   companies: 'Companies', processSteps: 'Workflows', employeeAuditLog: 'Employees', users: 'Consumers', brand: 'Company profile',
   rentalInventory: 'Rental inventory', rentals: 'Rentals', rentalCleaning: 'Cleaning and repair', rentalSettings: 'Rental settings',
+  preOwned: 'Pre-owned', recycling: 'Recycling', secondLifeSettings: 'Second life settings',
 };
 const MOBILE_NAV_WIDTH = 260;
 
@@ -327,7 +333,7 @@ const InnerPage = () => {
   const isEmployeeActor = company?.actorKind === 'Employee';
   // Shared by every non-admin role: LCA, Notifications, Recommendations, Chat.
   const COMMON_PAGES = ['home', 'dashboard', 'products', 'profile', 'lca', 'esg', 'allNotifications', 'recommendations', 'chat'];
-  const EMPLOYEE_ALLOWED_PAGES = [...COMMON_PAGES, 'rfidScan', 'newProduct', 'generateCode', 'shipmentInspection', 'processSteps', 'history', 'captureHistory', 'employeeAuditLog', 'itemSearch', 'security', 'serviceRequests', 'brand', 'rentalInventory', 'rentals', 'rentalCleaning', 'rentalSettings'];
+  const EMPLOYEE_ALLOWED_PAGES = [...COMMON_PAGES, 'rfidScan', 'newProduct', 'generateCode', 'shipmentInspection', 'processSteps', 'history', 'captureHistory', 'employeeAuditLog', 'itemSearch', 'security', 'serviceRequests', 'brand', 'rentalInventory', 'rentals', 'rentalCleaning', 'rentalSettings', 'preOwned', 'recycling', 'secondLifeSettings'];
   const isSupervisor = isEmployeeActor && company?.employeeType === 'supervisor';
   // RFID Scan: company staff (working employees and Supervisors) in any
   // browser; other accounts only in the desktop app.
@@ -665,7 +671,7 @@ const InnerPage = () => {
     // Pages a role's menu hides can't be opened by typing their address.
     const hiddenForRole = (page) => (
       (page === 'shipmentInspection' && !canSeeShipmentInspection)
-      || (['itemSearch', 'security', 'serviceRequests', 'brand'].includes(page) && !canSeeItemSearch && !isWorkingEmployee)
+      || (['itemSearch', 'security', 'serviceRequests', 'brand', 'preOwned', 'recycling', 'secondLifeSettings'].includes(page) && !canSeeItemSearch && !isWorkingEmployee)
       || (page === 'employeeAuditLog' && !canSeeStaffManagement)
       || (page === 'processSteps' && !(isAdmin || isCompanyAccount || isSupervisor))
     );
@@ -2572,7 +2578,10 @@ const InnerPage = () => {
       items: [
         // What the company's consumers get, as a preview, and what they ask for.
         ['recommendations', 'AI recommendations', AutoAwesomeIcon, true, ['chat']],
-        ['serviceRequests', 'Service requests', HandymanIcon, canSeeItemSearch],
+        // Repair, resell, recycle (second-life design A38 / A77, 2026-12-21):
+        // recycling and the settings open from Service requests.
+        ['serviceRequests', 'Service requests', HandymanIcon, canSeeItemSearch, ['recycling', 'secondLifeSettings']],
+        ['preOwned', 'Pre-owned', SellOutlinedIcon, canSeeItemSearch],
       ],
     },
     isAdmin ? {
@@ -3109,8 +3118,11 @@ const InnerPage = () => {
           {activePage === 'rentalCleaning' && !isAppUser && !isWorkingEmployee && <CleaningPage key={`cl-${menuStamp}`} token={token} onOpenPage={go} />}
           {activePage === 'rentalSettings' && !isAppUser && !isWorkingEmployee && <RentalSettingsPage token={token} />}
 
+          {activePage === 'preOwned' && canSeeItemSearch && <PreOwnedPage token={token} />}
+          {activePage === 'recycling' && canSeeItemSearch && <RecyclingPage token={token} />}
+          {activePage === 'secondLifeSettings' && canSeeItemSearch && <SecondLifeSettingsPage token={token} />}
           {activePage === 'serviceRequests' && canSeeItemSearch && (
-            <ServiceRequestsPage token={token} showCompany={isAdmin} onOpenProducts={() => go('products')} />
+            <SecondLifeRequestsPage token={token} showCompany={isAdmin} onOpenPage={go} onOpenProducts={() => go('products')} />
           )}
 
           {activePage === 'rfidScan' && !isAppUser && canSeeRfidScan && <RfidScanPage />}

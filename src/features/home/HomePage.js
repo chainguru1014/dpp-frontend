@@ -31,6 +31,10 @@ import { useRoomHeight } from '../../hooks/useFitRows';
 import { getAllCompanies, getAnalytics, getCaptureStats, getServiceRequests, listBrands } from '../../helper';
 import { useAuth } from '../auth/AuthContext';
 import { rentalApi, openRentalItem } from '../rental/rentalApi';
+import { secondLifeApi } from '../secondlife/secondLifeApi';
+import SellOutlinedIcon from '@mui/icons-material/SellOutlined';
+import RecyclingIcon from '@mui/icons-material/Recycling';
+import RequestQuoteOutlinedIcon from '@mui/icons-material/RequestQuoteOutlined';
 import AllInboxOutlinedIcon from '@mui/icons-material/AllInboxOutlined';
 import EventNoteOutlinedIcon from '@mui/icons-material/EventNoteOutlined';
 import DryCleaningOutlinedIcon from '@mui/icons-material/DryCleaningOutlined';
@@ -68,6 +72,8 @@ export default function HomePage({
   // Rental work waiting (approve, late, not back, returns to decide).
   const [rentalTodo, setRentalTodo] = useState(null);
   const [rental, setRental] = useState(null);
+  // Repair, resell, recycle waiting (second-life design A02, 2026-12-21).
+  const [slTodo, setSlTodo] = useState(null);
   useEffect(() => {
     let live = true;
     getAnalytics(isAdmin ? null : 'Company', isAdmin ? null : ownerId).then((d) => { if (live) setTotals(d?.totals || {}); });
@@ -94,6 +100,17 @@ export default function HomePage({
         const dec = items.find((r) => r.status === 'inspection');
         if (dec) list.push({ key: 'rn-dec', title: 'Decide on a return', sub: `${dec.ref}, ${dec.items.length} ${dec.items.length === 1 ? 'piece' : 'pieces'}`, Icon: MoveToInboxOutlinedIcon, page: 'rentals', before: () => openRentalItem('rentals', dec.ref) });
         setRentalTodo(list);
+      });
+      secondLifeApi.summary(token).then((sl) => {
+        if (!live || !sl.ok) return;
+        const d = sl.data;
+        const list = [];
+        const plural = (n, one, many) => (n === 1 ? one : many.replace('{n}', fmt(n)));
+        if (d.toQuote + d.toSend > 0) list.push({ key: 'sl-quote', title: plural(d.toQuote + d.toSend, 'Send a repair quote', 'Send {n} repair quotes'), sub: 'Pieces handed in for repair', Icon: RequestQuoteOutlinedIcon, page: 'serviceRequests' });
+        if (d.toCheck + d.toGiveBack > 0) list.push({ key: 'sl-offer', title: plural(d.toCheck, 'Make a final offer', 'Make {n} final offers'), sub: 'Pieces handed in to sell back', Icon: SellOutlinedIcon, page: 'serviceRequests' });
+        if (d.preOwned?.toList > 0) list.push({ key: 'sl-list', title: plural(d.preOwned.toList, 'List a pre-owned piece', 'List {n} pre-owned pieces'), sub: 'Bought back and checked', Icon: SellOutlinedIcon, page: 'preOwned' });
+        if (d.bag && d.bag.pieces >= d.bag.capacity) list.push({ key: 'sl-bag', title: 'Send the recycling bag', sub: `${d.bag.ref}, ${d.bag.pieces} pieces`, Icon: RecyclingIcon, page: 'recycling' });
+        setSlTodo(list);
       });
     }
     return () => { live = false; };
@@ -143,8 +160,10 @@ export default function HomePage({
   // As the design (A02_Home): up to four cards, each a round icon, what to
   // do, one line of detail and ›.
   const todo = [
-    ...(rentalTodo || []),
-    requests && (rentalTodo || []).length < 4 ? { key: 'req', title: requests === 1 ? 'Answer a service request' : `Answer ${fmt(requests)} service requests`, sub: 'Repair, resale and recycling', Icon: HandymanOutlinedIcon, page: 'serviceRequests' } : null,
+    ...(rentalTodo || []).slice(0, 2),
+    ...(slTodo || []),
+    ...(rentalTodo || []).slice(2),
+    requests && !(slTodo || []).length && (rentalTodo || []).length < 4 ? { key: 'req', title: requests === 1 ? 'Answer a service request' : `Answer ${fmt(requests)} service requests`, sub: 'Repair, resale and recycling', Icon: HandymanOutlinedIcon, page: 'serviceRequests' } : null,
     staffToday ? { key: 'scans', title: `${fmt(staffToday)} scans recorded today`, sub: isWorkingEmployee ? 'My scan records' : 'Staff scan records', Icon: FactCheckOutlinedIcon, page: 'captureHistory' } : null,
   ].filter((x) => x && canSee(x.page)).slice(0, 4);
 
@@ -175,7 +194,8 @@ export default function HomePage({
     ] },
     { title: 'Consumers', line: isAdmin ? 'Answer consumers’ repair, resale, rental and recycling requests, review the products the AI suggests to them, and send announcements to every app user.' : 'Approve rental requests, follow each rental until it comes back, and answer service requests.', Icon: PeopleOutlineIcon, Art: 'people', items: [
       ['rentals', 'Rentals', EventNoteOutlinedIcon, 'Rental requests and every rental until it is back', 'Review rentals'],
-      ['serviceRequests', 'Service requests', HandymanOutlinedIcon, 'Second-life requests from consumers', 'Service requests'],
+      ['serviceRequests', 'Service requests', HandymanOutlinedIcon, 'Repair, resale and recycling requests from consumers', 'Service requests'],
+      ['preOwned', 'Pre-owned', SellOutlinedIcon, 'Pieces bought back, to list in the boutique'],
       ['recommendations', 'AI recommendations', AutoAwesomeOutlinedIcon, 'Products the AI suggests to each consumer'],
       ...(isAdmin ? [['notifications', 'Announcements', CampaignOutlinedIcon, 'Messages to every app user']] : []),
     ] },
@@ -189,6 +209,7 @@ export default function HomePage({
         ['brand', 'Company profile', StorefrontOutlinedIcon, 'What consumers see of your brand', 'Manage company profile'],
         ['employeeAuditLog', 'Employees', GroupsOutlinedIcon, 'Staff accounts and passwords', 'Manage employees'],
         ['rentalSettings', 'Rental settings', TuneIcon, 'Prices, deposits, cleaning partners and fees'],
+        ['secondLifeSettings', 'Second life', RecyclingIcon, 'Repair, resale prices and recycling vouchers'],
       ] },
   ]).map((g) => ({ ...g, items: g.items.filter(([page]) => canSee(page)) })).filter((g) => g.items.length);
   const rows = Math.max(1, ...groups.map((g) => g.items.length));
