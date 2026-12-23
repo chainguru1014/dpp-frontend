@@ -101,7 +101,7 @@ export default function HomePage({
         const one = (r) => (r?.items?.length > 1 ? `${r.items.length} pieces` : [r?.items?.[0]?.productName?.split(' ').slice(-1)[0]?.toLowerCase(), r?.items?.[0]?.size ? `size ${r.items[0].size}` : ''].filter(Boolean).join(', '));
         if (first) list.push({ key: 'rn-req', title: (sum.data.rentals.requests + sum.data.rentals.extensionAsked) > 1 ? (isAdmin ? `${sum.data.rentals.requests + sum.data.rentals.extensionAsked} rentals to approve` : `Approve ${sum.data.rentals.requests + sum.data.rentals.extensionAsked} rentals`) : (isAdmin ? 'A rental to approve' : 'Approve a rental'), sub: `Oldest: ${first.ref}, ${one(first)}`, Icon: EventNoteOutlinedIcon, page: 'rentals', before: () => openRentalItem('rentals', first.ref) });
         const nb = (sum.data.batches.open || []).find((b) => b.status === 'sent' && b.back < b.total && b.backBy && new Date(b.backBy) <= new Date());
-        if (nb) list.push({ key: 'rn-nb', title: `${nb.total - nb.back > 1 ? `${nb.total - nb.back} pieces are` : 'A piece is'} not back from the ${nb.kind === 'repair' ? 'atelier' : 'cleaner'}`, sub: `${nb.ref}, due back ${fmtDayMonth(nb.backBy)}`, Icon: ErrorOutlineIcon, page: 'rentalCleaning', before: () => openRentalItem('cleaning', nb.ref) });
+        if (nb) list.push({ key: 'rn-nb', title: `${nb.total - nb.back > 1 ? `${nb.total - nb.back} pieces` : 'A piece'} not back from ${nb.kind === 'repair' ? 'repair' : 'cleaning'}`, sub: `${nb.ref}, due back ${fmtDayMonth(nb.backBy)}`, Icon: ErrorOutlineIcon, page: 'rentalCleaning', before: () => openRentalItem('cleaning', nb.ref) });
         const items = due.ok ? due.data.items : [];
         const late = items.find((r) => r.overdue);
         if (late) list.push({ key: 'rn-late', title: sum.data.rentals.overdue > 1 ? `${sum.data.rentals.overdue} returns are late` : 'A return is late', sub: `${late.ref}, ${late.daysLate} ${late.daysLate === 1 ? 'day' : 'days'} late`, Icon: ScheduleIcon, page: 'rentals', before: () => openRentalItem('rentals', late.ref) });
@@ -467,12 +467,12 @@ export default function HomePage({
             <Box sx={{ display: 'grid', gap: 'clamp(10px, 1.6vw, 20px)', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' } }}>
               {todo.map(({ key, title, sub, Icon, page, before }) => (
                 <ButtonBase key={key} onClick={() => { before?.(); onOpen(page); }} aria-label={`${title}. ${sub}`}
-                  sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 1.5, textAlign: 'left', minWidth: 0, px: 2, py: 1.5, borderRadius: '20px', bgcolor: '#fff', boxShadow: SOFT, '&:hover': { bgcolor: '#f6f9fd' }, '&:focus-visible': { outline: `2px solid ${NAVY}`, outlineOffset: 2 } }}>
-                  <Box sx={{ width: 44, height: 44, flex: 'none', borderRadius: '50%', bgcolor: '#e8f1fb', color: NAVY, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon sx={{ fontSize: 22 }} /></Box>
+                  sx={{ containerType: 'inline-size', display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 1.5, textAlign: 'left', minWidth: 0, px: 2, py: 1.5, borderRadius: '20px', bgcolor: '#fff', boxShadow: SOFT, '&:hover': { bgcolor: '#f6f9fd' }, '&:focus-visible': { outline: `2px solid ${NAVY}`, outlineOffset: 2 } }}>
+                  <Box sx={{ width: 44, height: 44, flex: 'none', borderRadius: '50%', bgcolor: '#e8f1fb', color: NAVY, display: 'flex', alignItems: 'center', justifyContent: 'center', '@container (max-width: 250px)': { display: 'none' } }}><Icon sx={{ fontSize: 22 }} /></Box>
                   <Box sx={{ flex: 1, minWidth: 0 }}>
                     {/* One line each at any window size, light type (client 2026-12-23). */}
-                    <FitLine max={16.5} min={11} sx={{ color: '#1c1c1e', lineHeight: 1.3 }}>{title}</FitLine>
-                    <FitLine max={14} min={10} sx={{ color: '#5f6b7a', lineHeight: 1.3 }}>{sub}</FitLine>
+                    <FitLine max={16.5} min={10} sx={{ color: '#1c1c1e', lineHeight: 1.3 }}>{title}</FitLine>
+                    <FitLine max={14} min={9} sx={{ color: '#5f6b7a', lineHeight: 1.3 }}>{sub}</FitLine>
                   </Box>
                   <ChevronRightIcon sx={{ color: NAVY, fontSize: 20, flex: 'none' }} />
                 </ButtonBase>
