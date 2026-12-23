@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Box, Button, ButtonBase, CircularProgress, Typography } from '@mui/material';
 import useMediaQuery from '@mui/material/useMediaQuery';
-import PageHeader from './PageHeader';
 import { PRIVACY_URL, TERMS_URL, LEGAL_URL, SUPPORT_URL } from '../constants/legal';
+import { CONCIERGE_AGREE, CONCIERGE_LEAD, CONCIERGE_TEXT, CONCIERGE_TITLE } from '../constants/aiConcierge';
 
 // Privacy policy, Terms of use and Legal notice inside the admin layout, with
 // the same left bar and top bar as every other page (client 2026-12-21). The
@@ -13,6 +13,9 @@ export const LEGAL_PAGES = {
   privacy: { title: 'Privacy policy', url: PRIVACY_URL, description: 'How Yometel collects, uses and protects personal data.' },
   terms: { title: 'Terms of use', url: TERMS_URL, description: 'The terms for using Yometel DPP.' },
   legal: { title: 'Legal notice', url: LEGAL_URL, description: 'The provider of Yometel DPP and how to reach us.' },
+  // The AI Concierge note from after sign-in, to read again (no buttons;
+  // client 2026-12-23).
+  privacyPreferences: { title: 'Privacy preferences', url: '', description: 'How the AI Concierge uses your scans and preferences.' },
 };
 
 const INK = '#1b1f27';
@@ -120,6 +123,7 @@ const LegalPage = ({ page, onOpenPage }) => {
   useEffect(() => {
     let on = true;
     // Another tab: never the last tab's text under this tab's title.
+    if (!info.url) { setState({ loading: false }); return () => { on = false; }; }
     setState({ loading: true });
     loadPage(info.url)
       .then((d) => { if (on) setState({ loading: false, ...d }); })
@@ -170,9 +174,22 @@ const LegalPage = ({ page, onOpenPage }) => {
 
   return (
     <Box>
-      <PageHeader title={info.title} description={info.description} />
+      {/* No page header (client 2026-12-23): the top bar and the card
+          already name the tab. */}
       <Box ref={boxRef} sx={{ height, display: 'flex', borderRadius: '24px', overflow: 'hidden', bgcolor: '#fff', border: `1px solid ${LINE}` }}>
-        {state.loading && !state.main ? (
+        {!info.url ? (
+          <Box sx={{ flex: 1, minWidth: 0, overflowY: 'auto' }}>
+            <Box sx={{ maxWidth: 820, mx: 'auto', px: { xs: 3, md: 5 }, pt: 4, pb: 6 }}>
+              <Typography sx={{ fontSize: 13, fontWeight: 400, letterSpacing: 3, color: MUTED }}>WELCOME</Typography>
+              <Typography component="h1" sx={{ fontSize: 28, fontWeight: 300, color: INK, lineHeight: 1.3 }}>{CONCIERGE_TITLE}</Typography>
+              <Typography sx={{ mt: 3, fontSize: 17, fontWeight: 400, color: NAVY, lineHeight: 1.6 }}>{CONCIERGE_LEAD}</Typography>
+              {CONCIERGE_TEXT.map((t) => (
+                <Typography key={t} component="p" sx={{ fontSize: 15, fontWeight: 300, color: INK, lineHeight: 1.75, my: 1.25 }}>{t}</Typography>
+              ))}
+              <Typography component="p" sx={{ mt: 2.5, pt: 2.5, borderTop: `1px solid ${LINE}`, fontSize: 15, fontWeight: 400, color: INK, lineHeight: 1.75 }}>{CONCIERGE_AGREE}</Typography>
+            </Box>
+          </Box>
+        ) : state.loading && !state.main ? (
           <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><CircularProgress size={28} /></Box>
         ) : state.failed ? (
           <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, px: 3, textAlign: 'center' }}>

@@ -14,6 +14,7 @@ import yometelLogo from '../../assets/yometel-logo-white.png';
 import { compactMediaQuery } from '../../theme';
 import { notifyError } from '../../utils/feedbackBus';
 import { LEGAL_URL, PRIVACY_URL, SUPPORT_URL, TERMS_URL } from '../../constants/legal';
+import { CONCIERGE_AGREE, CONCIERGE_LEAD, CONCIERGE_TEXT, CONCIERGE_TITLE } from '../../constants/aiConcierge';
 
 // Colours on the see-through sign-in card: dark blue text, lines and icons;
 // the logo is the dark-blue transparent version.
@@ -641,11 +642,6 @@ const AuthPage = ({
 // Right after a Supervisor or employee signs in (client 2026-12-23): the
 // AI Concierge note from the client's picture, in the sign-in card, with
 // I agree and Not now. Either one opens Home.
-const CONCIERGE_TEXT = [
-  'Your AI Concierge learns your preferences and recommends products you’ll love, across brands.',
-  'Your preferences and scan history may also be shared with participating brands and retailers to deliver more relevant recommendations and help improve products and services.',
-  'Your profile cannot be used to identify you personally. Your scans and preferences are linked only to your in-app profile, not to your real identity.',
-];
 export const StaffConciergeWelcome = ({ activeSlide, onAgree, onNotNow }) => {
   // The whole note shows without scrolling: its type shrinks to the room
   // the card has (one step at a time, 15px down to 10.5px).
@@ -676,12 +672,12 @@ export const StaffConciergeWelcome = ({ activeSlide, onAgree, onNotNow }) => {
         <Box component="img" src={yometelLogo} alt="Yometel" sx={{ width: { xs: 130, sm: 160 }, height: 'auto', display: 'inline-block' }} />
       </Box>
       <Typography sx={{ textAlign: 'center', letterSpacing: 3, fontSize: 13, fontWeight: 400, flexShrink: 0, ...onGlass }}>WELCOME</Typography>
-      <FitTitle max={26} min={16} sx={{ textAlign: 'center', fontWeight: 300, mb: 1, flexShrink: 0, ...onGlass }}>Meet Your AI Concierge</FitTitle>
+      <FitTitle max={26} min={16} sx={{ textAlign: 'center', fontWeight: 300, mb: 1, flexShrink: 0, ...onGlass }}>{CONCIERGE_TITLE}</FitTitle>
       <Box ref={textRef} style={{ '--cw': `${size}px` }} sx={{ flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: 'calc(var(--cw) * 0.7)' }}>
-        <Typography sx={{ ...body, fontWeight: 400, fontSize: 'calc(var(--cw) + 1px)', lineHeight: 1.35 }}>Scan the products you like, discover what you like next.</Typography>
+        <Typography sx={{ ...body, fontWeight: 400, fontSize: 'calc(var(--cw) + 1px)', lineHeight: 1.35 }}>{CONCIERGE_LEAD}</Typography>
         {CONCIERGE_TEXT.map((t) => <Typography key={t} sx={body}>{t}</Typography>)}
         <Typography sx={{ ...body, fontWeight: 400, pt: 'calc(var(--cw) * 0.6)', borderTop: '1px solid var(--auth-line, rgba(27,79,114,0.25))' }}>
-          I agree to let the AI Concierge of this app learn from my scans, favourites and browsing history to personalise my experience.
+          {CONCIERGE_AGREE}
         </Typography>
       </Box>
       <Box sx={{ flexShrink: 0, pt: 1.5, display: 'flex', flexDirection: 'column', gap: 1 }}>

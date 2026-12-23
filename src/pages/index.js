@@ -216,7 +216,7 @@ const KNOWN_PAGES = [
   'allNotifications', 'recommendations', 'chat', 'profile', 'itemSearch', 'security', 'serviceRequests', 'brand', 'favorites', 'productView',
   'rentalInventory', 'rentals', 'rentalCleaning', 'rentalSettings',
   'preOwned', 'recycling', 'secondLifeSettings',
-  'privacy', 'terms', 'legal', 'editProfile',
+  'privacy', 'terms', 'legal', 'privacyPreferences', 'editProfile',
 ];
 const pageFromPath = (pathname) => {
   const match = String(pathname || '').match(/^\/admin\/([^/?#]+)/);
@@ -691,7 +691,7 @@ const InnerPage = () => {
     // /admin/rfidScan lands on Dashboard instead.
     const desktopOnlyBlocked = page === 'rfidScan' && !canSeeRfidScan;
     // The legal pages are open to everyone signed in (client 2026-12-21).
-    if (['privacy', 'terms', 'legal'].includes(page)) return true;
+    if (['privacy', 'terms', 'legal', 'privacyPreferences'].includes(page)) return true;
     // Edit profile: the super admin and company staff (client 2026-12-23).
     if (page === 'editProfile') return isAdmin || isEmployeeActor;
     return !desktopOnlyBlocked && !hiddenForRole(page) && (allowed.includes(page) || page === 'newProduct');
@@ -924,7 +924,7 @@ const InnerPage = () => {
     setBarTitles((m) => (m[page] === title ? m : { ...m, [page]: title }));
   }), []);
   const navLabelOf = (page) => {
-    const extra = { editProfile: 'Edit profile', profile: 'My profile', allNotifications: 'Notifications', newProduct: 'New product', editProduct: 'Edit product', itemSearch: 'Product analysis', security: 'Scans and security', esg: 'Sustainability', chat: 'Consumer app preview', favorites: 'Favourites', privacy: 'Privacy and legal', terms: 'Privacy and legal', legal: 'Privacy and legal' };
+    const extra = { editProfile: 'Edit profile', profile: 'My profile', allNotifications: 'Notifications', newProduct: 'New product', editProduct: 'Edit product', itemSearch: 'Product analysis', security: 'Scans and security', esg: 'Sustainability', chat: 'Consumer app preview', favorites: 'Favourites', privacy: 'Privacy and legal', terms: 'Privacy and legal', legal: 'Privacy and legal', privacyPreferences: 'Privacy and legal' };
     return extra[page] || NAV_LABELS[page] || '';
   };
 
@@ -936,8 +936,8 @@ const InnerPage = () => {
       return { title: 'Sustainability', tabs: [['lca', 'Life cycle'], ['esg', 'ESG']], active: activePage, onChange: (p) => go(p) };
     }
     // The three legal pages: one page with tabs, as in the account menu.
-    if (['privacy', 'terms', 'legal'].includes(activePage)) {
-      return { title: 'Privacy and legal', tabs: [['privacy', 'Privacy policy'], ['terms', 'Terms of use'], ['legal', 'Legal notice']], active: activePage, onChange: (p) => go(p) };
+    if (['privacy', 'terms', 'legal', 'privacyPreferences'].includes(activePage)) {
+      return { title: 'Privacy and legal', tabs: [['privacy', 'Privacy policy'], ['terms', 'Terms of use'], ['legal', 'Legal notice'], ['privacyPreferences', 'Privacy preferences']], active: activePage, onChange: (p) => go(p) };
     }
     return null;
   })();
@@ -2954,7 +2954,7 @@ const InnerPage = () => {
             </MenuItem>
             {/* Each opens inside the admin layout (client 2026-12-21), not a
                 separate page. */}
-            {legalOpen && [['Privacy policy', 'privacy'], ['Terms of use', 'terms'], ['Legal notice', 'legal']].map(([label, page]) => (
+            {legalOpen && [['Privacy policy', 'privacy'], ['Terms of use', 'terms'], ['Legal notice', 'legal'], ['Privacy preferences', 'privacyPreferences']].map(([label, page]) => (
               <MenuItem key={page} selected={activePage === page} onClick={() => { setProfileMenuAnchor(null); go(page); }}
                 sx={{ pl: 7.5, fontSize: 15, fontWeight: 300, bgcolor: '#f7f8fa' }}>
                 {label}
@@ -3048,7 +3048,7 @@ const InnerPage = () => {
           {activePage === 'profile' && !isEmployeeActor && <ProfilePage />}
 
           <PageHeaderContext.Provider value={sharedHeader}>
-          {['privacy', 'terms', 'legal'].includes(activePage) && <LegalPage page={activePage} onOpenPage={go} />}
+          {['privacy', 'terms', 'legal', 'privacyPreferences'].includes(activePage) && <LegalPage page={activePage} onOpenPage={go} />}
           {activePage === 'editProfile' && <EditProfilePage />}
           {/* Staff and super admin: Consumer Preview, one page (choices, typing,
               voice and the assistant). Consumers keep Recommendations and Chat. */}
