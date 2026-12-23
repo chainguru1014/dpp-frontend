@@ -203,8 +203,8 @@ export const AuthProvider = ({ children }) => {
   };
 
   // Test sign-in (until release): one fixed account per role.
-  const previewLogin = async (role) => {
-    const res = await previewLoginApi(role);
+  const previewLogin = async (role, creds) => {
+    const res = await previewLoginApi(role, creds);
     if (!res?.ok) return { ok: false, message: res?.message };
     const patched = res.user && !res.user.profileCompleted ? { ...res, user: { ...res.user, profileCompleted: true } } : res;
     return { ok: true, user: applyAuthResult(patched) };

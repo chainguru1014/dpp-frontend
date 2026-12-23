@@ -1048,8 +1048,8 @@ const InnerPage = () => {
 
   // Test sign-in (until release): Admin / Company Supervisor / Company
   // Employee / Consumer, each straight into its test account.
-  const previewLoginHandler = async (role) => {
-    const res = await previewLogin(role);
+  const previewLoginHandler = async (role, creds) => {
+    const res = await previewLogin(role, creds);
     if (res?.ok) handleAuthSuccess(res.user);
     return res;
   };

@@ -269,14 +269,29 @@ export const requestOtp = async (email, mode = 'signin') => {
 // Until release, for testing: sign straight in to the test account for a
 // role ('admin' | 'supervisor' | 'employee' | 'consumer'). The server only
 // allows it while PREVIEW_AUTO_LOGIN=on.
-export const previewLogin = async (role) => {
+// With creds ({ email, password }, client 2026-12-22): the email and
+// password typed on the form after the role is chosen.
+export const previewLogin = async (role, creds) => {
     try {
-        const res = await axios.post(`${Backend_URL}auth/preview-login`, { role });
+        const res = creds
+            ? await axios.post(`${Backend_URL}auth/preview-password-login`, { role, email: creds.email, password: creds.password })
+            : await axios.post(`${Backend_URL}auth/preview-login`, { role });
         const normalized = normalizeAuthResponse(res);
         if (!normalized) return { ok: false, message: res?.data?.message || 'Sign-in could not be completed. Please try again.' };
         return { ok: true, ...normalized };
     } catch (err) {
         return { ok: false, message: err.response?.data?.message || err.message || 'Sign-in could not be completed. Please try again.' };
+    }
+}
+
+// Each role's test email and password, to fill in the sign-in form ({}
+// when test sign-in is off).
+export const previewAccounts = async () => {
+    try {
+        const res = await axios.get(`${Backend_URL}auth/preview-accounts`);
+        return res?.data?.data || {};
+    } catch (err) {
+        return {};
     }
 }
 

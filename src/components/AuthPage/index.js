@@ -1,5 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, Box, Button, Divider, Grid, MenuItem, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Divider, Grid, IconButton, InputAdornment, MenuItem, TextField, Typography } from '@mui/material';
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
+import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
+import { previewAccounts } from '../../helper';
 import AppleIcon from '@mui/icons-material/Apple';
 import { signInWithGoogle } from '../../features/auth/useGoogleAuth';
 import { useAppleAuth } from '../../features/auth/useAppleAuth';
@@ -113,6 +116,19 @@ const AuthPage = ({
   const [authMode, setAuthMode] = useState('signin'); // 'signin' | 'signup'
   const [previewBusy, setPreviewBusy] = useState('');
   const [previewError, setPreviewError] = useState('');
+  // After a role is chosen: its email and password, filled in with that
+  // role's test account (client 2026-12-22).
+  const [pickedRole, setPickedRole] = useState('');
+  const [pwEmail, setPwEmail] = useState('');
+  const [pwPassword, setPwPassword] = useState('');
+  const [pwShow, setPwShow] = useState(false);
+  const [testAccounts, setTestAccounts] = useState({});
+  useEffect(() => {
+    if (!onPreviewLogin) return undefined;
+    let live = true;
+    previewAccounts().then((a) => { if (live) setTestAccounts(a || {}); });
+    return () => { live = false; };
+  }, [onPreviewLogin]);
   const [emailStep, setEmailStep] = useState('email'); // 'email' | 'code'
   const [otpEmail, setOtpEmail] = useState('');
   const [otpCode, setOtpCode] = useState('');
@@ -338,8 +354,9 @@ const AuthPage = ({
   }
 
   // ---------- Until release (testing): choose who you are ----------
-  // The email form is hidden; each choice signs straight in to its test
-  // account (the server allows this only while PREVIEW_AUTO_LOGIN=on).
+  // Each choice opens the email and password form, filled in with its test
+  // account (client 2026-12-22; the server allows this only while
+  // PREVIEW_AUTO_LOGIN=on).
   if (onPreviewLogin) {
     const choices = [
       ['admin', 'Admin', 'Everything on the platform'],
@@ -347,16 +364,80 @@ const AuthPage = ({
       ['employee', 'Company Employee', 'Your daily capture work'],
       // Consumer hidden here (client 2026-12-06); consumers use the app.
     ];
-    const choose = async (role) => {
+    const choose = (role) => {
       if (previewBusy) return;
-      setPreviewBusy(role);
       setPreviewError('');
-      const res = await onPreviewLogin(role);
+      setPickedRole(role);
+      setPwEmail(testAccounts[role]?.email || '');
+      setPwPassword(testAccounts[role]?.password || '');
+      setPwShow(false);
+    };
+    const signIn = async (e) => {
+      e?.preventDefault?.();
+      if (previewBusy) return;
+      const email = pwEmail.trim();
+      if (!email || !pwPassword) { setPreviewError('Please enter your email and password.'); return; }
+      setPreviewBusy(pickedRole);
+      setPreviewError('');
+      const res = await onPreviewLogin(pickedRole, { email, password: pwPassword });
       if (!res?.ok) {
         setPreviewError(res?.message || 'You could not be signed in. Please try again.');
         setPreviewBusy('');
       }
     };
+    const picked = choices.find(([r]) => r === pickedRole);
+    if (picked) {
+      return (
+        <AuthShell activeSlide={activeSlide}>
+          {logo}
+          <Box component="form" onSubmit={signIn} sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+            <Typography variant="h5" component="h1" sx={{ textAlign: 'center', ...onGlass }}>Sign in as {picked[1]}</Typography>
+            <TextField
+              id="preview-email"
+              label="Email address"
+              type="email"
+              value={pwEmail}
+              onChange={(e) => setPwEmail(e.target.value)}
+              required
+              fullWidth
+              autoComplete="username"
+              sx={bigFieldSx}
+            />
+            <TextField
+              id="preview-password"
+              label="Password"
+              type={pwShow ? 'text' : 'password'}
+              value={pwPassword}
+              onChange={(e) => setPwPassword(e.target.value)}
+              required
+              fullWidth
+              autoComplete="current-password"
+              sx={bigFieldSx}
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton onClick={() => setPwShow((v) => !v)} edge="end" aria-label={pwShow ? 'Hide password' : 'Show password'}>
+                      {pwShow ? <VisibilityOffOutlinedIcon /> : <VisibilityOutlinedIcon />}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
+            />
+            {!!previewError && <Alert severity="error" role="alert">{previewError}</Alert>}
+            <Button type="submit" variant="contained" fullWidth disabled={!!previewBusy} sx={bigButtonSx}>
+              {previewBusy ? 'Signing in…' : 'Sign in'}
+            </Button>
+            <Button fullWidth disabled={!!previewBusy} onClick={() => { setPickedRole(''); setPreviewError(''); }} sx={quietButtonSx}>
+              Choose another role
+            </Button>
+            <Typography variant="body2" color={AUTH_MUTED} sx={{ textShadow, textAlign: 'center' }}>
+              Test sign-in, available until launch.
+            </Typography>
+            {legalLinks}
+          </Box>
+        </AuthShell>
+      );
+    }
     return (
       <AuthShell activeSlide={activeSlide}>
         {logo}
@@ -367,13 +448,12 @@ const AuthPage = ({
               key={role}
               variant="contained"
               fullWidth
-              disabled={!!previewBusy}
               onClick={() => choose(role)}
               // Two lines: tall enough that the space above the title equals the
               // space under the line below it (client 2026-12-09).
               sx={{ ...bigButtonSx, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: 'auto', minHeight: 60, py: 1.25, lineHeight: 1.3, [compactMediaQuery]: { minHeight: 56, height: 'auto', py: 1, fontSize: '1.05rem' } }}
             >
-              <span>{previewBusy === role ? 'Signing in…' : label}</span>
+              <span>{label}</span>
               <Box component="span" sx={{ fontSize: '0.85rem', lineHeight: 1.3, opacity: 0.85 }}>{sub}</Box>
             </Button>
           ))}
