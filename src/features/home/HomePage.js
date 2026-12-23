@@ -84,11 +84,12 @@ export default function HomePage({
     let live = true;
     getAnalytics(isAdmin ? null : 'Company', isAdmin ? null : ownerId).then((d) => { if (live) setTotals(d?.totals || {}); });
     getCaptureStats(token, { mine: isWorkingEmployee }).then((d) => { if (live) setStaff(d || {}); });
-    if (leads || isAdmin) {
+    // Not for the super admin: no "Waiting at the companies" (client 2026-12-22).
+    if (leads && !isAdmin) {
       // Rentals have their own pages: Service requests counts the others.
       getServiceRequests(token, { status: 'open' }).then((r) => { if (live) setRequests(r?.ok ? r.data.filter((x) => x.kind !== 'rent').length : null); });
     }
-    if (leads || isAdmin) {
+    if (leads && !isAdmin) {
       // To do today (design A02_Home): approve a rental, a piece not back,
       // a late return, a return to decide on.
       Promise.all([rentalApi.summary(token), rentalApi.rentals(token, { tab: 'requests', limit: 1, order: 'work' }), rentalApi.rentals(token, { tab: 'due', limit: 40, order: 'work' })]).then(([sum, req, due]) => {
@@ -466,8 +467,9 @@ export default function HomePage({
           ))}
         </Box>
 
-        {/* To do today, on top of Quick actions (client 2026-12-20). */}
-        <Box component="section" aria-label={isAdmin ? 'Waiting at the companies' : 'Waiting for you'} sx={{ minWidth: 0, mt: 'clamp(4px, 1.2vh, 14px)' }}>
+        {/* To do today, on top of Quick actions (client 2026-12-20); hidden for
+            the super admin (client 2026-12-22). */}
+        {!isAdmin && <Box component="section" aria-label={isAdmin ? 'Waiting at the companies' : 'Waiting for you'} sx={{ minWidth: 0, mt: 'clamp(4px, 1.2vh, 14px)' }}>
           <Typography component="h2" sx={{ fontSize: 'clamp(18px, 2.4vh, 22px)', fontWeight: 300, color: '#1c1c1e', lineHeight: 1.2, mb: 'clamp(8px, 1.4vh, 14px)' }}>{isAdmin ? 'Waiting at the companies' : 'Waiting for you'}</Typography>
           {todo.length ? (
             <Box sx={{ display: 'grid', gap: 'clamp(10px, 1.6vw, 20px)', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' } }}>
@@ -486,7 +488,7 @@ export default function HomePage({
           ) : (
             <Typography sx={{ fontSize: 15, fontWeight: 300, color: '#5f6b7a' }}>Nothing is waiting for you.</Typography>
           )}
-        </Box>
+        </Box>}
 
         {/* "Quick actions" and what it is for (client 2026-12-16 mockup). */}
         {/* Dashboard at the right of this heading (client 2026-12-16). */}
