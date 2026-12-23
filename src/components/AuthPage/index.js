@@ -646,27 +646,50 @@ const CONCIERGE_TEXT = [
   'Your preferences and scan history may also be shared with participating brands and retailers to deliver more relevant recommendations and help improve products and services.',
   'Your profile cannot be used to identify you personally. Your scans and preferences are linked only to your in-app profile, not to your real identity.',
 ];
-export const StaffConciergeWelcome = ({ activeSlide, onAgree, onNotNow }) => (
-  <AuthShell activeSlide={activeSlide}>
-    <Box sx={{ textAlign: 'center', mb: 1.5, flexShrink: 0 }}>
-      <Box component="img" src={yometelLogo} alt="Yometel" sx={{ width: { xs: 140, sm: 170 }, height: 'auto', display: 'inline-block' }} />
-    </Box>
-    <Typography sx={{ textAlign: 'center', letterSpacing: 3, fontSize: 13, fontWeight: 400, flexShrink: 0, ...onGlass }}>WELCOME</Typography>
-    <FitTitle max={26} min={16} sx={{ textAlign: 'center', fontWeight: 300, mb: 1, flexShrink: 0, ...onGlass }}>Meet Your AI Concierge</FitTitle>
-    <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 1.25, pr: 0.5 }}>
-      <Typography sx={{ fontWeight: 400, fontSize: 15.5, lineHeight: 1.4, ...onGlass }}>Scan the products you like, discover what you like next.</Typography>
-      {CONCIERGE_TEXT.map((t) => (
-        <Typography key={t} sx={{ fontWeight: 300, fontSize: 14.5, lineHeight: 1.5, ...onGlass }}>{t}</Typography>
-      ))}
-      <Typography sx={{ fontWeight: 400, fontSize: 14.5, lineHeight: 1.5, pt: 0.5, borderTop: '1px solid var(--auth-line, rgba(27,79,114,0.25))', ...onGlass }}>
-        I agree to let the AI Concierge of this app learn from my scans, favourites and browsing history to personalise my experience.
-      </Typography>
-    </Box>
-    <Box sx={{ flexShrink: 0, pt: 2, display: 'flex', flexDirection: 'column', gap: 1.25 }}>
-      <Button variant="contained" fullWidth onClick={onAgree} sx={bigButtonSx} autoFocus>I agree</Button>
-      <Button fullWidth onClick={onNotNow} sx={outlineButtonSx}>Not now</Button>
-    </Box>
-  </AuthShell>
-);
+export const StaffConciergeWelcome = ({ activeSlide, onAgree, onNotNow }) => {
+  // The whole note shows without scrolling: its type shrinks to the room
+  // the card has (one step at a time, 15px down to 10.5px).
+  const textRef = useRef(null);
+  const [size, setSize] = useState(15);
+  useLayoutEffect(() => {
+    const el = textRef.current;
+    if (!el) return undefined;
+    const fit = () => {
+      let n = 15;
+      el.style.setProperty('--cw', `${n}px`);
+      while (el.scrollHeight > el.clientHeight + 1 && n > 10.5) {
+        n -= 0.5;
+        el.style.setProperty('--cw', `${n}px`);
+      }
+      setSize(n);
+    };
+    fit();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null;
+    ro?.observe(el);
+    document.fonts?.ready?.then(fit).catch(() => {});
+    return () => ro?.disconnect();
+  }, []);
+  const body = { fontWeight: 300, fontSize: 'var(--cw)', lineHeight: 1.45, ...onGlass };
+  return (
+    <AuthShell activeSlide={activeSlide}>
+      <Box sx={{ textAlign: 'center', mb: 1, flexShrink: 0 }}>
+        <Box component="img" src={yometelLogo} alt="Yometel" sx={{ width: { xs: 130, sm: 160 }, height: 'auto', display: 'inline-block' }} />
+      </Box>
+      <Typography sx={{ textAlign: 'center', letterSpacing: 3, fontSize: 13, fontWeight: 400, flexShrink: 0, ...onGlass }}>WELCOME</Typography>
+      <FitTitle max={26} min={16} sx={{ textAlign: 'center', fontWeight: 300, mb: 1, flexShrink: 0, ...onGlass }}>Meet Your AI Concierge</FitTitle>
+      <Box ref={textRef} style={{ '--cw': `${size}px` }} sx={{ flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: 'calc(var(--cw) * 0.7)' }}>
+        <Typography sx={{ ...body, fontWeight: 400, fontSize: 'calc(var(--cw) + 1px)', lineHeight: 1.35 }}>Scan the products you like, discover what you like next.</Typography>
+        {CONCIERGE_TEXT.map((t) => <Typography key={t} sx={body}>{t}</Typography>)}
+        <Typography sx={{ ...body, fontWeight: 400, pt: 'calc(var(--cw) * 0.6)', borderTop: '1px solid var(--auth-line, rgba(27,79,114,0.25))' }}>
+          I agree to let the AI Concierge of this app learn from my scans, favourites and browsing history to personalise my experience.
+        </Typography>
+      </Box>
+      <Box sx={{ flexShrink: 0, pt: 1.5, display: 'flex', flexDirection: 'column', gap: 1 }}>
+        <Button variant="contained" fullWidth onClick={onAgree} sx={bigButtonSx} autoFocus>I agree</Button>
+        <Button fullWidth onClick={onNotNow} sx={outlineButtonSx}>Not now</Button>
+      </Box>
+    </AuthShell>
+  );
+};
 
 export default AuthPage;

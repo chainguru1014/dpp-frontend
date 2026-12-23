@@ -401,10 +401,11 @@ export default function HomePage({
         t.style.fontSize = `${size}px`;
       }
     });
-    // Cards too tall: their explaining lines get smaller, then go, so every
-    // button stays (client 2026-12-23); only then one row fewer.
+    // Cards too tall: their explaining lines get smaller, then go, then the
+    // small icon above each title, so every button stays (client
+    // 2026-12-23); only then one row fewer.
     if (fit && root.scrollHeight > root.clientHeight + 1) {
-      if (tight < 2) setTight(tight + 1);
+      if (tight < 3) setTight(tight + 1);
       else if (Math.min(rows, rowCap) > 1) setRowCap(Math.min(rows, rowCap) - 1);
     }
     const first = root.querySelector('.MuiButton-root');
@@ -549,7 +550,7 @@ export default function HomePage({
                   </Box>
                   <Box component={HomeArt} kind={g.Art} sx={{ position: 'absolute', right: '8%', top: '8%', width: 'auto', height: '74%' }} />
                 </Box>
-                <Box aria-hidden sx={{ position: 'relative', width: 'clamp(38px, 5.4vh, 54px)', height: 'clamp(38px, 5.4vh, 54px)', borderRadius: '14px', bgcolor: '#e8f1fb', color: NAVY, display: side ? 'flex' : 'none', alignItems: 'center', justifyContent: 'center',
+                <Box aria-hidden sx={{ position: 'relative', width: 'clamp(38px, 5.4vh, 54px)', height: 'clamp(38px, 5.4vh, 54px)', borderRadius: '14px', bgcolor: '#e8f1fb', color: NAVY, display: side && tight < 3 ? 'flex' : 'none', alignItems: 'center', justifyContent: 'center',
                   // Narrow cards: the title starts under the picture (client 2026-12-16).
                   mb: narrowCards ? 'calc(clamp(8px, 1.8vh, 22px) + 30px)' : 'clamp(8px, 1.8vh, 22px)',
                   '@media (max-height:560px)': { display: 'none' } }}>
