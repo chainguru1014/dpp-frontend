@@ -29,7 +29,7 @@ const onGlass = { color: AUTH_TEXT, textShadow };
 
 // A title kept on one line at any window size (client 2026-12-23): the font
 // shrinks from `max` until the words fit the card's width.
-function FitTitle({ children, max = 24, min = 14, sx }) {
+function FitTitle({ children, max = 24, min = 14, sx, variant = 'h5', component = 'h1' }) {
   const ref = useRef(null);
   const [size, setSize] = useState(max);
   useLayoutEffect(() => {
@@ -50,7 +50,7 @@ function FitTitle({ children, max = 24, min = 14, sx }) {
     return () => ro?.disconnect();
   }, [children, max, min]);
   return (
-    <Typography ref={ref} variant="h5" component="h1" sx={{ ...sx, whiteSpace: 'nowrap', overflow: 'hidden', width: '100%', lineHeight: 1.3 }} style={{ fontSize: size }}>
+    <Typography ref={ref} variant={variant} component={component} sx={{ ...sx, whiteSpace: 'nowrap', overflow: 'hidden', width: '100%', lineHeight: 1.3 }} style={{ fontSize: size }}>
       {children}
     </Typography>
   );
@@ -397,9 +397,10 @@ const AuthPage = ({
   // PREVIEW_AUTO_LOGIN=on).
   if (onPreviewLogin) {
     const choices = [
-      ['admin', 'Admin', 'Everything on the platform'],
-      ['supervisor', 'Company Supervisor', 'Manage your company, staff and products'],
-      ['employee', 'Company Employee', 'Your daily capture work'],
+      // One line each (client 2026-12-23): who it is, then what it covers.
+      ['admin', 'Admin', 'Admin: the whole platform'],
+      ['supervisor', 'Company Supervisor', 'Supervisor: your company and staff'],
+      ['employee', 'Company Employee', 'Employee: daily product capture'],
       // Consumer hidden here (client 2026-12-06); consumers use the app.
     ];
     const choose = (role) => {
@@ -488,12 +489,10 @@ const AuthPage = ({
               variant="contained"
               fullWidth
               onClick={() => choose(role)}
-              // Two lines: tall enough that the space above the title equals the
-              // space under the line below it (client 2026-12-09).
-              sx={{ ...bigButtonSx, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: 'auto', minHeight: 60, py: 1.25, lineHeight: 1.3, [compactMediaQuery]: { minHeight: 56, height: 'auto', py: 1, fontSize: '1.05rem' } }}
+              // One line that shrinks to fit any width (client 2026-12-23).
+              sx={{ ...bigButtonSx, minWidth: 0 }}
             >
-              <span>{label}</span>
-              <Box component="span" sx={{ fontSize: '0.85rem', lineHeight: 1.3, opacity: 0.85 }}>{sub}</Box>
+              <FitTitle variant="inherit" component="span" max={17} min={12} sx={{ textAlign: 'center' }}>{sub}</FitTitle>
             </Button>
           ))}
           {!!previewError && <Alert severity="error">{previewError}</Alert>}
