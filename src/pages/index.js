@@ -1036,9 +1036,11 @@ const InnerPage = () => {
   const handleAuthSuccess = (user) => {
     if (!user) return;
     setActivePage('home');
-    // Supervisors and employees: the AI Concierge note in the sign-in card
-    // first (client 2026-12-23), until they agree on this browser.
-    if (user.actorKind === 'Employee') {
+    // Supervisors, employees and the super admin: the AI Concierge note in
+    // the sign-in card first (client 2026-12-23), until they agree on this
+    // browser.
+    const superAdmin = user.role === 'super' || user.role === 'admin' || user.name === 'admin';
+    if (user.actorKind === 'Employee' || superAdmin) {
       let agreed = false;
       try { agreed = !!localStorage.getItem(`dpp_staffConcierge_${user.employeeId || user._id || user.email}`); } catch (e) { /* private mode */ }
       if (!agreed) setStaffWelcome(true);
@@ -2309,7 +2311,7 @@ const InnerPage = () => {
 
   // Staff sign-in: the AI Concierge note in the sign-in card; I agree (kept
   // on this browser) or Not now (asked again next time), then Home.
-  if (staffWelcome && isEmployeeActor) {
+  if (staffWelcome && (isEmployeeActor || isAdmin)) {
     const finish = (agree) => {
       if (agree) {
         try { localStorage.setItem(`dpp_staffConcierge_${company.employeeId || company._id || company.email}`, String(Date.now())); } catch (e) { /* private mode */ }
