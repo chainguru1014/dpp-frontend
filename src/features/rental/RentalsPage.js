@@ -489,7 +489,7 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
   return (
     <>
       <PageHeader title="Rental requests" actions={actions} />
-      <BarTabs dense value={tab} onChange={setTab} label="Rental requests" tabs={[['requests', 'Requests'], ['active', 'Active'], ['due', 'Due back'], ['completed', 'Completed']]} />
+      <BarTabs dense value={tab} onChange={setTab} label="Rental requests" tabs={[['requests', 'Requests'], ['active', 'On rent'], ['due', 'Due back'], ['completed', 'Completed']]} />
       {!summary || !rows ? <Loader label="Loading rentals…" /> : (
         <Col gap="18px">
           {tab === 'requests' && (

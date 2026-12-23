@@ -21,11 +21,12 @@ export const LINE = '#edf0f4';
 
 export const STATUS = {
   available: 'Available', reserved: 'Reserved', on_the_way: 'On the way', on_rent: 'On rent',
-  inspection: 'In inspection', cleaning: 'In cleaning', repair: 'In repair', retired: 'Retired',
+  inspection: 'Being checked', cleaning: 'In cleaning', repair: 'In repair', retired: 'Retired',
 };
 export const RENTAL_STATUS = {
-  requested: 'Waiting', approved: 'Reserved', ready: 'Ready', active: 'On rent', return_planned: 'Return planned',
-  inspection: 'In inspection', completed: 'Completed', declined: 'Declined', cancelled: 'Cancelled',
+  // The same words as the consumer and staff apps (simple flow 2026-12-23).
+  requested: 'Requested', approved: 'Confirmed', ready: 'Ready to collect', active: 'On rent', return_planned: 'Return booked',
+  inspection: 'Being checked', completed: 'Returned', declined: 'Declined', cancelled: 'Cancelled',
 };
 export const rentalStatus = (r) => {
   if (!r) return '';

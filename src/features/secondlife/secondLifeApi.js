@@ -31,8 +31,9 @@ export const secondLifeApi = {
 };
 
 export const STAGE = {
-  requested: 'To hand in', received: 'Handed in', at_atelier: 'At the atelier', quote_sent: 'Quote sent', in_repair: 'In repair',
-  ready: 'Ready to collect', collected: 'Collected', offer_sent: 'Offer sent', paid: 'Bought back', returning: 'To give back', returned: 'Given back',
+  // The same words as the consumer and staff apps (simple flow 2026-12-23).
+  requested: 'Requested', received: 'Handed in', at_atelier: 'At the atelier', quote_sent: 'Quote sent', in_repair: 'In repair',
+  ready: 'Ready to collect', collected: 'Collected', offer_sent: 'Final offer', paid: 'Paid', returning: 'To give back', returned: 'Given back',
   in_bag: 'In the bag', sent: 'Sent to recycle', recycled: 'Recycled', declined: 'Declined', cancelled: 'Cancelled',
 };
 // Stages where the house has something to do: a dark badge.

@@ -79,7 +79,7 @@ function PieceView({ token, code, onChanged, onBack }) {
       <FormDialog open={dlg === 'list'} title="List as pre-owned" onClose={() => setDlg('')}
         actions={<><Outlined onClick={() => setDlg('')}>Cancel</Outlined><Primary disabled={!(Number(form.price) > 0)} onClick={() => act({ action: 'list', price: Number(form.price), place: form.place }, 'listed')}>{`List for ${euro(Number(form.price) || 0)}`}</Primary></>}>
         <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
-          <TextField label="Price" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value.replace(/[^\d]/g, '') })} InputProps={{ startAdornment: '€' }} helperText={`Suggested ${euro(d.suggested)}`} />
+          <TextField label="Price, incl. VAT" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value.replace(/[^\d]/g, '') })} InputProps={{ startAdornment: '€' }} helperText={`Suggested ${euro(d.suggested)}`} />
           <TextField select label="Boutique" value={form.place} onChange={(e) => setForm({ ...form, place: e.target.value })}>{(d.places || []).map((x) => <MenuItem key={x} value={x}>{x}</MenuItem>)}</TextField>
         </Box>
         <Words>Consumers see it as pre-owned, with its passport and the number of owners before.</Words>

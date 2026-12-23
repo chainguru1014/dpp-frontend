@@ -169,7 +169,7 @@ function RequestView({ token, rkey, onChanged, onOpenPage }) {
         {quote.items.map((it, i) => (
           <Box key={i} sx={{ display: 'grid', gridTemplateColumns: '1fr 120px 40px', gap: 1.5, alignItems: 'center' }}>
             <TextField label="Work" value={it.text} onChange={(e) => setQuote({ ...quote, items: quote.items.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)) })} placeholder="New zip, hand-sewn" />
-            <TextField label="Price" value={it.price} onChange={(e) => setQuote({ ...quote, items: quote.items.map((x, j) => (j === i ? { ...x, price: e.target.value.replace(/[^\d]/g, '') } : x)) })} InputProps={{ startAdornment: '€' }} />
+            <TextField label="Price, incl. VAT" value={it.price} onChange={(e) => setQuote({ ...quote, items: quote.items.map((x, j) => (j === i ? { ...x, price: e.target.value.replace(/[^\d]/g, '') } : x)) })} InputProps={{ startAdornment: '€' }} />
             {quote.items.length > 1 ? <IconButton aria-label="Remove" onClick={() => setQuote({ ...quote, items: quote.items.filter((_, j) => j !== i) })}><CloseIcon /></IconButton> : <span />}
           </Box>
         ))}
@@ -177,6 +177,8 @@ function RequestView({ token, rkey, onChanged, onOpenPage }) {
           <Outlined startIcon={<AddIcon />} onClick={() => setQuote({ ...quote, items: [...quote.items, { text: '', price: '' }] })}>Add a line</Outlined>
           <TextField type="date" label="Ready by" InputLabelProps={{ shrink: true }} value={quote.readyBy} onChange={(e) => setQuote({ ...quote, readyBy: e.target.value })} sx={{ ml: 'auto' }} />
         </Box>
+        {/* EU repair information: price incl. VAT, time, 30 days valid. */}
+        <Words>The consumer sees the price including VAT, the ready-by date, and that the quote is valid for 30 days. Nothing is repaired before they accept it.</Words>
       </FormDialog>
       <Tell open={dlg === 'quoteSent'} title="Quote sent" onClose={() => setDlg('')} text={`${r.contact?.name || 'The consumer'} accepts or declines it in the app.`} buttons={[['OK', () => setDlg('')]]} />
       <Tell open={dlg === 'sent'} title="Sent to the atelier" onClose={() => setDlg('')} text="Send the quote once the atelier has looked at the piece." buttons={[['OK', () => setDlg('')]]} />
@@ -247,7 +249,7 @@ export default function SecondLifeRequestsPage({ token, showCompany, onOpenPage,
   ] : kind === 'resell' ? [
     [MoveToInboxOutlinedIcon, 'To hand in', n('requested'), 'Coming to the boutique'],
     [ReceiptLongOutlinedIcon, 'To check and offer', n('received'), 'Handed in'],
-    [ScheduleIcon, 'Offer sent', n('offer_sent'), `${n('returning')} to give back`],
+    [ScheduleIcon, 'Final offer', n('offer_sent'), `${n('returning')} to give back`],
     [LocalOfferOutlinedIcon, 'Pre-owned to list', summary?.preOwned?.toList || 0, `${summary?.preOwned?.listed || 0} listed`, () => onOpenPage('preOwned')],
   ] : [
     [MoveToInboxOutlinedIcon, 'To hand in', n('requested'), 'Boutique or post'],
