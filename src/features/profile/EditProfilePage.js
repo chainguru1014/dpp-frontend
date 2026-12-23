@@ -179,8 +179,9 @@ export default function EditProfilePage() {
           </Button>
           <input ref={coverInput} type="file" accept="image/*" hidden onChange={(e) => pick('cover', e)} />
         </Box>
-        <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 2, px: 3, pb: 2, mt: '-44px', flexWrap: 'wrap' }}>
-          <Box sx={{ position: 'relative', flex: 'none' }}>
+        {/* Only the picture overlaps the cover; the name sits under it. */}
+        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, px: 3, pb: 2 }}>
+          <Box sx={{ position: 'relative', flex: 'none', mt: '-48px' }}>
             <Avatar
               src={me.avatar ? getSizedFileUrl(me.avatar, 120) : undefined}
               alt=""
@@ -198,7 +199,7 @@ export default function EditProfilePage() {
             </IconButton>
             <input ref={avatarInput} type="file" accept="image/*" hidden onChange={(e) => pick('avatar', e)} />
           </Box>
-          <Box sx={{ minWidth: 0, pb: 0.5 }}>
+          <Box sx={{ minWidth: 0, pt: 1.25 }}>
             <Typography noWrap sx={{ fontSize: 22, ...LIGHT, color: '#1c1c1e' }}>{me.name || 'Your name'}</Typography>
             <Typography noWrap sx={{ fontSize: 14.5, ...LIGHT, color: '#5f6b7a' }}>
               {[me.role, me.companyName, me.email].filter(Boolean).join(' · ')}
