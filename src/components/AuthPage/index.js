@@ -404,9 +404,9 @@ const AuthPage = ({
       // adds products and codes, manages staff and approves rentals; a
       // working employee scans (RFID), sees their own scan records and the
       // rental pieces, with products read-only.
-      ['admin', 'Platform Administrator', 'Manage companies and accounts, and view all activity'],
-      ['supervisor', 'Company Supervisor', 'Add products and codes, lead staff and approve rentals'],
-      ['employee', 'Company Employee', 'Scan products, keep your records and track rental pieces'],
+      ['admin', 'Platform Administrator', 'Oversee all companies, staff and consumer accounts'],
+      ['supervisor', 'Company Supervisor', 'Manage your company’s products, staff and rentals'],
+      ['employee', 'Company Employee', 'Scan products and look after the rental pieces'],
       // Consumer hidden here (client 2026-12-06); consumers use the app.
     ];
     const choose = (role) => {
