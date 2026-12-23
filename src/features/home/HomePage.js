@@ -495,7 +495,7 @@ export default function HomePage({
           {/* As wide and tall as a card's main button, with its arrow (client 2026-12-16). */}
           <Button variant="contained" startIcon={<AnalyticsIcon />} endIcon={<ArrowForwardIcon />} onClick={() => onOpen('dashboard')}
             sx={{
-              flexShrink: 0, width: mainBtnW || 'auto', mr: `${dashInset}px`, '&&': { height: 'clamp(38px, 5.4vh, 56px)', minHeight: 38 },
+              flexShrink: 0, width: mainBtnW || 'auto', mr: `${dashInset}px`, '&&': { height: 'clamp(38px, 5.4vh, 56px)', minHeight: 38, fontWeight: 300 },
               justifyContent: 'flex-start', pl: 'clamp(14px, 1.3vw, 24px)', pr: 'clamp(12px, 1.1vw, 20px)', whiteSpace: 'nowrap',
               fontSize: 'clamp(13px, 1.8vh, 17px)', '& .MuiButton-endIcon': { ml: 'auto', pl: 1 },
             }}>View analytics</Button>
@@ -560,8 +560,8 @@ export default function HomePage({
                     endIcon={<ArrowForwardIcon />}
                     onClick={() => onOpen(mainPage)}
                     sx={{
-                      // The same pill as the Dashboard button (client 2026-12-16).
-                      '&&': { height: 'clamp(38px, 5.4vh, 56px)', minHeight: 38 },
+                      // The same pill as the Dashboard button (client 2026-12-16); light type on Home (client 2026-12-23).
+                      '&&': { height: 'clamp(38px, 5.4vh, 56px)', minHeight: 38, fontWeight: 300 },
                       justifyContent: 'flex-start', pl: 'clamp(14px, 1.3vw, 24px)', pr: 'clamp(12px, 1.1vw, 20px)', whiteSpace: 'nowrap', overflow: 'hidden',
                       fontSize: 'clamp(13px, 1.8vh, 17px)',
                       '& .MuiButton-endIcon': { ml: 'auto', pl: 1 },
@@ -585,7 +585,7 @@ export default function HomePage({
                         '&:hover': { bgcolor: '#f3f7fc' }, '&:focus-visible': { outline: `2px solid ${NAVY}`, outlineOffset: -2 },
                       }}>
                       <Icon sx={{ color: '#3d4a5c', fontSize: 20, flex: 'none' }} />
-                      <Typography className="qa-row-label" sx={{ flex: 1, minWidth: 0, fontSize: 'clamp(13px, 1.8vh, 17px)', fontWeight: 400, color: '#1c2430', whiteSpace: 'nowrap', overflow: 'hidden' }}>{(!narrowCards && cta) || label}</Typography>
+                      <Typography className="qa-row-label" sx={{ flex: 1, minWidth: 0, fontSize: 'clamp(13px, 1.8vh, 17px)', fontWeight: 300, color: '#1c2430', whiteSpace: 'nowrap', overflow: 'hidden' }}>{(!narrowCards && cta) || label}</Typography>
                       {!narrowCards && <ArrowForwardIcon sx={{ color: '#3d4a5c', fontSize: 20, flex: 'none' }} />}
                     </ButtonBase>
                   );
