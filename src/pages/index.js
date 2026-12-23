@@ -121,7 +121,7 @@ import CareSymbols from '../components/CareSymbols';
 import VideoListEditor from '../components/VideoListEditor';
 import MediaViewer from '../components/MediaViewer';
 import Admin from '../components/admin';
-import AuthPage from '../components/AuthPage';
+import AuthPage, { StaffConciergeWelcome } from '../components/AuthPage';
 import AiConciergeConsentPage from '../components/AiConciergeConsentPage';
 import { useAuthBackgroundSlide } from '../components/AuthShell';
 import yometelLogoWhite from '../assets/yometel-logo-white.png';
@@ -410,6 +410,8 @@ const InnerPage = () => {
   // Concierge consent screen at any time, independent of the login/profile
   // gates below — see the top-level render branches.
   const [showPrivacyPreferences, setShowPrivacyPreferences] = useState(false);
+  // The AI Concierge note after a staff sign-in (see handleAuthSuccess).
+  const [staffWelcome, setStaffWelcome] = useState(false);
   const [aiConsentBusy, setAiConsentBusy] = useState(false);
   const [aiConsentError, setAiConsentError] = useState('');
   // Device-local AI Concierge choice ({ consent, decidedAt } | null) — pre-
@@ -1034,6 +1036,13 @@ const InnerPage = () => {
   const handleAuthSuccess = (user) => {
     if (!user) return;
     setActivePage('home');
+    // Supervisors and employees: the AI Concierge note in the sign-in card
+    // first (client 2026-12-23), until they agree on this browser.
+    if (user.actorKind === 'Employee') {
+      let agreed = false;
+      try { agreed = !!localStorage.getItem(`dpp_staffConcierge_${user.employeeId || user._id || user.email}`); } catch (e) { /* private mode */ }
+      if (!agreed) setStaffWelcome(true);
+    }
   };
 
   const googleCredentialHandler = async (idToken) => {
@@ -2294,6 +2303,23 @@ const InnerPage = () => {
           onOpenPrivacyPreferences={() => setShowPrivacyPreferences(true)}
           activeSlide={authBgSlide}
         />
+      </Box>
+    );
+  }
+
+  // Staff sign-in: the AI Concierge note in the sign-in card; I agree (kept
+  // on this browser) or Not now (asked again next time), then Home.
+  if (staffWelcome && isEmployeeActor) {
+    const finish = (agree) => {
+      if (agree) {
+        try { localStorage.setItem(`dpp_staffConcierge_${company.employeeId || company._id || company.email}`, String(Date.now())); } catch (e) { /* private mode */ }
+      }
+      setActivePage('home');
+      setStaffWelcome(false);
+    };
+    return (
+      <Box sx={{ width: '100%', height: '100%', minHeight: '100vh', p: 0 }}>
+        <StaffConciergeWelcome activeSlide={authBgSlide} onAgree={() => finish(true)} onNotNow={() => finish(false)} />
       </Box>
     );
   }

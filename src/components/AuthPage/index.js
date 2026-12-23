@@ -638,4 +638,35 @@ const AuthPage = ({
   );
 };
 
+// Right after a Supervisor or employee signs in (client 2026-12-23): the
+// AI Concierge note from the client's picture, in the sign-in card, with
+// I agree and Not now. Either one opens Home.
+const CONCIERGE_TEXT = [
+  'Your AI Concierge learns your preferences and recommends products you’ll love, across brands.',
+  'Your preferences and scan history may also be shared with participating brands and retailers to deliver more relevant recommendations and help improve products and services.',
+  'Your profile cannot be used to identify you personally. Your scans and preferences are linked only to your in-app profile, not to your real identity.',
+];
+export const StaffConciergeWelcome = ({ activeSlide, onAgree, onNotNow }) => (
+  <AuthShell activeSlide={activeSlide}>
+    <Box sx={{ textAlign: 'center', mb: 1.5, flexShrink: 0 }}>
+      <Box component="img" src={yometelLogo} alt="Yometel" sx={{ width: { xs: 140, sm: 170 }, height: 'auto', display: 'inline-block' }} />
+    </Box>
+    <Typography sx={{ textAlign: 'center', letterSpacing: 3, fontSize: 13, fontWeight: 400, flexShrink: 0, ...onGlass }}>WELCOME</Typography>
+    <FitTitle max={26} min={16} sx={{ textAlign: 'center', fontWeight: 300, mb: 1, flexShrink: 0, ...onGlass }}>Meet Your AI Concierge</FitTitle>
+    <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 1.25, pr: 0.5 }}>
+      <Typography sx={{ fontWeight: 400, fontSize: 15.5, lineHeight: 1.4, ...onGlass }}>Scan the products you like, discover what you like next.</Typography>
+      {CONCIERGE_TEXT.map((t) => (
+        <Typography key={t} sx={{ fontWeight: 300, fontSize: 14.5, lineHeight: 1.5, ...onGlass }}>{t}</Typography>
+      ))}
+      <Typography sx={{ fontWeight: 400, fontSize: 14.5, lineHeight: 1.5, pt: 0.5, borderTop: '1px solid var(--auth-line, rgba(27,79,114,0.25))', ...onGlass }}>
+        I agree to let the AI Concierge of this app learn from my scans, favourites and browsing history to personalise my experience.
+      </Typography>
+    </Box>
+    <Box sx={{ flexShrink: 0, pt: 2, display: 'flex', flexDirection: 'column', gap: 1.25 }}>
+      <Button variant="contained" fullWidth onClick={onAgree} sx={bigButtonSx} autoFocus>I agree</Button>
+      <Button fullWidth onClick={onNotNow} sx={outlineButtonSx}>Not now</Button>
+    </Box>
+  </AuthShell>
+);
+
 export default AuthPage;
