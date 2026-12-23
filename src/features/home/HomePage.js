@@ -28,6 +28,7 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import PageHeader from '../../components/PageHeader';
 import HomeArt from './HomeArt';
 import AskField from '../../components/AskField';
+import FitLine from '../../components/FitLine';
 import { useRoomHeight } from '../../hooks/useFitRows';
 import { fmtDayMonth } from '../../utils/euDate';
 import { getAllCompanies, getAnalytics, getCaptureStats, getServiceRequests, listBrands } from '../../helper';
@@ -396,16 +397,6 @@ export default function HomePage({
         t.style.fontSize = `${size}px`;
       }
     });
-    // The to-do lines wrap on narrow windows; a long word is made a little
-    // smaller rather than cut.
-    document.querySelectorAll('.fit-line').forEach((t) => {
-      t.style.fontSize = '';
-      let size = parseFloat(window.getComputedStyle(t).fontSize) || 15;
-      while (t.scrollWidth > t.clientWidth + 1 && size > 11.5) {
-        size -= 0.5;
-        t.style.fontSize = `${size}px`;
-      }
-    });
     // A card row cut at the bottom: one row fewer.
     // Still too tall with one row: the cards' explaining lines go too.
     if (fit && root.scrollHeight > root.clientHeight + 1) {
@@ -479,8 +470,9 @@ export default function HomePage({
                   sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 1.5, textAlign: 'left', minWidth: 0, px: 2, py: 1.5, borderRadius: '20px', bgcolor: '#fff', boxShadow: SOFT, '&:hover': { bgcolor: '#f6f9fd' }, '&:focus-visible': { outline: `2px solid ${NAVY}`, outlineOffset: 2 } }}>
                   <Box sx={{ width: 44, height: 44, flex: 'none', borderRadius: '50%', bgcolor: '#e8f1fb', color: NAVY, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon sx={{ fontSize: 22 }} /></Box>
                   <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Typography className="fit-line" sx={{ fontSize: 16.5, fontWeight: 400, color: '#1c1c1e', lineHeight: 1.3 }}>{title}</Typography>
-                    <Typography className="fit-line" sx={{ fontSize: 14, fontWeight: 300, color: '#5f6b7a', lineHeight: 1.3 }}>{sub}</Typography>
+                    {/* One line each at any window size, light type (client 2026-12-23). */}
+                    <FitLine max={16.5} min={11} sx={{ color: '#1c1c1e', lineHeight: 1.3 }}>{title}</FitLine>
+                    <FitLine max={14} min={10} sx={{ color: '#5f6b7a', lineHeight: 1.3 }}>{sub}</FitLine>
                   </Box>
                   <ChevronRightIcon sx={{ color: NAVY, fontSize: 20, flex: 'none' }} />
                 </ButtonBase>
