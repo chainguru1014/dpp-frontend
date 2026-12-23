@@ -449,10 +449,11 @@ export default function HomePage({
                 height: 'clamp(74px, 13vh, 150px)', px: 'clamp(12px, 1.4vw, 28px)', borderRadius: '24px', bgcolor: '#fff', boxShadow: SOFT, minWidth: 0, // no outline on the figures (client 2026-12-16)
                 '&:hover': { bgcolor: '#f6f9fd' }, '&:focus-visible': { outline: `2px solid ${NAVY}`, outlineOffset: 2 },
               }}>
-              <Icon sx={{ color: NAVY, fontSize: 'clamp(26px, 3.6vh, 44px)', flexShrink: 0, '@container (max-width: 125px)': { display: 'none' } }} />
+              {/* Light, not bold (client 2026-12-23): a small icon in a pale round, as the waiting cards. */}
+              <Box sx={{ width: 'clamp(38px, 5.4vh, 48px)', height: 'clamp(38px, 5.4vh, 48px)', flex: 'none', borderRadius: '50%', bgcolor: '#e8f1fb', color: NAVY, display: 'flex', alignItems: 'center', justifyContent: 'center', '@container (max-width: 150px)': { display: 'none' } }}><Icon sx={{ fontSize: 'clamp(19px, 2.6vh, 24px)' }} /></Box>
               <Box sx={{ minWidth: 0 }}>
                 <Typography sx={{ fontSize: 'clamp(13px, 1.7vh, 18px)', fontWeight: 300, color: '#5f6b7a', lineHeight: 1.25, whiteSpace: 'nowrap' }}>{label}</Typography>
-                <Typography sx={{ fontSize: 'clamp(24px, 4.4vh, 46px)', fontWeight: 300, color: '#1c1c1e', lineHeight: 1.15 }}>{fmt(value)}</Typography>
+                <Typography sx={{ fontSize: 'clamp(22px, 3.4vh, 34px)', fontWeight: 300, color: '#1c1c1e', lineHeight: 1.2 }}>{fmt(value)}</Typography>
                 <Typography sx={{ fontSize: 'clamp(12px, 1.5vh, 16px)', fontWeight: 300, color: NAVY, lineHeight: 1.25, whiteSpace: 'nowrap' }}>{sub}</Typography>
               </Box>
             </ButtonBase>
