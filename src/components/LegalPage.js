@@ -1,14 +1,13 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Box, Button, ButtonBase, CircularProgress, Typography } from '@mui/material';
-import useMediaQuery from '@mui/material/useMediaQuery';
+import React, { useEffect, useRef, useState } from 'react';
+import { Box, Button, CircularProgress, Typography } from '@mui/material';
 import { PRIVACY_URL, TERMS_URL, LEGAL_URL, SUPPORT_URL } from '../constants/legal';
 import { CONCIERGE_AGREE, CONCIERGE_LEAD, CONCIERGE_TEXT, CONCIERGE_TITLE } from '../constants/aiConcierge';
 
 // Privacy policy, Terms of use and Legal notice inside the admin layout, with
 // the same left bar and top bar as every other page (client 2026-12-21). The
 // texts stay in one place, the app site's pages (app/public/*.html): the page
-// reads them and draws them in the admin's own type, with the sections listed
-// on the left.
+// reads them and draws them in the admin's own type, text only (no section
+// list on the left, client 2026-12-23).
 export const LEGAL_PAGES = {
   privacy: { title: 'Privacy policy', url: PRIVACY_URL, description: 'How Yometel collects, uses and protects personal data.' },
   terms: { title: 'Terms of use', url: TERMS_URL, description: 'The terms for using Yometel DPP.' },
@@ -113,12 +112,6 @@ const LegalPage = ({ page, onOpenPage }) => {
   const boxRef = useRef(null);
   const scrollRef = useRef(null);
   const [height, setHeight] = useState(480);
-  // The section list's right edge lines up with the start of the tabs in the
-  // top bar, the same on all three tabs (client 2026-12-21).
-  const [listW, setListW] = useState(264);
-  const [active, setActive] = useState(0);
-  // The sections listed beside the text where there is room for both.
-  const withList = useMediaQuery('(min-width:1180px)');
 
   useEffect(() => {
     let on = true;
@@ -139,9 +132,6 @@ const LegalPage = ({ page, onOpenPage }) => {
       if (!el) return;
       const card = el.getBoundingClientRect();
       setHeight(Math.max(320, Math.floor(window.innerHeight - card.top - 16)));
-      const tabs = document.querySelector('#toolbar-tabs .MuiTabs-root') || document.getElementById('toolbar-tabs');
-      const x = tabs ? tabs.getBoundingClientRect().left : 0;
-      if (x > card.left) setListW(Math.max(220, Math.min(360, Math.round(x - card.left))));
     };
     fit();
     const t = setTimeout(fit, 300);
@@ -149,28 +139,11 @@ const LegalPage = ({ page, onOpenPage }) => {
     return () => { clearTimeout(t); window.removeEventListener('resize', fit); };
   }, [page, state.loading]);
 
-  useEffect(() => { setActive(0); if (scrollRef.current) scrollRef.current.scrollTop = 0; }, [page]);
+  useEffect(() => { if (scrollRef.current) scrollRef.current.scrollTop = 0; }, [page]);
 
   const ctx = { sections: [], open: (p) => onOpenPage && onOpenPage(p) };
   const body = state.main ? Array.from(state.main.childNodes).map((n, i) => draw(n, `n${i}`, ctx)) : null;
-  const sections = ctx.sections;
 
-  // The section being read is marked in the list.
-  const onScroll = useCallback(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const top = el.getBoundingClientRect().top;
-    let at = 0;
-    el.querySelectorAll('h2[id^="legal-s"]').forEach((h, i) => { if (h.getBoundingClientRect().top - top < 120) at = i; });
-    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 4) at = Math.max(0, el.querySelectorAll('h2[id^="legal-s"]').length - 1);
-    setActive(at);
-  }, []);
-  const goTo = (i, id) => {
-    const el = scrollRef.current;
-    const h = el && el.querySelector(`#${id}`);
-    if (h) el.scrollTo({ top: h.offsetTop - 16, behavior: 'smooth' });
-    setActive(i);
-  };
 
   return (
     <Box>
@@ -201,20 +174,8 @@ const LegalPage = ({ page, onOpenPage }) => {
           </Box>
         ) : (
           <>
-            {withList && sections.length > 1 && (
-              <Box component="nav" aria-label="Sections" sx={{ width: listW, flexShrink: 0, borderRight: `1px solid ${LINE}`, overflowY: 'auto', py: 3, px: 2 }}>
-                <Typography sx={{ px: 1.5, mb: 1, fontSize: 12, fontWeight: 400, letterSpacing: '0.06em', textTransform: 'uppercase', color: MUTED }}>On this page</Typography>
-                {sections.map((s, i) => (
-                  <ButtonBase key={s.id} onClick={() => goTo(i, s.id)} aria-current={i === active ? 'true' : undefined}
-                    sx={{ display: 'flex', width: '100%', justifyContent: 'flex-start', textAlign: 'left', borderRadius: 999, px: 1.5, py: 0.75, mb: 0.25, fontFamily: 'inherit',
-                      fontSize: 14, lineHeight: 1.4, fontWeight: i === active ? 400 : 300, color: i === active ? NAVY : INK,
-                      bgcolor: i === active ? '#eef3f9' : 'transparent', '&:hover': { bgcolor: '#f4f7fb' } }}>
-                    {s.label}
-                  </ButtonBase>
-                ))}
-              </Box>
-            )}
-            <Box ref={scrollRef} onScroll={onScroll} sx={{ flex: 1, minWidth: 0, overflowY: 'auto', position: 'relative' }}>
+            {/* No "On this page" list (client 2026-12-23): the text only. */}
+            <Box ref={scrollRef} sx={{ flex: 1, minWidth: 0, overflowY: 'auto', position: 'relative' }}>
               <Box sx={{ maxWidth: 820, mx: 'auto', px: { xs: 3, md: 5 }, pt: 4, pb: 6 }}>
                 <Typography component="h1" sx={{ fontSize: 28, fontWeight: 300, color: INK, lineHeight: 1.3 }}>{info.title}</Typography>
                 {state.updated && (
