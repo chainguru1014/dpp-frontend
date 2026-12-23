@@ -285,8 +285,8 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
   return (
     <Box>
       <PageHeader
-        title="Repair, resell, recycle"
-        description="Repair, resale and recycling requests consumers sent from the app. Rentals are on the Rental requests page."
+        title="2nd life requests"
+        description="Repair, buy-back and recycling requests consumers sent from the app. Rentals are on the Rental requests page."
         actions={(
           <AskField
             value={ask}

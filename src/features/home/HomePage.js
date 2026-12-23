@@ -74,7 +74,7 @@ export default function HomePage({
   // Rental work waiting (approve, late, not back, returns to decide).
   const [rentalTodo, setRentalTodo] = useState(null);
   const [rental, setRental] = useState(null);
-  // Repair, resell, recycle waiting (second-life design A02, 2026-12-21).
+  // 2nd life requests waiting (second-life design A02, 2026-12-21).
   const [slTodo, setSlTodo] = useState(null);
   // Live (2026-12-21): a rental or second-life change reloads the figures
   // and what is waiting.
@@ -162,7 +162,7 @@ export default function HomePage({
     { label: 'Products', value: productCount, sub: 'Your company', Icon: Inventory2OutlinedIcon, page: 'products' },
     codesFigure,
     { label: 'Consumer scans', value: totals?.scans, sub: scanDelta != null ? `${scanDelta > 0 ? '+' : ''}${Math.round(scanDelta)}% in 30 days` : 'Your products', Icon: QrCodeScannerIcon, page: 'history' },
-    { label: 'Open requests', value: requests, sub: 'Repair, resale, recycling', Icon: HandymanOutlinedIcon, page: 'serviceRequests' },
+    { label: 'Open requests', value: requests, sub: 'Repair, buy-back, recycling', Icon: HandymanOutlinedIcon, page: 'serviceRequests' },
   ]).filter((f) => canSee(f.page));
 
   // ----- To do today (client 2026-12-20: on top of Quick actions) -----
@@ -203,11 +203,11 @@ export default function HomePage({
       ['captureHistory', 'Staff scan records', FactCheckOutlinedIcon, 'Scans recorded by staff in the app'],
       ['rfidScan', 'RFID scanning', NfcIcon, 'Read RFID tags with a connected reader'],
     ] },
-    { title: 'Second life', line: isAdmin ? 'Follow every company’s rental pieces, rentals, cleaning and repairs, and consumers’ repair, resale and recycling requests.' : 'Approve rentals and follow each piece through cleaning and repair; answer repair, resale and recycling requests and list pre-owned pieces.', Icon: RecyclingIcon, Art: 'people', items: [
+    { title: 'Second life', line: isAdmin ? 'Follow every company’s rental pieces, rentals, cleaning and repairs, and consumers’ repair, buy-back and recycling requests.' : 'Approve rentals and follow each piece through cleaning and repair; answer repair, resale and recycling requests and list pre-owned pieces.', Icon: RecyclingIcon, Art: 'people', items: [
       ['rentals', 'Rental requests', EventNoteOutlinedIcon, 'Consumers’ rental requests and every rental until the piece is back', isAdmin ? 'View rental requests' : 'Review rental requests'],
       ['rentalInventory', 'Rental pieces', AllInboxOutlinedIcon, 'Every piece for rent, its place and its consumer'],
       ['rentalCleaning', 'Cleaning and repair', DryCleaningOutlinedIcon, 'Rental pieces at the cleaner or the atelier'],
-      ['serviceRequests', 'Repair, resell, recycle', HandymanOutlinedIcon, 'Consumers’ repair, resale and recycling requests'],
+      ['serviceRequests', '2nd life requests', HandymanOutlinedIcon, 'Consumers’ repair, buy-back and recycling requests'],
       ['preOwned', 'Pre-owned pieces', SellOutlinedIcon, 'Pieces bought back, to list in the boutique'],
     ] },
     isAdmin

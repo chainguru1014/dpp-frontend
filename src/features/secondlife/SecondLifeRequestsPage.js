@@ -30,7 +30,7 @@ import {
 // pieces back and declines. Older requests sent from a product page were
 // moved into this flow on 2026-12-21 (backup on the host, db-backups/).
 
-const KINDS = [['repair', 'Repair'], ['resell', 'Resell'], ['recycle', 'Recycle']];
+const KINDS = [['repair', 'Repair'], ['resell', 'Buy back'], ['recycle', 'Recycle']];
 const DONE_STAGES = DONE.join(',');
 const isoDay = (d) => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
 const handIn = (r) => (r.handIn?.how === 'post' ? 'By post' : r.handIn?.how === 'courier' ? 'Courier' : [r.handIn?.place, r.handIn?.day ? day(r.handIn.day, false) : ''].filter(Boolean).join(', ') || '–');
@@ -267,8 +267,8 @@ export default function SecondLifeRequestsPage({ token, showCompany, onOpenPage,
   ];
   return (
     <>
-      <PageHeader title="Repair, resell, recycle" actions={actions} moreActions={more} />
-      <BarTabs dense value={kind} onChange={(k) => { setKind(k); setSeg('todo'); }} label="Repair, resell, recycle" tabs={KINDS} />
+      <PageHeader title="2nd life requests" actions={actions} moreActions={more} />
+      <BarTabs dense value={kind} onChange={(k) => { setKind(k); setSeg('todo'); }} label="2nd life requests" tabs={KINDS} />
       <Col gap="18px">
         <Figures>{figures.map(([Icon, label, value, sub, onClick]) => <Figure key={label} Icon={Icon} label={label} value={value} sub={sub} onClick={onClick} />)}</Figures>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>

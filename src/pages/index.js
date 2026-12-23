@@ -285,7 +285,7 @@ const GLASS = {
 const NAV_LABELS = {
   home: 'Home', dashboard: 'Analytics dashboard', products: 'Products', generateCode: 'Generate codes', captureHistory: 'Staff scan records',
   shipmentInspection: 'Shipments', rfidScan: 'RFID scanning', history: 'Scans and security', lca: 'Sustainability',
-  serviceRequests: 'Repair, resell, recycle', recommendations: 'AI recommendations', notifications: 'Announcements',
+  serviceRequests: '2nd life requests', recommendations: 'AI recommendations', notifications: 'Announcements',
   companies: 'Companies', processSteps: 'Workflows', employeeAuditLog: 'Employees', users: 'Consumers', brand: 'Company profile',
   rentalInventory: 'Rental pieces', rentals: 'Rental requests', rentalCleaning: 'Cleaning and repair', rentalSettings: 'Rental settings',
   preOwned: 'Pre-owned pieces', recycling: 'Recycling', secondLifeSettings: 'Second life settings',
@@ -2595,7 +2595,7 @@ const InnerPage = () => {
         ['rentalInventory', 'Rental pieces', AllInboxIcon, true],
         ['rentals', 'Rental requests', EventNoteIcon, true],
         ['rentalCleaning', 'Cleaning and repair', DryCleaningIcon, true],
-        ['serviceRequests', 'Repair, resell, recycle', HandymanIcon, canSeeItemSearch, ['recycling', 'secondLifeSettings']],
+        ['serviceRequests', '2nd life requests', HandymanIcon, canSeeItemSearch, ['recycling', 'secondLifeSettings']],
         ['preOwned', 'Pre-owned pieces', SellOutlinedIcon, canSeeItemSearch],
       ],
     },
