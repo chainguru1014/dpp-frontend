@@ -398,10 +398,15 @@ const AuthPage = ({
   if (onPreviewLogin) {
     const choices = [
       // Title and subtitle, one line each (client 2026-12-23).
-      // The super admin only views company data (2026-12-21), hence "View".
-      ['admin', 'Platform Administrator', 'View all companies, products, rentals and second life'],
-      ['supervisor', 'Company Supervisor', 'Manage your staff, products, rentals and second life'],
-      ['employee', 'Company Employee', 'Scan products and handle rentals and second life'],
+      // What each role does (client 2026-12-23), from its menu and rights:
+      // the super admin manages companies, staff, consumers and
+      // announcements and only views company data (2026-12-21); a Supervisor
+      // adds products and codes, manages staff and approves rentals; a
+      // working employee scans (RFID), sees their own scan records and the
+      // rental pieces, with products read-only.
+      ['admin', 'Platform Administrator', 'Manage companies and accounts, and view all activity'],
+      ['supervisor', 'Company Supervisor', 'Add products and codes, lead staff and approve rentals'],
+      ['employee', 'Company Employee', 'Scan products, keep your records and track rental pieces'],
       // Consumer hidden here (client 2026-12-06); consumers use the app.
     ];
     const choose = (role) => {
