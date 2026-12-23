@@ -129,6 +129,8 @@ import yometelLogoBlue from '../assets/yometel-logo-darkblue.png'; // the app's 
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import { onBarTitle } from '../components/PageHeader/barTitle';
 import ProfilePage from '../features/profile/ProfilePage';
+import EditProfilePage from '../features/profile/EditProfilePage';
+import ManageAccountsOutlinedIcon from '@mui/icons-material/ManageAccountsOutlined';
 import EmployeeManagementPage from '../features/employee-audit/EmployeeManagementPage';
 import ProcessStepsPage from '../features/process-steps/ProcessStepsPage';
 import CaptureHistoryPage from '../features/capture-history/CaptureHistoryPage';
@@ -214,7 +216,7 @@ const KNOWN_PAGES = [
   'allNotifications', 'recommendations', 'chat', 'profile', 'itemSearch', 'security', 'serviceRequests', 'brand', 'favorites', 'productView',
   'rentalInventory', 'rentals', 'rentalCleaning', 'rentalSettings',
   'preOwned', 'recycling', 'secondLifeSettings',
-  'privacy', 'terms', 'legal',
+  'privacy', 'terms', 'legal', 'editProfile',
 ];
 const pageFromPath = (pathname) => {
   const match = String(pathname || '').match(/^\/admin\/([^/?#]+)/);
@@ -688,6 +690,8 @@ const InnerPage = () => {
     const desktopOnlyBlocked = page === 'rfidScan' && !canSeeRfidScan;
     // The legal pages are open to everyone signed in (client 2026-12-21).
     if (['privacy', 'terms', 'legal'].includes(page)) return true;
+    // Edit profile: the super admin and company staff (client 2026-12-23).
+    if (page === 'editProfile') return isAdmin || isEmployeeActor;
     return !desktopOnlyBlocked && !hiddenForRole(page) && (allowed.includes(page) || page === 'newProduct');
   };
   useEffect(() => {
@@ -918,7 +922,7 @@ const InnerPage = () => {
     setBarTitles((m) => (m[page] === title ? m : { ...m, [page]: title }));
   }), []);
   const navLabelOf = (page) => {
-    const extra = { profile: 'My profile', allNotifications: 'Notifications', newProduct: 'New product', editProduct: 'Edit product', itemSearch: 'Product analysis', security: 'Scans and security', esg: 'Sustainability', chat: 'Consumer app preview', favorites: 'Favourites', privacy: 'Privacy and legal', terms: 'Privacy and legal', legal: 'Privacy and legal' };
+    const extra = { editProfile: 'Edit profile', profile: 'My profile', allNotifications: 'Notifications', newProduct: 'New product', editProduct: 'Edit product', itemSearch: 'Product analysis', security: 'Scans and security', esg: 'Sustainability', chat: 'Consumer app preview', favorites: 'Favourites', privacy: 'Privacy and legal', terms: 'Privacy and legal', legal: 'Privacy and legal' };
     return extra[page] || NAV_LABELS[page] || '';
   };
 
@@ -2906,6 +2910,13 @@ const InnerPage = () => {
               My profile
             </MenuItem>
             )}
+            {/* Edit profile: cover, picture, user name, password (client 2026-12-23). */}
+            {(isAdmin || isEmployeeActor) && (
+            <MenuItem selected={activePage === 'editProfile'} onClick={() => { setProfileMenuAnchor(null); go('editProfile'); }}>
+              <ListItemIcon><ManageAccountsOutlinedIcon fontSize="small" /></ListItemIcon>
+              Edit profile
+            </MenuItem>
+            )}
             {/* The legal pages behind one row that opens here (client
                 2026-12-20, as in the app's Settings). */}
             <MenuItem onClick={() => setLegalOpen((o) => !o)} aria-expanded={legalOpen}>
@@ -3010,6 +3021,7 @@ const InnerPage = () => {
 
           <PageHeaderContext.Provider value={sharedHeader}>
           {['privacy', 'terms', 'legal'].includes(activePage) && <LegalPage page={activePage} onOpenPage={go} />}
+          {activePage === 'editProfile' && <EditProfilePage />}
           {/* Staff and super admin: Consumer Preview, one page (choices, typing,
               voice and the assistant). Consumers keep Recommendations and Chat. */}
           {(activePage === 'recommendations' || activePage === 'chat') && !isAppUser && (

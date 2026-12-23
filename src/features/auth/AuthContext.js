@@ -33,6 +33,8 @@ const buildEmployeeSession = (employee) => ({
   actorKind: 'Employee',
   employeeType: employee.employeeType || 'working_employee',
   employeeId: employee._id,
+  // Their own picture in the top bar (Edit profile, 2026-12-23).
+  avatar: employee.avatar || '',
 });
 
 const safeStorageGet = (storage, key) => {

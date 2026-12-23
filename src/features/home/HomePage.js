@@ -235,6 +235,7 @@ export default function HomePage({
     if (canSee('esg')) list.push(['esg', 'ESG', 'environment social governance sustainability']);
     if (canSee('allNotifications')) list.push(['allNotifications', 'Notifications', 'messages inbox bell']);
     if (canSee('profile')) list.push(['profile', 'My profile', 'account settings']);
+    if (canSee('editProfile')) list.push(['editProfile', 'Edit profile', 'my account user name profile picture cover image password']);
     const seen = new Set();
     return list.filter(([page]) => (seen.has(page) ? false : seen.add(page)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
