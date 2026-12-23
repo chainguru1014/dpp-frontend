@@ -107,8 +107,8 @@ export default function PreOwnedPage({ token }) {
   const value = items.reduce((n, p) => n + (p.status === 'house' ? p.suggested : p.listing?.price || 0), 0);
   return (
     <>
-      <PageHeader title="Pre-owned" />
-      <BarTabs dense value={tab} onChange={setTab} label="Pre-owned" tabs={TABS} />
+      <PageHeader title="Pre-owned pieces" />
+      <BarTabs dense value={tab} onChange={setTab} label="Pre-owned pieces" tabs={TABS} />
       <Col gap="18px">
         <Figures>
           <Figure Icon={LocalOfferOutlinedIcon} label="To list" value={c.house || 0} sub="Bought back, checked" onClick={() => setTab('house')} />

@@ -96,7 +96,7 @@ function BatchView({ token, bkey, onOpenUnit, onChanged }) {
         <Choices value={choice} onChange={setChoice} rowH={54} items={[['wait', 'Wait 2 days', 'It comes in the next delivery'], ['repair', 'Send it to the atelier for repair', 'If the stain cannot be removed'], ['retire', 'Retire it', 'It can no longer be rented']]} />
       </FormDialog>
       <Tell open={dlg === 'saved'} title={choice === 'wait' ? `We wait for ${item?.code}` : choice === 'repair' ? `${item?.code} goes to the atelier` : `${item?.code} is retired`} onClose={() => setDlg('')}
-        text={choice === 'wait' ? 'You receive a message when staff scan it at the boutique.' : choice === 'repair' ? 'It now shows as Repair in Rental inventory.' : 'It can no longer be rented. It now shows as Retired in Rental inventory.'} buttons={[['OK', () => setDlg('')]]} />
+        text={choice === 'wait' ? 'You receive a message when staff scan it at the boutique.' : choice === 'repair' ? 'It now shows as Repair in Rental pieces.' : 'It can no longer be rented. It now shows as Retired in Rental pieces.'} buttons={[['OK', () => setDlg('')]]} />
     </>
   );
 }

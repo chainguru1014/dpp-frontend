@@ -298,7 +298,7 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
         </FormDialog>
         <FormDialog open={dlg === 'choose'} title={`Choose the piece, ${r.items[0]?.size || ''}`} width={720} onClose={() => setDlg('')}
           actions={<><Outlined onClick={() => { setChosen(null); setDlg(''); }}>Choose for me</Outlined><Primary onClick={() => setDlg('')}>{`Use ${option?.code || 'it'}`}</Primary></>}>
-          <Table nested rowH={52} columns={[['Piece', 34], ['Place', 30], ['Condition', 18], ['Rentals', 18]]}
+          <Table nested rowH={52} columns={[['Piece', 34], ['Place', 30], ['Condition', 18], ['Times rented', 18]]}
             rows={(c?.options || []).map((u) => ({ key: u._id, onClick: () => setChosen(u), cells: [<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>{option?._id === u._id ? <CheckCircleOutlineIcon sx={{ color: NAVY, fontSize: 20 }} /> : <Box sx={{ width: 20 }} />}{u.code}</Box>, u.place, u.condition || 'Very good', u.rentals || 0] }))} />
         </FormDialog>
         <FormDialog open={dlg === 'decline'} title={`Decline ${r.ref}?`} onClose={() => setDlg('')}
@@ -487,8 +487,8 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
   const open = (r) => setSel(r.ref);
   return (
     <>
-      <PageHeader title="Rentals" actions={actions} />
-      <BarTabs dense value={tab} onChange={setTab} label="Rentals" tabs={[['requests', 'Requests'], ['active', 'Active'], ['due', 'Due back'], ['completed', 'Completed']]} />
+      <PageHeader title="Rental requests" actions={actions} />
+      <BarTabs dense value={tab} onChange={setTab} label="Rental requests" tabs={[['requests', 'Requests'], ['active', 'Active'], ['due', 'Due back'], ['completed', 'Completed']]} />
       {!summary || !rows ? <Loader label="Loading rentals…" /> : (
         <Col gap="18px">
           {tab === 'requests' && (

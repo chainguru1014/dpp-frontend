@@ -204,11 +204,11 @@ export default function HomePage({
       ['rfidScan', 'RFID scanning', NfcIcon, 'Read RFID tags with a connected reader'],
     ] },
     { title: 'Second life', line: isAdmin ? 'Follow every company’s rental pieces, rentals, cleaning and repairs, and consumers’ repair, resale and recycling requests.' : 'Approve rentals and follow each piece through cleaning and repair; answer repair, resale and recycling requests and list pre-owned pieces.', Icon: RecyclingIcon, Art: 'people', items: [
-      ['rentals', 'Rentals', EventNoteOutlinedIcon, 'Rental requests and every rental until it is back', isAdmin ? 'View rentals' : 'Review rentals'],
-      ['rentalInventory', 'Rental inventory', AllInboxOutlinedIcon, 'Every piece for rent, its place and its consumer'],
+      ['rentals', 'Rental requests', EventNoteOutlinedIcon, 'Consumers’ rental requests and every rental until the piece is back', isAdmin ? 'View rental requests' : 'Review rental requests'],
+      ['rentalInventory', 'Rental pieces', AllInboxOutlinedIcon, 'Every piece for rent, its place and its consumer'],
       ['rentalCleaning', 'Cleaning and repair', DryCleaningOutlinedIcon, 'Rental pieces at the cleaner or the atelier'],
-      ['serviceRequests', 'Service requests', HandymanOutlinedIcon, 'Consumers’ repair, resale and recycling requests'],
-      ['preOwned', 'Pre-owned', SellOutlinedIcon, 'Pieces bought back, to list in the boutique'],
+      ['serviceRequests', 'Repair, resell, recycle', HandymanOutlinedIcon, 'Consumers’ repair, resale and recycling requests'],
+      ['preOwned', 'Pre-owned pieces', SellOutlinedIcon, 'Pieces bought back, to list in the boutique'],
     ] },
     isAdmin
       ? { title: 'Administration', line: 'Manage the companies on the platform, their staff accounts and the consumers who use the app, and send announcements.', Icon: BusinessOutlinedIcon, Art: 'buildings', items: [

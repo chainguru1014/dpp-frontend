@@ -92,7 +92,7 @@ function UnitView({ token, code, canWrite, onOpenRental, onOpenCleaning, onOpenP
                 <Typography component="h2" sx={{ fontSize: 22, fontWeight: 300 }}>{unit.productName}{unit.size ? `, ${unit.size}` : ''}</Typography>
                 <Badge strong>{STATUS[unit.status]}</Badge>
               </Box>
-              <KV rows={[['Condition', unit.condition || '–'], ['Rentals', unit.rentals || 0], ['Place', [unit.place, unit.spot].filter(Boolean).join(', ') || '–'], ['Label', 'Woven label with QR, RFID, NFC']]} />
+              <KV rows={[['Condition', unit.condition || '–'], ['Times rented', unit.rentals || 0], ['Place', [unit.place, unit.spot].filter(Boolean).join(', ') || '–'], ['Label', 'Woven label with QR, RFID, NFC']]} />
             </Card>
             <Card>
               <CardHead title="Actions" />
@@ -258,8 +258,8 @@ export default function RentalInventoryPage({ token, isAdmin = false, readOnly =
   );
   return (
     <>
-      <PageHeader title="Rental inventory" actions={actions} />
-      <BarTabs dense value={tab} onChange={setTab} label="Rental inventory" tabs={[['all', 'All pieces'], ['places', 'By place']]} />
+      <PageHeader title="Rental pieces" actions={actions} />
+      <BarTabs dense value={tab} onChange={setTab} label="Rental pieces" tabs={[['all', 'All pieces'], ['places', 'By place']]} />
       {!summary && <Loader label="Loading the inventory…" />}
       {summary && tab === 'all' && (
         <Col gap="18px">

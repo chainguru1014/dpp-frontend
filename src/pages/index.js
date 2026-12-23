@@ -285,10 +285,10 @@ const GLASS = {
 const NAV_LABELS = {
   home: 'Home', dashboard: 'Analytics dashboard', products: 'Products', generateCode: 'Generate codes', captureHistory: 'Staff scan records',
   shipmentInspection: 'Shipments', rfidScan: 'RFID scanning', history: 'Scans and security', lca: 'Sustainability',
-  serviceRequests: 'Service requests', recommendations: 'AI recommendations', notifications: 'Announcements',
+  serviceRequests: 'Repair, resell, recycle', recommendations: 'AI recommendations', notifications: 'Announcements',
   companies: 'Companies', processSteps: 'Workflows', employeeAuditLog: 'Employees', users: 'Consumers', brand: 'Company profile',
-  rentalInventory: 'Rental inventory', rentals: 'Rentals', rentalCleaning: 'Cleaning and repair', rentalSettings: 'Rental settings',
-  preOwned: 'Pre-owned', recycling: 'Recycling', secondLifeSettings: 'Second life settings',
+  rentalInventory: 'Rental pieces', rentals: 'Rental requests', rentalCleaning: 'Cleaning and repair', rentalSettings: 'Rental settings',
+  preOwned: 'Pre-owned pieces', recycling: 'Recycling', secondLifeSettings: 'Second life settings',
 };
 const MOBILE_NAV_WIDTH = 260;
 
@@ -2553,7 +2553,7 @@ const InnerPage = () => {
         ['itemSearch', 'Product analysis', TravelExploreIcon, true],
         ['generateCode', isAdmin ? 'Product codes' : 'Generate codes', QrCode2Icon, canSeeGenerateCode],
         // The same inventory, read only (design A37).
-        ['rentalInventory', 'Rental inventory', AllInboxIcon, true],
+        ['rentalInventory', 'Rental pieces', AllInboxIcon, true],
         ['captureHistory', 'My scan records', FactCheckIcon, canSeeCaptureHistory],
         ['rfidScan', 'RFID scanning', RfidIcon, canSeeRfidScan],
       ],
@@ -2592,11 +2592,11 @@ const InnerPage = () => {
       key: 'rental',
       title: 'Second life',
       items: [
-        ['rentalInventory', 'Rental inventory', AllInboxIcon, true],
-        ['rentals', 'Rentals', EventNoteIcon, true],
+        ['rentalInventory', 'Rental pieces', AllInboxIcon, true],
+        ['rentals', 'Rental requests', EventNoteIcon, true],
         ['rentalCleaning', 'Cleaning and repair', DryCleaningIcon, true],
-        ['serviceRequests', 'Service requests', HandymanIcon, canSeeItemSearch, ['recycling', 'secondLifeSettings']],
-        ['preOwned', 'Pre-owned', SellOutlinedIcon, canSeeItemSearch],
+        ['serviceRequests', 'Repair, resell, recycle', HandymanIcon, canSeeItemSearch, ['recycling', 'secondLifeSettings']],
+        ['preOwned', 'Pre-owned pieces', SellOutlinedIcon, canSeeItemSearch],
       ],
     },
     isAdmin ? {

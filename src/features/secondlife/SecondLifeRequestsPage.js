@@ -267,8 +267,8 @@ export default function SecondLifeRequestsPage({ token, showCompany, onOpenPage,
   ];
   return (
     <>
-      <PageHeader title="Service requests" actions={actions} moreActions={more} />
-      <BarTabs dense value={kind} onChange={(k) => { setKind(k); setSeg('todo'); }} label="Service requests" tabs={KINDS} />
+      <PageHeader title="Repair, resell, recycle" actions={actions} moreActions={more} />
+      <BarTabs dense value={kind} onChange={(k) => { setKind(k); setSeg('todo'); }} label="Repair, resell, recycle" tabs={KINDS} />
       <Col gap="18px">
         <Figures>{figures.map(([Icon, label, value, sub, onClick]) => <Figure key={label} Icon={Icon} label={label} value={value} sub={sub} onClick={onClick} />)}</Figures>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
