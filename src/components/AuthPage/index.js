@@ -397,10 +397,10 @@ const AuthPage = ({
   // PREVIEW_AUTO_LOGIN=on).
   if (onPreviewLogin) {
     const choices = [
-      // One line each (client 2026-12-23): who it is, then what it covers.
-      ['admin', 'Admin', 'Admin: the whole platform'],
-      ['supervisor', 'Company Supervisor', 'Supervisor: your company and staff'],
-      ['employee', 'Company Employee', 'Employee: daily product capture'],
+      // Title and subtitle, one line each (client 2026-12-23).
+      ['admin', 'Platform Admin', 'Every company, product and account'],
+      ['supervisor', 'Company Supervisor', 'Your company, staff and products'],
+      ['employee', 'Company Employee', 'Scan products and record your work'],
       // Consumer hidden here (client 2026-12-06); consumers use the app.
     ];
     const choose = (role) => {
@@ -489,10 +489,13 @@ const AuthPage = ({
               variant="contained"
               fullWidth
               onClick={() => choose(role)}
-              // One line that shrinks to fit any width (client 2026-12-23).
-              sx={{ ...bigButtonSx, minWidth: 0 }}
+              // Two lines: tall enough that the space above the title equals the
+              // space under the line below it (client 2026-12-09). Each line
+              // shrinks to stay on one line at any width (client 2026-12-23).
+              sx={{ ...bigButtonSx, minWidth: 0, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: 'auto', minHeight: 60, py: 1.25, lineHeight: 1.3, [compactMediaQuery]: { minHeight: 56, height: 'auto', py: 1, fontSize: '1.05rem' } }}
             >
-              <FitTitle variant="inherit" component="span" max={17} min={12} sx={{ textAlign: 'center' }}>{sub}</FitTitle>
+              <FitTitle variant="inherit" component="span" max={17} min={12} sx={{ textAlign: 'center' }}>{label}</FitTitle>
+              <FitTitle variant="inherit" component="span" max={13.5} min={10} sx={{ textAlign: 'center', opacity: 0.85 }}>{sub}</FitTitle>
             </Button>
           ))}
           {!!previewError && <Alert severity="error">{previewError}</Alert>}
