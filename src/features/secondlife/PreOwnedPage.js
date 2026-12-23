@@ -1,7 +1,7 @@
 import useLive from '../../utils/useLive';
 import React, { useCallback, useEffect, useState } from 'react';
 import useViewOnly from '../auth/useViewOnly';
-import { Box, MenuItem, TextField } from '@mui/material';
+import { Box, MenuItem, TextField, Typography } from '@mui/material';
 import LocalOfferOutlinedIcon from '@mui/icons-material/LocalOfferOutlined';
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
@@ -20,7 +20,7 @@ import { Badge, Card, CardHead, Col, Figure, Figures, FormDialog, Grid2, KV, Lin
 // boutique at a price, with their passport; then sold.
 const TABS = [['house', 'To list'], ['listed', 'Listed'], ['sold', 'Sold']];
 
-function PieceView({ token, code, onChanged }) {
+function PieceView({ token, code, onChanged, onBack }) {
   const viewOnly = useViewOnly();
   const [d, setD] = useState(null);
   const [dlg, setDlg] = useState('');
@@ -50,7 +50,10 @@ function PieceView({ token, code, onChanged }) {
   );
   return (
     <>
-      <PageHeader title={`${p.productName}, ${p.code}`} actions={actions} />
+      {/* The top bar says what page this is; the piece's name heads the
+          content (client 2026-12-23). */}
+      <PageHeader title="Pre-owned piece" actions={actions} />
+      <Typography component="h2" sx={{ fontSize: 'clamp(20px, 2.6vh, 26px)', fontWeight: 300, color: '#1b1f27', mb: 1.5, lineHeight: 1.3 }}>{p.productName}, {p.code}</Typography>
       <Grid2>
         <Card>
           <CardHead title="The piece" right={<Badge strong={p.status === 'house'}>{p.status === 'house' ? 'Ready to list' : p.status === 'listed' ? 'Listed' : p.status === 'sold' ? 'Sold' : p.status}</Badge>} />
@@ -82,7 +85,8 @@ function PieceView({ token, code, onChanged }) {
         <Words>Consumers see it as pre-owned, with its passport and the number of owners before.</Words>
       </FormDialog>
       <Tell open={dlg === 'listed'} title="Listed" onClose={() => setDlg('')} text={`${p.productName} is in the pre-owned shop at ${euro(p.listing?.price)}.`} buttons={[['OK', () => setDlg('')]]} />
-      <Tell open={dlg === 'sold'} title="Sold" onClose={() => setDlg('')} text="The sale is in the piece’s passport." buttons={[['OK', () => setDlg('')]]} />
+      {/* After a sale, back to Pre-owned pieces (client 2026-12-23). */}
+      <Tell open={dlg === 'sold'} title="Sold" onClose={() => (onBack ? onBack() : setDlg(''))} text="The sale is in the piece’s passport." buttons={[['OK', () => (onBack ? onBack() : setDlg(''))]]} />
     </>
   );
 }
@@ -101,7 +105,7 @@ export default function PreOwnedPage({ token }) {
   }, [token, tab]);
   useLive(() => load());
   useEffect(() => { setData(null); fitList.reset(); load(); }, [load]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (sel) return <PieceView token={token} code={sel} onChanged={load} />;
+  if (sel) return <PieceView token={token} code={sel} onChanged={load} onBack={() => setSel(null)} />;
   const c = data?.counts || {};
   const items = data?.items || [];
   const value = items.reduce((n, p) => n + (p.status === 'house' ? p.suggested : p.listing?.price || 0), 0);

@@ -253,7 +253,9 @@ export default function SecondLifeRequestsPage({ token, showCompany, onOpenPage,
     [MoveToInboxOutlinedIcon, 'To hand in', n('requested'), 'Boutique or post'],
     [RecyclingIcon, 'In the open bag', summary?.bag ? `${summary.bag.pieces}/${summary.bag.capacity}` : 0, summary?.bag ? `${summary.bag.ref}, ${summary.bag.kg} kg` : 'No open bag', () => onOpenPage('recycling')],
     [ScheduleIcon, 'Sent to recycle', n('sent'), summary?.bag?.partner || 'Recycling partner'],
-    [CheckCircleOutlineIcon, 'Recycled', n('recycled'), 'With a certificate', () => onOpenPage('recycling')],
+    // Opens the bags only when there is something recycled to see (client
+    // 2026-12-23: 0 here, but the page it opened listed bags).
+    [CheckCircleOutlineIcon, 'Recycled', n('recycled'), 'With a certificate', n('recycled') ? () => onOpenPage('recycling') : undefined],
   ];
   const items = data?.items || [];
   const actions = (

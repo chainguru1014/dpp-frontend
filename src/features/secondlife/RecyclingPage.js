@@ -61,6 +61,13 @@ function BagView({ token, bref, onChanged }) {
           <Card>
             <CardHead title="The bag" right={<Badge strong={b.status === 'open'}>{BAG[b.status]}</Badge>} />
             <KV rows={[['Pieces', `${b.items.length} of ${b.capacity}`], ['Weight', `${b.kg} kg`], ['Partner', b.partner], ['Sent', b.sentAt ? when(b.sentAt) : 'Not yet']]} />
+            {/* What comes next, so nobody looks for the certificate too early
+                (client 2026-12-23). */}
+            {b.status === 'open' && (
+              <Typography sx={{ mt: 1.5, fontSize: 14, fontWeight: 300, color: '#5b6472', lineHeight: 1.5 }}>
+                {`Next: send the bag to ${b.partner.split(',')[0]}. Once it has recycled the pieces, add its certificate here.`}
+              </Typography>
+            )}
           </Card>
           {cert && (
             <Card sx={{ border: `1.5px solid ${NAVY}` }}>

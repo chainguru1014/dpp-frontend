@@ -406,7 +406,8 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
         <Words>{extAsked ? `${first} asks for ${r.extension.days} more days.` : `How many more days for ${first}?`}</Words>
         <Choices value={days} onChange={setDays} rowH={56} items={[2, 4, 8].map((n) => [n, `${n} days more`, `Until ${day(new Date(new Date(r.until).getTime() + n * DAY), false)}, ${euro(extPrice(n))}${extAsked && n === r.extension.days ? ', as asked' : ''}`])} />
       </FormDialog>
-      <Tell open={dlg === 'extended'} title={`${r.ref} is extended`} onClose={() => setDlg('')} text={`The new end is ${day(result?.until)}. ${first} has been told and pays ${euro(result?.extension?.price)}.`} buttons={[['OK', () => setDlg('')]]} />
+      {/* OK goes back to Rental requests (client 2026-12-23), as after Approve. */}
+      <Tell open={dlg === 'extended'} title={`${r.ref} is extended`} onClose={() => setDlg('')} text={`The new end is ${day(result?.until)}. ${first} has been told and pays ${euro(result?.extension?.price)}.`} buttons={[['OK', onBack]]} />
       <FormDialog open={dlg === 'end'} title={`Plan the return of ${r.ref}`} onClose={() => setDlg('')}
         actions={<><Outlined onClick={() => setDlg('')}>Cancel</Outlined><Primary onClick={() => act({ action: 'plan_return', how, day: dayV, message: msg }, 'planned')}>Plan the return</Primary></>}>
         <Words>The rental ends when staff have scanned the pieces at the boutique.</Words>
@@ -416,7 +417,7 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
         </Box>
         <TextField label="Message to the consumer" multiline minRows={3} value={msg} onChange={(e) => setMsg(e.target.value)} />
       </FormDialog>
-      <Tell open={dlg === 'planned'} title="The return is planned" onClose={() => setDlg('')} text={`It is in the staff app under Receiving. ${r.consumer?.name || 'The consumer'} has been told.`} buttons={[['OK', () => setDlg('')]]} />
+      <Tell open={dlg === 'planned'} title="The return is planned" onClose={() => setDlg('')} text={`It is in the staff app under Receiving. ${r.consumer?.name || 'The consumer'} has been told.`} buttons={[['OK', onBack]]} />
       <FormDialog open={dlg === 'remind'} title="Send a reminder" onClose={() => setDlg('')}
         actions={<><Outlined onClick={() => setDlg('')}>Cancel</Outlined><Primary onClick={() => act({ action: 'remind', message: msg }, 'reminded')}>Send</Primary></>}>
         <KV rows={[['To', r.consumer?.name || '–'], ['Rental', `${r.ref}, ${itemsLabel(r)}, ${r.daysLate} days late`], ['Kept from the deposit', `${euro(r.lateFee)} so far, €25 a day`]]} />
@@ -481,7 +482,7 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
   const actions = (
     <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
       <AskField value={q} onChange={setQ} placeholder="Rental, consumer" ariaLabel="Find a rental or consumer" canNavigate={false} size="small" fitPlaceholder sx={{ '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }} />
-      {summary?.canWrite && <Primary startIcon={<AddIcon />} onClick={() => setWizard(true)}>New rental</Primary>}
+      {/* New rental hidden (client 2026-12-23): rentals start in the consumer app. */}
     </Box>
   );
   const open = (r) => setSel(r.ref);
