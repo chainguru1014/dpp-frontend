@@ -1,7 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Alert, Box, Button, Divider, Grid, IconButton, InputAdornment, MenuItem, TextField, Typography } from '@mui/material';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
+import MailOutlineIcon from '@mui/icons-material/MailOutline';
+import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import { previewAccounts } from '../../helper';
 import AppleIcon from '@mui/icons-material/Apple';
 import { signInWithGoogle } from '../../features/auth/useGoogleAuth';
@@ -24,6 +26,35 @@ const AUTH_MUTED = AUTH_TEXT;
 // readable over the light photos.
 const textShadow = '0 1px 3px rgba(0,0,0,0.35)';
 const onGlass = { color: AUTH_TEXT, textShadow };
+
+// A title kept on one line at any window size (client 2026-12-23): the font
+// shrinks from `max` until the words fit the card's width.
+function FitTitle({ children, max = 24, min = 14, sx }) {
+  const ref = useRef(null);
+  const [size, setSize] = useState(max);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const fit = () => {
+      el.style.fontSize = `${max}px`;
+      const room = el.clientWidth;
+      const need = el.scrollWidth;
+      const next = need > room && room > 0 ? Math.max(min, Math.floor((max * room / need) * 2) / 2) : max;
+      el.style.fontSize = `${next}px`;
+      setSize(next);
+    };
+    fit();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null;
+    ro?.observe(el);
+    document.fonts?.ready?.then(fit).catch(() => {});
+    return () => ro?.disconnect();
+  }, [children, max, min]);
+  return (
+    <Typography ref={ref} variant="h5" component="h1" sx={{ ...sx, whiteSpace: 'nowrap', overflow: 'hidden', width: '100%', lineHeight: 1.3 }} style={{ fontSize: size }}>
+      {children}
+    </Typography>
+  );
+}
 
 // Google "G" mark (Simple Icons, CC0) in the app's navy.
 const GoogleIcon = ({ color = AUTH_BLUE }) => (
@@ -398,10 +429,11 @@ const AuthPage = ({
         <AuthShell activeSlide={activeSlide}>
           {logo}
           <Box component="form" onSubmit={signIn} sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-            <Typography variant="h5" component="h1" sx={{ textAlign: 'center', ...onGlass }}>Sign in as {picked[1]}</Typography>
+            <FitTitle sx={{ textAlign: 'center', ...onGlass }}>Sign in as {picked[1]}</FitTitle>
             <TextField
               id="preview-email"
-              label="Email address"
+              placeholder="Email address"
+              inputProps={{ 'aria-label': 'Email address' }}
               type="email"
               value={pwEmail}
               onChange={(e) => setPwEmail(e.target.value)}
@@ -409,10 +441,12 @@ const AuthPage = ({
               fullWidth
               autoComplete="username"
               sx={bigFieldSx}
+              InputProps={{ startAdornment: <InputAdornment position="start"><MailOutlineIcon /></InputAdornment> }}
             />
             <TextField
               id="preview-password"
-              label="Password"
+              placeholder="Password"
+              inputProps={{ 'aria-label': 'Password' }}
               type={pwShow ? 'text' : 'password'}
               value={pwPassword}
               onChange={(e) => setPwPassword(e.target.value)}
@@ -421,6 +455,7 @@ const AuthPage = ({
               autoComplete="current-password"
               sx={bigFieldSx}
               InputProps={{
+                startAdornment: <InputAdornment position="start"><LockOutlinedIcon /></InputAdornment>,
                 endAdornment: (
                   <InputAdornment position="end">
                     <IconButton onClick={() => setPwShow((v) => !v)} edge="end" aria-label={pwShow ? 'Hide password' : 'Show password'}>
