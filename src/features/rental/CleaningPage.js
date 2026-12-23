@@ -14,7 +14,7 @@ import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import PageHeader, { BarTabs } from '../../components/PageHeader';
 import AskField from '../../components/AskField';
 import Loader from '../../components/Loader';
-import { ShowMore } from '../../components/TopPager';
+import TopPager from '../../components/TopPager';
 import { useBackTrail } from '../../utils/pageBack';
 import { notifyError } from '../../utils/feedbackBus';
 import { rentalApi, openRentalItem, takeRentalItem } from './rentalApi';
@@ -34,7 +34,7 @@ function BatchView({ token, bkey, onOpenUnit, onChanged }) {
   const [dlg, setDlg] = useState('');
   const [item, setItem] = useState(null);
   const [choice, setChoice] = useState('wait');
-  const [shown, setShown] = useState(4);
+  const [backPage, setBackPage] = useState(1);
   const load = useCallback(async () => {
     const res = await rentalApi.batch(token, bkey);
     if (res.ok) setB(res.data); else notifyError(res.message);
@@ -78,9 +78,9 @@ function BatchView({ token, bkey, onOpenUnit, onChanged }) {
             )}
             {back.length > 0 && (
               <>
+                <TopPager page={backPage} pageSize={4} total={back.length} onChange={setBackPage} noun="pieces" sx={{ mb: 0 }} />
                 <Table rowH={70} columns={[['Back', 34], ['Sent for', 28], ['Result', 20], ['Scanned', 18]]}
-                  rows={back.slice(0, shown).map((i) => ({ key: i.code, cells: [<PieceCell unit={i} onClick={() => onOpenUnit(i.code)} />, i.reason, 'Clean', i.scannedAt ? when(i.scannedAt).replace(/^Today, /, '') : '–'] }))} />
-                <ShowMore shown={Math.min(shown, back.length)} total={back.length} onMore={() => setShown((n) => n + 4)} />
+                  rows={back.slice((Math.min(backPage, Math.ceil(back.length / 4)) - 1) * 4, Math.min(backPage, Math.ceil(back.length / 4)) * 4).map((i) => ({ key: i.code, cells: [<PieceCell unit={i} onClick={() => onOpenUnit(i.code)} />, i.reason, 'Clean', i.scannedAt ? when(i.scannedAt).replace(/^Today, /, '') : '–'] }))} />
               </>
             )}
           </Col>
@@ -109,7 +109,7 @@ export default function CleaningPage({ token, onOpenPage = () => {} }) {
   useBackTrail(sel, setSel);
   const [data, setData] = useState(null);
   const [summary, setSummary] = useState(null);
-  const fitList = useFitList(); const { shown } = fitList;
+  const fitList = useFitList();
   const [q, setQ] = useState('');
   const [dlg, setDlg] = useState('');
   const [form, setForm] = useState({ partner: '', from: 'Milano Boutique', pickup: isoDay(Date.now()), back: isoDay(Date.now() + 3 * DAY), which: 'all', note: '' });
@@ -153,8 +153,8 @@ export default function CleaningPage({ token, onOpenPage = () => {} }) {
   const done = tab === 'done';
   return (
     <>
-      <PageHeader title="Cleaning and repair" actions={actions} />
-      <BarTabs dense value={tab} onChange={setTab} label="Cleaning and repair" tabs={[['todo', 'To do'], ['done', 'Completed']]} />
+      <PageHeader title="Rental care" actions={actions} />
+      <BarTabs dense value={tab} onChange={setTab} label="Rental care" tabs={[['todo', 'To do'], ['done', 'Completed']]} />
       {!data ? <Loader label="Loading batches…" /> : (
         <Col gap="18px">
           {!done ? (
@@ -177,10 +177,10 @@ export default function CleaningPage({ token, onOpenPage = () => {} }) {
               (user, 2026-12-21: no page scroll on small laptops). */}
           <Grid2 cols={done ? '1fr' : 'minmax(0, 7fr) minmax(0, 4fr)'}>
             <Col>
+            <TopPager page={fitList.page} pageSize={fitList.per} total={items.length} onChange={fitList.setPage} noun="batches" sx={{ mb: 0 }} />
             <Table bodyRef={fitList.ref} rowH={60} columns={[['Batch', 12], ['Partner', 24], ['Pieces', 10], ['Sent', 15], ['Back', 15], [done ? 'Cost' : 'Status', 24]]}
-              rows={items.slice(0, shown).map((b) => ({ key: b._id, onClick: () => setSel(b.ref), cells: [<Link onClick={() => setSel(b.ref)}>{b.ref}</Link>, b.partner, done ? `${b.back} of ${b.total}` : b.total, b.sentAt ? day(b.sentAt, false) : `Today, ${when(b.pickupAt).split(', ').pop()}`, day(done ? b.completedAt : b.backBy, false), done ? euro(b.cost) : <Badge strong={b.late || b.status === 'to_send' || b.notBack > 0}>{batchStatus(b)}</Badge>] }))}
+              rows={fitList.slice(items).map((b) => ({ key: b._id, onClick: () => setSel(b.ref), cells: [<Link onClick={() => setSel(b.ref)}>{b.ref}</Link>, b.partner, done ? `${b.back} of ${b.total}` : b.total, b.sentAt ? day(b.sentAt, false) : `Today, ${when(b.pickupAt).split(', ').pop()}`, day(done ? b.completedAt : b.backBy, false), done ? euro(b.cost) : <Badge strong={b.late || b.status === 'to_send' || b.notBack > 0}>{batchStatus(b)}</Badge>] }))}
               empty={done ? 'No completed batches yet.' : 'Nothing to clean or repair now.'} />
-            <ShowMore shown={Math.min(shown, items.length)} total={items.length} onMore={fitList.onMore} />
             </Col>
             {!done && (
               <Col>

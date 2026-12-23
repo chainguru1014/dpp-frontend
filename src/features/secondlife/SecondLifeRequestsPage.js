@@ -15,7 +15,7 @@ import AddIcon from '@mui/icons-material/Add';
 import PageHeader, { BarTabs } from '../../components/PageHeader';
 import AskField from '../../components/AskField';
 import Loader from '../../components/Loader';
-import { ShowMore } from '../../components/TopPager';
+import TopPager from '../../components/TopPager';
 import { useBackTrail } from '../../utils/pageBack';
 import { notifyError } from '../../utils/feedbackBus';
 import { getSizedFileUrl } from '../../helper';
@@ -223,7 +223,7 @@ export default function SecondLifeRequestsPage({ token, showCompany, onOpenPage,
   const [q, setQ] = useState('');
   const [data, setData] = useState(null);
   const [summary, setSummary] = useState(null);
-  const fitList = useFitList(); const { shown } = fitList;
+  const fitList = useFitList();
   const load = useCallback(async () => {
     const [res, sum] = await Promise.all([
       secondLifeApi.requests(token, { kind, ...(seg === 'todo' ? { open: true } : { stage: DONE_STAGES }), q: q || undefined, limit: 100 }),
@@ -276,13 +276,13 @@ export default function SecondLifeRequestsPage({ token, showCompany, onOpenPage,
         </Box>
         {!data ? <Loader label="Loading requests…" /> : (
           <>
+            <TopPager page={fitList.page} pageSize={fitList.per} total={items.length} onChange={fitList.setPage} noun="requests" sx={{ mb: 0 }} />
             <Table bodyRef={fitList.ref} rowH={62} columns={[['Request', 11], ['Consumer', 17], ['Piece', 30], ['Hand-in', 18], ['Updated', 12], ['Status', 14]].concat(showCompany ? [['Company', 10]] : [])}
-              rows={items.slice(0, shown).map((r) => ({
+              rows={fitList.slice(items).map((r) => ({
                 key: r._id, onClick: () => setSel(r.ref),
                 cells: [<Link onClick={() => setSel(r.ref)}>{r.ref}</Link>, r.contact?.name || 'Name not given', <PieceCell unit={{ ...r, code: r.code || r.productName }} />, handIn(r), day(r.updatedAt, false), <Badge strong={HOUSE_TURN.includes(r.stage)}>{STAGE[r.stage] || r.stage}</Badge>].concat(showCompany ? [r.house || '–'] : []),
               }))}
               empty={seg === 'todo' ? 'Nothing to do now.' : 'No completed requests yet.'} />
-            <ShowMore shown={Math.min(shown, items.length)} total={items.length} onMore={fitList.onMore} />
           </>
         )}
       </Col>

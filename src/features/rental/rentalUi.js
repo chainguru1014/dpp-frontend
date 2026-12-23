@@ -146,13 +146,20 @@ export const Link = ({ children, onClick }) => (
  * A plain table. columns: [[label, weight]], rows: [{ key, cells: [...], onClick }].
  */
 /** A list that shows as many rows as fit the window (no page scroll bar),
- *  and more on "Show more" (user, 2026-12-21). Give `ref` to the Table as
- *  bodyRef; `shown` rows; `onMore` for ShowMore; `reset` when the list
- *  changes. */
-export function useFitList(rowH = 58, below = 64) {
-  const [more, setMore] = useState(0);
-  const [ref, n] = useFitRows(rowH, 0, below, 3, false, more > 0);
-  return { ref, shown: n + more, onMore: () => setMore((m) => m + n), reset: () => setMore(0) };
+ *  one page at a time with page numbers above it (client 2026-12-23, in
+ *  place of Show more). Give `ref` to the Table as bodyRef; `slice(list)`
+ *  is this page's rows; `per`, `page`, `setPage` for TopPager;
+ *  `reset` back to page 1 when the list changes. */
+export function useFitList(rowH = 58, below = 24) {
+  const [page, setPage] = useState(1);
+  const [ref, n] = useFitRows(rowH, 0, below, 3);
+  const per = Math.max(1, n);
+  const slice = (list) => {
+    const all = list || [];
+    const p = Math.min(page, Math.max(1, Math.ceil(all.length / per)));
+    return all.slice((p - 1) * per, p * per);
+  };
+  return { ref, per, page, setPage, slice, reset: () => setPage(1) };
 }
 
 export function Table({ columns, rows, rowH = 58, nested = false, empty = 'Nothing here yet.', bodyRef }) {

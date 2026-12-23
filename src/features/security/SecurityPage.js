@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Box, Button, Dialog, DialogContent, DialogTitle, IconButton, Stack, Typography } from '@mui/material';
-import { ShowMoreButton } from '../../components/TopPager';
+import { Alert, Box, Button, Dialog, DialogContent, DialogTitle, IconButton, Pagination, Stack, Typography } from '@mui/material';
 import AskField from '../../components/AskField';
 import CloseIcon from '@mui/icons-material/Close';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
@@ -284,10 +283,11 @@ function SuspectDialog({ row, token, canBlock, busy, onToggle, onClose, onOpenIt
         <Typography sx={{ fontSize: 17, color: '#16324a', mb: 1 }}>Activity</Typography>
         {log === null ? <Loader label="Loading the activity…" /> : (
           <>
-            <Timeline events={log.slice(0, logPage * LOG_PAGE)} emptyText="Nothing recorded for this code yet." />
+            <Timeline events={log.slice((logPage - 1) * LOG_PAGE, logPage * LOG_PAGE)} emptyText="Nothing recorded for this code yet." />
             {log.length > LOG_PAGE && (
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 1.5 }}>
-                {logPage < pages && <ShowMoreButton onClick={() => setLogPage(logPage + 1)} />}
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5 }}>
+                <Typography variant="body2" color="text.secondary">Showing {(logPage - 1) * LOG_PAGE + 1}–{Math.min(logPage * LOG_PAGE, log.length)} of {log.length}</Typography>
+                <Pagination count={pages} page={logPage} onChange={(e, p) => setLogPage(p)} color="primary" shape="rounded" size="small" />
               </Box>
             )}
           </>
@@ -452,7 +452,10 @@ export default function SecurityPage({ token, canBlock, onOpenItem, reopenKey, o
             action={data.suspects.length > SUSPECT_PAGE && (
               // Count and pages at the top right (client 2026-12-04).
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, ml: 'auto' }}>
-                {page * SUSPECT_PAGE < data.suspects.length && <ShowMoreButton onClick={() => setPage(page + 1)} />}
+                <Typography variant="body2" color="text.secondary">
+                  Showing {(page - 1) * SUSPECT_PAGE + 1}–{Math.min(page * SUSPECT_PAGE, data.suspects.length)} of {data.suspects.length} codes
+                </Typography>
+                <Pagination count={Math.ceil(data.suspects.length / SUSPECT_PAGE)} page={page} onChange={(e, p) => setPage(p)} color="primary" shape="rounded" size="small" />
               </Box>
             )}
           >
@@ -461,7 +464,7 @@ export default function SecurityPage({ token, canBlock, onOpenItem, reopenKey, o
             ) : (
               <>
                 <Stack spacing={1}>
-                  {data.suspects.slice(0, page * SUSPECT_PAGE).map((row) => (
+                  {data.suspects.slice((page - 1) * SUSPECT_PAGE, page * SUSPECT_PAGE).map((row) => (
                     <SuspectRow
                       key={`${row.productId}:${row.qrcodeId}`}
                       row={row}

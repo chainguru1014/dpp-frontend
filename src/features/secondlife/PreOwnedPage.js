@@ -8,7 +8,7 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import EuroIcon from '@mui/icons-material/Euro';
 import PageHeader, { BarTabs } from '../../components/PageHeader';
 import Loader from '../../components/Loader';
-import { ShowMore } from '../../components/TopPager';
+import TopPager from '../../components/TopPager';
 import { useBackTrail } from '../../utils/pageBack';
 import { notifyError } from '../../utils/feedbackBus';
 import { getSizedFileUrl } from '../../helper';
@@ -94,7 +94,7 @@ export default function PreOwnedPage({ token }) {
   const [sel, setSel] = useState(() => takeSecondLifeItem('preOwned'));
   useBackTrail(sel, setSel);
   const [data, setData] = useState(null);
-  const fitList = useFitList(); const { shown } = fitList;
+  const fitList = useFitList();
   const load = useCallback(async () => {
     const res = await secondLifeApi.pieces(token, tab);
     if (res.ok) setData(res.data); else notifyError(res.message);
@@ -118,13 +118,13 @@ export default function PreOwnedPage({ token }) {
         </Figures>
         {!data ? <Loader label="Loading pieces…" /> : (
           <>
+            <TopPager page={fitList.page} pageSize={fitList.per} total={items.length} onChange={fitList.setPage} noun="pieces" sx={{ mb: 0 }} />
             <Table bodyRef={fitList.ref} rowH={62} columns={[['Piece', 34], ['Grade', 16], ['Shop price new', 14], [tab === 'house' ? 'Suggested' : 'Price', 12], [tab === 'sold' ? 'Sold' : 'Boutique', 14], ['', 10]]}
-              rows={items.slice(0, shown).map((p) => ({
+              rows={fitList.slice(items).map((p) => ({
                 key: p._id, onClick: () => setSel(p.code),
                 cells: [<PieceCell unit={p} onClick={() => setSel(p.code)} />, p.grade || '–', euro(p.retail), euro(tab === 'house' ? p.suggested : p.listing?.price), tab === 'sold' ? day(p.listing?.soldAt) : (p.listing?.place || '–'), <Link onClick={() => setSel(p.code)}>{tab === 'house' && !viewOnly ? 'List' : 'Open'}</Link>],
               }))}
               empty={tab === 'house' ? 'Nothing to list now.' : tab === 'listed' ? 'No pieces in the shop yet.' : 'No pieces sold yet.'} />
-            <ShowMore shown={Math.min(shown, items.length)} total={items.length} onMore={fitList.onMore} />
           </>
         )}
       </Col>

@@ -287,7 +287,7 @@ const NAV_LABELS = {
   shipmentInspection: 'Shipments', rfidScan: 'RFID scanning', history: 'Scans and security', lca: 'Sustainability',
   serviceRequests: '2nd life requests', recommendations: 'AI recommendations', notifications: 'Announcements',
   companies: 'Companies', processSteps: 'Workflows', employeeAuditLog: 'Employees', users: 'Consumers', brand: 'Company profile',
-  rentalInventory: 'Rental pieces', rentals: 'Rental requests', rentalCleaning: 'Cleaning and repair', rentalSettings: 'Rental settings',
+  rentalInventory: 'Rental pieces', rentals: 'Rental requests', rentalCleaning: 'Rental care', rentalSettings: 'Rental settings',
   preOwned: 'Pre-owned pieces', recycling: 'Recycling', secondLifeSettings: 'Second life settings',
 };
 const MOBILE_NAV_WIDTH = 260;
@@ -2594,7 +2594,7 @@ const InnerPage = () => {
       items: [
         ['rentalInventory', 'Rental pieces', AllInboxIcon, true],
         ['rentals', 'Rental requests', EventNoteIcon, true],
-        ['rentalCleaning', 'Cleaning and repair', DryCleaningIcon, true],
+        ['rentalCleaning', 'Rental care', DryCleaningIcon, true],
         ['serviceRequests', '2nd life requests', HandymanIcon, canSeeItemSearch, ['recycling', 'secondLifeSettings']],
         ['preOwned', 'Pre-owned pieces', SellOutlinedIcon, canSeeItemSearch],
       ],

@@ -184,8 +184,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
     return true;
   };
   const rangedDocs = filteredDocs.filter(inRange);
-  // "Show more" adds a screenful (client 2026-12-20): the first ones, growing.
-  const pageDocs = rangedDocs.slice(0, (tablePage + 1) * rowsPerPage);
+  const pageDocs = rangedDocs.slice(tablePage * rowsPerPage, tablePage * rowsPerPage + rowsPerPage);
 
   const Stat = ({ label, value }) => (
     <Paper variant="outlined" sx={{ p: small ? 1 : 2, textAlign: 'center', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
@@ -371,6 +370,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
             <Button size="small" startIcon={<RestartAltIcon />} onClick={clearAsk}>Show all</Button>
           </>
         )}
+        <TopPager page={tablePage + 1} pageSize={rowsPerPage} total={rangedDocs.length} onChange={(p) => setTablePage(p - 1)} noun="scan records" sx={{ ml: 'auto', mb: 0 }} />
       </Box>
       <Box sx={{ ...TABLE_CARD_SX, '& .MuiTableCell-root': { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 260 } }} ref={tableRef}>
         {/* Each column as wide as its content needs (client 2026-12-11):
@@ -429,7 +429,6 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
           </TableBody>
         </Table>
       </Box>
-      <TopPager page={tablePage + 1} pageSize={rowsPerPage} total={rangedDocs.length} onChange={(p) => setTablePage(p - 1)} noun="scan records" />
       </>
       )}
     </Box>

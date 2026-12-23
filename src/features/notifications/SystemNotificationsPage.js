@@ -81,14 +81,12 @@ const SystemNotificationsPage = () => {
   const loadSeq = useRef(0);
   const loadedFor = useRef(null);
   const load = useCallback(async (force) => {
-    // "Show more" adds a screenful (client 2026-12-20): page 1, a bigger limit.
-    const limit = rowsPerPage * (page + 1);
     const last = loadedFor.current;
-    if (force !== true && last && limit <= last.limit) return;
+    if (force !== true && last && last.page === 0 && page === 0 && rowsPerPage <= last.limit) return;
     const seq = ++loadSeq.current;
-    loadedFor.current = { page: 0, limit };
-    if (page === 0) setLoading(true);
-    const res = await getSystemNotifications({ page: 1, limit });
+    loadedFor.current = { page, limit: rowsPerPage };
+    setLoading(true);
+    const res = await getSystemNotifications({ page: page + 1, limit: rowsPerPage });
     if (seq !== loadSeq.current) return; // a newer load won
     setRows(Array.isArray(res?.data) ? res.data : []);
     setTotal(Number(res?.total) || 0);
@@ -212,6 +210,7 @@ const SystemNotificationsPage = () => {
         )}
       />
 
+      <TopPager page={page + 1} pageSize={rowsPerPage} total={total} onChange={(p) => setPage(p - 1)} noun={total === 1 ? 'announcement' : 'announcements'} />
       <Box sx={TABLE_CARD_SX} ref={tableRef}>
         <TableContainer>
           <Table sx={{ '& .MuiTableBody-root .MuiTableRow-root': { height: rowH }, '& .MuiTableHead-root .MuiTableRow-root': { height: 48 }, '& .MuiTableCell-root': { py: 0 } }}>
@@ -240,7 +239,7 @@ const SystemNotificationsPage = () => {
                   </TableCell>
                 </TableRow>
               ) : (
-                rows.slice(0, rowsPerPage * (page + 1)).map((row) => {
+                rows.slice(0, rowsPerPage).map((row) => {
                   const meta = levelMeta(row.level);
                   return (
                     <TableRow key={row._id} hover>
@@ -288,7 +287,6 @@ const SystemNotificationsPage = () => {
           </Table>
         </TableContainer>
       </Box>
-      <TopPager page={page + 1} pageSize={rowsPerPage} total={total} onChange={(p) => setPage(p - 1)} noun="announcements" />
 
       <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} fullWidth maxWidth="sm">
         <DialogTitle>{isEditing ? 'Edit announcement' : 'New announcement'}<DialogClose onClick={() => setDialogOpen(false)} /></DialogTitle>

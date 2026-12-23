@@ -245,8 +245,7 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
   });
   useEffect(() => { setPage(1); }, [tab, kind, flt]);
   const pages = Math.max(1, Math.ceil(listed.length / PAGE_SIZE));
-  // "Show more" adds a screenful (client 2026-12-20).
-  const shown = listed.slice(0, Math.min(page, pages) * PAGE_SIZE);
+  const shown = listed.slice((Math.min(page, pages) - 1) * PAGE_SIZE, Math.min(page, pages) * PAGE_SIZE);
 
   const load = async () => {
     setLoading(true);
@@ -341,6 +340,7 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
             <Button size="small" onClick={clearAsk}>Show all</Button>
           </Box>
         )}
+        <TopPager page={Math.min(page, pages)} pageSize={PAGE_SIZE} total={listed.length} onChange={setPage} noun="requests" />
         <Box sx={TABLE_CARD_SX}>
           {/* Column names (wide screens) */}
           <Box sx={{ ...TABLE_HEAD_SX, display: { xs: 'none', md: 'grid' }, gridTemplateColumns: GRID, gap: 2, px: 2.5 }}>
@@ -397,7 +397,6 @@ export default function ServiceRequestsPage({ token, showCompany = false, onOpen
           })}
           </Box>
         </Box>
-        <TopPager page={Math.min(page, pages)} pageSize={PAGE_SIZE} total={listed.length} onChange={setPage} noun="requests" />
         </>
       )}
 

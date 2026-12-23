@@ -206,7 +206,7 @@ export default function HomePage({
     { title: 'Second life', line: isAdmin ? 'Follow every company’s rental pieces, rentals, cleaning and repairs, and consumers’ repair, buy-back and recycling requests.' : 'Approve rentals and follow each piece through cleaning and repair; answer repair, resale and recycling requests and list pre-owned pieces.', Icon: RecyclingIcon, Art: 'people', items: [
       ['rentals', 'Rental requests', EventNoteOutlinedIcon, 'Consumers’ rental requests and every rental until the piece is back', isAdmin ? 'View rental requests' : 'Review rental requests'],
       ['rentalInventory', 'Rental pieces', AllInboxOutlinedIcon, 'Every piece for rent, its place and its consumer'],
-      ['rentalCleaning', 'Cleaning and repair', DryCleaningOutlinedIcon, 'Rental pieces at the cleaner or the atelier'],
+      ['rentalCleaning', 'Rental care', DryCleaningOutlinedIcon, 'Cleaning and repair of rental pieces, at the cleaner or the atelier'],
       ['serviceRequests', '2nd life requests', HandymanOutlinedIcon, 'Consumers’ repair, buy-back and recycling requests'],
       ['preOwned', 'Pre-owned pieces', SellOutlinedIcon, 'Pieces bought back, to list in the boutique'],
     ] },

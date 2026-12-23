@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Avatar, Box, InputAdornment, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, TextField, Tooltip, Typography } from '@mui/material';
-import { ShowMoreButton } from '../../components/TopPager';
+import { Alert, Avatar, Box, InputAdornment, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Pagination, TextField, Tooltip, Typography } from '@mui/material';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import MicIcon from '@mui/icons-material/Mic';
 import StopIcon from '@mui/icons-material/Stop';
@@ -517,9 +516,9 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
               </Box>
             )}
           </Box>
-          {/* Show more next to the close button (client 2026-12-20). */}
-          {results.length > pickPage * PICKS_PAGE && (
-            <ShowMoreButton onClick={() => setPickPage(pickPage + 1)} sx={{ alignSelf: 'center', mr: 0.5 }} />
+          {/* The pages next to the close button (client 2026-12-10). */}
+          {results.length > PICKS_PAGE && (
+            <Pagination count={Math.ceil(results.length / PICKS_PAGE)} page={Math.min(pickPage, Math.ceil(results.length / PICKS_PAGE))} onChange={(e, n) => setPickPage(n)} color="primary" shape="rounded" size="small" sx={{ alignSelf: 'center', mr: 0.5 }} />
           )}
           <IconButton onClick={() => setShown(false)} aria-label="Close"><CloseIcon /></IconButton>
         </DialogTitle>
@@ -530,7 +529,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
             <Typography color="text.secondary">No products yet. Add products on the Products page first.</Typography>
           ) : (
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0,1fr))', sm: 'repeat(3, minmax(0,1fr))', md: 'repeat(4, minmax(0,1fr))' }, gap: 0.75, ...(small ? { flex: 1, minHeight: 0, gridTemplateRows: 'repeat(2, minmax(0,1fr))' } : {}) }}>
-              {results.slice(0, pickPage * PICKS_PAGE).map(({ p, score, why }, i) => {
+              {results.slice((pickPage - 1) * PICKS_PAGE, pickPage * PICKS_PAGE).map(({ p, score, why }, i) => {
                 const img = (p.images && p.images[0]) || p.image;
                 return (
                   // Picture tiles as the app's category tiles (client 2026-12-10):

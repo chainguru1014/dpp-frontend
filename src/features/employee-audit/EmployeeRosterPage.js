@@ -498,6 +498,7 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
       {/* The search in the top bar, left of the bell, like the product and
           company choosers (client 2026-12-09); no Role filter. */}
       {wide && slotEl ? createPortal(searchBox, slotEl) : <Box sx={{ mb: 2, maxWidth: 460 }}>{searchBox}</Box>}
+      <TopPager page={rosterPage} pageSize={ROSTER_PAGE} total={filteredEmployees.length} onChange={setRosterPage} noun={filteredEmployees.length === 1 ? 'employee' : 'employees'} />
       {/* No empty white table (client 2026-12-09): a short line instead. */}
       {!loading && filteredEmployees.length === 0 && (
         <Box sx={{ bgcolor: '#fff', borderRadius: '24px', px: 3, py: 3, textAlign: 'center' }}>
@@ -513,15 +514,14 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
           autoHeight
           rowHeight={rosterRowH}
           columnHeaderHeight={GRID_HEAD_H}
-          // "Show more" adds a screenful (client 2026-12-20).
-          paginationModel={{ page: 0, pageSize: ROSTER_PAGE * rosterPage }}
-          pageSizeOptions={[ROSTER_PAGE * rosterPage]}
+          paginationModel={{ page: rosterPage - 1, pageSize: ROSTER_PAGE }}
+          pageSizeOptions={[ROSTER_PAGE]}
+          onPaginationModelChange={(m) => setRosterPage(m.page + 1)}
           hideFooter
           // No ⋮ column menus: their room goes to the headings.
           disableColumnMenu
         />
       </Box>
-      <TopPager page={rosterPage} pageSize={ROSTER_PAGE} total={filteredEmployees.length} onChange={setRosterPage} noun="employees" />
       <InviteDialog
         open={inviteOpen}
         onClose={() => setInviteOpen(false)}

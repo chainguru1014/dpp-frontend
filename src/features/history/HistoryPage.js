@@ -56,13 +56,9 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
   // height, no space under the table, no scroll bar.
   const [gridRef, fitRows, rowH, fitReady] = useFitRows(SCAN_ROW_H, 0, 40 + GRID_HEAD_H, 2);
   const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 4 });
-  // "Show more" adds a screenful (client 2026-12-20): page 1, a bigger limit.
-  const [more, setMore] = useState(1);
   useEffect(() => {
     setPaginationModel((m) => (m.pageSize === fitRows ? m : { page: 0, pageSize: fitRows }));
-    setMore(1);
   }, [fitRows]);
-  const limit = paginationModel.pageSize * more;
   const [filters, setFilters] = useState({
     from: '',
     to: '',
@@ -116,12 +112,12 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
     const key = JSON.stringify([filters, ownerKind, ownerId]);
     const last = loadedFor.current;
     const sameView = !!last && last.key === key && last.page === 0 && paginationModel.page === 0;
-    if (!force && sameView && limit <= last.limit) return;
+    if (!force && sameView && paginationModel.pageSize <= last.limit) return;
     const pending = loadingFor.current;
-    if (!force && pending && pending.key === key && pending.page === paginationModel.page && limit <= pending.limit) return;
+    if (!force && pending && pending.key === key && pending.page === paginationModel.page && paginationModel.pageSize <= pending.limit) return;
     const seq = ++fetchSeq.current;
     if (force || !sameView) setLoading(true);
-    const params = { page: paginationModel.page + 1, limit };
+    const params = { page: paginationModel.page + 1, limit: paginationModel.pageSize };
     Object.entries(filters).forEach(([k, v]) => {
       if (v) params[k] = v;
     });
@@ -143,9 +139,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
     if (!fitReady || paginationModel.pageSize !== fitRows) return;
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paginationModel, more, filters, fitReady, fitRows]);
-  // Other filters: from the first screenful again.
-  useEffect(() => { setMore(1); }, [filters]);
+  }, [paginationModel, filters, fitReady, fitRows]);
 
   const setF = (key) => (e) => {
     setFilters((f) => ({ ...f, [key]: e.target.value }));
@@ -317,18 +311,20 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
         </Box>
       )}
 
+      <TopPager page={paginationModel.page + 1} pageSize={paginationModel.pageSize} total={total} onChange={(p) => setPaginationModel((m) => ({ ...m, page: p - 1 }))} noun="scans" />
       <Box sx={TABLE_CARD_SX} ref={gridRef}>
         <DataGrid
           autoHeight
           columnHeaderHeight={GRID_HEAD_H}
           // No rows until they have loaded (client 2026-12-10): only the
           // loader shows, and the page never grows a scroll bar meanwhile.
-          rows={loading ? [] : rows.slice(0, limit)}
+          rows={loading ? [] : rows.slice(0, paginationModel.pageSize)}
           columns={columns}
           loading={loading}
           rowCount={total}
           paginationMode="server"
-          paginationModel={{ page: 0, pageSize: limit }}
+          paginationModel={paginationModel}
+          onPaginationModelChange={setPaginationModel}
           // Three a page, so the page needs no scrolling (client 2026-12-03).
           hideFooter
           disableRowSelectionOnClick
@@ -342,7 +338,6 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
           }}
         />
       </Box>
-      <TopPager page={more} pageSize={paginationModel.pageSize} total={total} onChange={setMore} noun="scans" />
     </Box>
   );
 }

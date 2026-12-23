@@ -13,7 +13,7 @@ import ButtonBase from '@mui/material/ButtonBase';
 import PageHeader, { BarTabs } from '../../components/PageHeader';
 import AskField from '../../components/AskField';
 import Loader from '../../components/Loader';
-import { ShowMore } from '../../components/TopPager';
+import TopPager from '../../components/TopPager';
 import { useBackTrail } from '../../utils/pageBack';
 import { notifyError } from '../../utils/feedbackBus';
 import { rentalApi, takeRentalItem, openRentalItem } from './rentalApi';
@@ -202,7 +202,7 @@ export default function RentalInventoryPage({ token, isAdmin = false, readOnly =
   const [summary, setSummary] = useState(null);
   const [rows, setRows] = useState(null);
   const [total, setTotal] = useState(0);
-  const fitList = useFitList(); const { shown } = fitList;
+  const fitList = useFitList();
   const [q, setQ] = useState('');
   const [statusF, setStatusF] = useState([]);
   const [placeF, setPlaceF] = useState([]);
@@ -239,7 +239,7 @@ export default function RentalInventoryPage({ token, isAdmin = false, readOnly =
 
   const u = summary?.units || {};
   const doExport = () => {
-    const list = exportWhat === 'rent' ? (rows || []).filter((r) => r.status === 'on_rent') : exportWhat === 'list' ? (rows || []).slice(0, shown) : rows || [];
+    const list = exportWhat === 'rent' ? (rows || []).filter((r) => r.status === 'on_rent') : exportWhat === 'list' ? fitList.slice(rows) : rows || [];
     const data = [['Piece', 'Product', 'Size', 'Status', 'Place', 'Consumer', 'Due back', 'Last scan'], ...list.map((r) => [r.code, r.productName, r.size, STATUS[r.status], [r.place, r.spot].filter(Boolean).join(', '), r.rental?.consumer || '', r.rental ? day(r.rental.until) : '', when(r.lastScan?.at)])];
     download(`rental-inventory.${exportAs === 'csv' ? 'csv' : 'xls'}`, csv(data), exportAs === 'csv' ? 'text/csv' : 'application/vnd.ms-excel');
     setDlg('');
@@ -277,13 +277,13 @@ export default function RentalInventoryPage({ token, isAdmin = false, readOnly =
           </Box>
           {!rows ? <Loader /> : (
             <>
+              <TopPager page={fitList.page} pageSize={fitList.per} total={(rows || []).length} onChange={fitList.setPage} noun="pieces" sx={{ mb: 0 }} />
               <Table bodyRef={fitList.ref} columns={[['Piece', 21], ['Status', 13], ['Place', 21], ['Consumer', 15], ['Due back', 13], ['Last scan', 17]]}
-                rows={rows.slice(0, shown).map((r) => ({
+                rows={fitList.slice(rows).map((r) => ({
                   key: r._id, onClick: () => setCode(r.code),
                   cells: [<PieceCell unit={r} onClick={() => setCode(r.code)} />, <Badge strong={r.status === 'on_rent' && r.rental?.overdue ? true : undefined}>{r.status === 'on_rent' && r.rental?.overdue ? 'Overdue' : STATUS[r.status]}</Badge>,
                     r.status === 'on_rent' ? 'With the consumer' : [r.place, r.spot].filter(Boolean).join(', '), r.rental?.consumer || '–', r.rental && ['on_rent', 'reserved', 'on_the_way'].includes(r.status) ? (r.rental.overdue ? <Badge strong>Overdue</Badge> : day(r.rental.until)) : '–', when(r.lastScan?.at)],
                 }))} empty={q || statusF.length || placeF.length ? 'No pieces match.' : 'No pieces for rent yet. Add pieces to start.'} />
-              <ShowMore shown={Math.min(shown, total)} total={total} onMore={fitList.onMore} />
             </>
           )}
         </Col>
@@ -310,7 +310,7 @@ export default function RentalInventoryPage({ token, isAdmin = false, readOnly =
       </FormDialog>
       <FormDialog open={dlg === 'export'} title="Export" onClose={() => setDlg('')}
         actions={<><Outlined onClick={() => setDlg('')}>Cancel</Outlined><Primary onClick={doExport}>Export</Primary></>}>
-        <Choices value={exportWhat} onChange={setExportWhat} rowH={56} items={[['all', 'All pieces', pieces(total)], ['list', 'Pieces in this list', pieces(Math.min(shown, total))], ['rent', 'Pieces on rent, with their consumer', pieces(u.on_rent || 0)]]} />
+        <Choices value={exportWhat} onChange={setExportWhat} rowH={56} items={[['all', 'All pieces', pieces(total)], ['list', 'Pieces on this page', pieces(fitList.slice(rows).length)], ['rent', 'Pieces on rent, with their consumer', pieces(u.on_rent || 0)]]} />
         <Pills value={exportAs} onChange={setExportAs} items={[['xls', 'Excel'], ['csv', 'CSV']]} />
       </FormDialog>
       <FormDialog open={dlg === 'add'} title="Add pieces for rent" onClose={() => setDlg('')}

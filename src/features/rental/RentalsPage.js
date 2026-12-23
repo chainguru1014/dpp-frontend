@@ -19,7 +19,7 @@ import ButtonBase from '@mui/material/ButtonBase';
 import PageHeader, { BarTabs } from '../../components/PageHeader';
 import AskField from '../../components/AskField';
 import Loader from '../../components/Loader';
-import { ShowMore } from '../../components/TopPager';
+import TopPager from '../../components/TopPager';
 import { useBackTrail } from '../../utils/pageBack';
 import { notifyError } from '../../utils/feedbackBus';
 import { subscribeSocketEvent } from '../../utils/notificationSocket';
@@ -455,7 +455,7 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
   const [summary, setSummary] = useState(null);
   const [rows, setRows] = useState(null);
   const [total, setTotal] = useState(0);
-  const fitList = useFitList(); const { shown } = fitList;
+  const fitList = useFitList();
   const [q, setQ] = useState('');
   const [created, setCreated] = useState(null);
   const [remind, setRemind] = useState(null);
@@ -477,7 +477,7 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
   if (sel) return <RentalView token={token} rkey={sel} onBack={() => setSel(null)} onOpenUnit={openUnit} onChanged={changed} onNext={setSel} />;
 
   const s = summary?.rentals || {};
-  const list = (rows || []).slice(0, shown);
+  const list = fitList.slice(rows);
   const actions = (
     <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
       <AskField value={q} onChange={setQ} placeholder="Rental, consumer" ariaLabel="Find a rental or consumer" canNavigate={false} size="small" fitPlaceholder sx={{ '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }} />
@@ -499,15 +499,19 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
                 <Figure Icon={CheckroomOutlinedIcon} label="Handovers today" value={s.handoversToday} sub={pieces(s.handoverPieces || 0)} onClick={() => setTab('active')} />
                 <Figure Icon={MoveToInboxOutlinedIcon} label="Returns today" value={s.returnsToday} sub={`${s.inspection} to decide`} onClick={() => setTab('due')} />
               </Figures>
+              <TopPager page={fitList.page} pageSize={fitList.per} total={(rows || []).length} onChange={fitList.setPage} noun="rentals" sx={{ mb: 0 }} />
               <Table bodyRef={fitList.ref} columns={[['Rental', 12], ['Consumer', 22], ['Pieces', 22], ['Period', 18], ['Received', 11], ['Status', 15]]}
                 rows={list.map((r) => ({ key: r._id, onClick: () => open(r), cells: [<Link onClick={() => open(r)}>{r.ref}</Link>, who(r), itemsLabel(r), r.status === 'requested' ? period(r.from, r.until) : `${r.extension.days} days more`, day(r.status === 'requested' ? r.createdAt : r.extension.at, false), <Badge strong>{r.status === 'requested' ? 'Waiting' : 'Extension asked'}</Badge>] }))}
                 empty="No requests waiting." />
             </>
           )}
           {tab === 'active' && (
+            <>
+            <TopPager page={fitList.page} pageSize={fitList.per} total={(rows || []).length} onChange={fitList.setPage} noun="rentals" sx={{ mb: 0 }} />
             <Table bodyRef={fitList.ref} columns={[['Rental', 13], ['Consumer', 22], ['Pieces', 24], ['Due back', 15], ['Deposit', 11], ['Status', 15]]}
               rows={list.map((r) => ({ key: r._id, onClick: () => open(r), cells: [<Link onClick={() => open(r)}>{r.ref}</Link>, who(r), itemsLabel(r), day(r.until), euro(r.deposit), <Badge>{rentalStatus(r)}</Badge>] }))}
               empty="No active rentals." />
+            </>
           )}
           {tab === 'due' && (
             <>
@@ -516,6 +520,7 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
                 <Figure Icon={MoveToInboxOutlinedIcon} label="Arrived today" value={s.inspection} sub="To decide" />
                 <Figure Icon={EventOutlinedIcon} label="Due in 7 days" value={s.dueIn7} sub="With consumers" onClick={() => setTab('active')} />
               </Figures>
+              <TopPager page={fitList.page} pageSize={fitList.per} total={(rows || []).length} onChange={fitList.setPage} noun="rentals" sx={{ mb: 0 }} />
               <Table bodyRef={fitList.ref} rowH={66} columns={[['Rental', 13], ['Consumer', 22], ['Pieces', 20], ['Due back', 14], ['Status', 14], ['Next step', 17]]}
                 rows={list.map((r) => ({ key: r._id, onClick: () => open(r), cells: [<Link onClick={() => open(r)}>{r.ref}</Link>, who(r), itemsLabel(r), day(r.until), <Badge>{rentalStatus(r)}</Badge>,
                   viewOnly ? <Outlined size="small" onClick={(e) => { e.stopPropagation(); open(r); }}>Open</Outlined> : r.overdue ? <Outlined size="small" onClick={(e) => { e.stopPropagation(); setRemindMsg(`Your rental ${r.ref} ended on ${day(r.until)}. Please bring it back to ${r.returnTo || r.pickup?.place}, or ask to extend.`); setRemind(r); }}>Send a reminder</Outlined>
@@ -537,12 +542,12 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
                 <Figure Icon={ScheduleIcon} label="Back on time" value={`${s.onTime}%`} sub="Of completed rentals" />
                 <Figure Icon={BuildOutlinedIcon} label="In repair" value={summary.units.repair || 0} sub="After a return" onClick={() => onOpenPage('rentalCleaning')} />
               </Figures>
+              <TopPager page={fitList.page} pageSize={fitList.per} total={(rows || []).length} onChange={fitList.setPage} noun="rentals" sx={{ mb: 0 }} />
               <Table bodyRef={fitList.ref} columns={[['Rental', 13], ['Consumer', 24], ['Pieces', 22], ['Period', 17], ['Deposit', 12], ['Condition', 12]]}
                 rows={list.map((r) => ({ key: r._id, onClick: () => open(r), cells: [<Link onClick={() => open(r)}>{r.ref}</Link>, who(r), itemsLabel(r), period(r.from, r.until), r.depositKept ? `${euro(r.depositKept)} kept` : 'Refunded', (r.items || []).some((i) => /stain|wine|mark/i.test(i.conditionBack || '')) ? 'Stain' : 'Good'] }))}
                 empty="No completed rentals yet." />
             </>
           )}
-          <ShowMore shown={Math.min(shown, total)} total={total} onMore={fitList.onMore} />
         </Col>
       )}
       <Tell open={!!created} title="The rental is created" onClose={() => setCreated(null)}

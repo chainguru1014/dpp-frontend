@@ -2,9 +2,8 @@ import useFitRows from '../../hooks/useFitRows';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Box, Button, Card, CardActionArea, CardContent, Typography, Grid, Stack, TextField, MenuItem, Table,
-  TableHead, TableRow, TableCell, TableBody, Paper, Collapse, IconButton, Tooltip, useMediaQuery,
+  TableHead, TableRow, TableCell, TableBody, Paper, Collapse, Pagination, IconButton, Tooltip, useMediaQuery,
 } from '@mui/material';
-import { ShowMoreButton } from '../../components/TopPager';
 import FilterAltOffOutlinedIcon from '@mui/icons-material/FilterAltOffOutlined';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner';
@@ -644,12 +643,15 @@ export default function DashboardAnalytics({
 
       {!isAppUser && (
         <Paper sx={{ px: 2, py: 1.5 }} className="dash-figures">
-          {/* Count and Show more on the title line, at the right (client 2026-12-20). */}
+          {/* Count and page numbers on the title line, at the right (client 2026-12-04). */}
           <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.5, mb: 1, minHeight: 32 }}>
             <Typography variant="subtitle1" component="h2" sx={{ mr: 'auto' }}>Traceability overview</Typography>
             {(a.traceabilityOverview || []).length > TRACE_PAGE && (
               <>
-                {tracePage * TRACE_PAGE < a.traceabilityOverview.length && <ShowMoreButton onClick={() => setTracePage(tracePage + 1)} />}
+                <Typography variant="body2" color="text.secondary">
+                  Showing {(tracePage - 1) * TRACE_PAGE + 1}–{Math.min(tracePage * TRACE_PAGE, a.traceabilityOverview.length)} of {a.traceabilityOverview.length}
+                </Typography>
+                <Pagination count={Math.ceil(a.traceabilityOverview.length / TRACE_PAGE)} page={tracePage} onChange={(e, p) => setTracePage(p)} color="primary" shape="rounded" size="small" />
               </>
             )}
           </Box>
@@ -675,7 +677,7 @@ export default function DashboardAnalytics({
                 </TableRow>
               </TableHead>
               <TableBody ref={traceBodyRef} sx={{ '& > .MuiTableRow-root': { height: traceRowH } }}>
-                {(a.traceabilityOverview || []).slice(0, tracePage * TRACE_PAGE).map((row) => {
+                {(a.traceabilityOverview || []).slice((tracePage - 1) * TRACE_PAGE, tracePage * TRACE_PAGE).map((row) => {
                   return (
                     // Each row opens the product's journey (client 2026-12-03).
                     <TableRow
