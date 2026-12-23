@@ -433,7 +433,7 @@ const AuthPage = ({
             <TextField
               id="preview-email"
               placeholder="Email address"
-              inputProps={{ 'aria-label': 'Email address' }}
+              inputProps={{ 'aria-label': 'Email address', style: { textAlign: 'center' } }}
               type="email"
               value={pwEmail}
               onChange={(e) => setPwEmail(e.target.value)}
@@ -441,12 +441,12 @@ const AuthPage = ({
               fullWidth
               autoComplete="username"
               sx={bigFieldSx}
-              InputProps={{ startAdornment: <InputAdornment position="start"><MailOutlineIcon /></InputAdornment> }}
+              InputProps={{ startAdornment: <InputAdornment position="start"><MailOutlineIcon /></InputAdornment>, endAdornment: <InputAdornment position="end" aria-hidden><Box sx={{ width: 28 }} /></InputAdornment> }}
             />
             <TextField
               id="preview-password"
               placeholder="Password"
-              inputProps={{ 'aria-label': 'Password' }}
+              inputProps={{ 'aria-label': 'Password', style: { textAlign: 'center' } }}
               type={pwShow ? 'text' : 'password'}
               value={pwPassword}
               onChange={(e) => setPwPassword(e.target.value)}
