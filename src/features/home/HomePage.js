@@ -552,12 +552,14 @@ export default function HomePage({
                 </Box>
                 <Box aria-hidden sx={{ position: 'relative', width: 'clamp(38px, 5.4vh, 54px)', height: 'clamp(38px, 5.4vh, 54px)', borderRadius: '14px', bgcolor: '#e8f1fb', color: NAVY, display: side && tight < 3 ? 'flex' : 'none', alignItems: 'center', justifyContent: 'center',
                   // Narrow cards: the title starts under the picture (client 2026-12-16).
-                  mb: narrowCards ? 'calc(clamp(8px, 1.8vh, 22px) + 30px)' : 'clamp(8px, 1.8vh, 22px)',
+                  // Tighter under the icon when the cards are short of room, so the
+                  // line above the button keeps its space.
+                  mb: narrowCards ? 'calc(clamp(8px, 1.8vh, 22px) + 30px)' : tight ? '8px' : 'clamp(8px, 1.8vh, 22px)',
                   '@media (max-height:560px)': { display: 'none' } }}>
                   <g.Icon sx={{ fontSize: 'clamp(22px, 3vh, 30px)' }} />
                 </Box>
                 <Typography component="h3" sx={{ position: 'relative', fontSize: 'clamp(18px, 2.6vh, 26px)', fontWeight: 300, color: '#0f1b2d', lineHeight: 1.2, mb: 'clamp(4px, 0.8vh, 10px)' }}>{g.title}</Typography>
-                <Typography sx={{ position: 'relative', fontSize: tight ? 'clamp(12px, 1.5vh, 14px)' : 'clamp(13px, 1.7vh, 16px)', fontWeight: 300, color: '#4a5563', lineHeight: tight ? 1.35 : 1.45, mb: tight ? 'clamp(12px, 1.8vh, 18px)' /* room above the button (client 2026-12-23) */ : 'clamp(10px, 2.4vh, 30px)', display: side && tight < 2 ? 'block' : 'none', '@media (max-height:600px)': { display: 'none' } }}>{g.line}</Typography>
+                <Typography sx={{ position: 'relative', fontSize: tight ? 'clamp(12px, 1.5vh, 14px)' : 'clamp(13px, 1.7vh, 16px)', fontWeight: 300, color: '#4a5563', lineHeight: tight ? 1.35 : 1.45, mb: tight ? 'clamp(12px, 1.4vh, 16px)' /* room above the button (client 2026-12-23) */ : 'clamp(10px, 2.4vh, 30px)', display: side && tight < 2 ? 'block' : 'none', '@media (max-height:600px)': { display: 'none' } }}>{g.line}</Typography>
                 <Box sx={{ minWidth: 0, mb: 'clamp(4px, 1vh, 12px)' }}>
                   <Button
                     variant="contained"
