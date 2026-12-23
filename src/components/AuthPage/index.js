@@ -129,6 +129,13 @@ const AuthPage = ({
     previewAccounts().then((a) => { if (live) setTestAccounts(a || {}); });
     return () => { live = false; };
   }, [onPreviewLogin]);
+  // A role chosen before the defaults arrived: fill them in once they do.
+  useEffect(() => {
+    const d = testAccounts[pickedRole];
+    if (!d) return;
+    setPwEmail((v) => v || d.email || '');
+    setPwPassword((v) => v || d.password || '');
+  }, [testAccounts, pickedRole]);
   const [emailStep, setEmailStep] = useState('email'); // 'email' | 'code'
   const [otpEmail, setOtpEmail] = useState('');
   const [otpCode, setOtpCode] = useState('');
@@ -430,9 +437,6 @@ const AuthPage = ({
             <Button fullWidth disabled={!!previewBusy} onClick={() => { setPickedRole(''); setPreviewError(''); }} sx={quietButtonSx}>
               Choose another role
             </Button>
-            <Typography variant="body2" color={AUTH_MUTED} sx={{ textShadow, textAlign: 'center' }}>
-              Test sign-in, available until launch.
-            </Typography>
             {legalLinks}
           </Box>
         </AuthShell>
@@ -458,9 +462,6 @@ const AuthPage = ({
             </Button>
           ))}
           {!!previewError && <Alert severity="error">{previewError}</Alert>}
-          <Typography variant="body2" color={AUTH_MUTED} sx={{ textShadow, textAlign: 'center' }}>
-            Test sign-in, available until launch.
-          </Typography>
           {/* The privacy policy and support, before anyone signs in (GDPR Art. 13). */}
           {legalLinks}
         </Box>
