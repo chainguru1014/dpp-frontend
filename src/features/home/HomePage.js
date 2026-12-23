@@ -401,10 +401,10 @@ export default function HomePage({
         t.style.fontSize = `${size}px`;
       }
     });
-    // Cards too tall: their explaining lines go first, so every button
-    // stays (client 2026-12-23); only then one row fewer.
+    // Cards too tall: their explaining lines get smaller, then go, so every
+    // button stays (client 2026-12-23); only then one row fewer.
     if (fit && root.scrollHeight > root.clientHeight + 1) {
-      if (!tight) setTight(true);
+      if (tight < 2) setTight(tight + 1);
       else if (Math.min(rows, rowCap) > 1) setRowCap(Math.min(rows, rowCap) - 1);
     }
     const first = root.querySelector('.MuiButton-root');
@@ -419,8 +419,8 @@ export default function HomePage({
   // that do not fit the window are left out (they stay in the menu), so no
   // row is cut and the page does not scroll (user, 2026-12-21).
   const [rowCap, setRowCap] = useState(99);
-  const [tight, setTight] = useState(false);
-  useEffect(() => { setRowCap(99); setTight(false); }, [room, tasksW, rows]);
+  const [tight, setTight] = useState(0);
+  useEffect(() => { setRowCap(99); setTight(0); }, [room, tasksW, rows]);
   const cardRows = 3 + Math.max(1, Math.min(rows, rowCap));
   // Narrow cards: the menu's short names and no chevrons, so nothing is cut.
   const narrowCards = !!tasksW && (side ? tasksW / groups.length : tasksW / 2) < 250;
@@ -556,7 +556,7 @@ export default function HomePage({
                   <g.Icon sx={{ fontSize: 'clamp(22px, 3vh, 30px)' }} />
                 </Box>
                 <Typography component="h3" sx={{ position: 'relative', fontSize: 'clamp(18px, 2.6vh, 26px)', fontWeight: 300, color: '#0f1b2d', lineHeight: 1.2, mb: 'clamp(4px, 0.8vh, 10px)' }}>{g.title}</Typography>
-                <Typography sx={{ position: 'relative', fontSize: 'clamp(13px, 1.7vh, 16px)', fontWeight: 300, color: '#4a5563', lineHeight: 1.45, mb: 'clamp(10px, 2.4vh, 30px)', display: side && !tight ? 'block' : 'none', '@media (max-height:600px)': { display: 'none' } }}>{g.line}</Typography>
+                <Typography sx={{ position: 'relative', fontSize: tight ? 'clamp(12px, 1.5vh, 14px)' : 'clamp(13px, 1.7vh, 16px)', fontWeight: 300, color: '#4a5563', lineHeight: tight ? 1.35 : 1.45, mb: tight ? '8px' : 'clamp(10px, 2.4vh, 30px)', display: side && tight < 2 ? 'block' : 'none', '@media (max-height:600px)': { display: 'none' } }}>{g.line}</Typography>
                 <Box sx={{ minWidth: 0, mb: 'clamp(4px, 1vh, 12px)' }}>
                   <Button
                     variant="contained"
