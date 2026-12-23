@@ -398,9 +398,10 @@ const AuthPage = ({
   if (onPreviewLogin) {
     const choices = [
       // Title and subtitle, one line each (client 2026-12-23).
-      ['admin', 'Platform Admin', 'Every company, product and account'],
-      ['supervisor', 'Company Supervisor', 'Your company, staff and products'],
-      ['employee', 'Company Employee', 'Scan products and record your work'],
+      // The super admin only views company data (2026-12-21), hence "View".
+      ['admin', 'Platform Administrator', 'View all companies, products, codes and accounts'],
+      ['supervisor', 'Company Supervisor', 'Manage your company, staff, products and rentals'],
+      ['employee', 'Company Employee', 'Scan and record products as part of your daily work'],
       // Consumer hidden here (client 2026-12-06); consumers use the app.
     ];
     const choose = (role) => {
