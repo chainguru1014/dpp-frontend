@@ -182,33 +182,33 @@ export default function HomePage({
   // mockup): each card's first task is its main button, the others are rows
   // under it. [page, menu label, Icon, what it is for (search), card label]
   const groups = (isWorkingEmployee ? [
-    { title: 'My work', line: 'See every scan you have recorded in the app, by date, and read RFID tags with a connected reader.', Icon: FactCheckOutlinedIcon, Art: 'checklist', items: [
+    { title: 'My work', line: 'See your app scans by date and read RFID tags with a connected reader.', Icon: FactCheckOutlinedIcon, Art: 'checklist', items: [
       ['captureHistory', 'My scan records', FactCheckOutlinedIcon, 'All scans you recorded, by date', 'View my scan records'],
       ['rfidScan', 'RFID scanning', NfcIcon, 'Read RFID tags with a connected reader'],
     ] },
     // Rental pieces on the employee's Home too (client 2026-12-23).
-    { title: 'Rental pieces', line: 'See every piece for rent: its status, where it is and when it is due back. You receive and send them in the app.', Icon: AllInboxOutlinedIcon, Art: 'people', items: [
+    { title: 'Rental pieces', line: 'Each rental piece’s status, place and due date. You receive and send them in the app.', Icon: AllInboxOutlinedIcon, Art: 'people', items: [
       ['rentalInventory', 'Rental pieces', AllInboxOutlinedIcon, 'Every piece for rent, its place and its consumer', 'View rental pieces'],
     ] },
-    { title: 'Products', line: 'Browse your company’s products and see where each one was scanned, when, and by whom.', Icon: Inventory2OutlinedIcon, Art: 'parcel', items: [
+    { title: 'Products', line: 'Your company’s products, and where, when and by whom each was scanned.', Icon: Inventory2OutlinedIcon, Art: 'parcel', items: [
       ['products', 'Products', Inventory2OutlinedIcon, 'Your company’s product list', 'View products'],
       ['itemSearch', 'Product analysis', TravelExploreIcon, 'See where each of your products was scanned, when, and by whom'],
     ] },
   ] : [
     // The same groups as the menu (client 2026-12-21).
-    { title: 'Products', line: isAdmin ? 'See every company’s products, their codes, life cycle and environmental impact, and what the AI suggests to consumers. Each company’s Supervisor changes its own.' : 'Add and update your products, create QR, GS1, RFID and NFC codes for them, record their life cycle and environmental impact, and see what the AI suggests to consumers.', Icon: Inventory2OutlinedIcon, Art: 'parcel', items: [
+    { title: 'Products', line: isAdmin ? 'View every company’s products, codes, impact and AI suggestions. Each Supervisor edits their own.' : 'Add and update products, create QR, GS1, RFID and NFC codes, and track impact and AI suggestions.', Icon: Inventory2OutlinedIcon, Art: 'parcel', items: [
       ['products', 'Products', Inventory2OutlinedIcon, isAdmin ? 'Every company’s products' : 'Add, edit and review your products', isAdmin ? 'View products' : 'Manage products'],
       ['generateCode', isAdmin ? 'Product codes' : 'Generate codes', QrCode2Icon, isAdmin ? 'View the codes each company created' : 'QR, GS1, RFID, NFC and barcodes'],
       ['lca', 'Sustainability', EnergySavingsLeafOutlinedIcon, 'Life cycle and ESG figures'],
       ['recommendations', 'AI recommendations', AutoAwesomeOutlinedIcon, 'Products the AI suggests to each consumer'],
     ] },
-    { title: 'Traceability', line: 'See where each product has been, review consumer scans and suspected copies, and check the scans your staff record in the app.', Icon: RouteOutlinedIcon, Art: 'codes', items: [
+    { title: 'Traceability', line: 'Follow each product’s journey, consumer scans, suspected copies and your staff’s scans.', Icon: RouteOutlinedIcon, Art: 'codes', items: [
       ['itemSearch', 'Product analysis', BarChartIcon, 'Each product’s journey and activity', 'View product analysis'],
       ['history', 'Scans and security', GppMaybeOutlinedIcon, 'Consumer scans and suspected copies', 'Scans & security'],
       ['captureHistory', 'Staff scan records', FactCheckOutlinedIcon, 'Scans recorded by staff in the app'],
       ['rfidScan', 'RFID scanning', NfcIcon, 'Read RFID tags with a connected reader'],
     ] },
-    { title: 'Second life', line: isAdmin ? 'Follow every company’s rental pieces, rentals, cleaning and repairs, and consumers’ repair, buy-back and recycling requests.' : 'Approve rentals and follow each piece through cleaning and repair; answer repair, resale and recycling requests and list pre-owned pieces.', Icon: RecyclingIcon, Art: 'people', items: [
+    { title: 'Second life', line: isAdmin ? 'Follow every company’s rentals, rental care and consumers’ 2nd life requests.' : 'Approve rentals, follow cleaning and repair, answer 2nd life requests and list pre-owned pieces.', Icon: RecyclingIcon, Art: 'people', items: [
       ['rentals', 'Rental requests', EventNoteOutlinedIcon, 'Consumers’ rental requests and every rental until the piece is back', isAdmin ? 'View rental requests' : 'Review rental requests'],
       ['rentalInventory', 'Rental pieces', AllInboxOutlinedIcon, 'Every piece for rent, its place and its consumer'],
       ['rentalCleaning', 'Rental care', DryCleaningOutlinedIcon, 'Cleaning and repair of rental pieces, at the cleaner or the atelier'],
@@ -216,13 +216,13 @@ export default function HomePage({
       ['preOwned', 'Pre-owned pieces', SellOutlinedIcon, 'Pieces bought back, to list in the boutique'],
     ] },
     isAdmin
-      ? { title: 'Administration', line: 'Manage the companies on the platform, their staff accounts and the consumers who use the app, and send announcements.', Icon: BusinessOutlinedIcon, Art: 'buildings', items: [
+      ? { title: 'Administration', line: 'Manage companies, staff and consumer accounts, and send announcements.', Icon: BusinessOutlinedIcon, Art: 'buildings', items: [
         ['companies', 'Companies', ApartmentOutlinedIcon, 'Brand companies on the platform', 'Manage companies'],
         ['employeeAuditLog', 'Employees', GroupsOutlinedIcon, 'Staff accounts of each company', 'Manage employees'],
         ['users', 'Consumers', PersonOutlineIcon, 'Consumer app accounts', 'Manage consumers'],
         ['notifications', 'Announcements', CampaignOutlinedIcon, 'Messages to every app user'],
       ] }
-      : { title: 'Your organisation', line: 'Keep your company profile up to date, manage your staff accounts, and set your rental rules.', Icon: BusinessOutlinedIcon, Art: 'buildings', items: [
+      : { title: 'Your organisation', line: 'Update your company profile, manage staff, and set rental and 2nd life rules.', Icon: BusinessOutlinedIcon, Art: 'buildings', items: [
         ['brand', 'Company profile', StorefrontOutlinedIcon, 'What consumers see of your brand', 'Manage company profile'],
         ['employeeAuditLog', 'Employees', GroupsOutlinedIcon, 'Staff accounts and passwords', 'Manage employees'],
         ['rentalSettings', 'Rental settings', TuneIcon, 'Prices, deposits, cleaning partners and fees'],
