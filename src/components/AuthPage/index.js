@@ -498,7 +498,7 @@ const AuthPage = ({
               // Two lines: tall enough that the space above the title equals the
               // space under the line below it (client 2026-12-09). Each line
               // shrinks to stay on one line at any width (client 2026-12-23).
-              sx={{ ...bigButtonSx, minWidth: 0, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: 'auto', minHeight: 60, py: 1.25, lineHeight: 1.3, [compactMediaQuery]: { minHeight: 56, height: 'auto', py: 1, fontSize: '1.05rem' } }}
+              sx={{ ...bigButtonSx, minWidth: 0, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '5px' /* room between title and line (client 2026-12-23) */, height: 'auto', minHeight: 68, py: 1.5, lineHeight: 1.3, [compactMediaQuery]: { minHeight: 56, height: 'auto', py: 1, fontSize: '1.05rem' } }}
             >
               <FitTitle variant="inherit" component="span" max={17} min={12} sx={{ textAlign: 'center' }}>{label}</FitTitle>
               <FitTitle variant="inherit" component="span" max={13.5} min={10} sx={{ textAlign: 'center', opacity: 0.85 }}>{sub}</FitTitle>

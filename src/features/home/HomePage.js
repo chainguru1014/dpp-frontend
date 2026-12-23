@@ -186,6 +186,10 @@ export default function HomePage({
       ['captureHistory', 'My scan records', FactCheckOutlinedIcon, 'All scans you recorded, by date', 'View my scan records'],
       ['rfidScan', 'RFID scanning', NfcIcon, 'Read RFID tags with a connected reader'],
     ] },
+    // Rental pieces on the employee's Home too (client 2026-12-23).
+    { title: 'Rental pieces', line: 'See every piece for rent: its status, where it is and when it is due back. You receive and send them in the app.', Icon: AllInboxOutlinedIcon, Art: 'people', items: [
+      ['rentalInventory', 'Rental pieces', AllInboxOutlinedIcon, 'Every piece for rent, its place and its consumer', 'View rental pieces'],
+    ] },
     { title: 'Products', line: 'Browse your company’s products and see where each one was scanned, when, and by whom.', Icon: Inventory2OutlinedIcon, Art: 'parcel', items: [
       ['products', 'Products', Inventory2OutlinedIcon, 'Your company’s product list', 'View products'],
       ['itemSearch', 'Product analysis', TravelExploreIcon, 'See where each of your products was scanned, when, and by whom'],
@@ -397,11 +401,11 @@ export default function HomePage({
         t.style.fontSize = `${size}px`;
       }
     });
-    // A card row cut at the bottom: one row fewer.
-    // Still too tall with one row: the cards' explaining lines go too.
+    // Cards too tall: their explaining lines go first, so every button
+    // stays (client 2026-12-23); only then one row fewer.
     if (fit && root.scrollHeight > root.clientHeight + 1) {
-      if (Math.min(rows, rowCap) > 1) setRowCap(Math.min(rows, rowCap) - 1);
-      else if (!tight) setTight(true);
+      if (!tight) setTight(true);
+      else if (Math.min(rows, rowCap) > 1) setRowCap(Math.min(rows, rowCap) - 1);
     }
     const first = root.querySelector('.MuiButton-root');
     const w = first ? Math.round(first.getBoundingClientRect().width) : 0;
@@ -446,7 +450,8 @@ export default function HomePage({
             <ButtonBase key={label} onClick={() => onOpen(page)} aria-label={`${label}: ${fmt(value)}. Opens ${page}`}
               sx={{
                 containerType: 'inline-size', display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 'clamp(8px, 1vw, 16px)', textAlign: 'left',
-                height: 'clamp(74px, 13vh, 150px)', px: 'clamp(12px, 1.4vw, 28px)', borderRadius: '24px', bgcolor: '#fff', boxShadow: SOFT, minWidth: 0, // no outline on the figures (client 2026-12-16)
+                // Lower with Waiting for you under them (client 2026-12-23).
+                height: isAdmin ? 'clamp(74px, 13vh, 150px)' : 'clamp(62px, 9.5vh, 112px)', px: 'clamp(12px, 1.4vw, 28px)', borderRadius: '24px', bgcolor: '#fff', boxShadow: SOFT, minWidth: 0, // no outline on the figures (client 2026-12-16)
                 '&:hover': { bgcolor: '#f6f9fd' }, '&:focus-visible': { outline: `2px solid ${NAVY}`, outlineOffset: 2 },
               }}>
               {/* Light, not bold (client 2026-12-23): a small icon in a pale round, as the waiting cards. */}
