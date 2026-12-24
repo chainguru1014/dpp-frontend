@@ -368,6 +368,8 @@ export default function HomePage({
     return () => ro.disconnect();
   }, []);
   const side = groups.length < 4 || !tasksW || tasksW >= 740;
+  // Not side by side: two columns, or three for five cards (two rows, not three).
+  const cols = side ? groups.length : groups.length > 4 ? 3 : 2;
   // A card's main button width, for the Dashboard button.
   const [mainBtnW, setMainBtnW] = useState(0);
   // Space from the cards' right edge to the last card's main button, so the
@@ -414,8 +416,9 @@ export default function HomePage({
     const w = first ? Math.round(first.getBoundingClientRect().width) : 0;
     if (w && w !== mainBtnW) setMainBtnW(w);
     const all = root.querySelectorAll('.MuiButton-root');
-    const last = all[all.length - 1];
-    const inset = last ? Math.max(0, Math.round(root.getBoundingClientRect().right - last.getBoundingClientRect().right)) : 0;
+    // The right-most button (with five cards in two columns the last card is on the left).
+    const right = Math.max(0, ...[...all].map((x) => x.getBoundingClientRect().right));
+    const inset = all.length ? Math.max(0, Math.round(root.getBoundingClientRect().right - right)) : 0;
     if (inset !== dashInset) setDashInset(inset);
   });
   // Card rows: icon, title, line, main button, then the other tasks. Rows
@@ -426,7 +429,7 @@ export default function HomePage({
   useEffect(() => { setRowCap(99); setTight(0); }, [room, tasksW, rows]);
   const cardRows = 3 + Math.max(1, Math.min(rows, rowCap));
   // Narrow cards: the menu's short names and no chevrons, so nothing is cut.
-  const narrowCards = !!tasksW && (side ? tasksW / groups.length : tasksW / 2) < 250;
+  const narrowCards = !!tasksW && tasksW / cols < 250;
   // Phones: the page scrolls like any other.
   const fit = useMediaQuery('(min-width:600px)');
 
@@ -515,9 +518,9 @@ export default function HomePage({
             cards whatever the length of the words. */}
         <Box component="section" ref={tasksRef} aria-label="Quick actions" sx={{
           display: 'grid', columnGap: 'clamp(10px, 1.6vw, 22px)', rowGap: 'clamp(8px, 1.3vh, 16px)', minHeight: 0,
-          gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: `repeat(${side ? groups.length : 2}, minmax(0, 1fr))` },
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: `repeat(${cols}, minmax(0, 1fr))` },
           alignContent: 'start',
-          ...(fit ? { gridTemplateRows: Array(side ? 1 : Math.ceil(groups.length / 2)).fill(`repeat(${cardRows}, auto)`).join(' ') } : {}),
+          ...(fit ? { gridTemplateRows: Array(Math.ceil(groups.length / cols)).fill(`repeat(${cardRows}, auto)`).join(' ') } : {}),
         }}>
           {/* The gradients the card pictures are painted with. */}
           <Box component="svg" aria-hidden sx={{ position: 'absolute', width: 0, height: 0 }}>
@@ -562,7 +565,7 @@ export default function HomePage({
                   '@media (max-height:560px)': { display: 'none' } }}>
                   <g.Icon sx={{ fontSize: 'clamp(22px, 3vh, 30px)' }} />
                 </Box>
-                <Typography component="h3" className="qa-card-title" sx={{ position: 'relative', fontSize: 'clamp(18px, 2.6vh, 26px)', fontWeight: 300, color: '#0f1b2d', lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', minWidth: 0, mb: 'clamp(4px, 0.8vh, 10px)' }}>{g.title}</Typography>
+                <Typography component="h3" className="qa-card-title" sx={{ position: 'relative', fontSize: 'clamp(18px, 2.6vh, 26px)', fontWeight: 300, color: '#0f1b2d', lineHeight: 1.2, whiteSpace: 'nowrap', minWidth: 0, /* no overflow: hidden, or the grid row folds to 0 */ mb: 'clamp(4px, 0.8vh, 10px)' }}>{g.title}</Typography>
                 <Typography sx={{ position: 'relative', fontSize: tight ? 'clamp(12px, 1.5vh, 14px)' : 'clamp(13px, 1.7vh, 16px)', fontWeight: 300, color: '#4a5563', lineHeight: tight ? 1.35 : 1.45, mb: tight ? 'clamp(12px, 1.4vh, 16px)' /* room above the button (client 2026-12-23) */ : 'clamp(10px, 2.4vh, 30px)', display: side && tight < 2 ? 'block' : 'none', '@media (max-height:600px)': { display: 'none' } }}>{g.line}</Typography>
                 <Box sx={{ minWidth: 0, mb: 'clamp(4px, 1vh, 12px)' }}>
                   <Button
