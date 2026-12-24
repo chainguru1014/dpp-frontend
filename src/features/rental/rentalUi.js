@@ -176,7 +176,7 @@ export function PieceCell({ unit, onClick }) {
   if (!unit) return '–';
   const inner = (
     <>
-      <Box component="img" alt="" src={img(unit.image, 88)} sx={{ width: 44, height: 44, flex: 'none', borderRadius: '10px', objectFit: 'cover', objectPosition: 'center 20%', bgcolor: '#f5f3ef' }} />
+      <Box component="img" alt="" src={img(unit.image, 88)} sx={{ width: 44, height: 44, flex: 'none', borderRadius: '10px', objectFit: 'contain', bgcolor: '#f5f3ef' }} />
       <Box component="span" sx={{ whiteSpace: 'nowrap', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>
         {unit.code || unit.productName}<Box component="span" sx={{ color: MUTED }}>{unit.size ? ` · ${unit.size}` : ''}</Box>
       </Box>

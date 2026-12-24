@@ -220,7 +220,8 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
         valueGetter: (p) => {
           const l = p.row.location || {};
           const place = [l.city, l.country].filter(Boolean).join(', ');
-          return place || (isAppUser ? '—' : p.row.ip) || '—';
+          // No IP address on screen (GDPR, EU audit 2026-12-24).
+          return place || '—';
         },
         // City, then the country under it: never cut.
         renderCell: (p) => {

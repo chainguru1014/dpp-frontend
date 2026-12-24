@@ -139,7 +139,7 @@ function Wizard({ token, onClose, onDone }) {
               <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
                 {options.slice(0, 4).map((u) => (
                   <ButtonBase key={u._id} onClick={() => setPick(u)} sx={{ display: 'flex', gap: 1.75, alignItems: 'center', justifyContent: 'flex-start', textAlign: 'left', border: `1.5px solid ${pick?._id === u._id ? NAVY : '#e3e8ef'}`, borderRadius: '16px', p: 1.5 }}>
-                    <Box component="img" alt="" src={img(u.image, 200)} sx={{ width: 96, height: 110, objectFit: 'cover', objectPosition: 'center 20%', borderRadius: '12px', bgcolor: '#f5f3ef' }} />
+                    <Box component="img" alt="" src={img(u.image, 200)} sx={{ width: 96, height: 110, objectFit: 'contain', borderRadius: '12px', bgcolor: '#f5f3ef' }} />
                     <Box><Typography sx={{ fontSize: 17 }}>{u.code}</Typography><Muted>{u.size}, {[u.place, u.spot].filter(Boolean).join(', ')}</Muted></Box>
                   </ButtonBase>
                 ))}
@@ -330,8 +330,8 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
           <Table rowH={130} columns={[['Piece', 22], ['When sent', 12], ['Today', 12], ['Condition', 20], ['Next place', 34]]}
             rows={r.items.map((it) => ({ key: it.code, cells: [
               <PieceCell unit={it} onClick={() => onOpenUnit(it.code)} />,
-              <Box component="img" alt="When sent" src={img(it.image, 200)} sx={{ width: '100%', maxWidth: 110, height: 110, objectFit: 'cover', objectPosition: 'center 20%', borderRadius: '12px', bgcolor: '#f5f3ef' }} />,
-              <Box component="img" alt="Today" src={img(it.image, 200)} sx={{ width: '100%', maxWidth: 110, height: 110, objectFit: 'cover', objectPosition: 'center 20%', borderRadius: '12px', bgcolor: '#f5f3ef' }} />,
+              <Box component="img" alt="When sent" src={img(it.image, 200)} sx={{ width: '100%', maxWidth: 110, height: 110, objectFit: 'contain', borderRadius: '12px', bgcolor: '#f5f3ef' }} />,
+              <Box component="img" alt="Today" src={img(it.image, 200)} sx={{ width: '100%', maxWidth: 110, height: 110, objectFit: 'contain', borderRadius: '12px', bgcolor: '#f5f3ef' }} />,
               <Typography sx={{ whiteSpace: 'normal', fontSize: 16 }}>{it.conditionBack || 'Good'}</Typography>,
               <Pills value={next[it.code] || 'cleaning'} onChange={(v) => setNext({ ...next, [it.code]: v })} items={[['cleaning', 'Cleaning'], ['repair', 'Repair'], ['retire', 'Retire']]} />,
             ] }))} />

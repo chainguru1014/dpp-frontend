@@ -4,6 +4,7 @@ import { Box, Typography, useMediaQuery } from '@mui/material';
 import AskField from './AskField';
 import ProductsTable from '../features/products/ProductsTable';
 import useSmallLaptop from '../hooks/useSmallLaptop';
+import { useAuth } from '../features/auth/AuthContext';
 
 // Choosing a product works the same on every page (Products, Generate Code,
 // Product Journey, Sustainability): "Choose a product", a search box, and
@@ -53,6 +54,9 @@ export default function ProductChooser({
   // headings and no "company" in the search hint (client 2026-11-28).
   // Small laptops: three products a page per company (client 2026-12-05).
   const small = useSmallLaptop();
+  // Only a company's Supervisor edits products: others see them (EU audit 2026-12-24).
+  const auth = useAuth();
+  const viewer = !!auth?.isAdmin || auth?.company?.employeeType === 'working_employee';
   // One wording on every product chooser (client 2026-12-09).
   const hint = 'e.g. "wool coat"';
   const [ownQuery, setOwnQuery] = useState('');
@@ -105,7 +109,7 @@ export default function ProductChooser({
       {/* A short polite line on the left saying what to do here (client
           2026-12-09); the count and pages on the right. */}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, minHeight: 40, mb: 1 }}>
-        <Typography variant="body2" color="text.secondary" noWrap sx={{ minWidth: 0 }}>{note || PRODUCT_NOTES[aiPage] || 'Please choose a product.'}</Typography>
+        <Typography variant="body2" color="text.secondary" noWrap sx={{ minWidth: 0 }}>{note || (viewer && aiPage === 'products' ? 'Please choose a product to see its details.' : PRODUCT_NOTES[aiPage]) || 'Please choose a product.'}</Typography>
         <Box id={`${searchId || 'chooser'}-pager`} sx={{ display: 'flex', alignItems: 'center', flexShrink: 0 }} />
       </Box>
       <ProductsTable

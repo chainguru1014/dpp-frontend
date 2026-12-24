@@ -116,7 +116,7 @@ function RequestView({ token, rkey, onChanged, onOpenPage }) {
           <Card sx={cp}>
             <CardHead title={r.productName} right={<Badge strong={HOUSE_TURN.includes(st)}>{STAGE[st] || st}</Badge>} />
             <Box sx={{ display: 'flex', gap: 2.5, mt: 1, alignItems: 'flex-start' }}>
-              {r.image && <Box component="img" alt="" src={getSizedFileUrl(r.image, 360)} sx={{ width: Math.round(photoH * 0.83), height: photoH, borderRadius: '16px', objectFit: 'cover', objectPosition: 'center 20%', bgcolor: '#f5f3ef', flex: 'none' }} />}
+              {r.image && <Box component="img" alt="" src={getSizedFileUrl(r.image, 360)} sx={{ width: Math.round(photoH * 0.83), height: photoH, borderRadius: '16px', objectFit: 'contain', bgcolor: '#f5f3ef', flex: 'none' }} />}
               <Box sx={{ flex: 1, minWidth: 0 }}>
                 <KV rowH={rowH} rows={[
                   ['Piece', `${r.code || '–'}${r.size ? ` · ${r.size}` : ''}`],

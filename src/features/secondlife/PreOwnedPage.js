@@ -59,7 +59,7 @@ function PieceView({ token, code, onChanged, onBack }) {
         <Card>
           <CardHead title="The piece" right={<Badge strong={p.status === 'house'}>{p.status === 'house' ? 'Ready to list' : p.status === 'listed' ? 'Listed' : p.status === 'sold' ? 'Sold' : p.status}</Badge>} />
           <Box sx={{ display: 'flex', gap: 2.5, mt: 1, alignItems: 'flex-start' }}>
-            {p.image && <Box component="img" alt="" src={getSizedFileUrl(p.image, 360)} sx={{ width: 160, height: 200, borderRadius: '16px', objectFit: 'cover', objectPosition: 'center 20%', bgcolor: '#f5f3ef', flex: 'none' }} />}
+            {p.image && <Box component="img" alt="" src={getSizedFileUrl(p.image, 360)} sx={{ width: 160, height: 200, borderRadius: '16px', objectFit: 'contain', bgcolor: '#f5f3ef', flex: 'none' }} />}
             <Box sx={{ flex: 1, minWidth: 0 }}>
               <KV rows={[
                 ['Size', p.size || '–'],

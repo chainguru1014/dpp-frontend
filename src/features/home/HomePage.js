@@ -158,7 +158,7 @@ export default function HomePage({
     { label: 'Cleaning and repair', value: (rental.units.cleaning || 0) + (rental.units.repair || 0), sub: `${fmt(rental.units.cleaning || 0)} cleaning, ${fmt(rental.units.repair || 0)} repair`, Icon: DryCleaningOutlinedIcon, page: 'rentalCleaning' },
     // Every request still open; the line says what they are (2026-12-21:
     // "5 rentals, 1 to extend" did not add up to the 21 shown).
-    { label: 'Open requests', value: rental.rentals.requests + rental.rentals.extensionAsked + (requests || 0), sub: `${fmt(rental.rentals.requests + rental.rentals.extensionAsked)} rentals, ${fmt(requests || 0)} service`, Icon: HandymanOutlinedIcon, page: 'rentals' },
+    { label: 'Open requests', value: rental.rentals.requests + rental.rentals.extensionAsked + (requests || 0), sub: (() => { const r = rental.rentals.requests + rental.rentals.extensionAsked; const q = requests || 0; return `${fmt(r)} ${r === 1 ? 'rental' : 'rentals'}, ${fmt(q)} ${q === 1 ? 'service request' : 'service requests'}`; })(), Icon: HandymanOutlinedIcon, page: 'rentals' },
   ] : [
     { label: 'Products', value: productCount, sub: 'Your company', Icon: Inventory2OutlinedIcon, page: 'products' },
     codesFigure,
@@ -453,7 +453,7 @@ export default function HomePage({
           gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: `repeat(${figures.length}, minmax(0, 1fr))` },
         }}>
           {figures.map(({ label, value, sub, Icon, page }) => (
-            <ButtonBase key={label} onClick={() => onOpen(page)} aria-label={`${label}: ${fmt(value)}. Opens ${page}`}
+            <ButtonBase key={label} onClick={() => onOpen(page)} aria-label={`${label}: ${fmt(value)}${sub ? `, ${sub}` : ''}`}
               sx={{
                 containerType: 'inline-size', display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 'clamp(8px, 1vw, 16px)', textAlign: 'left',
                 // Lower with Waiting for you under them (client 2026-12-23).
