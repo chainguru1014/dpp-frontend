@@ -205,7 +205,7 @@ export default function CleaningPage({ token, onOpenPage = () => {} }) {
                     const mine = items.filter((b) => b.partner === p.name);
                     const out = mine.reduce((n, b) => n + b.total - b.back, 0);
                     const pct = Math.round((100 * mine.filter((b) => !b.late).length) / mine.length);
-                    return <Bars key={p.name} items={[[p.name, pct, 100, `${pieces(out)}, ${pct}% on time`]]} />;
+                    return <Bars key={p.name} items={[[p.name, pct, 100, `${pieces(out)} out, ${pct}% of batches on time`]]} />;
                   })}
                 </Box>
               </Card>

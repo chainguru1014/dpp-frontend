@@ -135,7 +135,7 @@ function UnitView({ token, code, canWrite, onOpenRental, onOpenCleaning, onOpenP
               return { key: r._id, onClick: () => onOpenRental(r.ref), cells: [<Link onClick={() => onOpenRental(r.ref)}>{r.ref}</Link>, [r.consumer?.name, r.consumer?.city].filter(Boolean).join(', '), period(r.from, r.until), it.conditionOut || '–', it.conditionBack || '–'] };
             })} empty="This piece has not been rented yet." />
           <Figures cols={3}>
-            <Figure Icon={EventOutlinedIcon} label="Days on rent" value={data.daysOnRent} sub={`${past.length} rentals`} />
+            <Figure Icon={EventOutlinedIcon} label="Days on rent" value={data.daysOnRent} sub={past.length === 1 ? "1 rental" : `${past.length} rentals`} />
             <Figure Icon={AutoAwesomeOutlinedIcon} label="Cleanings" value={(data.batches || []).length} sub="After every rental" />
             <Figure Icon={Inventory2OutlinedIcon} label="Rent earned" value={euro(Math.round(data.earned))} sub="This piece" />
           </Figures>

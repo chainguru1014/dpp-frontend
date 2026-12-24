@@ -113,7 +113,7 @@ function Wizard({ token, onClose, onDone }) {
           {step === 0 && (
             <>
               <CardHead title="Who rents the pieces?" right={<Muted>For a consumer in the boutique</Muted>} />
-              {!invite && <Choices value={who} onChange={setWho} rowH={60} items={consumers.slice(0, 6).map((c) => [c.key, c.name, [c.city, c.rentals ? `${c.rentals} rentals${c.late ? '' : ', all on time'}` : 'New', c.kept ? `€${c.kept} kept` : ''].filter(Boolean).join(', ')])} />}
+              {!invite && <Choices value={who} onChange={setWho} rowH={60} items={consumers.slice(0, 6).map((c) => [c.key, c.name, [c.city, c.rentals ? `${c.rentals} ${c.rentals === 1 ? 'rental' : 'rentals'}${c.late ? '' : c.rentals === 1 ? ', on time' : ', all on time'}` : 'New', c.kept ? `€${c.kept} kept` : ''].filter(Boolean).join(', ')])} />}
               {invite && (
                 <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
                   <TextField label="First name" value={guest.first} onChange={(e) => setGuest({ ...guest, first: e.target.value })} />

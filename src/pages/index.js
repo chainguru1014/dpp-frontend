@@ -1786,7 +1786,7 @@ const InnerPage = () => {
 
   const generateSecurityQRHandler = async () => {
     if (!selectedProduct || !mintAmount || mintAmount <= 0) {
-      notify('Enter how many codes you need (1 or more).', 'warning');
+      notify('Please enter how many codes you need (1 or more).', 'warning');
       return;
     }
     
