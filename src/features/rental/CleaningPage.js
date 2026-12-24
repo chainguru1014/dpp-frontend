@@ -187,7 +187,7 @@ export default function CleaningPage({ token, onOpenPage = () => {} }) {
           <TopPager page={fitList.page} pageSize={fitList.per} total={items.length} onChange={fitList.setPage} noun="batches" sx={{ mb: '-6px' }} />
           <Grid2 cols={done ? '1fr' : 'minmax(0, 3fr) minmax(0, 2fr)'} sx={{ alignItems: 'stretch' }}>
             <Col>
-            <Table bodyRef={fitList.ref} rowH={60} columns={[['Batch', 12], ['Partner', 31], ['Pieces', 9], ['Sent', 17], ['Back', 12], [done ? 'Cost' : 'Status', 19]]}
+            <Table bodyRef={fitList.ref} rowH={60} columns={[['Batch', 12], ['Partner', 28], ['Pieces', 8], ['Sent', 16], ['Back', 12], [done ? 'Cost' : 'Status', 24]]}
               rows={fitList.slice(items).map((b) => ({ key: b._id, onClick: () => setSel(b.ref), cells: [<Link onClick={() => setSel(b.ref)}>{b.ref}</Link>, b.partner, done ? `${b.back} of ${b.total}` : b.total, b.sentAt ? day(b.sentAt, false) : `Today, ${when(b.pickupAt).split(', ').pop()}`, day(done ? b.completedAt : b.backBy, false), done ? euro(b.cost) : <Badge strong={b.late || b.status === 'to_send' || b.notBack > 0}>{batchStatus(b)}</Badge>] }))}
               empty={done ? 'No completed batches yet.' : 'Nothing to clean or repair now.'} />
             </Col>
@@ -196,13 +196,13 @@ export default function CleaningPage({ token, onOpenPage = () => {} }) {
                 <CardHead title="Cleaning partners" right={<Outlined startIcon={<FileDownloadOutlinedIcon />} onClick={() => setDlg('report')}>Care report</Outlined>} />
                 {/* Each partner: pieces out and how often they come back on
                     time, as a bar, spread over the card's height. */}
-                <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', py: 1 }}>
-                  <Bars items={partnersOnce.filter((p) => items.some((b) => b.partner === p.name)).map((p) => {
+                <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-evenly', py: 1 }}>
+                  {partnersOnce.filter((p) => items.some((b) => b.partner === p.name)).map((p) => {
                     const mine = items.filter((b) => b.partner === p.name);
                     const out = mine.reduce((n, b) => n + b.total - b.back, 0);
                     const pct = Math.round((100 * mine.filter((b) => !b.late).length) / mine.length);
-                    return [p.name, pct, 100, `${pieces(out)}, ${pct}% on time`];
-                  })} />
+                    return <Bars key={p.name} items={[[p.name, pct, 100, `${pieces(out)}, ${pct}% on time`]]} />;
+                  })}
                 </Box>
               </Card>
             )}
