@@ -5,6 +5,7 @@ import {
 } from '@mui/material';
 import PhotoCameraOutlinedIcon from '@mui/icons-material/PhotoCameraOutlined';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
+import MailOutlineIcon from '@mui/icons-material/MailOutline';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
@@ -210,12 +211,20 @@ export default function EditProfilePage() {
       <CoverCropDialog file={coverFile} onCancel={() => setCoverFile(null)} onDone={(cut) => { setCoverFile(null); upload('cover', cut); }} />
 
       <Box sx={{ display: 'grid', gap: 'clamp(12px, 2vh, 20px)', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'repeat(2, minmax(0,1fr))' }, alignItems: 'start' }}>
-        {/* User name */}
+        {/* Email (read only) and user name (client 2026-12-24). */}
         <Card component="form" onSubmit={saveName} sx={{ ...CARD, p: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
           <Box>
-            <Typography component="h2" sx={{ fontSize: 20, ...LIGHT, color: '#1c1c1e' }}>User name</Typography>
-            <Typography sx={{ fontSize: 14.5, ...LIGHT, color: '#5f6b7a' }}>Shown at the top of every page and on your records.</Typography>
+            <Typography component="h2" sx={{ fontSize: 20, ...LIGHT, color: '#1c1c1e' }}>Account</Typography>
+            <Typography sx={{ fontSize: 14.5, ...LIGHT, color: '#5f6b7a' }}>You sign in with this email; it cannot be changed here. Your user name is shown at the top of every page and on your records.</Typography>
           </Box>
+          <TextField
+            fullWidth
+            size="small"
+            label="Email"
+            value={me.email || ''}
+            InputProps={{ readOnly: true, startAdornment: <InputAdornment position="start"><MailOutlineIcon sx={{ color: NAVY }} /></InputAdornment> }}
+            sx={{ '& .MuiOutlinedInput-root': { borderRadius: '14px', minHeight: 48, bgcolor: '#f2f4f7' }, '& input': { color: '#5f6b7a' } }}
+          />
           <TextField
             fullWidth
             size="small"
