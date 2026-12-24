@@ -185,9 +185,9 @@ export default function CleaningPage({ token, onOpenPage = () => {} }) {
           {/* The count above both, so the table and the partners card start
               on one line and end on one line (client 2026-12-24: not balanced). */}
           <TopPager page={fitList.page} pageSize={fitList.per} total={items.length} onChange={fitList.setPage} noun="batches" sx={{ mb: '-6px' }} />
-          <Grid2 cols={done ? '1fr' : 'minmax(0, 3fr) minmax(0, 2fr)'} sx={{ alignItems: 'stretch' }}>
+          <Grid2 cols={done ? '1fr' : 'minmax(0, 7fr) minmax(0, 4fr)'} sx={{ alignItems: 'stretch' }}>
             <Col>
-            <Table bodyRef={fitList.ref} rowH={60} columns={[['Batch', 12], ['Partner', 28], ['Pieces', 8], ['Sent', 16], ['Back', 12], [done ? 'Cost' : 'Status', 24]]}
+            <Table bodyRef={fitList.ref} rowH={60} columns={[['Batch', 11], ['Partner', 27], ['Pieces', 10], ['Sent', 17], ['Back', 11], [done ? 'Cost' : 'Status', 24]]}
               rows={fitList.slice(items).map((b) => ({ key: b._id, onClick: () => setSel(b.ref), cells: [<Link onClick={() => setSel(b.ref)}>{b.ref}</Link>, b.partner, done ? `${b.back} of ${b.total}` : b.total, b.sentAt ? day(b.sentAt, false) : `Today, ${when(b.pickupAt).split(', ').pop()}`, day(done ? b.completedAt : b.backBy, false), done ? euro(b.cost) : <Badge strong={b.late || b.status === 'to_send' || b.notBack > 0}>{batchStatus(b)}</Badge>] }))}
               empty={done ? 'No completed batches yet.' : 'Nothing to clean or repair now.'} />
             </Col>
