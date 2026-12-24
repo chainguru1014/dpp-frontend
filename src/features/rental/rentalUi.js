@@ -286,11 +286,11 @@ export function KV({ rows, rowH = 44 }) {
 // dense: lower steps on a short window (1280x720, client 2026-12-21).
 // line: the step and its date on one line (a short window, client
 // 2026-12-23: the history ran under the bottom of the window).
-export function Steps({ items, dense, line }) {
+export function Steps({ items, dense, line, rowH = 34 }) {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', mt: dense || line ? 0.5 : 1 }}>
       {items.map(([title, sub, state], i) => line ? (
-        <Box key={i} sx={{ display: 'flex', gap: 1.75, minHeight: 34 }}>
+        <Box key={i} sx={{ display: 'flex', gap: 1.75, minHeight: rowH }}>
           <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 18, flex: 'none' }}>
             <Box sx={{ width: 14, height: 14, mt: '4px', borderRadius: '50%', boxSizing: 'border-box', bgcolor: state === 'done' ? NAVY : '#fff', border: `2.5px solid ${state === 'next' ? '#c4cfdb' : NAVY}` }} />
             {i < items.length - 1 && <Box sx={{ flex: 1, width: 2, bgcolor: state === 'done' ? NAVY : '#d3dbe5', my: '2px' }} />}
