@@ -290,12 +290,12 @@ export default function RentalInventoryPage({ token, isAdmin = false, readOnly =
       )}
       {summary && tab === 'places' && (
         !places ? <Loader /> : (
-          <Col gap="18px">
+          <Col gap="12px">
             <CardHead title="Our boutiques and warehouse" right={<Muted>{pieces(places.places.filter((p) => p.ours).reduce((n, p) => n + p.pieces, 0))}</Muted>} />
-            <Table columns={[['Place', 22], ['Pieces', 10], ['Available', 12], ['Reserved', 12], ['In inspection', 13], ['Rentals today', 12], ['Last count', 19]]}
+            <Table rowH={50} columns={[['Place', 22], ['Pieces', 10], ['Available', 12], ['Reserved', 12], ['In inspection', 13], ['Rentals today', 12], ['Last count', 19]]}
               rows={places.places.filter((p) => p.ours).map((p) => ({ key: p.place, onClick: () => { setPlaceF([p.place]); setTab('all'); }, cells: [<Link>{p.place}</Link>, p.pieces, p.available || 0, p.reserved || 0, p.inspection || 0, p.rentalsToday || 0, p.lastCount ? `${when(p.lastCount.at).split(',')[0]}, ${p.lastCount.found} of ${p.lastCount.expected}` : '–'] }))} />
             <CardHead title="Away from our places" right={<Muted>{pieces(places.places.filter((p) => !p.ours).reduce((n, p) => n + p.pieces, 0))}</Muted>} />
-            <Table rowH={52} columns={[['Where', 34], ['Pieces', 12], ['Status', 24], ['Next', 30]]}
+            <Table rowH={46} columns={[['Where', 34], ['Pieces', 12], ['Status', 24], ['Next', 30]]}
               rows={places.places.filter((p) => !p.ours).map((p) => ({ key: p.place, onClick: () => (p.place === 'With consumers' ? onOpenPage('rentals') : onOpenPage('rentalCleaning')), cells: [<Link>{p.place}</Link>, p.pieces, Object.keys(STATUS).filter((k) => p[k]).map((k) => `${p[k]} ${STATUS[k].toLowerCase()}`).join(', '), p.place === 'With consumers' ? `${summary.rentals.dueIn7} due in 7 days` : '–'] }))} />
           </Col>
         )

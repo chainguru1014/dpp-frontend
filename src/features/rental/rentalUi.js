@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import useFitRows from '../../hooks/useFitRows';
 import {
   Box, Button, ButtonBase, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Radio, Checkbox, Typography,
@@ -75,13 +75,37 @@ export function Card({ children, sx, grow }) {
 export function CardHead({ title, right }) {
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, minHeight: 32 }}>
-      <Typography component="h2" sx={{ fontSize: 19, fontWeight: 300, m: 0 }}>{title}</Typography>
+      <FitLine component="h2" sx={{ fontSize: 19, fontWeight: 300, m: 0, flex: 1 }}>{title}</FitLine>
       {right}
     </Box>
   );
 }
 export const Muted = ({ children, sx }) => <Typography component="span" sx={{ fontSize: 15, color: MUTED, ...sx }}>{children}</Typography>;
 export const Words = ({ children, sx }) => <Typography sx={{ fontSize: 16, lineHeight: 1.5, color: '#3b4452', ...sx }}>{children}</Typography>;
+
+/** One line of text whose font gets smaller until it fits its box, down to
+ *  `min` of its size (client 2026-12-23: what fits on one line is on one
+ *  line, at any laptop size; nothing cut off). */
+export function FitLine({ children, min = 0.72, sx, component = 'div', title }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const fit = () => {
+      el.style.fontSize = '';
+      const base = parseFloat(getComputedStyle(el).fontSize) || 16;
+      let f = base;
+      while (el.scrollWidth > el.clientWidth + 0.5 && f > base * min) { f = Math.max(base * min, f - 0.5); el.style.fontSize = `${f}px`; }
+    };
+    fit();
+    let frame = 0;
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(fit); }) : null;
+    if (ro && el.parentElement) ro.observe(el.parentElement);
+    document.fonts?.ready?.then(fit).catch(() => {});
+    return () => { cancelAnimationFrame(frame); ro?.disconnect(); };
+  });
+  return <Box component={component} ref={ref} title={title} sx={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0, ...sx }}>{children}</Box>;
+}
 
 export function Disc({ Icon, size = 44 }) {
   return (
@@ -97,10 +121,10 @@ export function Figure({ Icon, label, value, sub, onClick }) {
     <ButtonBase onClick={onClick} disabled={!onClick} sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: SOFT, p: '16px 20px', '&:hover': onClick ? { bgcolor: '#f6f9fd' } : undefined, display: 'flex', alignItems: 'center', gap: 2, justifyContent: 'flex-start', textAlign: 'left', minWidth: 0 }}>
       <Disc Icon={Icon} size={48} />
       <Box sx={{ minWidth: 0, flex: 1 }}>
-        <Typography sx={{ fontSize: 15, color: MUTED, lineHeight: 1.3 }}>{label}</Typography>
-        <Typography noWrap sx={{ fontSize: 30, fontWeight: 300, lineHeight: 1.15 }}>{value == null ? '–' : value}</Typography>
-        {/* Wraps onto a second line on small laptops rather than end in "…". */}
-        <Typography sx={{ fontSize: 14, color: MUTED, lineHeight: 1.3 }}>{sub}</Typography>
+        <FitLine sx={{ fontSize: 15, color: MUTED, lineHeight: 1.3 }}>{label}</FitLine>
+        <FitLine sx={{ fontSize: 30, fontWeight: 300, lineHeight: 1.15 }} min={0.6}>{value == null ? '–' : value}</FitLine>
+        {/* One line at any laptop size, smaller type when needed. */}
+        <FitLine sx={{ fontSize: 14, color: MUTED, lineHeight: 1.3 }}>{sub}</FitLine>
       </Box>
     </ButtonBase>
   );
@@ -179,8 +203,9 @@ export function Table({ columns, rows, rowH = 58, nested = false, empty = 'Nothi
           sx={{ display: 'grid', gridTemplateColumns: grid, gap: 2, alignItems: 'center', px: 2.75, minHeight: rowH, boxSizing: 'border-box', py: 0.5,
             borderTop: `1px solid ${LINE}`, fontSize: 16, cursor: r.onClick ? 'pointer' : 'default', '&:hover': r.onClick ? { bgcolor: '#f3f7fc' } : undefined }}>
           {r.cells.map((c, j) => (
-            // Long words wrap onto a second line rather than end in "…".
-            <Box key={j} sx={{ minWidth: 0, overflowWrap: 'break-word', lineHeight: 1.35 }}>{c}</Box>
+            // Each cell on one line, its type smaller when needed (client
+            // 2026-12-23).
+            <FitLine key={j} sx={{ lineHeight: 1.35 }}>{c}</FitLine>
           ))}
         </Box>
       ))}
@@ -196,8 +221,8 @@ export function KV({ rows, rowH = 44 }) {
     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
       {rows.filter(Boolean).map(([k, v], i) => (
         <Box key={k} sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, minHeight: rowH, borderTop: i ? `1px solid ${LINE}` : 0, fontSize: 16 }}>
-          <Typography sx={{ fontSize: 16, color: MUTED, flex: 'none' }}>{k}</Typography>
-          <Typography component="div" sx={{ fontSize: 16, textAlign: 'right', minWidth: 0 }}>{v}</Typography>
+          <FitLine sx={{ fontSize: 16, color: MUTED, flex: '0 1 auto', maxWidth: '58%' }}>{k}</FitLine>
+          <FitLine sx={{ fontSize: 16, textAlign: 'right', flex: 1 }}>{v}</FitLine>
         </Box>
       ))}
     </Box>
