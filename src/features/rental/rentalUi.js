@@ -131,6 +131,16 @@ export function Figure({ Icon, label, value, sub, onClick, on }) {
     </ButtonBase>
   );
 }
+/** A detail page's buttons: at the bottom of its right column, on the
+ *  right, as on a rental request (client 2026-12-24: not in the top bar). */
+export function ActionBar({ children }) {
+  const kids = React.Children.toArray(children).filter(Boolean);
+  if (!kids.length) return null;
+  return (
+    <Box sx={{ mt: 'auto', display: 'flex', gap: 1.5, justifyContent: 'flex-end', flexWrap: 'wrap', '& > *': { flex: '1 1 0', minHeight: 48, maxWidth: 380, whiteSpace: 'nowrap' } }}>{kids}</Box>
+  );
+}
+
 /** Above a list filtered by a figure: what it shows, and Show all. */
 export function FocusLine({ label, onClear }) {
   if (!label) return null;

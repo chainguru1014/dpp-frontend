@@ -13,7 +13,7 @@ import TopPager from '../../components/TopPager';
 import { useBackTrail } from '../../utils/pageBack';
 import { notifyError } from '../../utils/feedbackBus';
 import { secondLifeApi, takeSecondLifeItem } from './secondLifeApi';
-import { Badge, Bars, Card, CardHead, Col, Figure, Figures, FormDialog, Grid2, KV, Link, MUTED, NAVY, Outlined, PieceCell, Primary, Table, Tell, Words, day, when, useFitList
+import { ActionBar, Badge, Bars, Card, CardHead, Col, Figure, Figures, FormDialog, Grid2, KV, Link, MUTED, NAVY, Outlined, PieceCell, Primary, Table, Tell, Words, day, when, useFitList
 } from '../rental/rentalUi';
 
 // Recycling (design A80 – A82): the bags of pieces handed in to recycle, the
@@ -40,17 +40,18 @@ function BagView({ token, bref, onChanged }) {
     await load(); setDlg(after || ''); onChanged?.();
   };
   const cert = b.status === 'certified' ? b.certificate : null;
+  // Bottom right, not in the top bar (client 2026-12-24).
   const actions = (
-    <Box sx={{ display: 'flex', gap: 1 }}>
+    <ActionBar>
+      {cert && <Outlined onClick={() => window.print()}>Print the certificate</Outlined>}
       {!viewOnly && b.status === 'open' && b.items.length > 0 && <Primary onClick={() => setDlg('send')}>{`Send to ${b.partner.split(',')[0]}`}</Primary>}
       {!viewOnly && ['sent', 'received'].includes(b.status) && <Primary onClick={() => setDlg('certify')}>Add the certificate</Primary>}
-      {cert && <Outlined onClick={() => window.print()}>Print the certificate</Outlined>}
-    </Box>
+    </ActionBar>
   );
   return (
     <>
-      <PageHeader title={`${b.ref}, ${b.place}`} actions={actions} />
-      <Grid2>
+      <PageHeader title={`${b.ref}, ${b.place}`} />
+      <Grid2 sx={{ alignItems: 'stretch' }}>
         <Col gap="18px">
           <TopPager page={fitList.page} pageSize={fitList.per} total={b.items.length} onChange={fitList.setPage} noun="pieces" sx={{ mb: 0 }} />
           <Table bodyRef={fitList.ref} rowH={62} columns={[['Piece', 40], ['Request', 16], ['Weight', 12], ['Handed in', 18], ['By', 14]]}
@@ -82,6 +83,7 @@ function BagView({ token, bref, onChanged }) {
               <Words sx={{ mt: 1.5 }}>{cert.text}</Words>
             </Card>
           )}
+          {actions}
         </Col>
       </Grid2>
       <Tell open={dlg === 'send'} title={`Send ${b.ref} now?`} onClose={() => setDlg('')} text={`${b.items.length === 1 ? '1 piece' : `${b.items.length} pieces`}, ${b.kg} kg, to ${b.partner}. A new bag starts with the next piece.`} buttons={[['Send the bag', () => act({ action: 'send' }, '')], ['Cancel', () => setDlg(''), true]]} />

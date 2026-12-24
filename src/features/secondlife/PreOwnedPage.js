@@ -13,7 +13,7 @@ import { useBackTrail } from '../../utils/pageBack';
 import { notifyError } from '../../utils/feedbackBus';
 import { getSizedFileUrl } from '../../helper';
 import { secondLifeApi, takeSecondLifeItem } from './secondLifeApi';
-import { Badge, Card, CardHead, Col, Figure, Figures, FormDialog, Grid2, KV, Link, Outlined, PieceCell, Primary, Steps, Table, Tell, Words, day, euro, when, useFitList
+import { ActionBar, Badge, Card, CardHead, Col, Figure, Figures, FormDialog, Grid2, KV, Link, Outlined, PieceCell, Primary, Steps, Table, Tell, Words, day, euro, when, useFitList
 } from '../rental/rentalUi';
 
 // Pre-owned (design A77): pieces the house bought back, to list in the
@@ -41,20 +41,21 @@ function PieceView({ token, code, onChanged, onBack }) {
     if (!res.ok) { notifyError(res.message); return; }
     await load(); setDlg(after || ''); onChanged?.();
   };
+  // Bottom right, not in the top bar (client 2026-12-24).
   const actions = (
-    <Box sx={{ display: 'flex', gap: 1 }}>
+    <ActionBar>
       {!viewOnly && p.status === 'listed' && <Outlined onClick={() => act({ action: 'unlist' }, '')}>Take out of the shop</Outlined>}
       {!viewOnly && p.status === 'listed' && <Primary onClick={() => act({ action: 'sold' }, 'sold')}>Mark as sold</Primary>}
       {!viewOnly && ['house', 'listed'].includes(p.status) && <Primary onClick={() => setDlg('list')}>{p.status === 'listed' ? 'Change the price' : 'List for resale'}</Primary>}
-    </Box>
+    </ActionBar>
   );
   return (
     <>
       {/* The top bar says what page this is; the piece's name heads the
           content (client 2026-12-23). */}
-      <PageHeader title="Resale piece" actions={actions} />
+      <PageHeader title="Resale piece" />
       <Typography component="h2" sx={{ fontSize: 'clamp(20px, 2.6vh, 26px)', fontWeight: 300, color: '#1b1f27', mb: 1.5, lineHeight: 1.3 }}>{p.productName}, {p.code}</Typography>
-      <Grid2>
+      <Grid2 sx={{ alignItems: 'stretch' }}>
         <Card>
           <CardHead title="The piece" right={<Badge strong={p.status === 'house'}>{p.status === 'house' ? 'Ready to list' : p.status === 'listed' ? 'Listed' : p.status === 'sold' ? 'Sold' : p.status}</Badge>} />
           <Box sx={{ display: 'flex', gap: 2.5, mt: 1, alignItems: 'flex-start' }}>
@@ -71,10 +72,13 @@ function PieceView({ token, code, onChanged, onBack }) {
             </Box>
           </Box>
         </Card>
+        <Col gap="18px">
         <Card>
           <CardHead title="Passport" />
           <Steps items={(p.history || []).slice().reverse().map((h, i) => [h.text, `${when(h.at)}${h.place ? `, ${h.place}` : ''}`, i === 0 ? 'now' : 'done'])} />
         </Card>
+        {actions}
+        </Col>
       </Grid2>
       <FormDialog open={dlg === 'list'} title="List for resale" onClose={() => setDlg('')}
         actions={<><Outlined onClick={() => setDlg('')}>Cancel</Outlined><Primary disabled={!(Number(form.price) > 0)} onClick={() => act({ action: 'list', price: Number(form.price), place: form.place }, 'listed')}>{`List for ${euro(Number(form.price) || 0)}`}</Primary></>}>

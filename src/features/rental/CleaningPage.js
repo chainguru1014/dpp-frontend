@@ -19,7 +19,7 @@ import { useBackTrail } from '../../utils/pageBack';
 import { notifyError } from '../../utils/feedbackBus';
 import { rentalApi, openRentalItem, takeRentalItem } from './rentalApi';
 import {
-  Badge, Bars, Card, CardHead, Choices, Col, Figure, Figures, FormDialog, Grid2, KV, Link, Outlined, PieceCell,
+  ActionBar, Badge, Bars, Card, CardHead, Choices, Col, Figure, Figures, FormDialog, Grid2, KV, Link, Outlined, PieceCell,
   Pills, Primary, Table, Tell, Words, day, euro, when, pieces, useFitList
 } from './rentalUi';
 
@@ -54,15 +54,17 @@ function BatchView({ token, bkey, onOpenUnit, onChanged }) {
     const url = URL.createObjectURL(new Blob([csv(rows)], { type: 'text/csv' }));
     const a = document.createElement('a'); a.href = url; a.download = `${b.ref}.csv`; a.click();
   };
+  // Bottom right of the page, the main button last (client 2026-12-24).
   const actions = (
-    <Box sx={{ display: 'flex', gap: 1 }}>
-      {!viewOnly && b.status === 'sent' && notBack.length > 0 && <Primary onClick={() => act({ action: 'scan_back', codes: notBack.filter((i) => i.result !== 'not_back' && !['repair', 'retire'].includes(i.decision)).map((i) => i.code) })}>Mark as back</Primary>}
+    <ActionBar>
       <Outlined startIcon={<FileDownloadOutlinedIcon />} onClick={report}>Save the list</Outlined>
-    </Box>
+      {!viewOnly && b.status === 'sent' && notBack.length > 0 && <Primary onClick={() => act({ action: 'scan_back', codes: notBack.filter((i) => i.result !== 'not_back' && !['repair', 'retire'].includes(i.decision)).map((i) => i.code) })}>Mark as back</Primary>}
+    </ActionBar>
   );
+
   return (
     <>
-      <PageHeader title={`${b.ref}, ${b.partner.split(',')[0]}`} actions={actions} />
+      <PageHeader title={`${b.ref}, ${b.partner.split(',')[0]}`} />
       <Col gap="18px">
         <Figures>
           <Figure Icon={CheckCircleOutlineIcon} label="Back" value={back.length} sub="Clean and checked" />
@@ -72,7 +74,7 @@ function BatchView({ token, bkey, onOpenUnit, onChanged }) {
         </Figures>
         {/* More room for the table, and a Next column wide enough for its
             button at every laptop size (client 2026-12-24: Decide was cut). */}
-        <Grid2 cols="minmax(0, 8fr) minmax(0, 4fr)">
+        <Grid2 cols="minmax(0, 8fr) minmax(0, 4fr)" sx={{ alignItems: 'stretch' }}>
           <Col>
             {notBack.length > 0 && (
               <Table rowH={66} columns={[[b.status === 'to_send' ? 'To send' : 'Not back', 32], ['Sent for', 26], ['Cleaner says', 18], ['Next', 24]]}
@@ -86,10 +88,13 @@ function BatchView({ token, bkey, onOpenUnit, onChanged }) {
               </>
             )}
           </Col>
+          <Col>
           <Card>
             <CardHead title={b.kind === 'repair' ? 'Repair partner' : 'Cleaning partner'} />
             <Box sx={{ mt: 1 }}><KV rows={[['Partner', b.partner], ['Sent', b.sentAt ? `${day(b.sentAt)}, ${pieces(b.total)}` : 'Not yet'], ['Cost', `${euro(b.cost)}, ${euro(b.costEach)} a piece`], ['Note', b.note || '–']]} /></Box>
           </Card>
+          {actions}
+          </Col>
         </Grid2>
       </Col>
       <FormDialog open={dlg === 'decide'} title={`${item?.code} is not back`} onClose={() => setDlg('')}

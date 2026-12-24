@@ -21,7 +21,7 @@ import { notifyError } from '../../utils/feedbackBus';
 import { getSizedFileUrl } from '../../helper';
 import { secondLifeApi, STAGE, HOUSE_TURN, DONE, takeSecondLifeItem, openSecondLifeItem } from './secondLifeApi';
 import {
-  Badge, Card, CardHead, Col, Figure, Figures, FocusLine, FormDialog, Grid2, KV, Link, Outlined, PieceCell, Pills, Primary, Steps, Table, Tell, Words, day, euro, when, useFitList
+  ActionBar, Badge, Card, CardHead, Col, Figure, Figures, FocusLine, FormDialog, Grid2, KV, Link, Outlined, PieceCell, Pills, Primary, Steps, Table, Tell, Words, day, euro, when, useFitList
 } from '../rental/rentalUi';
 
 // Service requests (design A38, A70 – A75, 2026-12-21): consumers' repair,
@@ -72,7 +72,7 @@ function RequestView({ token, rkey, onChanged, onOpenPage }) {
   const total = quote.items.reduce((n, i) => n + (Number(i.price) || 0), 0);
   const canDecline = !viewOnly && d.canWrite && !DONE.includes(st);
   const actions = (
-    <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+    <ActionBar>
       {canDecline && <Outlined onClick={() => setDlg('decline')}>Decline</Outlined>}
       {!viewOnly && r.kind === 'repair' && st === 'received' && <Primary disabled={busy} onClick={() => act({ action: 'send_atelier' }, 'sent')}>Send to the atelier</Primary>}
       {!viewOnly && r.kind === 'repair' && ['received', 'at_atelier'].includes(st) && <Primary onClick={() => setDlg('quote')}>Send a quote</Primary>}
@@ -81,7 +81,7 @@ function RequestView({ token, rkey, onChanged, onOpenPage }) {
       {!viewOnly && r.kind === 'resell' && ['returning', 'offer_sent'].includes(st) && <Outlined onClick={() => setDlg('giveBack')}>Give the piece back</Outlined>}
       {!viewOnly && r.kind === 'resell' && st === 'paid' && d.piece && <Primary onClick={() => { openSecondLifeItem('preOwned', d.piece.code); onOpenPage('preOwned'); }}>List as pre-owned</Primary>}
       {r.kind === 'recycle' && d.bag && <Outlined onClick={() => { openSecondLifeItem('recycling', d.bag.ref); onOpenPage('recycling'); }}>{`Bag ${d.bag.ref}`}</Outlined>}
-    </Box>
+    </ActionBar>
   );
   const flow = r.kind === 'repair' ? ['requested', 'received', 'at_atelier', 'quote_sent', 'in_repair', 'ready', 'collected']
     : r.kind === 'resell' ? ['requested', 'received', 'offer_sent', 'paid'] : ['requested', 'in_bag', 'sent', 'recycled'];
@@ -98,8 +98,10 @@ function RequestView({ token, rkey, onChanged, onOpenPage }) {
   const photos = [...(r.problem?.photos || []), ...(r.intake?.photos || [])];
   return (
     <>
-      <PageHeader title={`${r.ref}, ${r.contact?.name || 'Consumer'}`} actions={actions} />
-      <Grid2>
+      <PageHeader title={`${r.ref}, ${r.contact?.name || 'Consumer'}`} />
+      {/* The piece and its history on the left, the request and the buttons
+          (bottom right) on the right (client 2026-12-24). */}
+      <Grid2 sx={{ alignItems: 'stretch' }}>
         <Col gap="18px">
           <Card>
             <CardHead title={r.productName} right={<Badge strong={HOUSE_TURN.includes(st)}>{STAGE[st] || st}</Badge>} />
@@ -140,6 +142,10 @@ function RequestView({ token, rkey, onChanged, onOpenPage }) {
               <KV rowH={tight ? 36 : 44} rows={[['Bag', r.recycle?.bag || 'Not yet'], ['Weight', r.recycle?.weight ? `${r.recycle.weight} kg` : '–'], ['Voucher', r.recycle?.voucher ? `${euro(r.recycle.voucherAmount)}, ${r.recycle.voucher}` : 'When handed in'], ['Materials', (r.recycle?.materials || []).slice(0, 2).join(', ') || '–']]} />
             </Card>
           )}
+          <Card>
+            <CardHead title="History" />
+            <Steps items={steps} line={tight} />
+          </Card>
         </Col>
         <Col gap="18px">
           <Card>
@@ -159,10 +165,7 @@ function RequestView({ token, rkey, onChanged, onOpenPage }) {
               </Box>
             )}
           </Card>
-          <Card>
-            <CardHead title="History" />
-            <Steps items={steps} line={tight} />
-          </Card>
+          {actions}
         </Col>
       </Grid2>
 

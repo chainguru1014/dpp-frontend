@@ -25,7 +25,7 @@ import { notifyError } from '../../utils/feedbackBus';
 import { subscribeSocketEvent } from '../../utils/notificationSocket';
 import { rentalApi, takeRentalItem, openRentalItem } from './rentalApi';
 import {
-  Badge, Bars, Card, CardHead, Choices, Col, Figure, Figures, FocusLine, FormDialog, KV, Link, Muted, NAVY, MUTED, Outlined,
+  ActionBar, Badge, Bars, Card, CardHead, Choices, Col, Figure, Figures, FocusLine, FormDialog, KV, Link, Muted, NAVY, MUTED, Outlined,
   PieceCell, Pills, Primary, Steps, Table, Tell, Words, day, euro, img, period, rentalStatus, when, LINE, pieces, useFitList
 } from './rentalUi';
 
@@ -320,7 +320,7 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
     const stained = r.items.some((i) => /stain|wine|mark|damage/i.test(i.conditionBack || ''));
     return (
       <>
-        <PageHeader title={`Return ${r.ref}`} actions={viewOnly ? null : <Primary onClick={() => act({ action: 'close', decisions: r.items.map((i) => ({ code: i.code, next: next[i.code] || 'cleaning' })), kept, keptFor: kept ? 'Stain treatment' : '' }, 'closed')}>Confirm</Primary>} />
+        <PageHeader title={`Return ${r.ref}`} />
         <Col gap="18px">
           <Figures>
             {[['Pieces back', `${back} of ${r.items.length}`], ['Consumer', r.consumer?.name || '–'], ['Checked by', r.returnCheck?.by || '–'], ['Checked', when(r.returnCheck?.at)]].map(([k, v]) => (
@@ -345,6 +345,8 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
               {stained && <TextField size="small" label="Kept" value={kept} onChange={(e) => setKept(Number(e.target.value.replace(/[^\d]/g, '')) || 0)} sx={{ width: 110 }} InputProps={{ startAdornment: '€' }} />}
             </Box>
           </Card>
+          {/* Bottom right, not in the top bar (client 2026-12-24). */}
+          {!viewOnly && <ActionBar><Primary onClick={() => act({ action: 'close', decisions: r.items.map((i) => ({ code: i.code, next: next[i.code] || 'cleaning' })), kept, keptFor: kept ? 'Stain treatment' : '' }, 'closed')}>Confirm</Primary></ActionBar>}
         </Col>
         <Tell open={dlg === 'closed'} title={`${r.ref} is completed`} onClose={onBack}
           text={`${pieces(r.items.length)} go to cleaning. ${euro(r.deposit - kept)} of the deposit is refunded.`} buttons={[['OK', onBack]]} />
