@@ -21,7 +21,7 @@ import { notifyError } from '../../utils/feedbackBus';
 import { getSizedFileUrl } from '../../helper';
 import { secondLifeApi, STAGE, HOUSE_TURN, DONE, takeSecondLifeItem, openSecondLifeItem } from './secondLifeApi';
 import {
-  Badge, Card, CardHead, Col, Figure, Figures, FormDialog, Grid2, KV, Link, Outlined, PieceCell, Pills, Primary, Steps, Table, Tell, Words, day, euro, when, useFitList
+  Badge, Card, CardHead, Col, Figure, Figures, FocusLine, FormDialog, Grid2, KV, Link, Outlined, PieceCell, Pills, Primary, Steps, Table, Tell, Words, day, euro, when, useFitList
 } from '../rental/rentalUi';
 
 // Service requests (design A38, A70 – A75, 2026-12-21): consumers' repair,
@@ -226,17 +226,21 @@ export default function SecondLifeRequestsPage({ token, showCompany, onOpenPage,
   const [sel, setSel] = useState(() => takeSecondLifeItem('requests'));
   useBackTrail(sel, setSel);
   const [q, setQ] = useState('');
+  // focus: a figure clicked, the table lists just what it counts (client
+  // 2026-12-24: "In the open bag 0" opened a page full of bags); [stages, label].
+  const [focus, setFocus] = useState(null);
+  useEffect(() => { setFocus(null); }, [kind, seg]);
   const [data, setData] = useState(null);
   const [summary, setSummary] = useState(null);
   const fitList = useFitList();
   const load = useCallback(async () => {
     const [res, sum] = await Promise.all([
-      secondLifeApi.requests(token, { kind, ...(seg === 'todo' ? { open: true } : { stage: DONE_STAGES }), q: q || undefined, limit: 100 }),
+      secondLifeApi.requests(token, { kind, ...(focus ? { stage: focus[0].join(',') } : seg === 'todo' ? { open: true } : { stage: DONE_STAGES }), q: q || undefined, limit: 100 }),
       secondLifeApi.summary(token),
     ]);
     if (res.ok) setData(res.data); else notifyError(res.message);
     if (sum.ok) setSummary(sum.data);
-  }, [token, kind, seg, q]);
+  }, [token, kind, seg, q, focus]);
   useLive(() => load());
   useEffect(() => { setData(null); fitList.reset(); load(); }, [load]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -244,23 +248,25 @@ export default function SecondLifeRequestsPage({ token, showCompany, onOpenPage,
 
   const c = data?.counts?.[kind] || {};
   const n = (...st) => st.reduce((s, x) => s + (c[x] || 0), 0);
+  // Each figure: [icon, label, value, line, stages it counts].
   const figures = kind === 'repair' ? [
-    [MoveToInboxOutlinedIcon, 'To hand in', n('requested'), 'Not handed in yet'],
-    [ReceiptLongOutlinedIcon, 'To quote', n('received', 'at_atelier'), 'Waiting for a quote'],
-    [ScheduleIcon, 'Quote sent', n('quote_sent'), 'Consumer to reply'],
-    [BuildOutlinedIcon, 'In repair', n('in_repair', 'ready'), `${n('ready')} ready to collect`],
+    [MoveToInboxOutlinedIcon, 'To hand in', n('requested'), 'Not handed in yet', ['requested']],
+    [ReceiptLongOutlinedIcon, 'To quote', n('received', 'at_atelier'), 'Waiting for a quote', ['received', 'at_atelier']],
+    [ScheduleIcon, 'Quote sent', n('quote_sent'), 'Consumer to reply', ['quote_sent']],
+    [BuildOutlinedIcon, 'In repair', n('in_repair', 'ready'), `${n('ready')} ready to collect`, ['in_repair', 'ready']],
   ] : kind === 'resell' ? [
-    [MoveToInboxOutlinedIcon, 'To hand in', n('requested'), 'Not handed in yet'],
-    [ReceiptLongOutlinedIcon, 'To check and offer', n('received'), 'Handed in'],
-    [ScheduleIcon, 'Final offer', n('offer_sent'), `${n('returning')} to give back`],
+    [MoveToInboxOutlinedIcon, 'To hand in', n('requested'), 'Not handed in yet', ['requested']],
+    [ReceiptLongOutlinedIcon, 'To check and offer', n('received'), 'Handed in', ['received']],
+    [ScheduleIcon, 'Final offer', n('offer_sent', 'returning'), `${n('returning')} to give back`, ['offer_sent', 'returning']],
+    // Resale inventory's "To list" tab shows exactly these pieces.
     [LocalOfferOutlinedIcon, 'To list for resale', summary?.preOwned?.toList || 0, `${summary?.preOwned?.listed || 0} listed`, () => onOpenPage('preOwned')],
   ] : [
-    [MoveToInboxOutlinedIcon, 'To hand in', n('requested'), 'Boutique or post'],
-    [RecyclingIcon, 'In the open bag', summary?.bag ? `${summary.bag.pieces}/${summary.bag.capacity}` : 0, summary?.bag ? `${summary.bag.ref}, ${summary.bag.kg} kg` : 'No open bag', () => onOpenPage('recycling')],
-    [ScheduleIcon, 'Sent to recycle', n('sent'), summary?.bag?.partner || 'Recycling partner'],
-    // Opens the bags only when there is something recycled to see (client
-    // 2026-12-23: 0 here, but the page it opened listed bags).
-    [CheckCircleOutlineIcon, 'Recycled', n('recycled'), 'With a certificate', n('recycled') ? () => onOpenPage('recycling') : undefined],
+    [MoveToInboxOutlinedIcon, 'To hand in', n('requested'), 'Boutique or post', ['requested']],
+    // The pieces handed in and waiting in a bag (client 2026-12-24: the
+    // card said 0 and opened every bag); the open bag's fill on the line.
+    [RecyclingIcon, 'In the open bag', n('received'), summary?.bag ? `${summary.bag.ref}: ${summary.bag.pieces} of ${summary.bag.capacity}, ${summary.bag.kg} kg` : 'No open bag', ['received']],
+    [ScheduleIcon, 'Sent to recycle', n('sent'), summary?.bag?.partner || 'Recycling partner', ['sent']],
+    [CheckCircleOutlineIcon, 'Recycled', n('recycled'), 'With a certificate', ['recycled']],
   ];
   const items = data?.items || [];
   const actions = (
@@ -277,7 +283,12 @@ export default function SecondLifeRequestsPage({ token, showCompany, onOpenPage,
       <PageHeader title="Second life services" actions={actions} moreActions={more} />
       <BarTabs dense value={kind} onChange={(k) => { setKind(k); setSeg('todo'); }} label="Second life services" tabs={KINDS} />
       <Col gap="18px">
-        <Figures>{figures.map(([Icon, label, value, sub, onClick]) => <Figure key={label} Icon={Icon} label={label} value={value} sub={sub} onClick={onClick} />)}</Figures>
+        <Figures>{figures.map(([Icon, label, value, sub, what]) => {
+          const on = Array.isArray(what) && focus?.[1] === label;
+          const onClick = typeof what === 'function' ? (value ? what : undefined) : value ? () => setFocus(on ? null : [what, label]) : undefined;
+          return <Figure key={label} Icon={Icon} label={label} value={value} sub={sub} onClick={onClick} on={on} />;
+        })}</Figures>
+        <FocusLine label={focus?.[1]} onClear={() => setFocus(null)} />
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <Pills value={seg} onChange={setSeg} items={[['todo', 'To do'], ['done', 'Completed']]} />
         </Box>

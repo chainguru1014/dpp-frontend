@@ -134,7 +134,7 @@ function UnitView({ token, code, canWrite, onOpenRental, onOpenCleaning, onOpenP
             })} empty="This piece has not been rented yet." />
           <Figures cols={3}>
             <Figure Icon={EventOutlinedIcon} label="Days on rent" value={data.daysOnRent} sub={`${past.length} rentals`} />
-            <Figure Icon={AutoAwesomeOutlinedIcon} label="Cleanings" value={(data.batches || []).length} sub="After every rental" onClick={onOpenCleaning} />
+            <Figure Icon={AutoAwesomeOutlinedIcon} label="Cleanings" value={(data.batches || []).length} sub="After every rental" />
             <Figure Icon={Inventory2OutlinedIcon} label="Rent earned" value={euro(Math.round(data.earned))} sub="This piece" />
           </Figures>
           <Grid2 cols="1fr 1fr">
@@ -204,7 +204,8 @@ export default function RentalInventoryPage({ token, isAdmin = false, readOnly =
   const [total, setTotal] = useState(0);
   const fitList = useFitList();
   const [q, setQ] = useState('');
-  const [statusF, setStatusF] = useState([]);
+  // A status chosen on another page's figure (Rentals › In repair).
+  const [statusF, setStatusF] = useState(() => takeRentalItem('inventoryStatus') || []);
   const [placeF, setPlaceF] = useState([]);
   const [places, setPlaces] = useState(null);
   const [dlg, setDlg] = useState('');
@@ -256,6 +257,11 @@ export default function RentalInventoryPage({ token, isAdmin = false, readOnly =
       {canWrite && <Primary startIcon={<AddIcon />} onClick={() => setDlg('add')}>Add pieces</Primary>}
     </Box>
   );
+  // A figure lists just the pieces it counts (client 2026-12-24); a second
+  // click shows all again.
+  const same = (a) => statusF.length === a.length && a.every((k) => statusF.includes(k)) && !placeF.length;
+  const only = (a) => () => { setPlaceF([]); setStatusF(same(a) ? [] : a); };
+  const isOnly = (a) => same(a);
   return (
     <>
       <PageHeader title="Rental inventory" actions={actions} />
@@ -265,9 +271,9 @@ export default function RentalInventoryPage({ token, isAdmin = false, readOnly =
         <Col gap="18px">
           <Figures>
             <Figure Icon={Inventory2OutlinedIcon} label="All pieces" value={u.total} sub={isAdmin ? 'Every company' : 'Owned by your company'} onClick={() => { setStatusF([]); setPlaceF([]); }} />
-            <Figure Icon={EventOutlinedIcon} label="On rent" value={u.on_rent || 0} sub={u.total ? `${Math.round((100 * (u.on_rent || 0)) / u.total)}% of all pieces` : ''} onClick={() => onOpenPage('rentals')} />
-            <Figure Icon={CheckCircleOutlineIcon} label="Available" value={u.available || 0} sub={(summary.places || []).filter((p) => p.available).slice(0, 2).map((p) => `${p.place.split(' ')[0]} ${p.available}`).join(', ')} onClick={() => setTab('places')} />
-            <Figure Icon={AutoAwesomeOutlinedIcon} label="Cleaning and repair" value={(u.cleaning || 0) + (u.repair || 0)} sub={`${u.cleaning || 0} cleaning, ${u.repair || 0} repair`} onClick={() => onOpenPage('rentalCleaning')} />
+            <Figure Icon={EventOutlinedIcon} label="On rent" value={u.on_rent || 0} sub={u.total ? `${Math.round((100 * (u.on_rent || 0)) / u.total)}% of all pieces` : ''} onClick={only(['on_rent'])} on={isOnly(['on_rent'])} />
+            <Figure Icon={CheckCircleOutlineIcon} label="Available" value={u.available || 0} sub={(summary.places || []).filter((p) => p.available).slice(0, 2).map((p) => `${p.place.split(' ')[0]} ${p.available}`).join(', ')} onClick={only(['available'])} on={isOnly(['available'])} />
+            <Figure Icon={AutoAwesomeOutlinedIcon} label="Cleaning and repair" value={(u.cleaning || 0) + (u.repair || 0)} sub={`${u.cleaning || 0} cleaning, ${u.repair || 0} repair`} onClick={only(['cleaning', 'repair'])} on={isOnly(['cleaning', 'repair'])} />
           </Figures>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <Drop label={statusF.length ? `Status: ${statusF.length}` : 'Status: all'} onClick={() => setDlg('filter')} />

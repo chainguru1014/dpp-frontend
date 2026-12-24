@@ -25,7 +25,7 @@ import { notifyError } from '../../utils/feedbackBus';
 import { subscribeSocketEvent } from '../../utils/notificationSocket';
 import { rentalApi, takeRentalItem, openRentalItem } from './rentalApi';
 import {
-  Badge, Bars, Card, CardHead, Choices, Col, Figure, Figures, FormDialog, KV, Link, Muted, NAVY, MUTED, Outlined,
+  Badge, Bars, Card, CardHead, Choices, Col, Figure, Figures, FocusLine, FormDialog, KV, Link, Muted, NAVY, MUTED, Outlined,
   PieceCell, Pills, Primary, Steps, Table, Tell, Words, day, euro, img, period, rentalStatus, when, LINE, pieces, useFitList
 } from './rentalUi';
 
@@ -447,8 +447,12 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
 
 export default function RentalsPage({ token, onOpenPage = () => {} }) {
   const viewOnly = useViewOnly();
-  const [tab, setTab] = useState('requests');
-  useBackTrail(tab, setTab);
+  const [tab, setTabRaw] = useState('requests');
+  // focus: a figure clicked, the table shows just the rentals it counts
+  // (client 2026-12-24); [list tab, label].
+  const [focus, setFocus] = useState(null);
+  const setTab = (t) => { setFocus(null); setTabRaw(t); };
+  useBackTrail(tab, setTabRaw);
   const [sel, setSel] = useState(() => takeRentalItem('rentals'));
   useBackTrail(sel, setSel);
   const [wizard, setWizard] = useState(false);
@@ -464,9 +468,9 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
   const [sent, setSent] = useState(false);
   const loadSummary = useCallback(() => rentalApi.summary(token).then((r) => { if (r.ok) setSummary(r.data); }), [token]);
   const loadRows = useCallback(async () => {
-    const res = await rentalApi.rentals(token, { tab, q: q || undefined, limit: 200 });
+    const res = await rentalApi.rentals(token, { tab: focus?.[0] || tab, q: q || undefined, limit: 200 });
     if (res.ok) { setRows(res.data.items); setTotal(res.data.total); } else notifyError(res.message);
-  }, [token, tab, q]);
+  }, [token, tab, q, focus]);
   useLive(() => { loadRows(); loadSummary(); });
   useEffect(() => { loadSummary(); }, [loadSummary]);
   useEffect(() => { setRows(null); fitList.reset(); loadRows(); }, [loadRows]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -486,6 +490,10 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
     </Box>
   );
   const open = (r) => setSel(r.ref);
+  // A figure that lists what it counts; a second click shows all again.
+  const pick = (key, label, n) => (n ? () => setFocus(focus?.[0] === key ? null : [key, label]) : undefined);
+  const isOn = (key) => focus?.[0] === key;
+  const focusLine = <FocusLine label={focus?.[1]} onClear={() => setFocus(null)} />;
   return (
     <>
       <PageHeader title="Rentals" actions={actions} />
@@ -496,14 +504,16 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
             <>
               <Figures>
                 <Figure Icon={EventOutlinedIcon} label="Requests to do" value={s.requests + s.extensionAsked} sub={s.oldestRequest ? `Oldest: ${day(s.oldestRequest, false)}` : s.extensionAsked ? (s.extensionAsked === 1 ? '1 extension asked' : `${s.extensionAsked} extensions asked`) : 'None waiting'} />
-                <Figure Icon={Inventory2OutlinedIcon} label="Pieces asked for" value={(rows || []).reduce((n, r) => n + (r.status === 'requested' ? r.items.length : 0), 0)} sub={`${summary.units.available || 0} available`} onClick={() => onOpenPage('rentalInventory')} />
-                <Figure Icon={CheckroomOutlinedIcon} label="Handovers today" value={s.handoversToday} sub={pieces(s.handoverPieces || 0)} onClick={() => setTab('active')} />
-                <Figure Icon={MoveToInboxOutlinedIcon} label="Returns today" value={s.returnsToday} sub={`${s.inspection} to decide`} onClick={() => setTab('due')} />
+                <Figure Icon={Inventory2OutlinedIcon} label="Pieces asked for" value={(rows || []).reduce((n, r) => n + (r.status === 'requested' ? r.items.length : 0), 0)} sub={`${summary.units.available || 0} available`} />
+                <Figure Icon={CheckroomOutlinedIcon} label="Handovers today" value={s.handoversToday} sub={pieces(s.handoverPieces || 0)} onClick={pick('handovers_today', 'Handovers today', s.handoversToday)} on={isOn('handovers_today')} />
+                <Figure Icon={MoveToInboxOutlinedIcon} label="Returns today" value={s.returnsToday} sub={`${s.inspection} to decide`} onClick={pick('returns_today', 'Returns today', s.returnsToday)} on={isOn('returns_today')} />
               </Figures>
+              {focusLine}
               <TopPager page={fitList.page} pageSize={fitList.per} total={(rows || []).length} onChange={fitList.setPage} noun="rentals" sx={{ mb: 0 }} />
               <Table bodyRef={fitList.ref} columns={[['Rental', 12], ['Consumer', 22], ['Pieces', 22], ['Period', 18], ['Received', 11], ['Status', 15]]}
-                rows={list.map((r) => ({ key: r._id, onClick: () => open(r), cells: [<Link onClick={() => open(r)}>{r.ref}</Link>, who(r), itemsLabel(r), r.status === 'requested' ? period(r.from, r.until) : `${r.extension.days} days more`, day(r.status === 'requested' ? r.createdAt : r.extension.at, false), <Badge strong>{r.status === 'requested' ? 'Waiting' : 'Extension asked'}</Badge>] }))}
-                empty="No requests waiting." />
+                rows={list.map((r) => ({ key: r._id, onClick: () => open(r), cells: focus ? [<Link onClick={() => open(r)}>{r.ref}</Link>, who(r), itemsLabel(r), period(r.from, r.until), day(r.createdAt, false), <Badge>{rentalStatus(r)}</Badge>]
+                  : [<Link onClick={() => open(r)}>{r.ref}</Link>, who(r), itemsLabel(r), r.status === 'requested' ? period(r.from, r.until) : `${r.extension.days} days more`, day(r.status === 'requested' ? r.createdAt : r.extension.at, false), <Badge strong>{r.status === 'requested' ? 'Waiting' : 'Extension asked'}</Badge>] }))}
+                empty={focus ? 'None today.' : 'No requests waiting.'} />
             </>
           )}
           {tab === 'active' && (
@@ -517,10 +527,11 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
           {tab === 'due' && (
             <>
               <Figures cols={3}>
-                <Figure Icon={ScheduleIcon} label="Overdue" value={s.overdue} sub={s.oldestOverdue ? `Oldest: ${day(s.oldestOverdue, false)}` : 'None'} onClick={s.overdueRef ? () => setSel(s.overdueRef) : undefined} />
-                <Figure Icon={MoveToInboxOutlinedIcon} label="Arrived today" value={s.inspection} sub="To decide" />
-                <Figure Icon={EventOutlinedIcon} label="Due in 7 days" value={s.dueIn7} sub="With consumers" onClick={() => setTab('active')} />
+                <Figure Icon={ScheduleIcon} label="Overdue" value={s.overdue} sub={s.oldestOverdue ? `Oldest: ${day(s.oldestOverdue, false)}` : 'None'} onClick={pick('overdue', 'Overdue', s.overdue)} on={isOn('overdue')} />
+                <Figure Icon={MoveToInboxOutlinedIcon} label="Arrived today" value={s.inspection} sub="To decide" onClick={pick('inspection', 'Arrived, to decide', s.inspection)} on={isOn('inspection')} />
+                <Figure Icon={EventOutlinedIcon} label="Due in 7 days" value={s.dueIn7} sub="With consumers" onClick={pick('due7', 'Due in 7 days', s.dueIn7)} on={isOn('due7')} />
               </Figures>
+              {focusLine}
               <TopPager page={fitList.page} pageSize={fitList.per} total={(rows || []).length} onChange={fitList.setPage} noun="rentals" sx={{ mb: 0 }} />
               <Table bodyRef={fitList.ref} rowH={66} columns={[['Rental', 13], ['Consumer', 22], ['Pieces', 20], ['Due back', 14], ['Status', 14], ['Next step', 17]]}
                 rows={list.map((r) => ({ key: r._id, onClick: () => open(r), cells: [<Link onClick={() => open(r)}>{r.ref}</Link>, who(r), itemsLabel(r), day(r.until), <Badge>{rentalStatus(r)}</Badge>,
@@ -539,9 +550,9 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
             <>
               <Figures>
                 <Figure Icon={CheckCircleOutlineIcon} label="Completed" value={s.completed} sub="All rentals" />
-                <Figure Icon={AutoAwesomeOutlinedIcon} label="Cleaned" value={s.completed} sub="Every piece, every time" onClick={() => onOpenPage('rentalCleaning')} />
+                <Figure Icon={AutoAwesomeOutlinedIcon} label="Cleaned" value={s.completed} sub="Every piece, every time" />
                 <Figure Icon={ScheduleIcon} label="Back on time" value={`${s.onTime}%`} sub="Of completed rentals" />
-                <Figure Icon={BuildOutlinedIcon} label="In repair" value={summary.units.repair || 0} sub="After a return" onClick={() => onOpenPage('rentalCleaning')} />
+                <Figure Icon={BuildOutlinedIcon} label="In repair" value={summary.units.repair || 0} sub="After a return" onClick={summary.units.repair ? () => { openRentalItem('inventoryStatus', ['repair']); onOpenPage('rentalInventory'); } : undefined} />
               </Figures>
               <TopPager page={fitList.page} pageSize={fitList.per} total={(rows || []).length} onChange={fitList.setPage} noun="rentals" sx={{ mb: 0 }} />
               <Table bodyRef={fitList.ref} columns={[['Rental', 13], ['Consumer', 24], ['Pieces', 22], ['Period', 17], ['Deposit', 12], ['Condition', 12]]}

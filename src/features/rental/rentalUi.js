@@ -116,9 +116,11 @@ export function Disc({ Icon, size = 44 }) {
 }
 
 /** A figure: round icon, label, big number, one line; a click opens its page. */
-export function Figure({ Icon, label, value, sub, onClick }) {
+// on: the list under the figures shows just what this figure counts
+// (client 2026-12-24: a click must list the number on the card).
+export function Figure({ Icon, label, value, sub, onClick, on }) {
   return (
-    <ButtonBase onClick={onClick} disabled={!onClick} sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: SOFT, p: '16px 20px', '&:hover': onClick ? { bgcolor: '#f6f9fd' } : undefined, display: 'flex', alignItems: 'center', gap: 2, justifyContent: 'flex-start', textAlign: 'left', minWidth: 0 }}>
+    <ButtonBase onClick={onClick} disabled={!onClick} aria-pressed={onClick ? !!on : undefined} sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: on ? `0 0 0 2px ${NAVY}, ${SOFT}` : SOFT, p: '16px 20px', '&:hover': onClick ? { bgcolor: '#f6f9fd' } : undefined, display: 'flex', alignItems: 'center', gap: 2, justifyContent: 'flex-start', textAlign: 'left', minWidth: 0 }}>
       <Disc Icon={Icon} size={48} />
       <Box sx={{ minWidth: 0, flex: 1 }}>
         <FitLine sx={{ fontSize: 15, color: MUTED, lineHeight: 1.3 }}>{label}</FitLine>
@@ -127,6 +129,16 @@ export function Figure({ Icon, label, value, sub, onClick }) {
         <FitLine sx={{ fontSize: 14, color: MUTED, lineHeight: 1.3 }}>{sub}</FitLine>
       </Box>
     </ButtonBase>
+  );
+}
+/** Above a list filtered by a figure: what it shows, and Show all. */
+export function FocusLine({ label, onClear }) {
+  if (!label) return null;
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, fontSize: 16, color: '#3a3a3c' }}>
+      <span>{`Showing: ${label}`}</span>
+      <ButtonBase onClick={onClear} sx={{ color: NAVY, fontSize: 16, minHeight: 32, textDecoration: 'underline' }}>Show all</ButtonBase>
+    </Box>
   );
 }
 export const Figures = ({ children, cols = 4 }) => (
