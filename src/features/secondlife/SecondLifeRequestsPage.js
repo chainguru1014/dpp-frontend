@@ -46,7 +46,7 @@ function RequestView({ token, rkey, onChanged, onOpenPage }) {
   const [busy, setBusy] = useState(false);
   // Every row as high as the window allows, measured after each render
   // until the page has no scroll bar (client 2026-12-24).
-  const [fitRef, rowH] = useShrinkRows(d ? 16 : 0, 44, 28);
+  const [fitRef, rowH] = useShrinkRows(d ? 16 : 0, 44, 26);
   const load = useCallback(async () => {
     const res = await secondLifeApi.request(token, rkey);
     if (res.ok) {
@@ -92,6 +92,10 @@ function RequestView({ token, rkey, onChanged, onOpenPage }) {
   // A short window (1280x720): lower rows, one line per step, so the page
   // fits without a scroll bar (client 2026-12-23).
   const photoH = Math.min(180, Math.round(rowH * 4));
+  // Rows at their lowest (a 1280x720 window): closer cards too.
+  const short = rowH <= 30;
+  const cp = short ? { p: '12px 22px' } : undefined;
+  const cg = short ? '12px' : '18px';
   const steps = at < 0
     ? (r.history || []).slice().reverse().map((h, i) => [h.note || STAGE[h.stage] || '', `${when(h.at)}, ${h.by}`, i === 0 ? 'now' : 'done'])
     : flow.map((x, i) => {
@@ -105,8 +109,8 @@ function RequestView({ token, rkey, onChanged, onOpenPage }) {
       {/* The piece, its quote or offer and the request on the left; the
           history and the buttons on the right (client 2026-12-24). */}
       <Box ref={fitRef}><Grid2 sx={{ alignItems: 'stretch' }}>
-        <Col gap="18px">
-          <Card>
+        <Col gap={cg}>
+          <Card sx={cp}>
             <CardHead title={r.productName} right={<Badge strong={HOUSE_TURN.includes(st)}>{STAGE[st] || st}</Badge>} />
             <Box sx={{ display: 'flex', gap: 2.5, mt: 1, alignItems: 'flex-start' }}>
               {r.image && <Box component="img" alt="" src={getSizedFileUrl(r.image, 360)} sx={{ width: Math.round(photoH * 0.83), height: photoH, borderRadius: '16px', objectFit: 'cover', objectPosition: 'center 20%', bgcolor: '#f5f3ef', flex: 'none' }} />}
@@ -122,13 +126,13 @@ function RequestView({ token, rkey, onChanged, onOpenPage }) {
             </Box>
           </Card>
           {r.kind === 'repair' && r.quote?.total > 0 && (
-            <Card>
+            <Card sx={cp}>
               <CardHead title="Quote" right={<Badge strong={!r.quote.answer}>{r.quote.answer === 'accepted' ? 'Accepted' : r.quote.answer === 'declined' ? 'Declined' : 'Consumer to reply'}</Badge>} />
               <KV rowH={rowH} rows={[...r.quote.items.map((i) => [i.text, euro(i.price)]), ['Total', euro(r.quote.total)], ['Ready by', day(r.quote.readyBy)], r.repair?.collectCode && st === 'ready' ? ['Collection code', r.repair.collectCode] : null]} />
             </Card>
           )}
           {r.kind === 'resell' && (
-            <Card>
+            <Card sx={cp}>
               <CardHead title={r.offer?.final ? 'Final offer' : 'Estimated offer'} right={r.offer?.payout ? <Badge>{r.offer.payout === 'credit' ? 'Store credit' : 'Money'}</Badge> : null} />
               <KV rowH={rowH} rows={[
                 ['Consumer says', r.offer?.grade || r.problem?.kind || '–'],
@@ -140,12 +144,12 @@ function RequestView({ token, rkey, onChanged, onOpenPage }) {
             </Card>
           )}
           {r.kind === 'recycle' && (
-            <Card>
+            <Card sx={cp}>
               <CardHead title="Recycling" />
               <KV rowH={rowH} rows={[['Bag', r.recycle?.bag || 'Not yet'], ['Weight', r.recycle?.weight ? `${r.recycle.weight} kg` : '–'], ['Voucher', r.recycle?.voucher ? `${euro(r.recycle.voucherAmount)}, ${r.recycle.voucher}` : 'When handed in'], ['Materials', (r.recycle?.materials || []).slice(0, 2).join(', ') || '–']]} />
             </Card>
           )}
-          <Card>
+          <Card sx={cp}>
             <CardHead title="Request" />
             <KV rowH={rowH} rows={[
               ['Consumer', r.contact?.name || 'Name not given'],
@@ -163,8 +167,8 @@ function RequestView({ token, rkey, onChanged, onOpenPage }) {
             )}
           </Card>
         </Col>
-        <Col gap="18px">
-          <Card>
+        <Col gap={cg}>
+          <Card sx={cp}>
             <CardHead title="History" />
             <Steps items={steps} line rowH={rowH} />
           </Card>
