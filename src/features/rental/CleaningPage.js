@@ -19,7 +19,7 @@ import { useBackTrail } from '../../utils/pageBack';
 import { notifyError } from '../../utils/feedbackBus';
 import { rentalApi, openRentalItem, takeRentalItem } from './rentalApi';
 import {
-  Badge, Card, CardHead, Choices, Col, Figure, Figures, FormDialog, Grid2, KV, Link, Outlined, PieceCell,
+  Badge, Bars, Card, CardHead, Choices, Col, Figure, Figures, FormDialog, Grid2, KV, Link, Outlined, PieceCell,
   Pills, Primary, Table, Tell, Words, day, euro, when, pieces, useFitList
 } from './rentalUi';
 
@@ -175,27 +175,29 @@ export default function CleaningPage({ token, onOpenPage = () => {} }) {
           {/* The table and, beside it, where the pieces are and how often they
               come back on time: the table gets the window's whole height
               (user, 2026-12-21: no page scroll on small laptops). */}
-          <Grid2 cols={done ? '1fr' : 'minmax(0, 3fr) minmax(0, 2fr)'}>
+          {/* The count above both, so the table and the partners card start
+              on one line and end on one line (client 2026-12-24: not balanced). */}
+          <TopPager page={fitList.page} pageSize={fitList.per} total={items.length} onChange={fitList.setPage} noun="batches" sx={{ mb: '-6px' }} />
+          <Grid2 cols={done ? '1fr' : 'minmax(0, 3fr) minmax(0, 2fr)'} sx={{ alignItems: 'stretch' }}>
             <Col>
-            <TopPager page={fitList.page} pageSize={fitList.per} total={items.length} onChange={fitList.setPage} noun="batches" sx={{ mb: 0 }} />
             <Table bodyRef={fitList.ref} rowH={60} columns={[['Batch', 12], ['Partner', 31], ['Pieces', 9], ['Sent', 17], ['Back', 12], [done ? 'Cost' : 'Status', 19]]}
               rows={fitList.slice(items).map((b) => ({ key: b._id, onClick: () => setSel(b.ref), cells: [<Link onClick={() => setSel(b.ref)}>{b.ref}</Link>, b.partner, done ? `${b.back} of ${b.total}` : b.total, b.sentAt ? day(b.sentAt, false) : `Today, ${when(b.pickupAt).split(', ').pop()}`, day(done ? b.completedAt : b.backBy, false), done ? euro(b.cost) : <Badge strong={b.late || b.status === 'to_send' || b.notBack > 0}>{batchStatus(b)}</Badge>] }))}
               empty={done ? 'No completed batches yet.' : 'Nothing to clean or repair now.'} />
             </Col>
             {!done && (
-              <Col>
-              <Card>
+              <Card sx={{ height: '100%' }}>
                 <CardHead title="Cleaning partners" right={<Outlined startIcon={<FileDownloadOutlinedIcon />} onClick={() => setDlg('report')}>Care report</Outlined>} />
-                {/* One card (was two): where the pieces are, and how often each
-                    partner brings them back on time. */}
-                <Box sx={{ mt: 1 }}><KV rows={partnersOnce.filter((p) => items.some((b) => b.partner === p.name)).map((p) => {
-                  const mine = items.filter((b) => b.partner === p.name);
-                  const out = mine.reduce((n, b) => n + b.total - b.back, 0);
-                  const pct = Math.round((100 * mine.filter((b) => !b.late).length) / mine.length);
-                  return [p.name, `${pieces(out)}, ${pct}% on time`];
-                })} /></Box>
+                {/* Each partner: pieces out and how often they come back on
+                    time, as a bar, spread over the card's height. */}
+                <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', py: 1 }}>
+                  <Bars items={partnersOnce.filter((p) => items.some((b) => b.partner === p.name)).map((p) => {
+                    const mine = items.filter((b) => b.partner === p.name);
+                    const out = mine.reduce((n, b) => n + b.total - b.back, 0);
+                    const pct = Math.round((100 * mine.filter((b) => !b.late).length) / mine.length);
+                    return [p.name, pct, 100, `${pieces(out)}, ${pct}% on time`];
+                  })} />
+                </Box>
               </Card>
-              </Col>
             )}
           </Grid2>
         </Col>
