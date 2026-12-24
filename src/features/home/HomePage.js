@@ -208,7 +208,7 @@ export default function HomePage({
       ['captureHistory', 'Staff scan records', FactCheckOutlinedIcon, 'Scans recorded by staff in the app'],
       ['rfidScan', 'RFID scanning', NfcIcon, 'Read RFID tags with a connected reader'],
     ] },
-    { title: 'Rental management', line: isAdmin ? 'Follow every company’s rental inventory, rentals and rental care.' : 'Approve rentals, follow each rental piece and its cleaning and repair.', Icon: EventNoteOutlinedIcon, Art: 'people', items: [
+    { title: 'Rentals', line: isAdmin ? 'Follow every company’s rental inventory, rentals and rental care.' : 'Approve rentals, follow each rental piece and its cleaning and repair.', Icon: EventNoteOutlinedIcon, Art: 'people', items: [
       ['rentals', 'Rentals', EventNoteOutlinedIcon, 'Consumers’ rental requests and every rental until the piece is back', isAdmin ? 'View rentals' : 'Review rentals'],
       ['rentalInventory', 'Rental inventory', AllInboxOutlinedIcon, 'Every piece for rent, its place and its consumer'],
       ['rentalCleaning', 'Rental care', DryCleaningOutlinedIcon, 'Cleaning and repair of rental pieces, at the cleaner or the atelier'],
