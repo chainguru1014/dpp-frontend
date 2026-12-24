@@ -88,7 +88,7 @@ function RequestView({ token, rkey, onChanged, onOpenPage }) {
   const at = flow.indexOf(st);
   // A short window (1280x720): lower rows, one line per step, so the page
   // fits without a scroll bar (client 2026-12-23).
-  const tight = window.innerHeight < 820;
+  const tight = window.innerHeight < 920; // 900-high windows too (client 2026-12-23: the History card scrolled 10px)
   const steps = at < 0
     ? (r.history || []).slice().reverse().map((h, i) => [h.note || STAGE[h.stage] || '', `${when(h.at)}, ${h.by}`, i === 0 ? 'now' : 'done'])
     : flow.map((x, i) => {
