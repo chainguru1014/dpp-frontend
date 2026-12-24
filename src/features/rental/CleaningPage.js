@@ -54,10 +54,10 @@ function BatchView({ token, bkey, onOpenUnit, onChanged }) {
     const url = URL.createObjectURL(new Blob([csv(rows)], { type: 'text/csv' }));
     const a = document.createElement('a'); a.href = url; a.download = `${b.ref}.csv`; a.click();
   };
-  // Bottom right of the page, the main button last (client 2026-12-24).
+  // The main button bottom right; Save the list at the top right of the
+  // list, beside its count (client 2026-12-24).
   const actions = (
     <ActionBar>
-      <Outlined startIcon={<FileDownloadOutlinedIcon />} onClick={report}>Save the list</Outlined>
       {!viewOnly && b.status === 'sent' && notBack.length > 0 && <Primary onClick={() => act({ action: 'scan_back', codes: notBack.filter((i) => i.result !== 'not_back' && !['repair', 'retire'].includes(i.decision)).map((i) => i.code) })}>Mark as back</Primary>}
     </ActionBar>
   );
@@ -76,13 +76,17 @@ function BatchView({ token, bkey, onOpenUnit, onChanged }) {
             button at every laptop size (client 2026-12-24: Decide was cut). */}
         <Grid2 cols="minmax(0, 8fr) minmax(0, 4fr)" sx={{ alignItems: 'stretch' }}>
           <Col>
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 2, minHeight: 40 }}>
+              {!notBack.length && back.length > 0 && <TopPager page={backPage} pageSize={4} total={back.length} onChange={setBackPage} noun="pieces" sx={{ mb: 0 }} />}
+              <Outlined startIcon={<FileDownloadOutlinedIcon />} onClick={report}>Save the list</Outlined>
+            </Box>
             {notBack.length > 0 && (
               <Table rowH={66} columns={[[b.status === 'to_send' ? 'To send' : 'Not back', 32], ['Sent for', 26], ['Cleaner says', 18], ['Next', 24]]}
                 rows={notBack.map((i) => ({ key: i.code, cells: [<PieceCell unit={i} onClick={() => onOpenUnit(i.code)} />, i.reason, i.cleanerSays || '–', i.decision === 'repair' ? 'To the atelier' : i.decision === 'retire' ? 'Retired' : b.status === 'sent' && !viewOnly ? <Outlined size="small" sx={{ minWidth: 0, px: 2.5, whiteSpace: 'nowrap', maxWidth: '100%' }} onClick={() => { setItem(i); setChoice('wait'); setDlg('decide'); }}>Decide</Outlined> : '–'] }))} />
             )}
             {back.length > 0 && (
               <>
-                <TopPager page={backPage} pageSize={4} total={back.length} onChange={setBackPage} noun="pieces" sx={{ mb: 0 }} />
+                {notBack.length > 0 && <TopPager page={backPage} pageSize={4} total={back.length} onChange={setBackPage} noun="pieces" sx={{ mb: 0 }} />}
                 <Table rowH={70} columns={[['Back', 32], ['Sent for', 26], ['Result', 18], ['Scanned', 24]]}
                   rows={back.slice((Math.min(backPage, Math.ceil(back.length / 4)) - 1) * 4, Math.min(backPage, Math.ceil(back.length / 4)) * 4).map((i) => ({ key: i.code, cells: [<PieceCell unit={i} onClick={() => onOpenUnit(i.code)} />, i.reason, 'Clean', i.scannedAt ? when(i.scannedAt).replace(/^Today, /, '') : '–'] }))} />
               </>

@@ -193,6 +193,36 @@ export const Link = ({ children, onClick }) => (
 /**
  * A plain table. columns: [[label, weight]], rows: [{ key, cells: [...], onClick }].
  */
+/** One row height for a table so that all its rows and what is under it
+ *  fit the window with no scroll bar (client 2026-12-24: Rentals › Due
+ *  back). Measures how far the page runs over and takes it from the rows,
+ *  between `min` and `max`; starts again from `max` when the window or the
+ *  number of rows changes. Put `ref` on any element inside the page. */
+export function useShrinkRows(count, max = 66, min = 50) {
+  const ref = useRef(null);
+  const [h, setH] = useState(max);
+  const [size, setSize] = useState(() => `${window.innerWidth}x${window.innerHeight}`);
+  useLayoutEffect(() => {
+    const on = () => setSize(`${window.innerWidth}x${window.innerHeight}`);
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
+  useLayoutEffect(() => { setH(max); }, [count, size, max]);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !count) return;
+    let sc = null;
+    for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) {
+      const oy = window.getComputedStyle(n).overflowY;
+      if ((oy === 'auto' || oy === 'scroll') && n.scrollHeight > n.clientHeight + 1) { sc = n; break; }
+    }
+    sc = sc || document.scrollingElement || document.documentElement;
+    const over = sc.scrollHeight - sc.clientHeight;
+    if (over > 1 && h > min) setH(Math.max(min, h - Math.ceil(over / count)));
+  });
+  return [ref, h];
+}
+
 /** A list that shows as many rows as fit the window (no page scroll bar),
  *  one page at a time with page numbers above it (client 2026-12-23, in
  *  place of Show more). Give `ref` to the Table as bodyRef; `slice(list)`

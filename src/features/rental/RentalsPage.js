@@ -25,8 +25,8 @@ import { notifyError } from '../../utils/feedbackBus';
 import { subscribeSocketEvent } from '../../utils/notificationSocket';
 import { rentalApi, takeRentalItem, openRentalItem } from './rentalApi';
 import {
-  ActionBar, Badge, Bars, Card, CardHead, Choices, Col, Figure, Figures, FocusLine, FormDialog, KV, Link, Muted, NAVY, MUTED, Outlined,
-  PieceCell, Pills, Primary, Steps, Table, Tell, Words, day, euro, img, period, rentalStatus, when, LINE, pieces, useFitList
+  Badge, Bars, Card, CardHead, Choices, Col, Figure, Figures, FocusLine, FormDialog, KV, Link, Muted, NAVY, MUTED, Outlined,
+  PieceCell, Pills, Primary, Steps, Table, Tell, Words, day, euro, img, period, rentalStatus, when, LINE, pieces, useFitList, useShrinkRows
 } from './rentalUi';
 
 const DAY = 864e5;
@@ -335,18 +335,20 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
               <Typography sx={{ whiteSpace: 'normal', fontSize: 16 }}>{it.conditionBack || 'Good'}</Typography>,
               <Pills value={next[it.code] || 'cleaning'} onChange={(v) => setNext({ ...next, [it.code]: v })} items={[['cleaning', 'Cleaning'], ['repair', 'Repair'], ['retire', 'Retire']]} />,
             ] }))} />
-          <Card>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.75, flexWrap: 'wrap' }}>
+          {/* The summary and Confirm in one line (client 2026-12-24). */}
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2.5 }}>
+          <Card sx={{ flex: 1, minWidth: 0 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.75 }}>
               <CheckCircleOutlineIcon sx={{ color: NAVY }} />
-              <Typography sx={{ fontSize: 16, flex: 1, minWidth: 260 }}>
+              <Typography sx={{ fontSize: 16, flex: 1, minWidth: 0 }}>
                 {r.items.filter((i) => (next[i.code] || 'cleaning') === 'cleaning').length} {r.items.length === 1 ? 'piece goes' : 'pieces go'} to cleaning.
                 {stained ? ` A stain treatment: ${euro(kept)} is kept from the deposit of ${euro(r.deposit)}, and ${first} is told.` : ` The deposit of ${euro(r.deposit)} is refunded.`}
               </Typography>
               {stained && <TextField size="small" label="Kept" value={kept} onChange={(e) => setKept(Number(e.target.value.replace(/[^\d]/g, '')) || 0)} sx={{ width: 110 }} InputProps={{ startAdornment: '€' }} />}
             </Box>
           </Card>
-          {/* Bottom right, not in the top bar (client 2026-12-24). */}
-          {!viewOnly && <ActionBar><Primary onClick={() => act({ action: 'close', decisions: r.items.map((i) => ({ code: i.code, next: next[i.code] || 'cleaning' })), kept, keptFor: kept ? 'Stain treatment' : '' }, 'closed')}>Confirm</Primary></ActionBar>}
+          {!viewOnly && <Box sx={{ flex: 'none', width: 'clamp(200px, 22vw, 320px)', '& > *': { width: '100%', minHeight: 48 } }}><Primary onClick={() => act({ action: 'close', decisions: r.items.map((i) => ({ code: i.code, next: next[i.code] || 'cleaning' })), kept, keptFor: kept ? 'Stain treatment' : '' }, 'closed')}>Confirm</Primary></Box>}
+          </Box>
         </Col>
         <Tell open={dlg === 'closed'} title={`${r.ref} is completed`} onClose={onBack}
           text={`${pieces(r.items.length)} go to cleaning. ${euro(r.deposit - kept)} of the deposit is refunded.`} buttons={[['OK', onBack]]} />
@@ -463,6 +465,8 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
   const [rows, setRows] = useState(null);
   const [total, setTotal] = useState(0);
   const fitList = useFitList();
+  // Due back: every rental shows, the rows as high as the window allows.
+  const [dueRef, dueH] = useShrinkRows(tab === 'due' ? (rows || []).length : 0);
   const [q, setQ] = useState('');
   const [created, setCreated] = useState(null);
   const [remind, setRemind] = useState(null);
@@ -535,8 +539,8 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
               </Figures>
               {focusLine}
               <TopPager page={fitList.page} pageSize={fitList.per} total={(rows || []).length} onChange={fitList.setPage} noun="rentals" sx={{ mb: 0 }} />
-              <Table bodyRef={fitList.ref} rowH={66} columns={[['Rental', 13], ['Consumer', 22], ['Pieces', 20], ['Due back', 14], ['Status', 14], ['Next step', 17]]}
-                rows={list.map((r) => ({ key: r._id, onClick: () => open(r), cells: [<Link onClick={() => open(r)}>{r.ref}</Link>, who(r), itemsLabel(r), day(r.until), <Badge>{rentalStatus(r)}</Badge>,
+              <Table bodyRef={dueRef} rowH={dueH} columns={[['Rental', 13], ['Consumer', 22], ['Pieces', 20], ['Due back', 14], ['Status', 14], ['Next step', 17]]}
+                rows={(rows || []).map((r) => ({ key: r._id, onClick: () => open(r), cells: [<Link onClick={() => open(r)}>{r.ref}</Link>, who(r), itemsLabel(r), day(r.until), <Badge>{rentalStatus(r)}</Badge>,
                   viewOnly ? <Outlined size="small" onClick={(e) => { e.stopPropagation(); open(r); }}>Open</Outlined> : r.overdue ? <Outlined size="small" onClick={(e) => { e.stopPropagation(); setRemindMsg(`Your rental ${r.ref} ended on ${day(r.until)}. Please bring it back to ${r.returnTo || r.pickup?.place}, or ask to extend.`); setRemind(r); }}>Send a reminder</Outlined>
                     : r.status === 'inspection' ? <Outlined size="small" onClick={(e) => { e.stopPropagation(); open(r); }}>Decide</Outlined>
                       : <Outlined size="small" onClick={(e) => { e.stopPropagation(); open(r); }}>{r.status === 'return_planned' ? 'Open' : 'Plan the return'}</Outlined>] }))}
