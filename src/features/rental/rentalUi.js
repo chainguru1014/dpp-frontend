@@ -231,10 +231,23 @@ export function KV({ rows, rowH = 44 }) {
 
 /** A time line: done (filled), now (ring), next (empty). */
 // dense: lower steps on a short window (1280x720, client 2026-12-21).
-export function Steps({ items, dense }) {
+// line: the step and its date on one line (a short window, client
+// 2026-12-23: the history ran under the bottom of the window).
+export function Steps({ items, dense, line }) {
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', mt: dense ? 0.5 : 1 }}>
-      {items.map(([title, sub, state], i) => (
+    <Box sx={{ display: 'flex', flexDirection: 'column', mt: dense || line ? 0.5 : 1 }}>
+      {items.map(([title, sub, state], i) => line ? (
+        <Box key={i} sx={{ display: 'flex', gap: 1.75, minHeight: 34 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 18, flex: 'none' }}>
+            <Box sx={{ width: 14, height: 14, mt: '4px', borderRadius: '50%', boxSizing: 'border-box', bgcolor: state === 'done' ? NAVY : '#fff', border: `2.5px solid ${state === 'next' ? '#c4cfdb' : NAVY}` }} />
+            {i < items.length - 1 && <Box sx={{ flex: 1, width: 2, bgcolor: state === 'done' ? NAVY : '#d3dbe5', my: '2px' }} />}
+          </Box>
+          <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1.5, flex: 1, minWidth: 0 }}>
+            <FitLine sx={{ fontSize: 15, lineHeight: 1.4, fontWeight: state === 'now' ? 400 : 300, flex: '0 1 auto' }}>{title}</FitLine>
+            <FitLine sx={{ fontSize: 13, lineHeight: 1.4, color: MUTED, flex: 1, textAlign: 'right' }}>{sub}</FitLine>
+          </Box>
+        </Box>
+      ) : (
         <Box key={i} sx={{ display: 'flex', gap: 1.75, minHeight: dense ? 40 : 54 }}>
           <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 18, flex: 'none' }}>
             <Box sx={{ width: 14, height: 14, mt: '5px', borderRadius: '50%', boxSizing: 'border-box', bgcolor: state === 'done' ? NAVY : '#fff', border: `2.5px solid ${state === 'next' ? '#c4cfdb' : NAVY}` }} />

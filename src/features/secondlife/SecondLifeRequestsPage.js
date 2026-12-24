@@ -86,6 +86,9 @@ function RequestView({ token, rkey, onChanged, onOpenPage }) {
   const flow = r.kind === 'repair' ? ['requested', 'received', 'at_atelier', 'quote_sent', 'in_repair', 'ready', 'collected']
     : r.kind === 'resell' ? ['requested', 'received', 'offer_sent', 'paid'] : ['requested', 'in_bag', 'sent', 'recycled'];
   const at = flow.indexOf(st);
+  // A short window (1280x720): lower rows, one line per step, so the page
+  // fits without a scroll bar (client 2026-12-23).
+  const tight = window.innerHeight < 820;
   const steps = at < 0
     ? (r.history || []).slice().reverse().map((h, i) => [h.note || STAGE[h.stage] || '', `${when(h.at)}, ${h.by}`, i === 0 ? 'now' : 'done'])
     : flow.map((x, i) => {
@@ -101,9 +104,9 @@ function RequestView({ token, rkey, onChanged, onOpenPage }) {
           <Card>
             <CardHead title={r.productName} right={<Badge strong={HOUSE_TURN.includes(st)}>{STAGE[st] || st}</Badge>} />
             <Box sx={{ display: 'flex', gap: 2.5, mt: 1, alignItems: 'flex-start' }}>
-              {r.image && <Box component="img" alt="" src={getSizedFileUrl(r.image, 360)} sx={{ width: 150, height: 180, borderRadius: '16px', objectFit: 'cover', objectPosition: 'center 20%', bgcolor: '#f5f3ef', flex: 'none' }} />}
+              {r.image && <Box component="img" alt="" src={getSizedFileUrl(r.image, 360)} sx={{ width: tight ? 120 : 150, height: tight ? 150 : 180, borderRadius: '16px', objectFit: 'cover', objectPosition: 'center 20%', bgcolor: '#f5f3ef', flex: 'none' }} />}
               <Box sx={{ flex: 1, minWidth: 0 }}>
-                <KV rows={[
+                <KV rowH={tight ? 36 : 44} rows={[
                   ['Piece', `${r.code || '–'}${r.size ? ` · ${r.size}` : ''}`],
                   ['Shop price new', euro(d.retail)],
                   ['Owner', d.piece?.owner?.name || r.contact?.name],
@@ -116,13 +119,13 @@ function RequestView({ token, rkey, onChanged, onOpenPage }) {
           {r.kind === 'repair' && r.quote?.total > 0 && (
             <Card>
               <CardHead title="Quote" right={<Badge strong={!r.quote.answer}>{r.quote.answer === 'accepted' ? 'Accepted' : r.quote.answer === 'declined' ? 'Declined' : 'Waiting for the consumer'}</Badge>} />
-              <KV rows={[...r.quote.items.map((i) => [i.text, euro(i.price)]), ['Total', euro(r.quote.total)], ['Ready by', day(r.quote.readyBy)], r.repair?.collectCode && st === 'ready' ? ['Collection code', r.repair.collectCode] : null]} />
+              <KV rowH={tight ? 36 : 44} rows={[...r.quote.items.map((i) => [i.text, euro(i.price)]), ['Total', euro(r.quote.total)], ['Ready by', day(r.quote.readyBy)], r.repair?.collectCode && st === 'ready' ? ['Collection code', r.repair.collectCode] : null]} />
             </Card>
           )}
           {r.kind === 'resell' && (
             <Card>
               <CardHead title={r.offer?.final ? 'Final offer' : 'Estimated offer'} right={r.offer?.payout ? <Badge>{r.offer.payout === 'credit' ? 'Store credit' : 'Money'}</Badge> : null} />
-              <KV rows={[
+              <KV rowH={tight ? 36 : 44} rows={[
                 ['Consumer says', r.offer?.grade || r.problem?.kind || '–'],
                 ['Estimate', `${euro(r.offer?.estimate)} credit, ${euro(r.offer?.estimateMoney)} money`],
                 ...(r.offer?.flaws || []).map((f) => [f.text, `− ${euro(f.amount)}`]),
@@ -134,14 +137,14 @@ function RequestView({ token, rkey, onChanged, onOpenPage }) {
           {r.kind === 'recycle' && (
             <Card>
               <CardHead title="Recycling" />
-              <KV rows={[['Bag', r.recycle?.bag || 'Not yet'], ['Weight', r.recycle?.weight ? `${r.recycle.weight} kg` : '–'], ['Voucher', r.recycle?.voucher ? `${euro(r.recycle.voucherAmount)}, ${r.recycle.voucher}` : 'When handed in'], ['Materials', (r.recycle?.materials || []).slice(0, 2).join(', ') || '–']]} />
+              <KV rowH={tight ? 36 : 44} rows={[['Bag', r.recycle?.bag || 'Not yet'], ['Weight', r.recycle?.weight ? `${r.recycle.weight} kg` : '–'], ['Voucher', r.recycle?.voucher ? `${euro(r.recycle.voucherAmount)}, ${r.recycle.voucher}` : 'When handed in'], ['Materials', (r.recycle?.materials || []).slice(0, 2).join(', ') || '–']]} />
             </Card>
           )}
         </Col>
         <Col gap="18px">
           <Card>
             <CardHead title="Request" />
-            <KV rows={[
+            <KV rowH={tight ? 36 : 44} rows={[
               ['Consumer', r.contact?.name || 'Name not given'],
               ['Sent', when(r.createdAt)],
               ['Hand-in', handIn(r)],
@@ -158,7 +161,7 @@ function RequestView({ token, rkey, onChanged, onOpenPage }) {
           </Card>
           <Card>
             <CardHead title="History" />
-            <Steps items={steps} />
+            <Steps items={steps} line={tight} />
           </Card>
         </Col>
       </Grid2>

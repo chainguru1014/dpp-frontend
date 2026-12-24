@@ -87,7 +87,7 @@ function UnitView({ token, code, canWrite, onOpenRental, onOpenCleaning, onOpenP
         <Grid2 cols="minmax(0, 5fr) minmax(0, 7fr)">
           <Col>
             <Card>
-              <Box component="img" alt={unit.productName} src={img(unit.image, 640)} sx={{ width: '100%', height: 270, objectFit: 'contain', bgcolor: '#f5f3ef', borderRadius: '16px' }} />
+              <Box component="img" alt={unit.productName} src={img(unit.image, 640)} sx={{ width: '100%', height: 'clamp(120px, calc(100vh - 560px), 300px)', objectFit: 'contain', bgcolor: '#f5f3ef', borderRadius: '16px' }} />
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', my: 1.5 }}>
                 <Typography component="h2" sx={{ fontSize: 22, fontWeight: 300 }}>{unit.productName}{unit.size ? `, ${unit.size}` : ''}</Typography>
                 <Badge strong>{STATUS[unit.status]}</Badge>

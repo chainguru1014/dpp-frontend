@@ -388,7 +388,7 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
             </Box>
           </Card>
           <Table rowH={tight ? 56 : 66} columns={[['Piece', 38], ['Place', 28], ['Condition', 17], ['Last scan', 17]]}
-            rows={r.items.map((it) => { const u = (d.units || []).find((x) => x.code === it.code) || {}; return { key: it.code || it.productName, cells: [<PieceCell unit={{ ...it, image: it.image }} onClick={it.code ? () => onOpenUnit(it.code) : undefined} />, u.status === 'on_rent' ? 'With the consumer' : [u.place, u.spot].filter(Boolean).join(', ') || '–', it.conditionBack || it.conditionOut || u.condition || '–', u.lastScan?.at ? when(u.lastScan.at).replace(/^Today, /, '') : '–'] }; })} />
+            rows={r.items.map((it) => { const u = (d.units || []).find((x) => x.code === it.code) || {}; return { key: it.code || it.productName, cells: [<PieceCell unit={{ ...it, image: it.image }} onClick={it.code ? () => onOpenUnit(it.code) : undefined} />, u.status === 'on_rent' ? 'With the consumer' : [u.place, u.spot].filter(Boolean).join(', ') || '–', it.conditionBack || it.conditionOut || u.condition || '–', u.lastScan?.at ? when(u.lastScan.at).replace(/^Today, /, '').replace(/ \d{4},/, ',') : '–'] }; })} />
           <Card grow sx={tight ? { p: '14px 22px' } : undefined}>
             <CardHead title={`Messages to ${r.consumer?.name || 'the consumer'}`} />
             <Box sx={{ mx: '-22px', mt: 0.5 }}>

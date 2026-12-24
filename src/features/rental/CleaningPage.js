@@ -160,7 +160,7 @@ export default function CleaningPage({ token, onOpenPage = () => {} }) {
           {!done ? (
             <Figures>
               <Figure Icon={AutoAwesomeOutlinedIcon} label="In cleaning" value={u.cleaning || 0} sub={`${(data.partners || []).filter((p) => p.kind === 'cleaning').length} cleaners`} />
-              <Figure Icon={BuildOutlinedIcon} label="In repair" value={u.repair || 0} sub={(data.partners || []).find((p) => p.kind === 'repair')?.name || 'Atelier'} />
+              <Figure Icon={BuildOutlinedIcon} label="In repair" value={u.repair || 0} sub={(() => { const n = (data.partners || []).filter((p) => p.kind === 'repair').length; return n === 1 ? '1 atelier' : `${n} ateliers`; })()} />
               <Figure Icon={ErrorOutlineIcon} label="Not back" value={summary?.batches?.notBack || 0} sub={`${summary?.batches?.late || 0} late`} />
               <Figure Icon={ScheduleIcon} label="Waiting" value={(data.waiting || []).length} sub="For the next batch" onClick={() => setDlg('new')} />
             </Figures>
@@ -175,10 +175,10 @@ export default function CleaningPage({ token, onOpenPage = () => {} }) {
           {/* The table and, beside it, where the pieces are and how often they
               come back on time: the table gets the window's whole height
               (user, 2026-12-21: no page scroll on small laptops). */}
-          <Grid2 cols={done ? '1fr' : 'minmax(0, 7fr) minmax(0, 4fr)'}>
+          <Grid2 cols={done ? '1fr' : 'minmax(0, 3fr) minmax(0, 2fr)'}>
             <Col>
             <TopPager page={fitList.page} pageSize={fitList.per} total={items.length} onChange={fitList.setPage} noun="batches" sx={{ mb: 0 }} />
-            <Table bodyRef={fitList.ref} rowH={60} columns={[['Batch', 12], ['Partner', 24], ['Pieces', 10], ['Sent', 15], ['Back', 15], [done ? 'Cost' : 'Status', 24]]}
+            <Table bodyRef={fitList.ref} rowH={60} columns={[['Batch', 12], ['Partner', 31], ['Pieces', 9], ['Sent', 17], ['Back', 12], [done ? 'Cost' : 'Status', 19]]}
               rows={fitList.slice(items).map((b) => ({ key: b._id, onClick: () => setSel(b.ref), cells: [<Link onClick={() => setSel(b.ref)}>{b.ref}</Link>, b.partner, done ? `${b.back} of ${b.total}` : b.total, b.sentAt ? day(b.sentAt, false) : `Today, ${when(b.pickupAt).split(', ').pop()}`, day(done ? b.completedAt : b.backBy, false), done ? euro(b.cost) : <Badge strong={b.late || b.status === 'to_send' || b.notBack > 0}>{batchStatus(b)}</Badge>] }))}
               empty={done ? 'No completed batches yet.' : 'Nothing to clean or repair now.'} />
             </Col>
