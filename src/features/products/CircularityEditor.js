@@ -137,7 +137,7 @@ function ServiceCard({ kind, value, onChange, plain = false }) {
               label={`Let consumers send a request in the app (“${meta.button}”)`}
             />
             <Typography variant="body2" color="text.secondary" sx={{ ml: 6 }}>
-              The consumer writes what they need; you get a notification and answer it on the 2nd life requests page. They see your answer and the status in the app.
+              The consumer writes what they need; you get a notification and answer it on the Second life services page. They see your answer and the status in the app.
             </Typography>
           </Box>
         </Stack>

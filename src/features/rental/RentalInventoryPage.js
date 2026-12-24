@@ -49,7 +49,7 @@ function UnitView({ token, code, canWrite, onOpenRental, onOpenCleaning, onOpenP
   const [dlg, setDlg] = useState('');
   const [status, setStatus] = useState('');
   const [reason, setReason] = useState('');
-  const [what, setWhat] = useState('Sell it as pre-owned');
+  const [what, setWhat] = useState('Sell it for resale');
   const [busyInfo, setBusyInfo] = useState(null);
   const [labels, setLabels] = useState(['qr', 'rfid']);
   const [qr, setQr] = useState('');
@@ -169,7 +169,7 @@ function UnitView({ token, code, canWrite, onOpenRental, onOpenCleaning, onOpenP
         actions={<><Outlined onClick={() => setDlg('')}>Keep it</Outlined><Primary onClick={() => act({ action: 'retire', what })}>Retire</Primary></>}>
         <Words>It can no longer be rented. Its passport and history are kept.</Words>
         <TextField select label="What happens to it?" value={what} onChange={(e) => setWhat(e.target.value)}>
-          {['Sell it as pre-owned', 'Keep it in the archive', 'Recycle the material'].map((x) => <MenuItem key={x} value={x}>{x}</MenuItem>)}
+          {['Sell it for resale', 'Keep it in the archive', 'Recycle the material'].map((x) => <MenuItem key={x} value={x}>{x}</MenuItem>)}
         </TextField>
         <Choices multi value={['keep']} onChange={() => {}} items={[['keep', 'Sold pieces keep their passport', 'The new owner sees its whole history']]} rowH={58} />
       </FormDialog>
@@ -258,8 +258,8 @@ export default function RentalInventoryPage({ token, isAdmin = false, readOnly =
   );
   return (
     <>
-      <PageHeader title="Rental pieces" actions={actions} />
-      <BarTabs dense value={tab} onChange={setTab} label="Rental pieces" tabs={[['all', 'All pieces'], ['places', 'By place']]} />
+      <PageHeader title="Rental inventory" actions={actions} />
+      <BarTabs dense value={tab} onChange={setTab} label="Rental inventory" tabs={[['all', 'All pieces'], ['places', 'By place']]} />
       {!summary && <Loader label="Loading the inventory…" />}
       {summary && tab === 'all' && (
         <Col gap="18px">

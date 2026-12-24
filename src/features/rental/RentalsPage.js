@@ -406,7 +406,7 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
         <Words>{extAsked ? `${first} asks for ${r.extension.days} more days.` : `How many more days for ${first}?`}</Words>
         <Choices value={days} onChange={setDays} rowH={56} items={[2, 4, 8].map((n) => [n, `${n} days more`, `Until ${day(new Date(new Date(r.until).getTime() + n * DAY), false)}, ${euro(extPrice(n))}${extAsked && n === r.extension.days ? ', as asked' : ''}`])} />
       </FormDialog>
-      {/* OK goes back to Rental requests (client 2026-12-23), as after Approve. */}
+      {/* OK goes back to Rentals (client 2026-12-23), as after Approve. */}
       <Tell open={dlg === 'extended'} title={`${r.ref} is extended`} onClose={() => setDlg('')} text={`The new end is ${day(result?.until)}. ${first} has been told and pays ${euro(result?.extension?.price)}.`} buttons={[['OK', onBack]]} />
       <FormDialog open={dlg === 'end'} title={`Plan the return of ${r.ref}`} onClose={() => setDlg('')}
         actions={<><Outlined onClick={() => setDlg('')}>Cancel</Outlined><Primary onClick={() => act({ action: 'plan_return', how, day: dayV, message: msg }, 'planned')}>Plan the return</Primary></>}>
@@ -488,8 +488,8 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
   const open = (r) => setSel(r.ref);
   return (
     <>
-      <PageHeader title="Rental requests" actions={actions} />
-      <BarTabs dense value={tab} onChange={setTab} label="Rental requests" tabs={[['requests', 'Requests'], ['active', 'On rent'], ['due', 'Due back'], ['completed', 'Completed']]} />
+      <PageHeader title="Rentals" actions={actions} />
+      <BarTabs dense value={tab} onChange={setTab} label="Rentals" tabs={[['requests', 'Requests'], ['active', 'On rent'], ['due', 'Due back'], ['completed', 'Completed']]} />
       {!summary || !rows ? <Loader label="Loading rentals…" /> : (
         <Col gap="18px">
           {tab === 'requests' && (

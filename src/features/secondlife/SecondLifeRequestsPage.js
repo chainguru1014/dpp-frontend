@@ -253,7 +253,7 @@ export default function SecondLifeRequestsPage({ token, showCompany, onOpenPage,
     [MoveToInboxOutlinedIcon, 'To hand in', n('requested'), 'Not handed in yet'],
     [ReceiptLongOutlinedIcon, 'To check and offer', n('received'), 'Handed in'],
     [ScheduleIcon, 'Final offer', n('offer_sent'), `${n('returning')} to give back`],
-    [LocalOfferOutlinedIcon, 'Pre-owned to list', summary?.preOwned?.toList || 0, `${summary?.preOwned?.listed || 0} listed`, () => onOpenPage('preOwned')],
+    [LocalOfferOutlinedIcon, 'To list for resale', summary?.preOwned?.toList || 0, `${summary?.preOwned?.listed || 0} listed`, () => onOpenPage('preOwned')],
   ] : [
     [MoveToInboxOutlinedIcon, 'To hand in', n('requested'), 'Boutique or post'],
     [RecyclingIcon, 'In the open bag', summary?.bag ? `${summary.bag.pieces}/${summary.bag.capacity}` : 0, summary?.bag ? `${summary.bag.ref}, ${summary.bag.kg} kg` : 'No open bag', () => onOpenPage('recycling')],
@@ -274,8 +274,8 @@ export default function SecondLifeRequestsPage({ token, showCompany, onOpenPage,
   ];
   return (
     <>
-      <PageHeader title="2nd life requests" actions={actions} moreActions={more} />
-      <BarTabs dense value={kind} onChange={(k) => { setKind(k); setSeg('todo'); }} label="2nd life requests" tabs={KINDS} />
+      <PageHeader title="Second life services" actions={actions} moreActions={more} />
+      <BarTabs dense value={kind} onChange={(k) => { setKind(k); setSeg('todo'); }} label="Second life services" tabs={KINDS} />
       <Col gap="18px">
         <Figures>{figures.map(([Icon, label, value, sub, onClick]) => <Figure key={label} Icon={Icon} label={label} value={value} sub={sub} onClick={onClick} />)}</Figures>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>

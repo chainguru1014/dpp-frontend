@@ -24,7 +24,7 @@ export const AI_PAGES = [
   ['history', 'Scans and security', 'every scan by consumers: when, where, which product; suspected copies'],
   ['captureHistory', 'Staff scan records', 'work steps recorded by company staff'],
   ['recommendations', 'AI recommendations', 'what the AI suggests to a consumer'],
-  ['serviceRequests', '2nd life requests', 'second life repair, buy back, resell, resale and recycling requests'],
+  ['serviceRequests', 'Second life services', 'second life repair, buy back, resell, resale and recycling requests'],
   ['companies', 'Companies', 'the brand companies'],
   ['employeeAuditLog', 'Employees', 'staff of a company'],
   ['users', 'Consumers', 'consumer accounts'],

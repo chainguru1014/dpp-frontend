@@ -285,10 +285,10 @@ const GLASS = {
 const NAV_LABELS = {
   home: 'Home', dashboard: 'Analytics dashboard', products: 'Products', generateCode: 'Generate codes', captureHistory: 'Staff scan records',
   shipmentInspection: 'Shipments', rfidScan: 'RFID scanning', history: 'Scans and security', lca: 'Sustainability',
-  serviceRequests: '2nd life requests', recommendations: 'AI recommendations', notifications: 'Announcements',
+  serviceRequests: 'Second life services', recommendations: 'AI recommendations', notifications: 'Announcements',
   companies: 'Companies', processSteps: 'Workflows', employeeAuditLog: 'Employees', users: 'Consumers', brand: 'Company profile',
-  rentalInventory: 'Rental pieces', rentals: 'Rental requests', rentalCleaning: 'Rental care', rentalSettings: 'Rental settings',
-  preOwned: 'Pre-owned pieces', recycling: 'Recycling', secondLifeSettings: 'Second life settings',
+  rentalInventory: 'Rental inventory', rentals: 'Rentals', rentalCleaning: 'Rental care', rentalSettings: 'Rental settings',
+  preOwned: 'Resale inventory', recycling: 'Recycling', secondLifeSettings: 'Second life settings',
 };
 const MOBILE_NAV_WIDTH = 260;
 
@@ -2581,7 +2581,7 @@ const InnerPage = () => {
         ['itemSearch', 'Product analysis', TravelExploreIcon, true],
         ['generateCode', isAdmin ? 'Product codes' : 'Generate codes', QrCode2Icon, canSeeGenerateCode],
         // The same inventory, read only (design A37).
-        ['rentalInventory', 'Rental pieces', AllInboxIcon, true],
+        ['rentalInventory', 'Rental inventory', AllInboxIcon, true],
         ['captureHistory', 'My scan records', FactCheckIcon, canSeeCaptureHistory],
         ['rfidScan', 'RFID scanning', RfidIcon, canSeeRfidScan],
       ],
@@ -2614,17 +2614,24 @@ const InnerPage = () => {
         ['rfidScan', 'RFID scanning', RfidIcon, canSeeRfidScan],
       ],
     },
-    // Rented pieces, their rentals and care; then consumers' own pieces:
-    // repair, resale, recycling requests and the pre-owned rail.
+    // Rented pieces, their rentals and care (client 2026-12-23: own group).
     {
       key: 'rental',
+      title: 'Rental management',
+      items: [
+        ['rentalInventory', 'Rental inventory', AllInboxIcon, true],
+        ['rentals', 'Rentals', EventNoteIcon, true],
+        ['rentalCleaning', 'Rental care', DryCleaningIcon, true],
+      ],
+    },
+    // Consumers' own pieces: repair, buy back and recycling, and the pieces
+    // bought back for resale.
+    {
+      key: 'secondLife',
       title: 'Second life',
       items: [
-        ['rentalInventory', 'Rental pieces', AllInboxIcon, true],
-        ['rentals', 'Rental requests', EventNoteIcon, true],
-        ['rentalCleaning', 'Rental care', DryCleaningIcon, true],
-        ['serviceRequests', '2nd life requests', HandymanIcon, canSeeItemSearch, ['recycling', 'secondLifeSettings']],
-        ['preOwned', 'Pre-owned pieces', SellOutlinedIcon, canSeeItemSearch],
+        ['serviceRequests', 'Second life services', HandymanIcon, canSeeItemSearch, ['recycling', 'secondLifeSettings']],
+        ['preOwned', 'Resale inventory', SellOutlinedIcon, canSeeItemSearch],
       ],
     },
     isAdmin ? {

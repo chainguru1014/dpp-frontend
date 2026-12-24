@@ -75,7 +75,7 @@ export default function HomePage({
   // Rental work waiting (approve, late, not back, returns to decide).
   const [rentalTodo, setRentalTodo] = useState(null);
   const [rental, setRental] = useState(null);
-  // 2nd life requests waiting (second-life design A02, 2026-12-21).
+  // Second life services waiting (second-life design A02, 2026-12-21).
   const [slTodo, setSlTodo] = useState(null);
   // Live (2026-12-21): a rental or second-life change reloads the figures
   // and what is waiting.
@@ -116,7 +116,7 @@ export default function HomePage({
         const plural = (n, one, many) => (n === 1 ? one : many.replace('{n}', fmt(n)));
         if (d.toQuote + d.toSend > 0) list.push({ key: 'sl-quote', title: isAdmin ? plural(d.toQuote + d.toSend, 'A repair quote to send', '{n} repair quotes to send') : plural(d.toQuote + d.toSend, 'Send a repair quote', 'Send {n} repair quotes'), sub: 'Pieces handed in for repair', Icon: ReceiptLongOutlinedIcon, page: 'serviceRequests' });
         if (d.toCheck + d.toGiveBack > 0) list.push({ key: 'sl-offer', title: isAdmin ? plural(d.toCheck, 'A final offer to make', '{n} final offers to make') : plural(d.toCheck, 'Make a final offer', 'Make {n} final offers'), sub: plural(d.toCheck, 'A piece handed in to sell back', '{n} pieces handed in to sell back'), Icon: SellOutlinedIcon, page: 'serviceRequests' });
-        if (d.preOwned?.toList > 0) list.push({ key: 'sl-list', title: isAdmin ? plural(d.preOwned.toList, 'A pre-owned piece to list', '{n} pre-owned pieces to list') : plural(d.preOwned.toList, 'List a pre-owned piece', 'List {n} pre-owned pieces'), sub: 'Bought back and checked', Icon: SellOutlinedIcon, page: 'preOwned' });
+        if (d.preOwned?.toList > 0) list.push({ key: 'sl-list', title: isAdmin ? plural(d.preOwned.toList, 'A piece to list for resale', '{n} pieces to list for resale') : plural(d.preOwned.toList, 'List a piece for resale', 'List {n} pieces for resale'), sub: 'Bought back and checked', Icon: SellOutlinedIcon, page: 'preOwned' });
         if (d.bag && d.bag.pieces >= d.bag.capacity) list.push({ key: 'sl-bag', title: isAdmin ? 'A recycling bag is full' : 'Send the recycling bag', sub: `${d.bag.ref}, ${d.bag.pieces} pieces`, Icon: RecyclingIcon, page: 'recycling' });
         setSlTodo(list);
       });
@@ -186,9 +186,9 @@ export default function HomePage({
       ['captureHistory', 'My scan records', FactCheckOutlinedIcon, 'All scans you recorded, by date', 'View my scan records'],
       ['rfidScan', 'RFID scanning', NfcIcon, 'Read RFID tags with a connected reader'],
     ] },
-    // Rental pieces on the employee's Home too (client 2026-12-23).
-    { title: 'Rental pieces', line: 'Each rental piece’s status, place and due date. You receive and send them in the app.', Icon: AllInboxOutlinedIcon, Art: 'people', items: [
-      ['rentalInventory', 'Rental pieces', AllInboxOutlinedIcon, 'Every piece for rent, its place and its consumer', 'View rental pieces'],
+    // Rental inventory on the employee's Home too (client 2026-12-23).
+    { title: 'Rental inventory', line: 'Each rental piece’s status, place and due date. You receive and send them in the app.', Icon: AllInboxOutlinedIcon, Art: 'people', items: [
+      ['rentalInventory', 'Rental inventory', AllInboxOutlinedIcon, 'Every piece for rent, its place and its consumer', 'View rental inventory'],
     ] },
     { title: 'Products', line: 'Your company’s products, and where, when and by whom each was scanned.', Icon: Inventory2OutlinedIcon, Art: 'parcel', items: [
       ['products', 'Products', Inventory2OutlinedIcon, 'Your company’s product list', 'View products'],
@@ -208,12 +208,14 @@ export default function HomePage({
       ['captureHistory', 'Staff scan records', FactCheckOutlinedIcon, 'Scans recorded by staff in the app'],
       ['rfidScan', 'RFID scanning', NfcIcon, 'Read RFID tags with a connected reader'],
     ] },
-    { title: 'Second life', line: isAdmin ? 'Follow every company’s rentals, rental care and consumers’ 2nd life requests.' : 'Approve rentals, follow cleaning and repair, answer 2nd life requests and list pre-owned pieces.', Icon: RecyclingIcon, Art: 'people', items: [
-      ['rentals', 'Rental requests', EventNoteOutlinedIcon, 'Consumers’ rental requests and every rental until the piece is back', isAdmin ? 'View rental requests' : 'Review rental requests'],
-      ['rentalInventory', 'Rental pieces', AllInboxOutlinedIcon, 'Every piece for rent, its place and its consumer'],
+    { title: 'Rental management', line: isAdmin ? 'Follow every company’s rental inventory, rentals and rental care.' : 'Approve rentals, follow each rental piece and its cleaning and repair.', Icon: EventNoteOutlinedIcon, Art: 'people', items: [
+      ['rentals', 'Rentals', EventNoteOutlinedIcon, 'Consumers’ rental requests and every rental until the piece is back', isAdmin ? 'View rentals' : 'Review rentals'],
+      ['rentalInventory', 'Rental inventory', AllInboxOutlinedIcon, 'Every piece for rent, its place and its consumer'],
       ['rentalCleaning', 'Rental care', DryCleaningOutlinedIcon, 'Cleaning and repair of rental pieces, at the cleaner or the atelier'],
-      ['serviceRequests', '2nd life requests', HandymanOutlinedIcon, 'Consumers’ repair, buy-back and recycling requests'],
-      ['preOwned', 'Pre-owned pieces', SellOutlinedIcon, 'Pieces bought back, to list in the boutique'],
+    ] },
+    { title: 'Second life', line: isAdmin ? 'Follow consumers’ repair, buy-back and recycling requests and the resale inventory.' : 'Answer repair, buy-back and recycling requests and list pieces for resale.', Icon: RecyclingIcon, Art: 'parcel', items: [
+      ['serviceRequests', 'Second life services', HandymanOutlinedIcon, 'Consumers’ repair, buy-back and recycling requests', isAdmin ? 'View services' : 'Answer requests'],
+      ['preOwned', 'Resale inventory', SellOutlinedIcon, 'Pieces bought back, to list in the boutique'],
     ] },
     isAdmin
       ? { title: 'Administration', line: 'Manage companies, staff and consumer accounts, and send announcements.', Icon: BusinessOutlinedIcon, Art: 'buildings', items: [
@@ -222,7 +224,7 @@ export default function HomePage({
         ['users', 'Consumers', PersonOutlineIcon, 'Consumer app accounts', 'Manage consumers'],
         ['notifications', 'Announcements', CampaignOutlinedIcon, 'Messages to every app user'],
       ] }
-      : { title: 'Your organisation', line: 'Update your company profile, manage staff, and set rental and 2nd life rules.', Icon: BusinessOutlinedIcon, Art: 'buildings', items: [
+      : { title: 'Your organisation', line: 'Update your company profile, manage staff, and set rental and second life rules.', Icon: BusinessOutlinedIcon, Art: 'buildings', items: [
         ['brand', 'Company profile', StorefrontOutlinedIcon, 'What consumers see of your brand', 'Manage company profile'],
         ['employeeAuditLog', 'Employees', GroupsOutlinedIcon, 'Staff accounts and passwords', 'Manage employees'],
         ['rentalSettings', 'Rental settings', TuneIcon, 'Prices, deposits, cleaning partners and fees'],

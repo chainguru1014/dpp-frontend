@@ -40,7 +40,7 @@ const PAGE_HELP = {
     text: 'Shows codes that behave like copies, for example one scanned in two distant places minutes apart. Location can be wrong (a VPN, for instance), so look at the code’s history first. “Mark as suspected copy” warns everyone who scans that code.',
   },
   serviceRequests: {
-    title: '2nd life requests',
+    title: 'Second life services',
     text: 'Requests consumers sent from the app for repair, resale, rental or recycling. Press “Answer” to accept, decline or complete one and to write the consumer a message; they are notified each time. Consumers can only send a request for a service you switched on in the product (step 4, “Repair & disposal”).',
   },
   history: {

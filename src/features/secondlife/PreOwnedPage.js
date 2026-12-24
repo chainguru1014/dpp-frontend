@@ -45,14 +45,14 @@ function PieceView({ token, code, onChanged, onBack }) {
     <Box sx={{ display: 'flex', gap: 1 }}>
       {!viewOnly && p.status === 'listed' && <Outlined onClick={() => act({ action: 'unlist' }, '')}>Take out of the shop</Outlined>}
       {!viewOnly && p.status === 'listed' && <Primary onClick={() => act({ action: 'sold' }, 'sold')}>Mark as sold</Primary>}
-      {!viewOnly && ['house', 'listed'].includes(p.status) && <Primary onClick={() => setDlg('list')}>{p.status === 'listed' ? 'Change the price' : 'List as pre-owned'}</Primary>}
+      {!viewOnly && ['house', 'listed'].includes(p.status) && <Primary onClick={() => setDlg('list')}>{p.status === 'listed' ? 'Change the price' : 'List for resale'}</Primary>}
     </Box>
   );
   return (
     <>
       {/* The top bar says what page this is; the piece's name heads the
           content (client 2026-12-23). */}
-      <PageHeader title="Pre-owned piece" actions={actions} />
+      <PageHeader title="Resale piece" actions={actions} />
       <Typography component="h2" sx={{ fontSize: 'clamp(20px, 2.6vh, 26px)', fontWeight: 300, color: '#1b1f27', mb: 1.5, lineHeight: 1.3 }}>{p.productName}, {p.code}</Typography>
       <Grid2>
         <Card>
@@ -76,7 +76,7 @@ function PieceView({ token, code, onChanged, onBack }) {
           <Steps items={(p.history || []).slice().reverse().map((h, i) => [h.text, `${when(h.at)}${h.place ? `, ${h.place}` : ''}`, i === 0 ? 'now' : 'done'])} />
         </Card>
       </Grid2>
-      <FormDialog open={dlg === 'list'} title="List as pre-owned" onClose={() => setDlg('')}
+      <FormDialog open={dlg === 'list'} title="List for resale" onClose={() => setDlg('')}
         actions={<><Outlined onClick={() => setDlg('')}>Cancel</Outlined><Primary disabled={!(Number(form.price) > 0)} onClick={() => act({ action: 'list', price: Number(form.price), place: form.place }, 'listed')}>{`List for ${euro(Number(form.price) || 0)}`}</Primary></>}>
         <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
           <TextField label="Price, incl. VAT" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value.replace(/[^\d]/g, '') })} InputProps={{ startAdornment: '€' }} helperText={`Suggested ${euro(d.suggested)}`} />
@@ -85,7 +85,7 @@ function PieceView({ token, code, onChanged, onBack }) {
         <Words>Consumers see it as pre-owned, with its passport and the number of owners before.</Words>
       </FormDialog>
       <Tell open={dlg === 'listed'} title="Listed" onClose={() => setDlg('')} text={`${p.productName} is in the pre-owned shop at ${euro(p.listing?.price)}.`} buttons={[['OK', () => setDlg('')]]} />
-      {/* After a sale, back to Pre-owned pieces (client 2026-12-23). */}
+      {/* After a sale, back to Resale inventory (client 2026-12-23). */}
       <Tell open={dlg === 'sold'} title="Sold" onClose={() => (onBack ? onBack() : setDlg(''))} text="The sale is in the piece’s passport." buttons={[['OK', () => (onBack ? onBack() : setDlg(''))]]} />
     </>
   );
@@ -111,13 +111,13 @@ export default function PreOwnedPage({ token }) {
   const value = items.reduce((n, p) => n + (p.status === 'house' ? p.suggested : p.listing?.price || 0), 0);
   return (
     <>
-      <PageHeader title="Pre-owned pieces" />
-      <BarTabs dense value={tab} onChange={setTab} label="Pre-owned pieces" tabs={TABS} />
+      <PageHeader title="Resale inventory" />
+      <BarTabs dense value={tab} onChange={setTab} label="Resale inventory" tabs={TABS} />
       <Col gap="18px">
         <Figures>
           <Figure Icon={LocalOfferOutlinedIcon} label="To list" value={c.house || 0} sub="Bought back, checked" onClick={() => setTab('house')} />
           <Figure Icon={StorefrontOutlinedIcon} label="Listed" value={c.listed || 0} sub="In the boutiques" onClick={() => setTab('listed')} />
-          <Figure Icon={CheckCircleOutlineIcon} label="Sold" value={c.sold || 0} sub="As pre-owned" onClick={() => setTab('sold')} />
+          <Figure Icon={CheckCircleOutlineIcon} label="Sold" value={c.sold || 0} sub="Resold" onClick={() => setTab('sold')} />
           <Figure Icon={EuroIcon} label={tab === 'sold' ? 'Sold for' : 'Value'} value={euro(value)} sub={TABS.find((t) => t[0] === tab)[1]} />
         </Figures>
         {!data ? <Loader label="Loading pieces…" /> : (
