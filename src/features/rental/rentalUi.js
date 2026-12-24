@@ -132,13 +132,13 @@ export function Figure({ Icon, label, value, sub, onClick, on }) {
   );
 }
 /** A detail page's buttons: right under the last card of its right
- *  column, on the right, each up to 380 wide (client 2026-12-24: not in the
- *  top bar, and not far down at the window's bottom). */
+ *  column, together as wide as the column (client 2026-12-24: not in the
+ *  top bar, not far down at the window's bottom; then full width). */
 export function ActionBar({ children }) {
   const kids = React.Children.toArray(children).filter(Boolean);
   if (!kids.length) return null;
   return (
-    <Box sx={{ display: 'flex', gap: 1.5, justifyContent: 'flex-end', flexWrap: 'wrap', '& > *': { flex: '1 1 0', minHeight: 48, maxWidth: 380, whiteSpace: 'nowrap' } }}>{kids}</Box>
+    <Box sx={{ display: 'flex', gap: 1.5, justifyContent: 'flex-end', flexWrap: 'wrap', '& > *': { flex: '1 1 0', minHeight: 48, whiteSpace: 'nowrap' } }}>{kids}</Box>
   );
 }
 
