@@ -18,7 +18,7 @@ import { useBackTrail } from '../../utils/pageBack';
 import { notifyError } from '../../utils/feedbackBus';
 import { rentalApi, takeRentalItem, openRentalItem } from './rentalApi';
 import {
-  Badge, Card, CardHead, Choices, Col, Figure, Figures, FormDialog, Grid2, KV, Link, Muted, NAVY, Outlined,
+  FitLine, Badge, Card, CardHead, Choices, Col, Figure, Figures, FormDialog, Grid2, KV, Link, Muted, NAVY, Outlined,
   PieceCell, Pills, Primary, STATUS, Steps, Table, Tell, Words, day, euro, img, period, rentalStatus, when, useFitList
 } from './rentalUi';
 import QRCode from 'qrcode';
@@ -87,9 +87,9 @@ function UnitView({ token, code, canWrite, onOpenRental, onOpenCleaning, onOpenP
         <Grid2 cols="minmax(0, 5fr) minmax(0, 7fr)">
           <Col>
             <Card>
-              <Box component="img" alt={unit.productName} src={img(unit.image, 640)} sx={{ width: '100%', height: 'clamp(120px, calc(100vh - 560px), 300px)', objectFit: 'contain', bgcolor: '#f5f3ef', borderRadius: '16px' }} />
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', my: 1.5 }}>
-                <Typography component="h2" sx={{ fontSize: 22, fontWeight: 300 }}>{unit.productName}{unit.size ? `, ${unit.size}` : ''}</Typography>
+              <Box component="img" alt={unit.productName} src={img(unit.image, 640)} sx={{ width: '100%', height: 'clamp(110px, calc(100vh - 590px), 300px)', objectFit: 'contain', bgcolor: '#f5f3ef', borderRadius: '16px' }} />
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, my: 1 }}>
+                <FitLine component="h2" sx={{ fontSize: 22, fontWeight: 300, m: 0, flex: 1 }}>{unit.productName}{unit.size ? `, ${unit.size}` : ''}</FitLine>
                 <Badge strong>{STATUS[unit.status]}</Badge>
               </Box>
               <KV rows={[['Condition', unit.condition || '–'], ['Times rented', unit.rentals || 0], ['Place', [unit.place, unit.spot].filter(Boolean).join(', ') || '–'], ['Label', 'Woven label with QR, RFID, NFC']]} />
