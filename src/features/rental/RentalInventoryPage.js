@@ -281,11 +281,13 @@ export default function RentalInventoryPage({ token, isAdmin = false, readOnly =
             <Drop label={statusF.length ? `Status: ${statusF.length}` : 'Status: all'} onClick={() => setDlg('filter')} />
             <Drop label={placeF.length ? `Place: ${placeF.length}` : 'Place: all'} onClick={() => setDlg('filter')} />
             <Box sx={{ flex: 1 }} />
+            {/* Filters, Export and the count on one line, the count at the
+                right (client 2026-12-24). */}
             <Outlined startIcon={<FileDownloadOutlinedIcon />} onClick={() => setDlg('export')}>Export</Outlined>
+            {rows && <TopPager page={fitList.page} pageSize={fitList.per} total={rows.length} onChange={fitList.setPage} noun="pieces" sx={{ mb: 0 }} />}
           </Box>
           {!rows ? <Loader /> : (
             <>
-              <TopPager page={fitList.page} pageSize={fitList.per} total={(rows || []).length} onChange={fitList.setPage} noun="pieces" sx={{ mb: 0 }} />
               <Table bodyRef={fitList.ref} columns={[['Piece', 21], ['Status', 13], ['Place', 21], ['Consumer', 15], ['Due back', 13], ['Last scan', 17]]}
                 rows={fitList.slice(rows).map((r) => ({
                   key: r._id, onClick: () => setCode(r.code),

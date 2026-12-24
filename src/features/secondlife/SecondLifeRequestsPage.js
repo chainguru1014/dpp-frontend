@@ -302,12 +302,13 @@ export default function SecondLifeRequestsPage({ token, showCompany, onOpenPage,
           return <Figure key={label} Icon={Icon} label={label} value={value} sub={sub} onClick={onClick} on={on} />;
         })}</Figures>
         <FocusLine label={focus?.[1]} onClear={() => setFocus(null)} />
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        {/* To do / Completed and the count on one line (client 2026-12-24). */}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <Pills value={seg} onChange={setSeg} items={[['todo', 'To do'], ['done', 'Completed']]} />
+          {data && <TopPager page={fitList.page} pageSize={fitList.per} total={items.length} onChange={fitList.setPage} noun="requests" sx={{ mb: 0, ml: 'auto' }} />}
         </Box>
         {!data ? <Loader label="Loading requests…" /> : (
           <>
-            <TopPager page={fitList.page} pageSize={fitList.per} total={items.length} onChange={fitList.setPage} noun="requests" sx={{ mb: 0 }} />
             <Table bodyRef={fitList.ref} rowH={62} columns={[['Request', 11], ['Consumer', 17], ['Piece', 30], ['Hand-in', 18], ['Updated', 12], ['Status', 14]].concat(showCompany ? [['Company', 10]] : [])}
               rows={fitList.slice(items).map((r) => ({
                 key: r._id, onClick: () => setSel(r.ref),
