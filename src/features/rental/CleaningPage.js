@@ -70,16 +70,18 @@ function BatchView({ token, bkey, onOpenUnit, onChanged }) {
           <Figure Icon={PersonOutlineIcon} label={b.status === 'to_send' ? 'Pick-up' : 'Received by'} value={<span style={{ fontSize: 22 }}>{b.status === 'to_send' ? when(b.pickupAt).split(', ').pop() : (back[0]?.scannedBy || b.sentBy || '–')}</span>} sub={b.status === 'to_send' ? day(b.pickupAt) : 'RFID'} />
           <Figure Icon={ScheduleIcon} label={b.status === 'completed' ? 'Completed' : 'Back by'} value={<span style={{ fontSize: 22 }}>{day(b.status === 'completed' ? b.completedAt : b.backBy, false)}</span>} sub={b.from} />
         </Figures>
-        <Grid2>
+        {/* More room for the table, and a Next column wide enough for its
+            button at every laptop size (client 2026-12-24: Decide was cut). */}
+        <Grid2 cols="minmax(0, 8fr) minmax(0, 4fr)">
           <Col>
             {notBack.length > 0 && (
-              <Table rowH={66} columns={[[b.status === 'to_send' ? 'To send' : 'Not back', 34], ['Sent for', 28], ['Cleaner says', 20], ['Next', 18]]}
-                rows={notBack.map((i) => ({ key: i.code, cells: [<PieceCell unit={i} onClick={() => onOpenUnit(i.code)} />, i.reason, i.cleanerSays || '–', i.decision === 'repair' ? 'To the atelier' : i.decision === 'retire' ? 'Retired' : b.status === 'sent' && !viewOnly ? <Outlined size="small" onClick={() => { setItem(i); setChoice('wait'); setDlg('decide'); }}>Decide</Outlined> : '–'] }))} />
+              <Table rowH={66} columns={[[b.status === 'to_send' ? 'To send' : 'Not back', 32], ['Sent for', 26], ['Cleaner says', 18], ['Next', 24]]}
+                rows={notBack.map((i) => ({ key: i.code, cells: [<PieceCell unit={i} onClick={() => onOpenUnit(i.code)} />, i.reason, i.cleanerSays || '–', i.decision === 'repair' ? 'To the atelier' : i.decision === 'retire' ? 'Retired' : b.status === 'sent' && !viewOnly ? <Outlined size="small" sx={{ minWidth: 0, px: 2.5, whiteSpace: 'nowrap', maxWidth: '100%' }} onClick={() => { setItem(i); setChoice('wait'); setDlg('decide'); }}>Decide</Outlined> : '–'] }))} />
             )}
             {back.length > 0 && (
               <>
                 <TopPager page={backPage} pageSize={4} total={back.length} onChange={setBackPage} noun="pieces" sx={{ mb: 0 }} />
-                <Table rowH={70} columns={[['Back', 34], ['Sent for', 28], ['Result', 20], ['Scanned', 18]]}
+                <Table rowH={70} columns={[['Back', 32], ['Sent for', 26], ['Result', 18], ['Scanned', 24]]}
                   rows={back.slice((Math.min(backPage, Math.ceil(back.length / 4)) - 1) * 4, Math.min(backPage, Math.ceil(back.length / 4)) * 4).map((i) => ({ key: i.code, cells: [<PieceCell unit={i} onClick={() => onOpenUnit(i.code)} />, i.reason, 'Clean', i.scannedAt ? when(i.scannedAt).replace(/^Today, /, '') : '–'] }))} />
               </>
             )}

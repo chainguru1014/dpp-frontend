@@ -84,24 +84,16 @@ function UnitView({ token, code, canWrite, onOpenRental, onOpenCleaning, onOpenP
       <PageHeader title={unit.code} actions={actions} />
       <BarTabs dense value={tab} onChange={setTab} label="Piece" tabs={[['overview', 'Overview'], ['rentals', 'Rentals'], ['scans', 'Scans']]} />
       {tab === 'overview' && (
-        <Grid2 cols="minmax(0, 5fr) minmax(0, 7fr)">
+        <Grid2 cols="minmax(0, 5fr) minmax(0, 7fr)" sx={{ alignItems: 'stretch' }}>
           <Col>
-            <Card>
-              <Box component="img" alt={unit.productName} src={img(unit.image, 640)} sx={{ width: '100%', height: 'clamp(110px, calc(100vh - 590px), 300px)', objectFit: 'contain', bgcolor: '#f5f3ef', borderRadius: '16px' }} />
+            {/* The photo card alone on the left, as tall as the right side. */}
+            <Card sx={{ height: '100%' }}>
+              <Box component="img" alt={unit.productName} src={img(unit.image, 640)} sx={{ width: '100%', flex: '1 1 auto', minHeight: 140, height: 'clamp(140px, calc(100vh - 470px), 440px)', objectFit: 'contain', bgcolor: '#f5f3ef', borderRadius: '16px' }} />
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, my: 1 }}>
                 <FitLine component="h2" sx={{ fontSize: 22, fontWeight: 300, m: 0, flex: 1 }}>{unit.productName}{unit.size ? `, ${unit.size}` : ''}</FitLine>
                 <Badge strong>{STATUS[unit.status]}</Badge>
               </Box>
               <KV rows={[['Condition', unit.condition || '–'], ['Times rented', unit.rentals || 0], ['Place', [unit.place, unit.spot].filter(Boolean).join(', ') || '–'], ['Label', 'Woven label with QR, RFID, NFC']]} />
-            </Card>
-            <Card>
-              <CardHead title="Actions" />
-              <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.25, mt: 1.25 }}>
-                <Outlined disabled={!canWrite} onClick={() => { setStatus(unit.status); setReason(''); setDlg('status'); }}>Change status</Outlined>
-                <Outlined onClick={() => setDlg('print')}>Print label</Outlined>
-                <Outlined onClick={onOpenProducts}>Product page</Outlined>
-                <Outlined disabled={!canWrite || unit.status === 'retired'} onClick={() => setDlg('retire')}>Retire</Outlined>
-              </Box>
             </Card>
           </Col>
           <Col>
@@ -121,6 +113,16 @@ function UnitView({ token, code, canWrite, onOpenRental, onOpenCleaning, onOpenP
             <Card grow>
               <CardHead title="History" />
               <Steps items={history.slice(0, 7).map((h) => [h.text, [when(h.at), h.place, h.ref, h.by].filter(Boolean).join(', '), 'done'])} />
+            </Card>
+            {/* Under the history, the four in one line (client 2026-12-24). */}
+            <Card>
+              <CardHead title="Actions" />
+              <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 1.25, mt: 1.25, '& .MuiButton-root': { minWidth: 0, px: 1, whiteSpace: 'nowrap' } }}>
+                <Outlined disabled={!canWrite} onClick={() => { setStatus(unit.status); setReason(''); setDlg('status'); }}>Change status</Outlined>
+                <Outlined onClick={() => setDlg('print')}>Print label</Outlined>
+                <Outlined onClick={onOpenProducts}>Product page</Outlined>
+                <Outlined disabled={!canWrite || unit.status === 'retired'} onClick={() => setDlg('retire')}>Retire</Outlined>
+              </Box>
             </Card>
           </Col>
         </Grid2>
