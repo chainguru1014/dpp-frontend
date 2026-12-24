@@ -154,7 +154,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
   const scanFields = [
     { key: 'dates', label: 'When', type: 'daterange' },
     { key: 'product_id', label: 'Product', type: 'choice', options: productOptions.map((p) => ({ key: String(p._id), label: p.name || String(p._id) })) },
-    ...(isAppUser ? [] : [{ key: 'username', label: 'Scanned by', type: 'text', hint: 'a person’s name or email' }]),
+    ...(isAppUser ? [] : [{ key: 'username', label: 'Scanned by', type: 'text', hint: 'a consumer’s name' }]),
     { key: 'source', label: 'How it was opened', type: 'choice', options: SOURCES.map(([key, label]) => ({ key, label })) },
     { key: 'security', label: 'Security check', type: 'choice', options: SECURITY.map(([key, label]) => ({ key, label })) },
     { key: 'reaction', label: 'Reaction', type: 'choice', options: REACTIONS.map(([key, label]) => ({ key, label })) },
@@ -203,10 +203,11 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
         sortable: false,
         renderCell: (p) => (
           <Box sx={{ py: 0.75, minWidth: 0 }}>
-            <Typography variant="body1">{p.row.user?.name || 'Guest'}</Typography>
+            <Typography variant="body1">{p.row.user ? (p.row.user.name || 'Consumer') : 'Guest'}</Typography>
             <Typography variant="body2" color="text.secondary" noWrap>
-              {/* The email only: every row here is a consumer (client 2026-12-11). */}
-              {p.row.user ? (p.row.user.email || '') : 'Not signed in'}
+              {/* No email (GDPR, EU audit 2026-12-24): a private consumer ID,
+                  the same for all of one consumer's scans. */}
+              {p.row.user ? (p.row.user.ref ? `Consumer ID ${p.row.user.ref}` : '') : 'Not signed in'}
             </Typography>
           </Box>
         ),
