@@ -73,7 +73,10 @@ function RequestView({ token, rkey, onChanged, onOpenPage }) {
   const g = (d.grades || []).find((x) => x.grade === offer.grade);
   const minus = offer.flaws.length * (d.flawDeduction ?? 100);
   const total = quote.items.reduce((n, i) => n + (Number(i.price) || 0), 0);
-  const canDecline = !viewOnly && d.canWrite && !DONE.includes(st);
+  // The consumer declined the repair quote: the piece goes back as it
+  // was, with no repair step and nothing left to decline (client 2026-12-24).
+  const noRepair = r.kind === 'repair' && r.quote?.answer === 'declined';
+  const canDecline = !viewOnly && d.canWrite && !DONE.includes(st) && !noRepair;
   const actions = (
     <ActionBar>
       {canDecline && <Outlined onClick={() => setDlg('decline')}>Decline</Outlined>}
@@ -86,7 +89,7 @@ function RequestView({ token, rkey, onChanged, onOpenPage }) {
       {r.kind === 'recycle' && d.bag && <Outlined onClick={() => { openSecondLifeItem('recycling', d.bag.ref); onOpenPage('recycling'); }}>{`Bag ${d.bag.ref}`}</Outlined>}
     </ActionBar>
   );
-  const flow = r.kind === 'repair' ? ['requested', 'received', 'at_atelier', 'quote_sent', 'in_repair', 'ready', 'collected']
+  const flow = r.kind === 'repair' ? ['requested', 'received', 'at_atelier', 'quote_sent', ...(noRepair ? [] : ['in_repair']), 'ready', 'collected']
     : r.kind === 'resell' ? ['requested', 'received', 'offer_sent', 'paid'] : ['requested', 'in_bag', 'sent', 'recycled'];
   const at = flow.indexOf(st);
   // A short window (1280x720): lower rows, one line per step, so the page
@@ -100,7 +103,7 @@ function RequestView({ token, rkey, onChanged, onOpenPage }) {
     ? (r.history || []).slice().reverse().map((h, i) => [h.note || STAGE[h.stage] || '', `${when(h.at)}, ${h.by}`, i === 0 ? 'now' : 'done'])
     : flow.map((x, i) => {
       const h = (r.history || []).filter((y) => y.stage === x).pop();
-      return [STAGE[x], h ? `${when(h.at)}${h.by ? `, ${h.by}` : ''}` : '', i < at || (i === at && DONE.includes(st)) ? 'done' : i === at ? 'now' : 'next'];
+      return [noRepair && x === 'quote_sent' ? 'Quote declined' : STAGE[x], h ? `${when(h.at)}${h.by ? `, ${h.by}` : ''}` : '', i < at || (i === at && DONE.includes(st)) ? 'done' : i === at ? 'now' : 'next'];
     });
   const photos = [...(r.problem?.photos || []), ...(r.intake?.photos || [])];
   return (
