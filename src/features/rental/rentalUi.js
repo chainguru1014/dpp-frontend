@@ -131,13 +131,14 @@ export function Figure({ Icon, label, value, sub, onClick, on }) {
     </ButtonBase>
   );
 }
-/** A detail page's buttons: at the bottom of its right column, on the
- *  right, as on a rental request (client 2026-12-24: not in the top bar). */
+/** A detail page's buttons: right under the last card of its right
+ *  column, on the right, each up to 380 wide (client 2026-12-24: not in the
+ *  top bar, and not far down at the window's bottom). */
 export function ActionBar({ children }) {
   const kids = React.Children.toArray(children).filter(Boolean);
   if (!kids.length) return null;
   return (
-    <Box sx={{ mt: 'auto', display: 'flex', gap: 1.5, justifyContent: 'flex-end', flexWrap: 'wrap', '& > *': { flex: '1 1 0', minHeight: 48, maxWidth: 380, whiteSpace: 'nowrap' } }}>{kids}</Box>
+    <Box sx={{ display: 'flex', gap: 1.5, justifyContent: 'flex-end', flexWrap: 'wrap', '& > *': { flex: '1 1 0', minHeight: 48, maxWidth: 380, whiteSpace: 'nowrap' } }}>{kids}</Box>
   );
 }
 
