@@ -118,7 +118,7 @@ function RequestView({ token, rkey, onChanged, onOpenPage }) {
           </Card>
           {r.kind === 'repair' && r.quote?.total > 0 && (
             <Card>
-              <CardHead title="Quote" right={<Badge strong={!r.quote.answer}>{r.quote.answer === 'accepted' ? 'Accepted' : r.quote.answer === 'declined' ? 'Declined' : 'Waiting for the consumer'}</Badge>} />
+              <CardHead title="Quote" right={<Badge strong={!r.quote.answer}>{r.quote.answer === 'accepted' ? 'Accepted' : r.quote.answer === 'declined' ? 'Declined' : 'Consumer to reply'}</Badge>} />
               <KV rowH={tight ? 36 : 44} rows={[...r.quote.items.map((i) => [i.text, euro(i.price)]), ['Total', euro(r.quote.total)], ['Ready by', day(r.quote.readyBy)], r.repair?.collectCode && st === 'ready' ? ['Collection code', r.repair.collectCode] : null]} />
             </Card>
           )}
@@ -245,12 +245,12 @@ export default function SecondLifeRequestsPage({ token, showCompany, onOpenPage,
   const c = data?.counts?.[kind] || {};
   const n = (...st) => st.reduce((s, x) => s + (c[x] || 0), 0);
   const figures = kind === 'repair' ? [
-    [MoveToInboxOutlinedIcon, 'To hand in', n('requested'), 'Coming to the boutique'],
-    [ReceiptLongOutlinedIcon, 'To quote', n('received', 'at_atelier'), 'Handed in or at the atelier'],
-    [ScheduleIcon, 'Quote sent', n('quote_sent'), 'Waiting for the consumer'],
+    [MoveToInboxOutlinedIcon, 'To hand in', n('requested'), 'Not handed in yet'],
+    [ReceiptLongOutlinedIcon, 'To quote', n('received', 'at_atelier'), 'Waiting for a quote'],
+    [ScheduleIcon, 'Quote sent', n('quote_sent'), 'Consumer to reply'],
     [BuildOutlinedIcon, 'In repair', n('in_repair', 'ready'), `${n('ready')} ready to collect`],
   ] : kind === 'resell' ? [
-    [MoveToInboxOutlinedIcon, 'To hand in', n('requested'), 'Coming to the boutique'],
+    [MoveToInboxOutlinedIcon, 'To hand in', n('requested'), 'Not handed in yet'],
     [ReceiptLongOutlinedIcon, 'To check and offer', n('received'), 'Handed in'],
     [ScheduleIcon, 'Final offer', n('offer_sent'), `${n('returning')} to give back`],
     [LocalOfferOutlinedIcon, 'Pre-owned to list', summary?.preOwned?.toList || 0, `${summary?.preOwned?.listed || 0} listed`, () => onOpenPage('preOwned')],
