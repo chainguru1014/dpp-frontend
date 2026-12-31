@@ -5,6 +5,10 @@ import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined
 import MailOutlineIcon from '@mui/icons-material/MailOutline';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import { previewAccounts } from '../../helper';
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner';
+import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
+import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
 import AppleIcon from '@mui/icons-material/Apple';
 import { signInWithGoogle } from '../../features/auth/useGoogleAuth';
 import { useAppleAuth } from '../../features/auth/useAppleAuth';
@@ -12,7 +16,7 @@ import AuthShell, { DiamondRule, ThemedLogo } from '../AuthShell';
 import { compactMediaQuery } from '../../theme';
 import { notifyError } from '../../utils/feedbackBus';
 import { LEGAL_URL, PRIVACY_URL, SUPPORT_URL, TERMS_URL } from '../../constants/legal';
-import { CONCIERGE_AGREE, CONCIERGE_LEAD, CONCIERGE_TEXT, CONCIERGE_TITLE } from '../../constants/aiConcierge';
+import { CONCIERGE_AGREE, CONCIERGE_POINTS, CONCIERGE_TITLE } from '../../constants/aiConcierge';
 
 // The white sign-in card (client 2026-12-30, as the AI Concierge page): dark
 // blue words and icons, gradient buttons, thin lines.
@@ -65,9 +69,11 @@ const GoogleIcon = ({ color = AUTH_BLUE }) => (
 // Every control on the sign-in card is at least 48px tall with 16px+ text —
 // easy to read and to tap on an iPad (they used to be 27px with 13px text).
 const CONTROL_HEIGHT = 50;
+// 1.05rem in px: the words on the buttons, and the card's title.
+const BUTTON_TEXT = 16.8;
 const FIELD_BG = '#f4f7fb';
 const fieldSx = {
-  '& .MuiOutlinedInput-root': { borderRadius: '16px', bgcolor: FIELD_BG, color: AUTH_BLUE, '& .MuiOutlinedInput-notchedOutline': { borderColor: '#c9dcef' } },
+  '& .MuiOutlinedInput-root': { borderRadius: '999px', bgcolor: FIELD_BG, color: AUTH_BLUE, '& .MuiOutlinedInput-notchedOutline': { borderColor: '#c9dcef' } },
   // Chrome paints a picked autofill suggestion pale yellow; an inset shadow
   // is the only way to keep the field's own colour.
   '& input:-webkit-autofill, & input:-webkit-autofill:hover, & input:-webkit-autofill:focus': {
@@ -84,7 +90,11 @@ const fieldSx = {
 };
 const bigFieldSx = {
   ...fieldSx,
-  '& .MuiOutlinedInput-root': { ...fieldSx['& .MuiOutlinedInput-root'], minHeight: CONTROL_HEIGHT, fontSize: '1.05rem' },
+  '& .MuiOutlinedInput-root': { ...fieldSx['& .MuiOutlinedInput-root'], height: CONTROL_HEIGHT, fontSize: '1.05rem' },
+  // The icons well inside the pill's round ends (client 2026-12-31); the
+  // same room on both sides, so the words stay in the middle.
+  '& .MuiInputBase-adornedStart': { pl: 3 },
+  '& .MuiInputBase-adornedEnd': { pr: 2 },
 };
 // The laptop density rule in theme.js would shrink these to 40px; the
 // sign-in screen keeps its large controls everywhere.
@@ -287,10 +297,18 @@ const AuthPage = ({
 
   // The top of the card: the logo and one plain title, as it was at first
   // (client 2026-12-30: no WELCOME, serif title or diamond line here).
-  const head = (title) => (
+  // `onBack`: a back arrow at the card's top left, level with the logo
+  // (client 2026-12-31, in place of "Choose another role").
+  const head = (title, onBack) => (
     <Box sx={{ textAlign: 'center', flexShrink: 0, mb: 2 }}>
+      {onBack && (
+        <IconButton onClick={onBack} disabled={!!previewBusy} aria-label="Back" sx={{ position: 'absolute', left: { xs: 10, sm: 18 }, top: { xs: 22, sm: 33 }, width: 44, height: 44, color: AUTH_BLUE }}>
+          <ChevronLeftIcon sx={{ fontSize: 32 }} />
+        </IconButton>
+      )}
       <ThemedLogo width={{ xs: 140, sm: 168 }} />
-      <FitTitle sx={{ textAlign: 'center', mt: 1.5, color: AUTH_TEXT }}>{title}</FitTitle>
+      {/* The size of the words on the buttons (client 2026-12-31). */}
+      <FitTitle max={BUTTON_TEXT} sx={{ textAlign: 'center', mt: 1.5, color: AUTH_TEXT }}>{title}</FitTitle>
     </Box>
   );
 
@@ -421,7 +439,7 @@ const AuthPage = ({
     if (picked) {
       return (
         <AuthShell activeSlide={activeSlide}>
-          {head(`Sign in as ${picked[1]}`)}
+          {head(`Sign in as ${picked[1]}`, () => { setPickedRole(''); setPreviewError(''); })}
           <Box component="form" onSubmit={signIn} sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
             <TextField
               id="preview-email"
@@ -434,7 +452,7 @@ const AuthPage = ({
               fullWidth
               autoComplete="username"
               sx={bigFieldSx}
-              InputProps={{ startAdornment: <InputAdornment position="start"><MailOutlineIcon /></InputAdornment>, endAdornment: <InputAdornment position="end" aria-hidden><Box sx={{ width: 28 }} /></InputAdornment> }}
+              InputProps={{ startAdornment: <InputAdornment position="start"><MailOutlineIcon /></InputAdornment>, endAdornment: <InputAdornment position="end" aria-hidden><Box sx={{ width: 32 }} /></InputAdornment> }}
             />
             <TextField
               id="preview-password"
@@ -451,7 +469,7 @@ const AuthPage = ({
                 startAdornment: <InputAdornment position="start"><LockOutlinedIcon /></InputAdornment>,
                 endAdornment: (
                   <InputAdornment position="end">
-                    <IconButton onClick={() => setPwShow((v) => !v)} edge="end" aria-label={pwShow ? 'Hide password' : 'Show password'}>
+                    <IconButton onClick={() => setPwShow((v) => !v)} sx={{ width: 40, height: 40, mr: 0 }} aria-label={pwShow ? 'Hide password' : 'Show password'}>
                       {pwShow ? <VisibilityOffOutlinedIcon /> : <VisibilityOutlinedIcon />}
                     </IconButton>
                   </InputAdornment>
@@ -461,9 +479,6 @@ const AuthPage = ({
             {!!previewError && <Alert severity="error" role="alert">{previewError}</Alert>}
             <Button type="submit" variant="contained" fullWidth disabled={!!previewBusy} sx={bigButtonSx}>
               {previewBusy ? 'Signing in…' : 'Sign in'}
-            </Button>
-            <Button fullWidth disabled={!!previewBusy} onClick={() => { setPickedRole(''); setPreviewError(''); }} sx={quietButtonSx}>
-              Choose another role
             </Button>
             {legalLinks}
           </Box>
@@ -622,9 +637,11 @@ const AuthPage = ({
 // Right after a Supervisor or employee signs in (client 2026-12-23): the
 // AI Concierge note from the client's picture, in the sign-in card, with
 // I agree and Not now. Either one opens Home.
+const POINT_ICONS = [QrCodeScannerIcon, VerifiedUserOutlinedIcon, GroupsOutlinedIcon, LockOutlinedIcon];
 export const StaffConciergeWelcome = ({ activeSlide, onAgree, onNotNow }) => {
   // The whole note shows without scrolling: its type shrinks to the room
   // the card has (one step at a time, 15px down to 10.5px).
+  // Four points, each with its icon (client picture 2026-12-31).
   const textRef = useRef(null);
   const [size, setSize] = useState(15);
   useLayoutEffect(() => {
@@ -647,15 +664,28 @@ export const StaffConciergeWelcome = ({ activeSlide, onAgree, onNotNow }) => {
   }, []);
   const body = { fontWeight: 300, fontSize: 'var(--cw)', lineHeight: 1.45, ...onGlass };
   return (
-    <AuthShell activeSlide={activeSlide}>
+    // Wider than the sign-in card (client 2026-12-31).
+    <AuthShell activeSlide={activeSlide} cardSx={{ width: { xs: '100%', sm: 520, lg: 580 } }}>
       <ThemedLogo width={{ xs: 130, sm: 160 }} sx={{ mb: 1.25 }} />
       <Typography sx={{ textAlign: 'center', letterSpacing: 3, fontSize: 13, fontWeight: 400, flexShrink: 0, ...onGlass }}>WELCOME</Typography>
       <FitTitle max={26} min={16} sx={{ textAlign: 'center', fontFamily: SERIF, flexShrink: 0, ...onGlass }}>{CONCIERGE_TITLE}</FitTitle>
       <DiamondRule sx={{ my: 1.25 }} />
       <Box ref={textRef} style={{ '--cw': `${size}px` }} sx={{ flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: 'calc(var(--cw) * 0.7)' }}>
-        <Typography sx={{ ...body, fontWeight: 400, fontSize: 'calc(var(--cw) + 1px)', lineHeight: 1.35 }}>{CONCIERGE_LEAD}</Typography>
-        {CONCIERGE_TEXT.map((t) => <Typography key={t} sx={body}>{t}</Typography>)}
-        <Typography sx={{ ...body, fontWeight: 400, pt: 'calc(var(--cw) * 0.6)', borderTop: '1px solid var(--auth-line, rgba(27,79,114,0.25))' }}>
+        {CONCIERGE_POINTS.map(({ title, text }, i) => {
+          const Icon = POINT_ICONS[i];
+          return (
+            <Box key={title} sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
+              <Box aria-hidden sx={{ width: 'calc(var(--cw) * 3.3)', height: 'calc(var(--cw) * 3.3)', flexShrink: 0, borderRadius: '50%', bgcolor: 'var(--auth-icon-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Icon sx={{ fontSize: 'calc(var(--cw) * 1.8)', color: AUTH_BLUE }} />
+              </Box>
+              <Box sx={{ minWidth: 0 }}>
+                <Typography component="h2" sx={{ ...body, fontWeight: 500 }}>{title}</Typography>
+                <Typography sx={body}>{text}</Typography>
+              </Box>
+            </Box>
+          );
+        })}
+        <Typography sx={{ ...body, textAlign: 'center', px: { sm: 3 }, pt: 'calc(var(--cw) * 0.8)', borderTop: '1px solid var(--auth-line, rgba(27,79,114,0.25))' }}>
           {CONCIERGE_AGREE}
         </Typography>
       </Box>

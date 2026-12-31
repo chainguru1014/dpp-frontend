@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Box, Button, CircularProgress, Typography } from '@mui/material';
 import { PRIVACY_URL, TERMS_URL, LEGAL_URL, SUPPORT_URL } from '../constants/legal';
-import { CONCIERGE_AGREE, CONCIERGE_LEAD, CONCIERGE_TEXT, CONCIERGE_TITLE } from '../constants/aiConcierge';
+import { CONCIERGE_AGREE, CONCIERGE_POINTS, CONCIERGE_TITLE } from '../constants/aiConcierge';
 
 // Privacy policy, Terms of use and Legal notice inside the admin layout, with
 // the same left bar and top bar as every other page (client 2026-12-21). The
@@ -155,9 +155,11 @@ const LegalPage = ({ page, onOpenPage }) => {
             <Box sx={{ maxWidth: 820, mx: 'auto', px: { xs: 3, md: 5 }, pt: 4, pb: 6 }}>
               <Typography sx={{ fontSize: 13, fontWeight: 400, letterSpacing: 3, color: MUTED }}>WELCOME</Typography>
               <Typography component="h1" sx={{ fontSize: 28, fontWeight: 300, color: INK, lineHeight: 1.3 }}>{CONCIERGE_TITLE}</Typography>
-              <Typography sx={{ mt: 3, fontSize: 17, fontWeight: 400, color: NAVY, lineHeight: 1.6 }}>{CONCIERGE_LEAD}</Typography>
-              {CONCIERGE_TEXT.map((t) => (
-                <Typography key={t} component="p" sx={{ fontSize: 15, fontWeight: 300, color: INK, lineHeight: 1.75, my: 1.25 }}>{t}</Typography>
+              {CONCIERGE_POINTS.map(({ title, text }) => (
+                <Box key={title} sx={{ mt: 2.5 }}>
+                  <Typography component="h2" sx={{ fontSize: 17, fontWeight: 400, color: NAVY, lineHeight: 1.6 }}>{title}</Typography>
+                  <Typography component="p" sx={{ fontSize: 15, fontWeight: 300, color: INK, lineHeight: 1.75 }}>{text}</Typography>
+                </Box>
               ))}
               <Typography component="p" sx={{ mt: 2.5, pt: 2.5, borderTop: `1px solid ${LINE}`, fontSize: 15, fontWeight: 400, color: INK, lineHeight: 1.75 }}>{CONCIERGE_AGREE}</Typography>
             </Box>
