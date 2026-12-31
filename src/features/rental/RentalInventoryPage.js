@@ -88,7 +88,7 @@ function UnitView({ token, code, canWrite, onOpenRental, onOpenCleaning, onOpenP
           <Col>
             {/* The photo card alone on the left, as tall as the right side. */}
             <Card sx={{ height: '100%' }}>
-              <Box component="img" alt={unit.productName} src={img(unit.image, 640)} sx={{ width: '100%', flex: '1 1 auto', minHeight: 140, height: 'clamp(140px, calc(100vh - 470px), 440px)', objectFit: 'contain', bgcolor: '#f5f3ef', borderRadius: '16px' }} />
+              <Box component="img" alt={unit.productName} src={img(unit.image, 640)} sx={{ width: '100%', flex: '1 1 auto', minHeight: 140, height: 'clamp(140px, calc(100vh - 470px - var(--page-tabs-h, 0px)), 440px)', objectFit: 'contain', bgcolor: '#f5f3ef', borderRadius: '16px' }} />
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, my: 1 }}>
                 <FitLine component="h2" sx={{ fontSize: 22, fontWeight: 300, m: 0, flex: 1 }}>{unit.productName}{unit.size ? `, ${unit.size}` : ''}</FitLine>
                 <Badge strong>{STATUS[unit.status]}</Badge>

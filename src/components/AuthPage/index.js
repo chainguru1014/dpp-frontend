@@ -285,14 +285,12 @@ const AuthPage = ({
 
   const setReg = (key) => (e) => setRegisterData((prev) => ({ ...prev, [key]: e.target.value }));
 
-  // The top of the card: the logo, WELCOME, the title in a serif face and a
-  // thin line with a diamond (client 2026-12-30).
-  const head = (title, eyebrow = 'WELCOME') => (
-    <Box sx={{ textAlign: 'center', flexShrink: 0 }}>
+  // The top of the card: the logo and one plain title, as it was at first
+  // (client 2026-12-30: no WELCOME, serif title or diamond line here).
+  const head = (title) => (
+    <Box sx={{ textAlign: 'center', flexShrink: 0, mb: 2 }}>
       <ThemedLogo width={{ xs: 140, sm: 168 }} />
-      {!!eyebrow && <Typography sx={{ mt: 1.5, letterSpacing: 3, fontSize: 13, fontWeight: 400, color: AUTH_TEXT }}>{eyebrow}</Typography>}
-      <FitTitle max={30} min={16} sx={{ textAlign: 'center', fontFamily: SERIF, mt: eyebrow ? 0.25 : 1.25, color: AUTH_TEXT }}>{title}</FitTitle>
-      <DiamondRule sx={{ mt: 1.5, mb: 2.25 }} />
+      <FitTitle sx={{ textAlign: 'center', mt: 1.5, color: AUTH_TEXT }}>{title}</FitTitle>
     </Box>
   );
 
@@ -300,7 +298,7 @@ const AuthPage = ({
   if (needsProfileCompletion) {
     return (
       <AuthShell activeSlide={activeSlide} cardSx={{ width: { xs: '100%', sm: 560 } }}>
-        {head('Your details', '')}
+        {head('Your details')}
         <Box component="form" onSubmit={handleProfileSubmit} sx={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
           <Typography color={AUTH_MUTED} sx={{ textShadow,  mb: 2 }}>
             Almost done. Please fill in these details to finish setting up your account. Fields marked * are required.

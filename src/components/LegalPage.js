@@ -131,7 +131,7 @@ const LegalPage = ({ page, onOpenPage }) => {
       const el = boxRef.current;
       if (!el) return;
       const card = el.getBoundingClientRect();
-      setHeight(Math.max(320, Math.floor(window.innerHeight - card.top - 16)));
+      setHeight(Math.max(320, Math.floor(window.innerHeight - card.top - 21)));
     };
     fit();
     const t = setTimeout(fit, 300);

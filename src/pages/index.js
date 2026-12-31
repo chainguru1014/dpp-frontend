@@ -184,6 +184,7 @@ import { normalizeDppTheme } from '../utils/dppTheme';
 import ManageCategoriesDialog from '../features/products/ManageCategoriesDialog';
 import CompanyManagementSection from '../features/admin/CompanyManagementSection';
 import PageHeader, { BarTabs } from '../components/PageHeader';
+import AppearanceMenu from '../components/AppearanceMenu';
 import AskField from '../components/AskField';
 import MediaSourceDialog from '../components/MediaSourceDialog';
 import PageHelp from '../components/PageHelp';
@@ -925,6 +926,26 @@ const InnerPage = () => {
   const editorPageWide = useMediaQuery('(min-width:800px)');
   const editorAsPage = editorPageWide && !quickAdd && canEditProducts;
   // Two pages under one menu item share a title, with tabs under the header.
+  // The tab strip's height, for pages that size themselves to the window
+  // (--page-tabs-h); when it changes they measure again, as on a resize.
+  const contentRef = React.useRef(null);
+  useEffect(() => {
+    const box = contentRef.current;
+    const strip = document.getElementById('page-tabs');
+    if (!box || !strip || typeof ResizeObserver === 'undefined') return undefined;
+    let last = 0;
+    const read = () => {
+      const h = Math.round(strip.getBoundingClientRect().height);
+      if (h === last) return;
+      last = h;
+      box.style.setProperty('--page-tabs-h', `${h}px`);
+      window.dispatchEvent(new Event('resize'));
+    };
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(strip);
+    return () => ro.disconnect();
+  }, []);
   // The toolbar's title: what the page's PageHeader reports, else its menu name.
   const [barTitles, setBarTitles] = useState({});
   const activePageRef = React.useRef(activePage);
@@ -2766,7 +2787,7 @@ const InnerPage = () => {
           <Box
             component="header"
             sx={{
-              display: 'flex', alignItems: 'center', gap: 1.5, flexShrink: 0, position: 'relative', zIndex: (t) => t.zIndex.drawer + 1,
+              display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 1.5 }, flexShrink: 0, position: 'relative', zIndex: (t) => t.zIndex.drawer + 1,
               height: BAR_H.roomy, pr: { xs: 1.5, md: 3 }, pl: { xs: 1.5, md: 0 }, [compactMediaQuery]: { pr: 2 },
               '@media (max-width:1366px)': { height: BAR_H.compact },
               background: BAR_BG, color: '#ffffff', boxShadow: '0 2px 10px rgba(18,58,86,0.18)',
@@ -2789,26 +2810,12 @@ const InnerPage = () => {
                 <ChevronLeftIcon sx={{ fontSize: 28 }} />
               </IconButton>
             )}
-            <Typography component="h1" sx={{ fontSize: { xs: 24, md: 30 }, '@media (min-width:900px) and (max-width:1366px)': { fontSize: 25 }, '@media (min-width:900px) and (max-width:1279px)': { fontSize: 22 }, lineHeight: 1.4 /* room for g, p and y: 1.2 cut their tails off (client 2026-12-21) */, color: '#ffffff', whiteSpace: 'nowrap', flexShrink: 0, overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: { xs: '50vw', md: 'none' } }}>
+            <Typography component="h1" sx={{ fontSize: { xs: 19, sm: 24, md: 30 }, '@media (min-width:900px) and (max-width:1366px)': { fontSize: 25 }, '@media (min-width:900px) and (max-width:1279px)': { fontSize: 22 }, lineHeight: 1.4 /* room for g, p and y: 1.2 cut their tails off (client 2026-12-21) */, color: '#ffffff', whiteSpace: 'nowrap', flexShrink: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {barTitles[activePage] || (activePage === 'newProduct' && isEditing ? 'Edit product' : navLabelOf(activePage))}
             </Typography>
-            {/* The page's tabs and its buttons come up here (PageHeader
-                portals them in); on narrow screens they stay on the page. */}
-            {/* Low resolutions: the tabs' words a little smaller, so every tab
-                shows in full (client 2026-12-11). */}
-            <Box id="toolbar-tabs" sx={{
-              display: 'none', '@media (min-width:1024px)': { display: 'flex' }, alignItems: 'center', flexShrink: 1, minWidth: 0,
-              // On the blue bar: white words on a see-through track, the
-              // chosen tab a white pill (client 2026-12-30: easy to see).
-              '& .MuiTabs-root': { backgroundColor: 'rgba(255,255,255,0.18)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.6)' },
-              '& .MuiTab-root': { color: '#ffffff' },
-              '& .MuiTab-root:hover': { backgroundColor: 'rgba(255,255,255,0.2)' },
-              '& .MuiTab-root.Mui-selected, & .MuiTab-root.Mui-selected:hover': { backgroundImage: 'none', backgroundColor: '#ffffff', color: '#1b4f72', boxShadow: '0 3px 10px rgba(0,0,0,0.22)' },
-              '& .MuiTab-root.Mui-disabled': { color: 'rgba(255,255,255,0.6)' },
-              '& .MuiTabs-scrollButtons': { color: '#ffffff' },
-              '@media (max-width:1366px)': { '& .MuiTab-root': { padding: '6px 14px', fontSize: '0.9375rem' } },
-              '@media (max-width:1300px)': { '& .MuiTab-root': { padding: '6px 11px', fontSize: '0.875rem' } },
-            }} />
+            {/* The page's buttons come up here (PageHeader portals them in);
+                on narrow screens they stay on the page. Its tabs are in the
+                strip over the content (#page-tabs, client 2026-12-30). */}
             <Box sx={{ flexGrow: 1 }} />
             {/* On every page the search box comes first and the page's
                 buttons sit on its right (client 2026-12-20). */}
@@ -2817,7 +2824,7 @@ const InnerPage = () => {
                 the search box gives way first. */}
             <Box id="toolbar-actions" sx={{
               display: 'none', '@media (min-width:1024px)': { display: 'flex' },
-              alignItems: 'center', gap: 1, flexShrink: 1, minWidth: 0, flexWrap: 'nowrap',
+              alignItems: 'center', gap: 1, flexShrink: 50 /* the search box gives way before the title */, flexWrap: 'nowrap',
               '& > .ask-field, & > :has(.ask-field)': { order: -1 },
               '& .ask-field': { flexShrink: 1, minWidth: 150 },
               // On the blue bar: the main button white, the others outlined.
@@ -2889,7 +2896,7 @@ const InnerPage = () => {
             onClose={() => setProfileMenuAnchor(null)}
             anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
             transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-            PaperProps={{ sx: { mt: 1, minWidth: 250, borderRadius: '14px', border: '1px solid #e3e8ef', boxShadow: '0 12px 32px rgba(31,51,97,0.14)' } }}
+            PaperProps={{ sx: { mt: 1, minWidth: 290, borderRadius: '14px', border: '1px solid #e3e8ef', boxShadow: '0 12px 32px rgba(31,51,97,0.14)' } }}
           >
             <Box sx={{ px: 2, pt: 1, pb: 1.5, display: 'flex', alignItems: 'center', gap: 1.5 }}>
               <Avatar src={getSizedFileUrl(company.avatar, 48)} sx={{ width: 40, height: 40, backgroundImage: 'linear-gradient(135deg,#2a78bd,#1b4f72)', color: '#fff', fontWeight: 300 }}>
@@ -2924,6 +2931,8 @@ const InnerPage = () => {
               Edit profile
             </MenuItem>
             )}
+            {/* The colour theme, as in the app's Account (client 2026-12-30). */}
+            <AppearanceMenu />
             {/* The legal pages behind one row that opens here (client
                 2026-12-20, as in the app's Settings). */}
             <MenuItem onClick={() => setLegalOpen((o) => !o)} aria-expanded={legalOpen}>
@@ -2989,10 +2998,28 @@ const InnerPage = () => {
           {navList}
         </Drawer>
 
+        <Box ref={contentRef} sx={{ flexGrow: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', bgcolor: '#eef1f5' }}>
+        {/* The page's tabs, at the top left of the content on every page and
+            window size, on the theme's gradient (client 2026-12-30). They stay
+            in sight while the page under them scrolls. PageHeader and BarTabs
+            portal them in; without tabs the strip is not there. */}
+        <Box id="page-tabs" sx={{
+          position: 'relative', zIndex: 1, flexShrink: 0, minWidth: 0, display: 'flex', alignItems: 'center',
+          px: { xs: 2, md: 4, xl: 5 }, [compactMediaQuery]: { px: 2.5 },
+          pt: { xs: '12px', md: '16px' }, '&:empty': { display: 'none' },
+          '@media (max-height:760px)': { pt: '12px' },
+          '& .MuiTabs-root': { maxWidth: '100%', flexShrink: 1, background: BAR_BG, boxShadow: '0 4px 14px rgba(18,58,86,0.22)' },
+          '& .MuiTab-root': { color: '#ffffff', flexShrink: 0 },
+          '& .MuiTab-root:hover': { backgroundColor: 'rgba(255,255,255,0.2)' },
+          '& .MuiTab-root.Mui-selected, & .MuiTab-root.Mui-selected:hover': { backgroundImage: 'none', backgroundColor: '#ffffff', color: '#1b4f72', boxShadow: '0 3px 10px rgba(0,0,0,0.22)' },
+          '& .MuiTab-root.Mui-disabled': { color: 'rgba(255,255,255,0.6)' },
+          '@media (max-width:899px)': { '& .MuiTab-root': { padding: '6px 14px', fontSize: '0.9375rem' } },
+        }} />
         <Box
           sx={{
             flexGrow: 1,
             minWidth: 0,
+            minHeight: 0,
             p: { xs: 2, md: 4, xl: 5 },
             [compactMediaQuery]: { p: 2.5 },
             pt: { xs: '14px !important', md: '18px !important' },
@@ -3529,7 +3556,7 @@ const InnerPage = () => {
               disableScrollLock: true,
               disableEnforceFocus: true,
               sx: { position: 'static', '& .MuiDialog-container': { display: 'block', height: 'auto' } },
-              PaperProps: { sx: { m: 0, width: '100%', maxWidth: 'none', maxHeight: 'none', height: 'calc(100vh - 120px)', borderRadius: '24px', border: '1px solid #dfe5ec', boxShadow: '0 8px 24px rgba(31,51,97,0.08)' } },
+              PaperProps: { sx: { m: 0, width: '100%', maxWidth: 'none', maxHeight: 'none', height: 'calc(100vh - 120px - var(--page-tabs-h, 0px))', borderRadius: '24px', border: '1px solid #dfe5ec', boxShadow: '0 8px 24px rgba(31,51,97,0.08)' } },
             } : {})}
           >
             {/* Data input / DPP UI Design: tabs in the shell's top bar. */}
@@ -4635,12 +4662,13 @@ const InnerPage = () => {
             {(productPanelMode === 'edit' || productPanelMode === 'experience' || productPanelMode === 'readiness') && !quickAdd && wideEditor && (
               <Box component="aside" aria-label="What consumers see" sx={{ flex: compactBar ? '0 0 300px' : '0 0 360px', borderLeft: 1, borderColor: 'divider', p: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1, overflowY: 'auto', bgcolor: '#f8fafc' }}>
                 <Suspense fallback={<Box sx={{ height: 620, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><CircularProgress size={28} /></Box>}>
-                  <AppDraftPhone product={{ ...formProduct, price: Number(price) || 0, currency, ...(formBrand ? { dppTheme: normalizeDppTheme(designDraft || formBrand.dppTheme) } : {}) }} width={compactBar ? 250 : 300} />
+                  <AppDraftPhone product={{ ...formProduct, price: Number(price) || 0, currency, ...(formBrand ? { dppTheme: normalizeDppTheme(designDraft || formBrand.dppTheme) } : {}) }} width={Math.max(190, Math.min(compactBar ? 250 : 300, Math.floor((winH - 272) / 2.08)))} />
                 </Suspense>
               </Box>
             )}
             </Box>
           </Dialog>
+        </Box>
         </Box>
       </Box>
 

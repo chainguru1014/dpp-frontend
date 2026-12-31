@@ -62,8 +62,8 @@ const eventIcon = (e) => {
 // The panels under the product, and the map's height: what the window leaves
 // under the top bar and the product card.
 const PANEL_SX = { bgcolor: '#fff', borderRadius: '24px', boxShadow: '0 1px 2px rgba(18,58,86,0.06)', p: 2 };
-const MAP_H = 'max(320px, calc(100vh - 330px))';
-const MAP_PANEL_H = 'max(380px, calc(100vh - 262px))';
+const MAP_H = 'max(320px, calc(100vh - 330px - var(--page-tabs-h, 0px)))';
+const MAP_PANEL_H = 'max(380px, calc(100vh - 262px - var(--page-tabs-h, 0px)))';
 // Activity in the window, a page at a time.
 // Activity events per page (client 2026-12-06: 4, so the window needs no scrolling).
 const ACT_PAGE = 4;

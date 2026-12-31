@@ -187,7 +187,7 @@ const GenerateAndPrintPanel = ({
           (client 2026-12-03). */}
       <BarTabs value={tab} onChange={setTab} label="Type of code" tabs={TABS.map((t) => [t.key, t.tab])} />
       {/* No explanation line under the product on any tab (client 2026-12-11). */}
-      <Box sx={{ mb: 2 }} />
+      <Box sx={{ mb: 2, '@media (max-height:800px)': { mb: 0 } }} />
 
       {tab === 'qr' && (
         <Box sx={CODE_CARD_SX}>
@@ -227,7 +227,7 @@ const GenerateAndPrintPanel = ({
             <CodeEmptyState icon={QrCode2Icon} title="No QR codes yet" text="Enter how many you need above and press Create. Each QR code is a unique label for one item." />
           )}
           {total > 0 && (
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, mb: 1.5 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, mb: 1.5, '@media (max-height:800px)': { mb: 0.75 } }}>
             <Typography variant="body2" color="text.secondary">
               {`${total > PAGE_SIZE ? `Showing ${startItem}–${endItem} of ${total}` : total} QR code${total === 1 ? '' : 's'} · ${Math.min(total, Number(selectedProduct?.printed_amount) || 0)} printed`}
             </Typography>
@@ -327,7 +327,7 @@ const GenerateAndPrintPanel = ({
           )}
           {securityTotal > 0 ? (
             <Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, mb: 1.5 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, mb: 1.5, '@media (max-height:800px)': { mb: 0.75 } }}>
                 <Typography variant="body2" color="text.secondary">
                   {securityTotal > PAGE_SIZE ? `Showing ${securityOffset + 1}–${Math.min(securityOffset + PAGE_SIZE, securityTotal)} of ${securityTotal} Security QR codes` : `${securityTotal} Security QR code${securityTotal === 1 ? '' : 's'}`}
                 </Typography>

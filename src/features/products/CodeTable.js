@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import LinkIcon from '@mui/icons-material/Link';
 import BadgeOutlinedIcon from '@mui/icons-material/BadgeOutlined';
 import { Box, Dialog, DialogContent, IconButton, Tooltip, Typography } from '@mui/material';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import { useFitGrid } from '../../hooks/useFitRows';
 import CloseIcon from '@mui/icons-material/Close';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
@@ -94,7 +95,9 @@ export const CODES_PER_PAGE = 16;
 export function useCodesPerPage() {
   // Each card one size, about as tall as wide (client 2026-12-09); the
   // window decides how many columns and rows fit.
-  const fit = useFitGrid({ itemW: 164, itemH: 164, gap: 8, below: 18 + 28, maxGrow: 24 });
+  // Low windows (1280 x 720): a little lower, so two rows show under the tabs.
+  const low = useMediaQuery('(max-height:800px)');
+  const fit = useFitGrid({ itemW: 164, itemH: low ? 148 : 164, gap: 8, below: 18 + 28, maxGrow: 24 });
   return [fit.ref, Math.max(1, fit.perPage), fit];
 }
 

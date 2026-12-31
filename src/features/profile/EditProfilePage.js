@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import {
-  Alert, Avatar, Box, Button, ButtonBase, Card, CircularProgress, IconButton, InputAdornment, TextField, Typography,
+  Alert, Avatar, Box, Button, Card, CircularProgress, IconButton, InputAdornment, TextField, Typography,
 } from '@mui/material';
 import PhotoCameraOutlinedIcon from '@mui/icons-material/PhotoCameraOutlined';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
@@ -12,11 +12,9 @@ import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined
 
 import { Backend_URL, uploadFile, getFileUrl, getSizedFileUrl } from '../../helper';
 import { useAuth } from '../auth/AuthContext';
-import { THEME_CHOICES, swatchOf, useColorTheme } from '../../themes/colorThemes';
 import AvatarDialog from './AvatarDialog';
 import { ContactLinksCard, VcardCard } from './ContactCards';
 import { readAsDataUrl } from './contact';
-import CheckIcon from '@mui/icons-material/Check';
 import PageHeader from '../../components/PageHeader';
 import CoverCropDialog from '../../components/CoverCropDialog';
 import { CROP, cropImage } from '../../components/ImageCrop';
@@ -69,7 +67,6 @@ export default function EditProfilePage() {
   const [pwBusy, setPwBusy] = useState(false);
   const [pwError, setPwError] = useState('');
   const [avatarOpen, setAvatarOpen] = useState(false);
-  const [colorTheme, setColorTheme] = useColorTheme();
   const coverInput = useRef(null);
 
   const load = () => {
@@ -174,7 +171,7 @@ export default function EditProfilePage() {
   if (loadError) {
     return (
       <Box>
-        <PageHeader title="Edit profile" description="Your picture, name, contact details, password and colour theme." />
+        <PageHeader title="Edit profile" description="Your picture, name, contact details and password." />
         <Alert severity="info" action={<Button onClick={load}>Try again</Button>}>{loadError}</Alert>
       </Box>
     );
@@ -189,7 +186,7 @@ export default function EditProfilePage() {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 'clamp(12px, 2vh, 20px)', minWidth: 0 }}>
-      <PageHeader title="Edit profile" description="Your picture, name, contact details, password and colour theme." />
+      <PageHeader title="Edit profile" description="Your picture, name, contact details and password." />
 
       {/* Cover image with the profile picture on it. */}
       <Card sx={{ ...CARD, overflow: 'hidden' }}>
@@ -292,27 +289,6 @@ export default function EditProfilePage() {
         <ContactLinksCard me={me} save={save} cardSx={CARD} pillSx={PILL} />
         <VcardCard me={me} save={save} reflect={reflect} cardSx={CARD} pillSx={PILL} />
       </Box>
-
-      {/* Colour theme (client 2026-12-24): the bars, buttons and gradients of
-          every page, on this browser, as in the app. */}
-      <Card sx={{ ...CARD, p: 3, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
-        <Box sx={{ flex: '1 1 260px' }}>
-          <Typography component="h2" sx={{ fontSize: 20, ...LIGHT, color: '#1c1c1e' }}>Colour theme</Typography>
-          <Typography sx={{ fontSize: 14.5, ...LIGHT, color: '#5f6b7a' }}>Changes the bars and buttons on every page at once, on this browser.</Typography>
-        </Box>
-        <Box role="radiogroup" aria-label="Colour theme" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.25 }}>
-          {THEME_CHOICES.map(({ key, label }) => {
-            const on = key === colorTheme;
-            return (
-              <ButtonBase key={key} role="radio" aria-checked={on} onClick={() => setColorTheme(key)}
-                sx={{ gap: 1, pl: 0.75, pr: 2, height: 48, borderRadius: '999px', fontFamily: 'inherit', fontSize: 15, color: '#1c1c1e', boxShadow: on ? 'inset 0 0 0 2px #1b4f72' : 'inset 0 0 0 1px #d5dce4', '&:hover': { bgcolor: '#f4f7fb' }, '&:focus-visible': { outline: '2px solid #1b4f72', outlineOffset: 2 } }}>
-                <Box aria-hidden style={{ backgroundImage: swatchOf(key) }} sx={{ width: 34, height: 34, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>{on && <CheckIcon sx={{ fontSize: 20 }} />}</Box>
-                {label}
-              </ButtonBase>
-            );
-          })}
-        </Box>
-      </Card>
     </Box>
   );
 }

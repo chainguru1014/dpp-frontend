@@ -158,9 +158,9 @@ const theme = createTheme({
       },
     },
     // Tabs (client 2026-12-30, easy to see): dark words on a coloured track
-    // with a line round it; the chosen one a filled gradient pill. In the blue
-    // top bar they turn round: a white pill on a see-through white track
-    // (pages/index.js, #toolbar-tabs).
+    // with a line round it; the chosen one a filled gradient pill. A page's own
+    // tabs over the content turn round: a white pill on the gradient track
+    // (pages/index.js, #page-tabs).
     MuiTabs: {
       styleOverrides: {
         root: {

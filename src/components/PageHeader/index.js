@@ -6,6 +6,15 @@ import { Box, CircularProgress, IconButton, ListItemIcon, Menu, MenuItem, Tab, T
 import PageHeaderContext from './PageHeaderContext';
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
 
+// A place in the shell (pages/index.js) that a page draws into. Found at once
+// when the shell is already there, so the page is measured with it in place.
+function useSlot(id) {
+  const [slot, setSlot] = useState(() => (typeof document === 'undefined' ? null : document.getElementById(id)));
+  useEffect(() => { setSlot(document.getElementById(id)); }, [id]);
+  return slot;
+}
+const inSlot = (node, slot) => (slot ? createPortal(node, slot) : node);
+
 // The top of every admin page, always the same: a large title, one short
 // line saying what the page is for, the page's one main button (`actions`)
 // and, behind a "⋯" button, everything else you can do here (`moreActions`:
@@ -27,17 +36,15 @@ const PageHeader = ({ title: ownTitle, description, actions, moreActions, icon, 
   // this row keeps only the page's buttons and tabs.
   useEffect(() => { if (title) reportBarTitle(title); }, [title]);
   const hasActions = !!actions || more.length > 0;
-  // Wide screens: the buttons and tabs sit in the shell's top bar.
+  // Wide screens: the buttons sit in the shell's top bar. The tabs sit in
+  // the strip at the top left of the content, at every size (client 2026-12-30).
   const wide = useMediaQuery('(min-width:1024px)');
-  const [slots, setSlots] = useState({ actions: null, tabs: null });
-  useEffect(() => {
-    setSlots({ actions: document.getElementById('toolbar-actions'), tabs: document.getElementById('toolbar-tabs') });
-  }, []);
-  const inBar = (node, slot) => (wide && slots[slot] ? createPortal(node, slots[slot]) : node);
+  const actionsSlot = useSlot('toolbar-actions');
+  const tabsSlot = useSlot('page-tabs');
 
   return (
     <>
-    {hasActions && inBar(
+    {hasActions && inSlot(
     <Box
       sx={{
         display: 'flex',
@@ -115,38 +122,37 @@ const PageHeader = ({ title: ownTitle, description, actions, moreActions, icon, 
           )}
         </Box>
       )}
-    </Box>, 'actions'
+    </Box>, wide ? actionsSlot : null
     )}
     {aboveTabs && <Box sx={{ mb: 3 }}>{aboveTabs}</Box>}
-    {tabs.length > 1 && inBar(
+    {tabs.length > 1 && inSlot(
       <Tabs
         value={shared.active}
         onChange={(e, v) => shared.onChange(v)}
-        sx={{ mb: wide ? 0 : 3, ml: wide ? 2 : 0 }}
+        variant="scrollable"
+        scrollButtons={false}
+        sx={{ mb: tabsSlot ? 0 : 3 }}
       >
         {tabs.map(([page, label]) => <Tab key={page} value={page} label={label} />)}
-      </Tabs>, 'tabs'
+      </Tabs>, tabsSlot
     )}
     </>
   );
 };
 
-// A page's own segmented tabs, shown in the shell's top bar beside the title
-// on wide screens (as Sustainability's Life cycle / ESG), in the page on
-// narrow ones. tabs: [[value, label]].
-// The theme draws the tabs (gradient on the chosen one, client 2026-12-09).
+// A page's own tabs, in the strip at the top left of the content on every
+// page and window size (client 2026-12-30). tabs: [[value, label]].
+// The strip draws them on the theme's gradient (pages/index.js, #page-tabs).
 export const SEGMENT_SX = {};
 export function BarTabs({ value, onChange, tabs, label, dense = false }) {
-  const wide = useMediaQuery('(min-width:1024px)');
-  const [slot, setSlot] = useState(null);
-  useEffect(() => { setSlot(document.getElementById('toolbar-tabs')); }, []);
+  const slot = useSlot('page-tabs');
   const node = (
     <Tabs value={value} onChange={(e, v) => onChange(v)} aria-label={label} variant="scrollable" scrollButtons={false}
-      sx={{ ...SEGMENT_SX, mb: wide && slot ? 0 : 2, ml: wide && slot ? 2 : 0, maxWidth: '100%', ...(dense ? { '& .MuiTab-root': { px: 1.5, '@media (max-width:1440px)': { px: 1, fontSize: '0.9rem', minHeight: 38 } } } : {}) }}>
+      sx={{ ...SEGMENT_SX, mb: slot ? 0 : 2, maxWidth: '100%', ...(dense ? { '& .MuiTab-root.MuiTab-root': { px: 2, '@media (max-width:1100px)': { px: 1.25, fontSize: '0.9rem' } } } : {}) }}>
       {tabs.map(([v, l]) => <Tab key={v} value={v} label={l} />)}
     </Tabs>
   );
-  return wide && slot ? createPortal(node, slot) : node;
+  return inSlot(node, slot);
 }
 
 export default PageHeader;
