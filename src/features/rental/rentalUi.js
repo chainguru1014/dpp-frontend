@@ -1,3 +1,4 @@
+import { THEME_FILL } from '../../components/PageHeader';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import useFitRows from '../../hooks/useFitRows';
 import {
@@ -241,10 +242,11 @@ export function useFitList(rowH = 58, below = 24) {
   return { ref, per, page, setPage, slice, reset: () => setPage(1) };
 }
 
-export function Table({ columns, rows, rowH = 58, nested = false, empty = 'Nothing here yet.', bodyRef }) {
+export function Table({ columns, rows, rowH = 58, nested = false, empty = 'Nothing here yet.', bodyRef, top }) {
   const grid = columns.map(([, w]) => `minmax(0, ${w}fr)`).join(' ');
   return (
     <Box sx={{ ...TABLE_CARD_SX, ...(nested ? { boxShadow: 'none', border: '1px solid #e6ebf1' } : { boxShadow: SOFT }) }}>
+      {top}
       <Box sx={{ ...TABLE_HEAD_SX, display: 'grid', gridTemplateColumns: grid, gap: 2, px: 2.75 }}>
         {columns.map(([h], i) => <Typography key={i} noWrap sx={{ fontSize: 14, color: 'inherit' }}>{h}</Typography>)}
       </Box>
@@ -331,6 +333,32 @@ export function Choices({ items, value, onChange, multi = false, rowH = 52 }) {
           </ButtonBase>
         );
       })}
+    </Box>
+  );
+}
+
+/** The tabs of a list, joined to the top of its card: the open one
+ *  underlined in the theme's colour, with how many each holds; `right` for
+ *  the page numbers (client 2026-12-31: the round buttons did not look like
+ *  tabs). items: [[key, label, count]]. */
+export function ListTabs({ items, value, onChange, right, label }) {
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'stretch', flexWrap: 'wrap', columnGap: 2, minHeight: 54, px: 1.25, bgcolor: '#fff', borderBottom: '1px solid #d5dde6' }}>
+      <Box role="tablist" aria-label={label} sx={{ display: 'flex', minWidth: 0 }}>
+        {items.map(([key, text, n]) => {
+          const on = value === key;
+          return (
+            <ButtonBase key={key} role="tab" aria-selected={on} onClick={() => onChange(key)}
+              sx={{ position: 'relative', gap: 1, px: 2, minHeight: 54, fontSize: 16.5, fontWeight: 400, color: on ? NAVY : '#4a5563', whiteSpace: 'nowrap', '@media (max-width:1100px)': { px: 1.25, fontSize: 15 },
+                '&:hover': { bgcolor: '#f3f7fc' }, '&:focus-visible': { outline: `2px solid ${NAVY}`, outlineOffset: -4 },
+                '&::after': { content: '""', position: 'absolute', left: 10, right: 10, bottom: -1, height: 4, borderRadius: '4px 4px 0 0', background: on ? THEME_FILL : 'transparent' } }}>
+              {text}
+              {n != null && <Box component="span" sx={{ minWidth: 24, height: 24, px: 0.75, boxSizing: 'border-box', borderRadius: '12px', fontSize: 13.5, lineHeight: '24px', textAlign: 'center', background: on ? THEME_FILL : '#e8eef5', color: on ? '#fff' : '#4a5563' }}>{n}</Box>}
+            </ButtonBase>
+          );
+        })}
+      </Box>
+      {right && <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center', pr: 1 }}>{right}</Box>}
     </Box>
   );
 }

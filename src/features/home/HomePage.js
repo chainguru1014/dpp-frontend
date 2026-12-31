@@ -215,7 +215,7 @@ export default function HomePage({
     // (client 2026-12-31); the super admin has a card for Product analysis.
     { title: 'Products', line: isAdmin ? 'View every company’s products and codes. Each Supervisor edits their own.' : 'Add products, create their codes, and follow each product and its impact.', Icon: Inventory2OutlinedIcon, Art: 'parcel', items: [
       ['products', 'Products', Inventory2OutlinedIcon, isAdmin ? 'Every company’s products' : 'Add, edit and review your products', isAdmin ? 'View products' : 'Manage products'],
-      ['generateCode', isAdmin ? 'Product codes' : 'Generate codes', QrCode2Icon, isAdmin ? 'View the codes each company created' : 'QR, GS1, RFID, NFC and barcodes'],
+      ['generateCode', 'Product codes', QrCode2Icon, isAdmin ? 'View the codes each company created' : 'QR, GS1, RFID, NFC and barcodes'],
       ...(isAdmin ? [] : ANALYSIS),
     ] },
     isAdmin && { title: 'Product analysis', line: 'Follow products, scans and suspected copies across all companies.', Icon: QueryStatsIcon, Art: 'codes', items: [

@@ -4,9 +4,9 @@ import { Backend_URL } from '../../helper';
 // The second-life API (backend routes/secondLifeRoutes): repair, resale and
 // recycling requests, pre-owned pieces, recycling bags and settings.
 const auth = (token) => (token ? { Authorization: `Bearer ${token}` } : undefined);
-const call = async (method, path, token, { params, body } = {}, fallback = 'This could not be loaded. Please try again.') => {
+const call = async (method, path, token, { params, body, quiet } = {}, fallback = 'This could not be loaded. Please try again.') => {
   try {
-    const res = await axios({ method, url: `${Backend_URL}secondlife/${path}`, params, data: body, headers: auth(token) });
+    const res = await axios({ method, url: `${Backend_URL}secondlife/${path}`, params, data: body, headers: auth(token), background: !!quiet });
     return { ok: true, data: res.data?.data };
   } catch (err) {
     return { ok: false, message: err.response?.data?.message || fallback };
@@ -15,9 +15,9 @@ const call = async (method, path, token, { params, body } = {}, fallback = 'This
 const k = (key) => encodeURIComponent(key);
 
 export const secondLifeApi = {
-  summary: (t) => call('get', 'summary', t),
+  summary: (t, quiet) => call('get', 'summary', t, { quiet }),
   // Newest first in every admin table (client 2026-12-21).
-  requests: (t, params) => call('get', 'requests', t, { params: { order: 'recent', ...params } }),
+  requests: (t, params, quiet) => call('get', 'requests', t, { params: { order: 'recent', ...params }, quiet }),
   request: (t, key) => call('get', `requests/${k(key)}`, t),
   action: (t, key, body) => call('put', `requests/${k(key)}`, t, { body }, 'This could not be saved. Please try again.'),
   pieces: (t, status) => call('get', 'pieces', t, { params: { status } }),

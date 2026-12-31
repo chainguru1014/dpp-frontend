@@ -200,7 +200,7 @@ export default function ProductDraftCard({ product, onPreview, onTransferHistory
       </Stack>
 
       <Stack direction="row" spacing={1.25} justifyContent="flex-end" flexWrap="wrap" useFlexGap sx={{ mt: 2.5 }}>
-        {onPrintCode && <Button variant="outlined" color="primary" startIcon={<QrCode2Icon />} onClick={onPrintCode}>Generate codes</Button>}
+        {onPrintCode && <Button variant="outlined" color="primary" startIcon={<QrCode2Icon />} onClick={onPrintCode}>Product codes</Button>}
         <Button variant="outlined" color="primary" startIcon={<VisibilityIcon />} onClick={onPreview}>Preview product page</Button>
         {/* Omitted for read-only roles (no handler passed). */}
         {onEdit && <Button variant="outlined" color="primary" startIcon={<EditIcon />} onClick={onEdit}>Edit product</Button>}

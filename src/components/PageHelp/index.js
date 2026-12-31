@@ -27,7 +27,7 @@ const PAGE_HELP = {
     text: 'To add a product you only need its name, category, a photo and your brand. Step 4 holds repair, resale, rental and recycling: switch on what you offer and say how it works. Everything else can be added later: the Passport score shows what is still missing, and each missing item is a link to where it goes.',
   },
   generateCode: {
-    title: 'Generate codes',
+    title: 'Product codes',
     text: 'Choose a product, pick a code type, say how many you need and press Create. Then press Print to download them as a PDF. Each code is unique and opens that product’s page when scanned.',
     admin: 'Choose a product and a code type to see the codes its company has created and whether they have been printed. You can view and copy them; only the company’s Supervisor can create, print or remove codes.',
   },

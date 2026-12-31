@@ -25,9 +25,10 @@ import { notifyError } from '../../utils/feedbackBus';
 import { subscribeSocketEvent } from '../../utils/notificationSocket';
 import TuneIcon from '@mui/icons-material/Tune';
 import { RequestTabs, startRequestsAt } from '../secondlife/requestKinds';
+import { rentalParams, useKept, usePreloadRequests, useRefreshRequests } from '../secondlife/requestStore';
 import { rentalApi, takeRentalItem, openRentalItem } from './rentalApi';
 import {
-  Badge, Card, CardHead, Choices, Col, Figure, Figures, FocusLine, FormDialog, KV, Link, Muted, NAVY, MUTED, Outlined,
+  Badge, Card, CardHead, Choices, Col, Figure, Figures, FocusLine, FormDialog, KV, Link, ListTabs, Muted, NAVY, MUTED, Outlined,
   PieceCell, Pills, Primary, Steps, Table, Tell, Words, day, euro, img, period, rentalStatus, when, LINE, pieces, useFitList
 } from './rentalUi';
 
@@ -463,26 +464,28 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
   useBackTrail(sel, setSel);
   const [wizard, setWizard] = useState(false);
   useBackTrail(wizard, setWizard);
-  const [summary, setSummary] = useState(null);
-  const [rows, setRows] = useState(null);
-  const [total, setTotal] = useState(0);
   const fitList = useFitList();
   const [q, setQ] = useState('');
   const [created, setCreated] = useState(null);
   const [remind, setRemind] = useState(null);
   const [remindMsg, setRemindMsg] = useState('');
   const [sent, setSent] = useState(false);
-  const loadSummary = useCallback(() => rentalApi.summary(token).then((r) => { if (r.ok) setSummary(r.data); }), [token]);
-  const loadRows = useCallback(async () => {
-    const res = await rentalApi.rentals(token, { tab: focus?.[0] || tab, q: q || undefined, limit: 200 });
-    if (res.ok) { setRows(res.data.items); setTotal(res.data.total); } else notifyError(res.message);
-  }, [token, tab, q, focus]);
-  useLive(() => { loadRows(); loadSummary(); });
-  useEffect(() => { loadSummary(); }, [loadSummary]);
-  useEffect(() => { setRows(null); fitList.reset(); loadRows(); }, [loadRows]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => subscribeSocketEvent('notification', () => { loadRows(); loadSummary(); }), [loadRows, loadSummary]);
+  const rows = useKept(token, 'rentals', rentalParams(focus?.[0] || tab, q), notifyError)?.items || null;
+  const summary = useKept(token, 'rentalSummary', undefined, notifyError);
+  usePreloadRequests(token);
+  const refresh = useRefreshRequests(token);
+  useLive(refresh);
+  useEffect(() => { fitList.reset(); }, [tab, q, focus]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => subscribeSocketEvent('notification', refresh), [refresh]);
+  // How many rentals each list holds.
+  const held = {
+    requests: useKept(token, 'rentals', rentalParams('requests'))?.total,
+    active: useKept(token, 'rentals', rentalParams('active'))?.total,
+    due: useKept(token, 'rentals', rentalParams('due'))?.total,
+    completed: useKept(token, 'rentals', rentalParams('completed'))?.total,
+  };
   const openUnit = (code) => { openRentalItem('inventory', code); onOpenPage('rentalInventory'); };
-  const changed = () => { loadRows(); loadSummary(); };
+  const changed = refresh;
 
   if (wizard) return <Wizard token={token} onClose={() => setWizard(false)} onDone={(r) => { setWizard(false); setCreated(r); changed(); }} />;
   if (sel) return <RentalView token={token} rkey={sel} onBack={() => setSel(null)} onOpenUnit={openUnit} onChanged={changed} onNext={setSel} />;
@@ -505,12 +508,12 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
   // A figure that lists what it counts; a second click shows all again.
   const pick = (key, label, n) => (n ? () => setFocus(focus?.[0] === key ? null : [key, label]) : undefined);
   const isOn = (key) => focus?.[0] === key;
-  // Which rentals the list shows, and its pages, on one line.
-  const filterRow = (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
-      <Pills value={tab} onChange={setTab} items={[['requests', 'To approve'], ['active', 'On rent'], ['due', 'Due back'], ['completed', 'Completed']]} />
-      <TopPager page={fitList.page} pageSize={fitList.per} total={(rows || []).length} onChange={fitList.setPage} noun="rentals" sx={{ mb: 0, ml: 'auto' }} />
-    </Box>
+  // The four lists as tabs on the table, with how many each holds, and the
+  // page numbers.
+  const listTabs = (
+    <ListTabs label="Rentals" value={tab} onChange={setTab}
+      items={[['requests', 'To approve', held.requests], ['active', 'Current', held.active], ['due', 'Due back', held.due], ['completed', 'Completed', held.completed]]}
+      right={<TopPager compact page={fitList.page} pageSize={fitList.per} total={(rows || []).length} onChange={fitList.setPage} noun="rentals" sx={{ mb: 0 }} />} />
   );
   const focusLine = <FocusLine label={focus?.[1]} onClear={() => setFocus(null)} />;
   // The four figures over To approve and On rent.
@@ -530,18 +533,19 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
         <Col gap="18px">
           {(tab === 'requests' || tab === 'active') && mainFigures}
           {(tab === 'requests' || tab === 'active') && focusLine}
-          {(tab === 'requests' || tab === 'active') && filterRow}
           {tab === 'requests' && (
             <>
-              <Table bodyRef={fitList.ref} columns={col([['Request', 11], ['Consumer', 20], ['Piece', 30], [focus ? 'Period' : 'What they ask', 17], ['Received', 10], ['Status', 16]])}
+              <Table top={listTabs} bodyRef={fitList.ref} columns={col([['Request', 11], ['Consumer', 20], ['Piece', 30], [focus ? 'Period' : 'What they ask', 17], ['Received', 10], ['Status', 16]])}
                 rows={list.map((r) => ({ key: r._id, onClick: () => open(r), cells: withHouse(r, focus ? [<Link onClick={() => open(r)}>{r.ref}</Link>, who(r), piece(r), period(r.from, r.until), day(r.createdAt, false), <Badge>{rentalStatus(r)}</Badge>]
                   : [<Link onClick={() => open(r)}>{r.ref}</Link>, who(r), piece(r), r.status === 'requested' ? period(r.from, r.until) : `${r.extension.days} more ${r.extension.days === 1 ? 'day' : 'days'}`, day(r.status === 'requested' ? r.createdAt : r.extension.at, false), <Badge strong>{r.status === 'requested' ? 'New rental' : 'Longer rental'}</Badge>]) }))}
                 empty={focus ? 'None today.' : 'Nothing to approve now.'} />
             </>
           )}
+          {/* Current: confirmed, to hand over and with the consumer (the
+              On rent figure counts only the last). */}
           {tab === 'active' && (
             <>
-            <Table bodyRef={fitList.ref} columns={col([['Rental', 11], ['Consumer', 20], ['Piece', 30], ['Due back', 13], ['Deposit', 10], ['Status', 15]])}
+            <Table top={listTabs} bodyRef={fitList.ref} columns={col([['Rental', 11], ['Consumer', 20], ['Piece', 30], ['Due back', 13], ['Deposit', 10], ['Status', 15]])}
               rows={list.map((r) => ({ key: r._id, onClick: () => open(r), cells: withHouse(r, [<Link onClick={() => open(r)}>{r.ref}</Link>, who(r), piece(r), day(r.until), euro(r.deposit), <Badge>{rentalStatus(r)}</Badge>]) }))}
               empty={focus ? 'None today.' : 'No piece is on rent now.'} />
             </>
@@ -554,8 +558,7 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
                 <Figure Icon={EventOutlinedIcon} label="Due in 7 days" value={s.dueIn7} sub="With consumers" onClick={pick('due7', 'Due in 7 days', s.dueIn7)} on={isOn('due7')} />
               </Figures>
               {focusLine}
-              {filterRow}
-              <Table bodyRef={fitList.ref} columns={col([['Rental', 10], ['Consumer', 18], ['Piece', 27], ['Due back', 13], ['Status', 13], ['Next step', 21]])}
+              <Table top={listTabs} bodyRef={fitList.ref} columns={col([['Rental', 10], ['Consumer', 18], ['Piece', 27], ['Due back', 13], ['Status', 13], ['Next step', 21]])}
                 rows={list.map((r) => ({ key: r._id, onClick: () => open(r), cells: withHouse(r, [<Link onClick={() => open(r)}>{r.ref}</Link>, who(r), piece(r), day(r.until), <Badge>{rentalStatus(r)}</Badge>,
                   viewOnly ? <Outlined size="small" onClick={(e) => { e.stopPropagation(); open(r); }}>Open</Outlined> : r.overdue ? <Outlined size="small" onClick={(e) => { e.stopPropagation(); setRemindMsg(`Your rental ${r.ref} ended on ${day(r.until)}. Please bring it back to ${r.returnTo || r.pickup?.place}, or ask to extend.`); setRemind(r); }}>Send a reminder</Outlined>
                     : r.status === 'inspection' ? <Outlined size="small" onClick={(e) => { e.stopPropagation(); open(r); }}>Decide</Outlined>
@@ -571,8 +574,7 @@ export default function RentalsPage({ token, onOpenPage = () => {} }) {
                 <Figure Icon={ScheduleIcon} label="Back on time" value={`${s.onTime}%`} sub={`Of ${s.completed} rentals`} />
                 <Figure Icon={BuildOutlinedIcon} label="In repair" value={summary.units.repair || 0} sub="After a return" onClick={summary.units.repair ? () => { openRentalItem('inventoryStatus', ['repair']); onOpenPage('rentalInventory'); } : undefined} />
               </Figures>
-              {filterRow}
-              <Table bodyRef={fitList.ref} columns={col([['Rental', 11], ['Consumer', 19], ['Piece', 28], ['Period', 19], ['Deposit', 11], ['Condition', 11]])}
+              <Table top={listTabs} bodyRef={fitList.ref} columns={col([['Rental', 11], ['Consumer', 19], ['Piece', 28], ['Period', 19], ['Deposit', 11], ['Condition', 11]])}
                 rows={list.map((r) => ({ key: r._id, onClick: () => open(r), cells: withHouse(r, [<Link onClick={() => open(r)}>{r.ref}</Link>, who(r), piece(r), period(r.from, r.until), r.depositKept ? `${euro(r.depositKept)} kept` : 'Refunded', (r.items || []).some((i) => /stain|wine|mark/i.test(i.conditionBack || '')) ? 'Stain' : 'Good']) }))}
                 empty="No completed rentals yet." />
             </>

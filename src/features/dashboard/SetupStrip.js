@@ -62,7 +62,7 @@ function TryScanDialog({ open, onClose, product, onDone }) {
         </Typography>
         {image && <Box component="img" src={image} alt="A code of your product" sx={{ width: 240, height: 240, border: '1px solid', borderColor: 'divider', borderRadius: 2, p: 1 }} />}
         {!image && !failed && <LinearProgress sx={{ my: 4 }} />}
-        {failed && <Typography color="text.secondary">The code could not be shown. Please open Generate codes to see your codes.</Typography>}
+        {failed && <Typography color="text.secondary">The code could not be shown. Please open Product codes to see your codes.</Typography>}
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>Not now</Button>

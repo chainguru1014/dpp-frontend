@@ -147,6 +147,8 @@ const PageHeader = ({ title: ownTitle, description, actions, moreActions, icon, 
 // a count shows in a small round beside the name (nothing for 0).
 // The strip draws them on the theme's gradient (pages/index.js, #page-tabs).
 export const SEGMENT_SX = {};
+// The bars' own colour, in every colour theme (client 2026-12-31).
+export const THEME_FILL = 'linear-gradient(135deg, var(--y-bar-a), var(--y-bar-b))';
 export function BarTabs({ value, onChange, tabs, label, dense = false }) {
   const slot = useSlot('page-tabs');
   const node = (
@@ -156,7 +158,7 @@ export function BarTabs({ value, onChange, tabs, label, dense = false }) {
         <Tab key={v} value={v} label={n ? (
           <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 1 }}>
             {l}
-            <Box component="span" sx={{ minWidth: 22, height: 22, px: 0.75, boxSizing: 'border-box', borderRadius: '11px', fontSize: 13, lineHeight: '22px', textAlign: 'center', bgcolor: value === v ? '#1b4f72' : '#ffffff', color: value === v ? '#ffffff' : '#1b4f72' }}>{n}</Box>
+            <Box component="span" sx={{ minWidth: 22, height: 22, px: 0.75, boxSizing: 'border-box', borderRadius: '11px', fontSize: 13, lineHeight: '22px', textAlign: 'center', background: value === v ? THEME_FILL : '#ffffff', color: value === v ? '#ffffff' : '#1b4f72' }}>{n}</Box>
           </Box>
         ) : l} />
       ))}

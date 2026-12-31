@@ -212,7 +212,7 @@ function CreateManifestDialog({ open, onClose, products, token, onCreated }) {
           />
           <Alert severity="info" variant="outlined">
             Only items whose QR codes already exist for this product can be included — generate those first if needed.
-            Each expected item’s RFID tag must also be paired to that exact item (Generate Code → RFID tag → Pair tags),
+            Each expected item’s RFID tag must also be paired to that exact item (Product codes → RFID tag → Pair tags),
             not only registered to the product, or the gate scan can’t match it.
           </Alert>
         </Stack>

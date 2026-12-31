@@ -289,7 +289,7 @@ const ON_BAR = {
 };
 // Menu names, for pages whose header doesn't report its own title.
 const NAV_LABELS = {
-  home: 'Home', dashboard: 'Analytics dashboard', products: 'Products', generateCode: 'Generate codes', captureHistory: 'Staff scans',
+  home: 'Home', dashboard: 'Analytics dashboard', products: 'Products', generateCode: 'Product codes', captureHistory: 'Staff scans',
   shipmentInspection: 'Shipments', rfidScan: 'RFID scanning', history: 'Consumer scans', lca: 'Sustainability',
   serviceRequests: 'Requests', recommendations: 'AI recommendations', notifications: 'Announcements',
   companies: 'Companies', processSteps: 'Workflows', employeeAuditLog: 'Employees', users: 'Consumers', brand: 'Company brand',
@@ -2606,7 +2606,7 @@ const InnerPage = () => {
     // under the logo (client 2026-12-17).
     ['dashboard', 'Analytics dashboard', AnalyticsIcon, true],
     ['products', 'Products', Inventory2Icon, true, ['newProduct']],
-    ['generateCode', isAdmin ? 'Product codes' : 'Generate codes', QrCode2Icon, canSeeGenerateCode],
+    ['generateCode', 'Product codes', QrCode2Icon, canSeeGenerateCode],
     ...(isWorkingEmployee ? [
       // Each product's journey and activity (client 2026-12-11).
       ['itemSearch', 'Traceability', RouteOutlinedIcon, true],
@@ -2820,6 +2820,8 @@ const InnerPage = () => {
               alignItems: 'center', gap: 1, flexShrink: 50 /* the search box gives way before the title */, flexWrap: 'nowrap',
               '& > .ask-field, & > :has(.ask-field)': { order: -1 },
               '& .ask-field': { flexShrink: 1, minWidth: 150 },
+              // No outline round the search box, also while typing (client 2026-12-31).
+              '& .MuiOutlinedInput-notchedOutline': { border: '0 !important' },
               // On the blue bar: the main button white, the others outlined.
               '& .MuiButton-contained': { backgroundImage: 'none', backgroundColor: '#ffffff', color: '#1b4f72', boxShadow: '0 3px 10px rgba(0,0,0,0.18)' },
               '& .MuiButton-contained:hover': { backgroundImage: 'none', backgroundColor: '#eef5fd' },
@@ -3306,7 +3308,7 @@ const InnerPage = () => {
           {activePage === 'generateCode' && canSeeGenerateCode && (
             <Box>
               <PageHeader
-                title={isAdmin ? 'Product codes' : 'Generate codes'}
+                title={'Product codes'}
                 description={isAdmin ? 'View the codes each company has created for its products. Only the company’s Supervisor can create, print or remove them.' : 'Create codes for a product and download them to print.'}
               />
               {/* The product in one bar with "Change product" (design); the
@@ -3514,7 +3516,7 @@ const InnerPage = () => {
                     onSustainability={isWorkingEmployee ? undefined : () => { setSustainProductId(selectedProduct._id); go('lca'); }}
                     // The super admin only views codes: "View codes", and the
                     // four buttons in one row under the photos (client 2026-12-21).
-                    codesLabel={isAdmin ? 'View codes' : 'Generate codes'}
+                    codesLabel={isAdmin ? 'View codes' : 'Product codes'}
                     allUnderPhotos={isAdmin}
                     onCodes={!canSeeGenerateCode ? undefined : () => {
                       keepGenerateSelectionRef.current = true;

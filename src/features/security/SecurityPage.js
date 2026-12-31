@@ -16,7 +16,7 @@ import Loader from '../../components/Loader';
 import TopPager from '../../components/TopPager';
 import { getSizedFileUrl, getSecurityInsights, getTraceItem, setItemBlocked } from '../../helper';
 import { Timeline } from '../trace/ItemTracePage';
-import { Figure, Figures, Pills } from '../rental/rentalUi';
+import { Figure, Figures, ListTabs } from '../rental/rentalUi';
 import useSmallLaptop from '../../hooks/useSmallLaptop';
 import useFitRows from '../../hooks/useFitRows';
 import { fmtDateTime } from '../../utils/euDate';
@@ -432,16 +432,17 @@ export default function SecurityPage({ token, onOpenCode, reopenKey, onReopened 
           </Figures>
           <Box sx={{ display: 'grid', gap: 2.5, alignItems: 'start', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 2fr) minmax(300px, 1fr)' } }}>
             <Box sx={{ minWidth: 0 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', mb: 1.5 }}>
-                <Pills value={show} onChange={setShow} items={[['all', 'All'], ['high', 'Likely copies'], ['medium', 'Worth a look'], ['blocked', 'Marked as copies']]} />
-                <TopPager page={page} pageSize={fitRows} total={rows.length} onChange={setPage} noun="codes" sx={{ mb: 0, ml: 'auto' }} />
-              </Box>
-              <Box ref={listRef} sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: 1, overflow: 'hidden' }}>
+              <Box sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: 1, overflow: 'hidden' }}>
+                <ListTabs label="Codes" value={show} onChange={setShow}
+                  items={[['all', 'All', kinds.all.length], ['high', 'Likely copies', kinds.high.length], ['medium', 'Worth a look', kinds.medium.length], ['blocked', 'Marked as copies', kinds.blocked.length]]}
+                  right={<TopPager compact page={page} pageSize={fitRows} total={rows.length} onChange={setPage} noun="codes" sx={{ mb: 0 }} />} />
+                <Box ref={listRef}>
                 {rows.length === 0 ? (
                   <Typography sx={{ px: 2.5, py: 2, color: 'text.secondary' }}>{show === 'all' ? 'No code shows warning signs. If one does, it appears here.' : 'No codes of this kind.'}</Typography>
                 ) : rows.slice((page - 1) * fitRows, page * fitRows).map((row) => (
                   <SuspectRow key={`${row.productId}:${row.qrcodeId}`} row={row} onOpen={() => onOpenCode(row)} />
                 ))}
+                </Box>
               </Box>
             </Box>
             <Section title="How often each code was scanned" description="Most codes are scanned a few times. Many scans of one code can mean it was copied.">

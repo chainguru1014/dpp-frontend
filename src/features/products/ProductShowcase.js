@@ -79,7 +79,7 @@ function FitLine({ text, max = 26, min = 14, sx }) {
 
 // codesLabel: "View codes" for the super admin, who cannot make codes.
 // allUnderPhotos: every button in one row under the photos (super admin).
-export default function ProductShowcase({ product, onEdit, onPreview, onCodes, onAnalyze, onRemove, onChange, onSustainability, actionsLeft = false, codesLabel = 'Generate codes', allUnderPhotos = false }) {
+export default function ProductShowcase({ product, onEdit, onPreview, onCodes, onAnalyze, onRemove, onChange, onSustainability, actionsLeft = false, codesLabel = 'Product codes', allUnderPhotos = false }) {
   // Small laptops (client 2026-12-05): the text 2/5 and three photos 3/5 of
   // the card, the photos as tall as the text; Edit and Preview side by side
   // under the text, the other buttons one under each photo.

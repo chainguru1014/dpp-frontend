@@ -20,9 +20,10 @@ import { useBackTrail } from '../../utils/pageBack';
 import { notifyError } from '../../utils/feedbackBus';
 import { getSizedFileUrl } from '../../helper';
 import { RequestTabs, requestsKind, startRequestsAt } from './requestKinds';
+import { serviceParams, useKept, usePreloadRequests, useRefreshRequests } from './requestStore';
 import { secondLifeApi, STAGE, HOUSE_TURN, DONE, takeSecondLifeItem, openSecondLifeItem } from './secondLifeApi';
 import {
-  ActionBar, Badge, Card, CardHead, Col, Figure, Figures, FocusLine, FormDialog, Grid2, KV, Link, Outlined, PieceCell, Pills, Primary, Steps, Table, Tell, Words, day, euro, when, useFitList, useShrinkRows
+  ActionBar, Badge, Card, CardHead, Col, Figure, Figures, FocusLine, FormDialog, Grid2, KV, Link, ListTabs, Outlined, PieceCell, Pills, Primary, Steps, Table, Tell, Words, day, euro, when, useFitList, useShrinkRows
 } from '../rental/rentalUi';
 
 // Service requests (design A38, A70 – A75, 2026-12-21): consumers' repair,
@@ -31,7 +32,6 @@ import {
 // pieces back and declines. Older requests sent from a product page were
 // moved into this flow on 2026-12-21 (backup on the host, db-backups/).
 
-const DONE_STAGES = DONE.join(',');
 const isoDay = (d) => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
 const handIn = (r) => (r.handIn?.how === 'post' ? 'By post' : r.handIn?.how === 'courier' ? 'Courier' : [r.handIn?.place, r.handIn?.day ? day(r.handIn.day, false) : ''].filter(Boolean).join(', ') || '–');
 
@@ -245,19 +245,14 @@ export default function SecondLifeRequestsPage({ token, showCompany, onOpenPage,
   // 2026-12-24: "In the open bag 0" opened a page full of bags); [stages, label].
   const [focus, setFocus] = useState(null);
   useEffect(() => { setFocus(null); }, [kind, seg]);
-  const [data, setData] = useState(null);
-  const [summary, setSummary] = useState(null);
   const fitList = useFitList();
-  const load = useCallback(async () => {
-    const [res, sum] = await Promise.all([
-      secondLifeApi.requests(token, { kind, ...(focus ? { stage: focus[0].join(',') } : seg === 'todo' ? { open: true } : { stage: DONE_STAGES }), q: q || undefined, limit: 100 }),
-      secondLifeApi.summary(token),
-    ]);
-    if (res.ok) setData(res.data); else notifyError(res.message);
-    if (sum.ok) setSummary(sum.data);
-  }, [token, kind, seg, q, focus]);
-  useLive(() => load());
-  useEffect(() => { setData(null); fitList.reset(); load(); }, [load]); // eslint-disable-line react-hooks/exhaustive-deps
+  const params = serviceParams(kind, seg, focus?.[0], q);
+  const data = useKept(token, 'service', params, notifyError);
+  const summary = useKept(token, 'serviceSummary');
+  usePreloadRequests(token);
+  const load = useRefreshRequests(token);
+  useLive(load);
+  useEffect(() => { fitList.reset(); }, [kind, seg, q, focus]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (sel) return <RequestView token={token} rkey={sel} onChanged={load} onOpenPage={onOpenPage} />;
 
@@ -289,6 +284,12 @@ export default function SecondLifeRequestsPage({ token, showCompany, onOpenPage,
       <AskField value={q} onChange={setQ} placeholder="Request, piece, consumer" ariaLabel="Find a request" canNavigate={false} size="small" fitPlaceholder sx={{ '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }} />
     </Box>
   );
+  // The two lists as tabs on the table, with how many each holds.
+  const listTabs = (
+    <ListTabs label="Requests of this kind" value={seg} onChange={(v) => { setFocus(null); setSeg(v); }}
+      items={[['todo', 'To do', Object.entries(c).reduce((sum, [st, x]) => (DONE.includes(st) ? sum : sum + x), 0)], ['done', 'Completed', n(...DONE)]]}
+      right={<TopPager compact page={fitList.page} pageSize={fitList.per} total={items.length} onChange={fitList.setPage} noun="requests" sx={{ mb: 0 }} />} />
+  );
   const more = [
     { label: 'Settings for repair, buy back and recycling', icon: TuneIcon, onClick: () => onOpenPage('secondLifeSettings') },
   ];
@@ -296,7 +297,7 @@ export default function SecondLifeRequestsPage({ token, showCompany, onOpenPage,
     <>
       <PageHeader title="Requests" actions={actions} moreActions={more} />
       {/* Rent is its own page behind the same tabs (client 2026-12-31). */}
-      <RequestTabs token={token} value={kind} onChange={(k) => { if (k === 'rent') { onOpenPage('rentals'); return; } setKind(k); setSeg('todo'); }} />
+      <RequestTabs token={token} value={kind} onChange={(k) => { if (k === 'rent') { onOpenPage('rentals'); return; } setFocus(null); setSeg('todo'); setKind(k); }} />
       <Col gap="18px">
         <Figures>{figures.map(([Icon, label, value, sub, what]) => {
           const on = Array.isArray(what) && focus?.[1] === label;
@@ -304,14 +305,9 @@ export default function SecondLifeRequestsPage({ token, showCompany, onOpenPage,
           return <Figure key={label} Icon={Icon} label={label} value={value} sub={sub} onClick={onClick} on={on} />;
         })}</Figures>
         <FocusLine label={focus?.[1]} onClear={() => setFocus(null)} />
-        {/* To do / Completed and the count on one line (client 2026-12-24). */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Pills value={seg} onChange={setSeg} items={[['todo', 'To do'], ['done', 'Completed']]} />
-          {data && <TopPager page={fitList.page} pageSize={fitList.per} total={items.length} onChange={fitList.setPage} noun="requests" sx={{ mb: 0, ml: 'auto' }} />}
-        </Box>
         {!data ? <Loader label="Loading requests…" /> : (
           <>
-            <Table bodyRef={fitList.ref} rowH={62} columns={showCompany ? [['Request', 10], ['Consumer', 15], ['Piece', 26], ['Hand-in', 17], ['Updated', 9], ['Status', 17], ['Company', 17]] : [['Request', 11], ['Consumer', 17], ['Piece', 30], ['Hand-in', 18], ['Updated', 12], ['Status', 16]]}
+            <Table top={listTabs} bodyRef={fitList.ref} rowH={62} columns={showCompany ? [['Request', 10], ['Consumer', 15], ['Piece', 26], ['Hand-in', 17], ['Updated', 9], ['Status', 17], ['Company', 17]] : [['Request', 11], ['Consumer', 17], ['Piece', 30], ['Hand-in', 18], ['Updated', 12], ['Status', 16]]}
               rows={fitList.slice(items).map((r) => ({
                 key: r._id, onClick: () => setSel(r.ref),
                 cells: [<Link onClick={() => setSel(r.ref)}>{r.ref}</Link>, r.contact?.name || 'Name not given', <PieceCell unit={{ ...r, code: r.productName || r.code }} />, handIn(r), day(r.updatedAt, false), <Badge strong={HOUSE_TURN.includes(r.stage)}>{STAGE[r.stage] || r.stage}</Badge>].concat(showCompany ? [r.house || '–'] : []),
