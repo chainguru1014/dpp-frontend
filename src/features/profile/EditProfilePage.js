@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import {
-  Alert, Avatar, Box, Button, Card, CircularProgress, IconButton, InputAdornment, TextField, Typography,
+  Alert, Avatar, Box, Button, ButtonBase, Card, CircularProgress, IconButton, InputAdornment, TextField, Typography,
 } from '@mui/material';
 import PhotoCameraOutlinedIcon from '@mui/icons-material/PhotoCameraOutlined';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
@@ -12,6 +12,11 @@ import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined
 
 import { Backend_URL, uploadFile, getFileUrl, getSizedFileUrl } from '../../helper';
 import { useAuth } from '../auth/AuthContext';
+import { THEME_CHOICES, swatchOf, useColorTheme } from '../../themes/colorThemes';
+import AvatarDialog from './AvatarDialog';
+import { ContactLinksCard, VcardCard } from './ContactCards';
+import { readAsDataUrl } from './contact';
+import CheckIcon from '@mui/icons-material/Check';
 import PageHeader from '../../components/PageHeader';
 import CoverCropDialog from '../../components/CoverCropDialog';
 import { CROP, cropImage } from '../../components/ImageCrop';
@@ -63,7 +68,8 @@ export default function EditProfilePage() {
   const [show, setShow] = useState(false);
   const [pwBusy, setPwBusy] = useState(false);
   const [pwError, setPwError] = useState('');
-  const avatarInput = useRef(null);
+  const [avatarOpen, setAvatarOpen] = useState(false);
+  const [colorTheme, setColorTheme] = useColorTheme();
   const coverInput = useRef(null);
 
   const load = () => {
@@ -91,25 +97,46 @@ export default function EditProfilePage() {
   const upload = async (kind, file) => {
     setUploading(kind);
     try {
+      // Your own photo goes to private storage, not the public uploads.
+      if (kind === 'avatar') {
+        const r = await axios.post(`${Backend_URL}auth/my-photo`, { image: await readAsDataUrl(file) });
+        reflect(r.data.data);
+        setAvatarOpen(false);
+        notifySuccess('Your profile picture is updated.');
+        return;
+      }
       const body = new FormData();
       body.append('file', file);
       const url = await uploadFile(body);
       if (!url) { notifyError('The picture could not be uploaded. Please try another image.'); return; }
       await save({ [kind]: url });
-      notifySuccess(kind === 'avatar' ? 'Your profile picture is updated.' : 'Your cover image is updated.');
+      notifySuccess('Your cover image is updated.');
     } catch (e) {
       notifyError(errText(e, 'The picture could not be saved. Please try again.'));
     } finally {
       setUploading(null);
     }
   };
-  const pick = async (kind, e) => {
+  const pickCover = (e) => {
     const file = e.target.files && e.target.files[0];
     e.target.value = '';
-    if (!file) return;
-    if (kind === 'cover') { setCoverFile(file); return; }
+    if (file) setCoverFile(file);
+  };
+  const pickPhoto = async (file) => {
     const cut = await cropImage(file, CROP.avatar);
     if (cut) upload('avatar', cut);
+  };
+  const setPreset = async (avatar) => {
+    setUploading('avatar');
+    try {
+      await save({ avatar });
+      setAvatarOpen(false);
+      notifySuccess(avatar ? 'Your profile picture is updated.' : 'Your profile picture is removed.');
+    } catch (e) {
+      notifyError(errText(e, 'The picture could not be saved. Please try again.'));
+    } finally {
+      setUploading(null);
+    }
   };
 
   const saveName = async (e) => {
@@ -147,7 +174,7 @@ export default function EditProfilePage() {
   if (loadError) {
     return (
       <Box>
-        <PageHeader title="Edit profile" description="Your cover image, profile picture, user name and password." />
+        <PageHeader title="Edit profile" description="Your picture, name, contact details, password and colour theme." />
         <Alert severity="info" action={<Button onClick={load}>Try again</Button>}>{loadError}</Alert>
       </Box>
     );
@@ -162,7 +189,7 @@ export default function EditProfilePage() {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 'clamp(12px, 2vh, 20px)', minWidth: 0 }}>
-      <PageHeader title="Edit profile" description="Your cover image, profile picture, user name and password." />
+      <PageHeader title="Edit profile" description="Your picture, name, contact details, password and colour theme." />
 
       {/* Cover image with the profile picture on it. */}
       <Card sx={{ ...CARD, overflow: 'hidden' }}>
@@ -178,7 +205,7 @@ export default function EditProfilePage() {
           >
             {coverUrl ? 'Change cover image' : 'Add a cover image'}
           </Button>
-          <input ref={coverInput} type="file" accept="image/*" hidden onChange={(e) => pick('cover', e)} />
+          <input ref={coverInput} type="file" accept="image/*" hidden onChange={pickCover} />
         </Box>
         {/* Only the picture overlaps the cover; the name sits under it. */}
         <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, px: 3, pb: 2 }}>
@@ -191,23 +218,24 @@ export default function EditProfilePage() {
               {(me.name || me.email || '?')[0].toUpperCase()}
             </Avatar>
             <IconButton
-              onClick={() => avatarInput.current?.click()}
+              onClick={() => setAvatarOpen(true)}
               disabled={!!uploading}
               aria-label="Change profile picture"
               sx={{ position: 'absolute', right: -6, bottom: -2, width: 38, height: 38, bgcolor: NAVY, color: '#fff', border: '3px solid #fff', '&:hover': { bgcolor: '#163f5c' } }}
             >
               {uploading === 'avatar' ? spin : <PhotoCameraOutlinedIcon sx={{ fontSize: 19 }} />}
             </IconButton>
-            <input ref={avatarInput} type="file" accept="image/*" hidden onChange={(e) => pick('avatar', e)} />
           </Box>
           <Box sx={{ minWidth: 0, pt: 1.25 }}>
             <Typography noWrap sx={{ fontSize: 22, ...LIGHT, color: '#1c1c1e' }}>{me.name || 'Your name'}</Typography>
             <Typography noWrap sx={{ fontSize: 14.5, ...LIGHT, color: '#5f6b7a' }}>
-              {[me.role, me.companyName, me.email].filter(Boolean).join(' · ')}
+              {[me.role, me.companyName, me.employeeCode && `ID ${me.employeeCode}`, me.email].filter(Boolean).join(' · ')}
             </Typography>
           </Box>
         </Box>
       </Card>
+      <AvatarDialog open={avatarOpen} onClose={() => setAvatarOpen(false)} presets={me.presets} chosen={me.avatarPreset} hasPicture={!!me.avatar} busy={uploading === 'avatar'}
+        onPreset={(key) => setPreset(`preset:${key}`)} onPhoto={pickPhoto} onRemove={() => setPreset('')} />
       <CoverCropDialog file={coverFile} onCancel={() => setCoverFile(null)} onDone={(cut) => { setCoverFile(null); upload('cover', cut); }} />
 
       <Box sx={{ display: 'grid', gap: 'clamp(12px, 2vh, 20px)', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'repeat(2, minmax(0,1fr))' }, alignItems: 'start' }}>
@@ -261,7 +289,30 @@ export default function EditProfilePage() {
             </Button>
           </Box>
         </Card>
+        <ContactLinksCard me={me} save={save} cardSx={CARD} pillSx={PILL} />
+        <VcardCard me={me} save={save} reflect={reflect} cardSx={CARD} pillSx={PILL} />
       </Box>
+
+      {/* Colour theme (client 2026-12-24): the bars, buttons and gradients of
+          every page, on this browser, as in the app. */}
+      <Card sx={{ ...CARD, p: 3, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
+        <Box sx={{ flex: '1 1 260px' }}>
+          <Typography component="h2" sx={{ fontSize: 20, ...LIGHT, color: '#1c1c1e' }}>Colour theme</Typography>
+          <Typography sx={{ fontSize: 14.5, ...LIGHT, color: '#5f6b7a' }}>Changes the bars and buttons on every page at once, on this browser.</Typography>
+        </Box>
+        <Box role="radiogroup" aria-label="Colour theme" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.25 }}>
+          {THEME_CHOICES.map(({ key, label }) => {
+            const on = key === colorTheme;
+            return (
+              <ButtonBase key={key} role="radio" aria-checked={on} onClick={() => setColorTheme(key)}
+                sx={{ gap: 1, pl: 0.75, pr: 2, height: 48, borderRadius: '999px', fontFamily: 'inherit', fontSize: 15, color: '#1c1c1e', boxShadow: on ? 'inset 0 0 0 2px #1b4f72' : 'inset 0 0 0 1px #d5dce4', '&:hover': { bgcolor: '#f4f7fb' }, '&:focus-visible': { outline: '2px solid #1b4f72', outlineOffset: 2 } }}>
+                <Box aria-hidden style={{ backgroundImage: swatchOf(key) }} sx={{ width: 34, height: 34, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>{on && <CheckIcon sx={{ fontSize: 20 }} />}</Box>
+                {label}
+              </ButtonBase>
+            );
+          })}
+        </Box>
+      </Card>
     </Box>
   );
 }

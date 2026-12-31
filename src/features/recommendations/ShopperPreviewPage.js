@@ -1,12 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Avatar, Box, InputAdornment, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Pagination, TextField, Tooltip, Typography } from '@mui/material';
+import { Alert, Avatar, Box, InputAdornment, Button, ButtonBase, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Pagination, TextField, Tooltip, Typography } from '@mui/material';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import MicIcon from '@mui/icons-material/Mic';
 import StopIcon from '@mui/icons-material/Stop';
 import SendIcon from '@mui/icons-material/Send';
 import CloseIcon from '@mui/icons-material/Close';
-import TouchAppIcon from '@mui/icons-material/TouchApp';
-import KeyboardIcon from '@mui/icons-material/Keyboard';
+import CheckIcon from '@mui/icons-material/Check';
 import axios from 'axios';
 import { Backend_URL, getFileUrl, getProductsByUser } from '../../helper';
 import { notifyError } from '../../utils/feedbackBus';
@@ -28,17 +27,55 @@ const textOf = (p) => [p.name, p.model, p.detail, p.productType, p.color, p.item
   ...(p.materialSize?.materials || []).map((m) => m.material), p.detailFacts?.material].filter(Boolean).join(' ').toLowerCase();
 const priceText = (p) => (p.price ? new Intl.NumberFormat('en-IE', { style: 'currency', currency: p.currency || 'EUR', maximumFractionDigits: 0 }).format(p.price) : '');
 
-// Colours by family (the catalogue's colour names vary: "Honey beige", "Raw indigo").
+// Colours (client 2026-12-24): the shades people name first, then the standard
+// colours. [key, name, swatch, colour names in the catalogue that are it,
+// its family: a near match]. Swatches in CAPITALS: a colour theme never
+// changes them.
 const COLOURS = [
-  ['black', 'Black', /black|charcoal/],
-  ['blue', 'Blue & navy', /blue|navy|indigo/],
-  ['beige', 'Beige & camel', /beige|camel|sand|honey|khaki|tan/],
-  ['white', 'White & cream', /white|cream|ivory|ecru/],
-  ['grey', 'Grey', /gr[ae]y/],
-  ['brown', 'Brown & rust', /brown|rust|chocolate|cognac/],
-  ['green', 'Green', /green|olive|khaki/],
-  ['red', 'Red & pink', /red|burgundy|pink/],
+  ['white', 'White', '#FFFFFF', /white|cream|ivory|ecru/, /white|cream|ivory|ecru/],
+  ['darkgrey', 'Dark grey', '#4B4F56', /charcoal|slate|anthracite|dark gr[ae]y/, /gr[ae]y|charcoal/],
+  ['lightgrey', 'Light grey', '#CFD3D8', /(pale|light|dove) gr[ae]y|silver/, /gr[ae]y|silver/],
+  ['black', 'Black', '#1C1C1E', /black/, /black|charcoal/],
+  ['darkblack', 'Dark black', '#000000', /jet|black/, /black/],
+  ['lightblack', 'Light black', '#3A3D42', /charcoal|(washed|soft|light) black/, /black|charcoal/],
+  ['navy', 'Navy blue', '#1B2A4E', /navy|midnight|indigo/, /blue|navy|indigo/],
+  ['lightblue', 'Light blue', '#9CC7EC', /(light|pale|sky|baby) blue|\bsky\b/, /blue/],
+  ['green', 'Green', '#3F8F4F', /green|olive/, /green|olive|khaki/],
+  ['darkgreen', 'Dark green', '#1F4D36', /(bottle|forest|dark) green|olive/, /green|olive/],
+  ['lightgreen', 'Light green', '#A9D8A4', /(light|pale|mint|sage) green|\bmint\b|\bsage\b/, /green/],
+  ['brown', 'Brown', '#7A4F2E', /brown|rust|cognac|chocolate/, /brown|rust|cognac|chocolate|camel/],
+  ['darkbrown', 'Dark brown', '#4A2E1C', /dark brown|chocolate|espresso/, /brown|chocolate/],
+  ['lightbrown', 'Light brown', '#B98B5E', /light brown|camel|caramel|\btan\b|taupe/, /brown|camel|\btan\b|taupe|sand/],
+  ['beige', 'Beige', '#D9C7A7', /beige|sand|honey|khaki|oatmeal|taupe|camel/, /beige|sand|cream|oatmeal|taupe|camel/],
+  ['blue', 'Blue', '#1F6FD6', /blue|denim/, /blue|navy|indigo/],
+  ['cyan', 'Cyan', '#35C2DC', /cyan|teal|turquoise|aqua/, /cyan|teal|turquoise|aqua/],
+  ['purple', 'Purple', '#7E4FB3', /purple|plum|lilac|violet|lavender/, /purple|plum|lilac|violet/],
+  ['magenta', 'Magenta', '#D6338A', /magenta|fuchsia/, /magenta|fuchsia|pink|blush/],
+  ['red', 'Red', '#D0312D', /\bred\b|burgundy|crimson/, /\bred\b|burgundy|crimson|rust/],
+  ['orange', 'Orange', '#F28C28', /orange|apricot|rust/, /orange|apricot|rust/],
+  ['yellow', 'Yellow', '#F4CE2B', /yellow|mustard|\bgold\b/, /yellow|mustard|\bgold\b/],
 ];
+// Who it is for (client 2026-12-24).
+const GENDERS = [['female', 'Female'], ['male', 'Male']];
+const AGES = [['baby', 'Baby'], ['infant', 'Infant'], ['kids', 'Kids'], ['10', '10'], ['15', '15'], ['20', '20'], ['25', '25'], ['30', '30'], ['35', '35'], ['40', '40'], ['50', '50'], ['60', '60'], ['60+', 'Above 60']];
+const CHILD = ['baby', 'infant', 'kids', '10'];
+const BODIES = [['slim', 'Slim', /fitted|slim|corset|tailored|cropped|crew-neck/], ['regular', 'Regular', null], ['full', 'Plus', /relaxed|oversized|wide-leg|longline|wrap|loose|straight|overshirt|overcoat/], ['plus', 'Extra plus', /relaxed|oversized|wide-leg|longline|wrap|loose|overcoat/]];
+// The styles each age usually asks for first: a small plus, never a must.
+const AGE_STYLE = { 15: /denim|jeans|biker|knit|shirt/, 20: /denim|jeans|biker|knit|shirt/, 25: /denim|jeans|leather|knit|shirt/, 30: /blazer|leather|dress|shirt|trench/, 35: /blazer|suit|dress|trench|coat/, 40: /blazer|suit|coat|trench|dress/, 50: /coat|suit|cashmere|wool|blouse/, 60: /coat|cashmere|wool|knit|blouse/, '60+': /coat|cashmere|wool|knit|blouse/ };
+const madeFor = (p) => {
+  const t = `${p.productType || ''} ${p.name || ''}`.toLowerCase();
+  if (/\bwom[ae]n|\bladies|\bdress\b(?! shirt| watch| shoe)|\bgown|\bblouse|\bskirt/.test(t)) return 'female';
+  if (/\bm[ae]n['’]?s?\b/.test(t)) return 'male';
+  return '';
+};
+const forChildren = (p) => /\b(kid|child|children|baby|babies|infant|toddler|boys?|girls?)('?s)?\b/.test(`${p.productType || ''} ${p.name || ''} ${p.itemCategory || ''}`.toLowerCase());
+/** Products this person can wear: not the other gender's, and right for the age. */
+const suits = (p, prefs) => {
+  const g = madeFor(p);
+  if (prefs.gender.length && g && !prefs.gender.includes(g)) return false;
+  if (!prefs.age.length) return true;
+  return forChildren(p) ? prefs.age.some((a) => CHILD.includes(a)) : prefs.age.some((a) => !CHILD.includes(a));
+};
 const MATERIALS = ['wool', 'cashmere', 'cotton', 'linen', 'denim', 'suede', 'leather', 'silk'];
 const STYLES = [
   ['warm', 'Warm', /wool|cashmere|coat|sweater|knit|scarf|lambswool/],
@@ -51,15 +88,18 @@ const BUDGETS = [[0, 150, 'Under €150'], [150, 400, '€150–400'], [400, 700
 const STOP = new Set(['and', 'the', 'for', 'with', 'from', 'made', 'something', 'want', 'need', 'looking', 'show', 'like', 'some', 'what', 'this', 'that', 'under', 'over', 'less', 'than', 'about', 'euro', 'euros', 'please', 'have', 'does', 'into', 'your', 'mine']);
 
 // max: a price said in words ("under 700"), one chip "Up to €700".
-const EMPTY = { category: [], colour: [], material: [], style: [], budget: [], words: [], max: [] };
+const EMPTY = { gender: [], age: [], body: [], category: [], colour: [], material: [], style: [], budget: [], words: [], max: [] };
 
 // The choices, from the products on hand.
 function optionsFrom(products) {
   const texts = products.map((p) => ({ p, t: textOf(p) }));
   const cats = [...new Set(products.map((p) => String(p.itemCategory || '').toLowerCase()).filter(Boolean))].sort();
   return [
+    { key: 'gender', label: 'For', options: GENDERS },
+    { key: 'body', label: 'Body type', options: BODIES.map(([k, l]) => [k, l]) },
+    { key: 'age', label: 'Age', options: AGES },
+    { key: 'colour', label: 'Colours', options: COLOURS.map(([k, l]) => [k, l]) },
     { key: 'category', label: 'Category', options: cats.map((c) => [c, cap(c)]) },
-    { key: 'colour', label: 'Colour', options: COLOURS.filter(([, , re]) => products.some((p) => re.test(String(p.color || '').toLowerCase()))).map(([k, l]) => [k, l]) },
     { key: 'material', label: 'Material', options: MATERIALS.filter((m) => texts.some((x) => x.t.includes(m))).map((m) => [m, cap(m)]) },
     { key: 'style', label: 'Style', options: STYLES.filter(([, , re]) => texts.some((x) => re.test(x.t))).map(([k, l]) => [k, l]) },
     { key: 'budget', label: 'Budget', options: BUDGETS.filter(([lo, hi]) => products.some((p) => p.price >= lo && p.price < hi)).map(([lo, hi, l]) => [`${lo}-${hi}`, l]) },
@@ -76,9 +116,12 @@ function scoreProduct(p, prefs) {
     if (prefs.category.includes(String(p.itemCategory || '').toLowerCase())) { score += 20; why.push(p.productType || cap(p.itemCategory)); } else score -= 25;
   }
   if (prefs.colour.length) {
-    const hit = COLOURS.find(([k, , re]) => prefs.colour.includes(k) && re.test(colour));
-    if (hit) { score += 14; why.push(String(p.color).toLowerCase()); } else score -= 10;
+    const wanted = COLOURS.filter(([k]) => prefs.colour.includes(k));
+    if (wanted.some(([, , , exact]) => exact.test(colour))) { score += 16; why.push(colour); } else if (wanted.some(([, , , , near]) => near.test(colour))) { score += 8; why.push(colour); } else score -= 12;
   }
+  if (prefs.gender.length && madeFor(p)) { score += 6; why.push(madeFor(p) === 'female' ? 'for women' : 'for men'); }
+  if (prefs.body.length && BODIES.some(([k, , cut]) => prefs.body.includes(k) && cut && cut.test(txt))) { score += 8; why.push('a cut that suits'); }
+  if (prefs.age.some((a) => AGE_STYLE[a] && AGE_STYLE[a].test(txt))) score += 5;
   prefs.material.forEach((m) => { if (txt.includes(m)) { score += 12; why.push(m); } });
   prefs.style.forEach((s) => { const st = STYLES.find(([k]) => k === s); if (st && st[2].test(txt)) { score += 9; why.push(st[1].toLowerCase()); } });
   prefs.words.forEach((w) => { if (txt.includes(w)) { score += 10; why.push(w); } });
@@ -93,14 +136,22 @@ function scoreProduct(p, prefs) {
 // What a sentence asks for, as choices ("a warm wool coat under 700").
 function prefsFromText(text, groups, products) {
   const t = ` ${text.toLowerCase()} `;
-  const out = { category: [], colour: [], material: [], style: [], budget: [], words: [], max: [] };
+  const out = { gender: [], age: [], body: [], category: [], colour: [], material: [], style: [], budget: [], words: [], max: [] };
+  if (/\bwom[ae]n|\bfemale|\blad(y|ies)\b|\bwife\b|\bher\b/.test(t)) out.gender.push('female');
+  if (/\bm[ae]n\b|\bm[ae]n['’]s\b|\bmale\b|\bhusband\b|\bhim\b/.test(t)) out.gender.push('male');
+  // "dark green" is that shade only, not also "green".
+  let left = t;
+  [...COLOURS].sort((a, b) => b[1].length - a[1].length).forEach(([k, l]) => {
+    const re = new RegExp(`\\b${l.toLowerCase().replace('grey', 'gr[ae]y')}\\b`);
+    if (re.test(left)) { out.colour.push(k); left = left.replace(re, ' '); }
+  });
+  if (/\bnavy\b/.test(left)) out.colour.push('navy');
+  if (/\bgr[ae]y\b/.test(left)) out.colour.push('darkgrey', 'lightgrey');
+  if (/\b(cream|ivory)\b/.test(left)) out.colour.push('white');
+  if (/\b(camel|sand)\b/.test(left)) out.colour.push('beige');
+  if (/\bpink\b/.test(left)) out.colour.push('magenta');
   groups.forEach((g) => g.options.forEach(([k, label]) => {
-    if (g.key === 'budget') return;
-    if (g.key === 'colour') {
-      const re = COLOURS.find(([c]) => c === k)?.[2];
-      if (re && re.test(t)) out.colour.push(k);
-      return;
-    }
+    if (['budget', 'colour', 'gender', 'age', 'body'].includes(g.key)) return;
     const word = label.toLowerCase();
     if (t.includes(word) || t.includes(word.replace(/s$/, '')) || t.includes(k)) out[g.key].push(k);
   }));
@@ -116,7 +167,7 @@ function prefsFromText(text, groups, products) {
   const taken = new Set(groups.flatMap((g) => g.options.flatMap(([k, label]) => [k, label.toLowerCase(), label.toLowerCase().replace(/s$/, '')])));
   t.split(/[^a-zÀ-ɏ]+/).forEach((w) => {
     const stem = w.replace(/(es|s)$/, '');
-    if (stem.length < 4 || STOP.has(w) || taken.has(w) || taken.has(stem) || COLOURS.some(([, , re]) => re.test(w))) return;
+    if (stem.length < 4 || STOP.has(w) || taken.has(w) || taken.has(stem) || COLOURS.some(([, , , re]) => re.test(w)) || /^(women|men|female|male|lady|ladies)$/.test(w)) return;
     if (new RegExp(`\\b${stem}`).test(known)) out.words.push(stem);
   });
   out.words = [...new Set(out.words)];
@@ -187,6 +238,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
 
   const groups = useMemo(() => optionsFrom(products), [products]);
   const results = useMemo(() => products
+    .filter((p) => suits(p, prefs))
     .map((p) => ({ p, ...scoreProduct(p, prefs) }))
     .sort((a, b) => b.score - a.score)
     .slice(0, 9), [products, prefs]);
@@ -221,7 +273,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
     }
     setAsking(true);
     try {
-      const { data } = await axios.post(`${Backend_URL}chat`, { message: text, history, brandId: company?._id });
+      const { data } = await axios.post(`${Backend_URL}chat`, { message: text, history, brandId: company?._id, language: 'en' });
       const reply = data?.reply || data?.message || data?.data?.reply;
       setMessages((m) => [...m, { role: 'assistant', text: reply || 'Thanks for your question! Our team will get back to you shortly.' }]);
       // A reply that asks for more (the words were not clear): a clear note
@@ -300,24 +352,35 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
     <Box sx={{ width: 30, height: 30, borderRadius: '50%', flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 15, backgroundImage: 'linear-gradient(135deg,#2a78bd,#1b4f72)' }}>{n}</Box>
   );
   const who = forShopper ? 'you' : 'the consumer';
-  // One group of choices (Category, Color…).
-  const renderGroup = (g) => (
-    <Box key={g.key}>
-      <Typography sx={{ fontSize: small ? 12 : 13, color: '#5f6b78', textTransform: 'uppercase', letterSpacing: '0.04em', mb: small ? 0.35 : 0.5 }}>{g.label}</Typography>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: small ? 0.5 : 0.6 }}>
+  // One group of choices as check boxes (client 2026-12-24); colours with
+  // their swatch.
+  const renderGroup = (g, first) => (
+    <Box key={g.key} role="group" aria-label={g.label} sx={{ minWidth: 0, display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: { xs: 0.5, md: 1 } }}>
+      {/* The names beside the choices, lined up, so it all fits one screen. */}
+      <Typography sx={{ flex: 'none', width: { md: first ? 84 : 'auto' }, fontSize: small ? 13.5 : 15, color: '#5f6b78', lineHeight: { md: small ? '29px' : '36px' } }}>{g.label}</Typography>
+      <Box sx={{ minWidth: 0, display: 'flex', flexWrap: 'wrap', gap: small ? 0.6 : 0.8 }}>
         {g.options.map(([k, label]) => {
           const on = prefs[g.key].includes(k);
-          return <Button key={k} onClick={() => toggle(g.key, k)} aria-pressed={on} sx={pill(on)}>{label}</Button>;
+          const swatch = g.key === 'colour' ? COLOURS.find(([c]) => c === k)?.[2] : '';
+          return (
+            <ButtonBase key={k} role="checkbox" aria-checked={on} onClick={() => toggle(g.key, k)} sx={{
+              height: small ? 29 : 36, pl: 0.9, pr: 1.2, borderRadius: '999px', gap: 0.7, fontSize: small ? 13 : 15, fontFamily: 'inherit', fontWeight: on ? 400 : 300, whiteSpace: 'nowrap',
+              color: '#1c1c1e', bgcolor: on ? '#eef5fd' : '#fff', boxShadow: `inset 0 0 0 ${on ? 1.5 : 1}px ${on ? '#1b4f72' : '#dfe5ec'}`,
+              '&:hover': { bgcolor: '#eef5fd' }, '&:focus-visible': { outline: '2px solid #1b4f72', outlineOffset: 2 },
+            }}>
+              <Box aria-hidden sx={{ width: small ? 15 : 18, height: small ? 15 : 18, flex: 'none', borderRadius: '5px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', border: on ? 'none' : '1.5px solid #a9b4c0', backgroundImage: on ? 'linear-gradient(135deg,#2a78bd,#1b4f72)' : 'none' }}>
+                {on && <CheckIcon sx={{ fontSize: small ? 13 : 15 }} />}
+              </Box>
+              {!!swatch && <Box aria-hidden sx={{ width: small ? 15 : 18, height: small ? 15 : 18, flex: 'none', borderRadius: '50%', border: '1px solid rgba(0,0,0,0.18)' }} style={{ backgroundColor: swatch }} />}
+              {label}
+            </ButtonBase>
+          );
         })}
       </Box>
     </Box>
   );
-  // Small laptops: each group goes to the shorter of two columns.
-  const balanced = groups.reduce((cols, g) => {
-    const size = (c) => c.reduce((t, x) => t + x.options.length + 3, 0);
-    (size(cols[0]) <= size(cols[1]) ? cols[0] : cols[1]).push(g);
-    return cols;
-  }, [[], []]);
+  // Who it is for first, then the colours, then the catalogue's choices.
+  const inRow = (keys) => groups.filter((g) => keys.includes(g.key));
 
   return (
     <Box>
@@ -332,30 +395,13 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}><CircularProgress /></Box>
       ) : (
         <>
-          {/* How it works, in one calm line of three steps. */}
-          <Box sx={{ ...card, px: { xs: 2, md: 2.25 }, py: small ? 1 : 1.5, mb: small ? 1.25 : 1.5, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0,1fr))' }, gap: { xs: 1.5, md: 2.5 } }}>
-            {[
-              [KeyboardIcon, 'Describe or choose', forShopper ? 'Say or type what you want, or tap your preferences.' : 'Say or type what the consumer wants, or tap their preferences.'],
-              [AutoAwesomeIcon, 'See the best matches', 'Each product shows how well it matches and why.'],
-              [TouchAppIcon, 'Open a product', forShopper ? 'See its details, passport and sustainability.' : 'See its page exactly as the consumer sees it.'],
-            ].map(([Icon, title, text]) => (
-              // Round icons, centred against their two lines (client 2026-12-04).
-              <Box key={title} sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
-                <Box sx={{ width: small ? 32 : 40, height: small ? 32 : 40, borderRadius: '50%', bgcolor: '#e8f1fa', color: '#1b4f72', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><Icon fontSize="small" /></Box>
-                <Box>
-                  <Typography sx={{ color: '#16324a', fontSize: small ? 14.5 : 16 }}>{title}</Typography>
-                  <Typography variant="body2" color="text.secondary" sx={small ? { fontSize: 13, lineHeight: 1.35 } : undefined}>{text}</Typography>
-                </Box>
-              </Box>
-            ))}
-          </Box>
-
-          {/* Small laptops: the two steps side by side. */}
+          {/* The three "how it works" titles are gone (client 2026-12-24): the
+              page starts with what can be done on it. */}
           {/* The two cards share the window's height left under the steps
               (client 2026-12-09: no empty space at the bottom). */}
-          <Box ref={roomRef} style={roomH ? { minHeight: roomH } : undefined} sx={small ? { display: 'grid', gridTemplateColumns: 'minmax(0, 5fr) minmax(0, 7fr)', gap: 1.5, alignItems: 'stretch' } : { display: 'flex', flexDirection: 'column' }}>
+          <Box ref={roomRef} style={roomH ? { minHeight: roomH } : undefined} sx={{ display: 'flex', flexDirection: 'column', gap: small ? 1.25 : 1.5 }}>
           {/* 1. Describe it: one box, typed or said; questions answered too. */}
-          <Box sx={{ ...card, px: { xs: 2, md: small ? 2 : 2.5 }, py: { xs: 1.75, md: small ? 1.5 : 2 }, mb: small ? 0 : 1.5, flex: '1 1 auto', display: 'flex', flexDirection: 'column', justifyContent: 'flex-start' /* top (client 2026-12-10) */ }}>
+          <Box sx={{ ...card, px: { xs: 2, md: small ? 2 : 2.5 }, py: { xs: 1.75, md: small ? 1.5 : 2 }, flex: 'none', display: 'flex', flexDirection: 'column', justifyContent: 'flex-start' /* top (client 2026-12-10) */ }}>
             {/* The heading and its line, then the box and the examples under
                 them, all lined up with the heading's words (client 2026-12-10). */}
             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 1.5 }}>
@@ -364,8 +410,8 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
               {step(1)}
               <Typography sx={{ fontSize: small ? 17 : 19, color: '#16324a' }}>{forShopper ? 'Describe what you are looking for' : 'Describe what the consumer is looking for'}</Typography>
             </Box>
-            <Typography variant="body2" color="text.secondary" sx={{ ml: 5.25 }}>
-              Type it or press the microphone and speak. You can also ask a question about a product.
+            <Typography variant="body2" color="text.secondary" sx={{ ml: 5.25, display: small ? 'none' : 'block' }}>
+              Type it, or press the microphone and speak. You can also ask a question about a product.
             </Typography>
             </Box>
             {/* One box, half the width: the microphone and then Send inside
@@ -452,33 +498,25 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
           </Box>
 
           {/* 2. Or choose preferences: groups side by side, then one button. */}
-          <Box sx={{ ...card, px: { xs: 2, md: small ? 2 : 2.5 }, py: { xs: 1.75, md: small ? 1.5 : 2 }, flex: '1.6 1 auto', display: 'flex', flexDirection: 'column' }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 0.5 }}>
+          <Box sx={{ ...card, px: { xs: 2, md: small ? 2 : 2.5 }, py: { xs: 1.75, md: small ? 1.5 : 2 }, flex: '1 1 auto', display: 'flex', flexDirection: 'column' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: small ? 1.25 : 0.5 }}>
               {step(2)}
               <Typography sx={{ fontSize: small ? 17 : 19, color: '#16324a', flex: 1 }}>{forShopper ? 'Or choose your preferences' : 'Or choose the consumer’s preferences'}</Typography>
             </Box>
-            <Typography variant="body2" color="text.secondary" sx={{ ml: 5.25, mb: small ? 0.75 : 1.25, ...(small ? { fontSize: 13 } : {}) }}>
-              Tap as many as you like. Nothing chosen shows the best products overall.
+            <Typography variant="body2" color="text.secondary" sx={{ ml: 5.25, mb: 1.25, display: small ? 'none' : 'block' }}>
+              Tick as many as you like. Nothing ticked shows the best products overall.
             </Typography>
             {groups.length === 0 ? (
               <Typography color="text.secondary">No products yet. Add products on the Products page first.</Typography>
             ) : (
               <>
-                {small ? (
-                  // Small laptops: two stacked columns, balanced by size, so no
-                  // short group gets a row of its own (client 2026-12-05).
-                  <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', columnGap: 2, alignItems: 'start', ml: 5.25 }}>
-                    {balanced.map((col, ci) => (
-                      <Box key={ci} sx={{ display: 'flex', flexDirection: 'column', gap: 0.75, minWidth: 0 }}>
-                        {col.map(renderGroup)}
-                      </Box>
-                    ))}
-                  </Box>
-                ) : (
-                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0,1fr))' }, columnGap: 4, rowGap: 1.25, ml: 5.25 }}>
-                  {groups.map(renderGroup)}
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: small ? 1 : 1.75, ml: { xs: 0, md: 5.25 } }}>
+                  {(small ? [['gender', 'body'], ['budget', 'style'], ['age'], ['colour'], ['category'], ['material']] : [['gender', 'body', 'budget'], ['age'], ['colour'], ['category'], ['style', 'material']]).map((keys) => (
+                    <Box key={keys[0]} sx={{ display: 'flex', flexWrap: 'wrap', columnGap: { xs: 2.5, md: 4 }, rowGap: 1 }}>
+                      {inRow(keys).map((g, i) => renderGroup(g, i === 0))}
+                    </Box>
+                  ))}
                 </Box>
-                )}
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', mt: 'auto', pt: small ? 1 : 1.5, borderTop: '1px solid #eef0f3' }}>
                   <Typography color="text.secondary" sx={{ flex: '1 1 240px' }}>
                     {chosen.length ? `Chosen: ${chosen.map((c) => c.label).join(', ')}` : 'Nothing chosen yet.'}
@@ -526,7 +564,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
             scrolling; the pictures take the height that is left (client 2026-12-06). */}
         <DialogContent dividers sx={{ bgcolor: '#f6f8fb', ...(small ? { overflow: 'hidden', display: 'flex', flexDirection: 'column', py: 1.25 } : {}) }}>
           {results.length === 0 ? (
-            <Typography color="text.secondary">No products yet. Add products on the Products page first.</Typography>
+            <Typography color="text.secondary">{products.length ? 'No product fits this person yet. Please choose another age or untick a choice.' : 'No products yet. Add products on the Products page first.'}</Typography>
           ) : (
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0,1fr))', sm: 'repeat(3, minmax(0,1fr))', md: 'repeat(4, minmax(0,1fr))' }, gap: 0.75, ...(small ? { flex: 1, minHeight: 0, gridTemplateRows: 'repeat(2, minmax(0,1fr))' } : {}) }}>
               {results.slice((pickPage - 1) * PICKS_PAGE, pickPage * PICKS_PAGE).map(({ p, score, why }, i) => {

@@ -3,6 +3,10 @@ import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
+import { applyTheme, storedTheme } from './themes/colorThemes';
+
+// The chosen colour theme, before anything is drawn.
+applyTheme(storedTheme());
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(

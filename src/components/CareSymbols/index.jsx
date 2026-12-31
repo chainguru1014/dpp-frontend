@@ -8,7 +8,7 @@ import Box from '@mui/material/Box';
 const size = 32;
 const stroke = 1.7;
 
-const ACTIVE = '#1b4f72';
+const ACTIVE = 'var(--y-navy, #1b4f72)';
 const IDLE = '#5b6b8c';
 
 const common = {
@@ -150,10 +150,50 @@ export function getMaintenanceIconConfig() {
   return MAINTENANCE_ICON_CONFIG;
 }
 
-// One symbol as a tile (client 2026-12-09: icons and words overlapped):
-// a fixed box, the icon at its real size on top, the name on up to two
-// lines under it, nothing scaled.
-export function CareSymbol({ iconId, selected = false, size: tileW = 78 }) {
+const GAP = 8;
+const SIDE = 8; // room at each side of the name inside its tile
+const MAX_FONT = 15;
+const MIN_FONT = 11;
+
+// Columns and one type size for every tile, so each name shows whole on one
+// line on any laptop, browser zoom or browser minimum type size (client
+// 2026-12-30). The names are measured as this browser really draws them.
+function useOneLine(boxRef) {
+  const [fit, setFit] = React.useState({ cols: 8, font: 13 });
+  React.useLayoutEffect(() => {
+    const box = boxRef.current;
+    if (!box) return undefined;
+    const probe = document.createElement('span');
+    probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;left:0;top:0;pointer-events:none';
+    box.appendChild(probe);
+    const widest = (font) => {
+      probe.style.fontSize = `${font}px`;
+      return Math.max(...MAINTENANCE_ICON_CONFIG.map(({ label }) => { probe.textContent = label; return probe.getBoundingClientRect().width; }));
+    };
+    const measure = () => {
+      const room = box.clientWidth;
+      if (!room) return;
+      // The bigger the window, the bigger the type.
+      let font = Math.max(MIN_FONT, Math.min(MAX_FONT, Math.round(room / 75)));
+      const need = Math.ceil(widest(font)) + SIDE * 2 + 4;
+      const cols = Math.max(1, Math.min(MAINTENANCE_ICON_CONFIG.length, Math.floor((room + GAP) / (need + GAP))));
+      // Room left in the tiles: the largest type that still fits on one line.
+      const inside = (room - GAP * (cols - 1)) / cols - SIDE * 2 - 4;
+      while (font < MAX_FONT && widest(font + 0.5) <= inside) font += 0.5;
+      probe.textContent = '';
+      setFit((f) => (f.cols === cols && f.font === font ? f : { cols, font }));
+    };
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(box);
+    document.fonts?.ready?.then(measure).catch(() => {});
+    return () => { ro?.disconnect(); probe.remove(); };
+  }, [boxRef]);
+  return fit;
+}
+
+// One symbol as a tile: the icon at its real size, its name under it.
+export function CareSymbol({ iconId, selected = false, size: tileW = 78, font = 13 }) {
   const config = MAINTENANCE_ICON_CONFIG.find((c) => c.id === iconId);
   if (!config || typeof config.render !== 'function') return null;
   return (
@@ -162,13 +202,11 @@ export function CareSymbol({ iconId, selected = false, size: tileW = 78 }) {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        justifyContent: 'flex-start',
-        gap: 0.5,
+        justifyContent: 'center',
+        gap: 0.75,
         width: '100%', minWidth: tileW,
-        height: 74,
+        height: 78,
         boxSizing: 'border-box',
-        px: 0.5,
-        pt: 1,
         borderRadius: '14px',
         border: '1.5px solid',
         borderColor: selected ? '#1b4f72' : '#e3e8ef',
@@ -176,7 +214,7 @@ export function CareSymbol({ iconId, selected = false, size: tileW = 78 }) {
       }}
     >
       <Box sx={{ width: size, height: size, flex: 'none' }}>{config.render(selected)}</Box>
-      <Box component="span" sx={{ fontSize: 11, lineHeight: 1.15, textAlign: 'center', color: selected ? '#1b4f72' : 'text.secondary', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
+      <Box component="span" sx={{ fontSize: font, lineHeight: 1.3, textAlign: 'center', whiteSpace: 'nowrap', color: selected ? '#1b4f72' : 'text.secondary' }}>
         {config.label}
       </Box>
     </Box>
@@ -184,18 +222,20 @@ export function CareSymbol({ iconId, selected = false, size: tileW = 78 }) {
 }
 
 export default function CareSymbols({ selectedIds = [], onToggle }) {
-  const iconSize = undefined;
+  const boxRef = React.useRef(null);
+  const { cols, font } = useOneLine(boxRef);
   return (
-    <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(78px, 1fr))', gap: 1 }}>
+    <Box ref={boxRef} sx={{ position: 'relative', display: 'grid', gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: `${GAP}px`, fontWeight: 300 }}>
       {MAINTENANCE_ICON_CONFIG.map(({ id }) => {
         const selected = selectedIds.includes(id);
-        const content = <CareSymbol key={id} iconId={id} selected={selected} size={iconSize} />;
+        const content = <CareSymbol key={id} iconId={id} selected={selected} size={0} font={font} />;
         if (onToggle) {
           return (
             <Box
               key={id}
               component="button"
               type="button"
+              aria-pressed={selected}
               onClick={() => onToggle(id)}
               sx={{
                 border: 0,
@@ -203,6 +243,8 @@ export default function CareSymbols({ selectedIds = [], onToggle }) {
                 cursor: 'pointer',
                 padding: 0,
                 width: '100%',
+                font: 'inherit',
+                borderRadius: '14px',
                 '&:focus': { outline: 'none' },
                 '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main' },
               }}

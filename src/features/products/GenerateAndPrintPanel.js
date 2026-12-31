@@ -31,10 +31,12 @@ const SECURITY_BASE_URL = process.env.REACT_APP_SECURITY_BASE_URL || process.env
 // Every code follows GS1 (client 2026-12-10, for the EU Digital Product
 // Passport): a QR code IS the GS1 Digital Link (GTIN + item number), an
 // RFID tag carries the same item as an SGTIN-96 EPC, the barcode is the
-// GTIN as EAN-13. So there is no separate "GS1 Link" type any more.
+// GTIN as EAN-13. "GS1 Digital Link" (back since 2026-12-24) lists the links
+// themselves, to create, import or print.
 const TABS = [
   { key: 'qr', tab: 'QR', label: 'QR code', icon: QrCode2Icon, short: 'The usual choice: one label per item', help: 'The usual choice. Each QR code is a GS1 Digital Link for one item (its GTIN and item number), the standard the EU Digital Product Passport expects. Scanning it with a phone opens this product’s passport.' },
   { key: 'securityQr', tab: 'Security QR', label: 'Security QR code', icon: VerifiedUserIcon, short: 'Consumers can check it is genuine', help: 'A QR code with a hidden security key, so consumers can check the product is genuine. Use it for valuable items.' },
+  { key: 'gs1dl', tab: 'GS1 Digital Link', label: 'GS1 Digital Link', icon: LinkIcon, short: 'One web link per item, by the GS1 standard', help: 'A web link for each item that holds the product’s GTIN and the item’s serial number, by the GS1 standard. Opening or scanning it shows this product’s passport. Create new links, or import links you already use from a CSV file.' },
   { key: 'rfid', tab: 'RFID', label: 'RFID tag', icon: SensorsIcon, short: 'Tags sewn in or attached', help: 'For RFID tags sewn into or attached to the product. Each tag carries the item’s GS1 SGTIN-96 number (EPC), built from the product’s GTIN and the item number. You can also import tag numbers from a CSV file.' },
   { key: 'nfc', tab: 'NFC', label: 'NFC tag', icon: NfcIcon, short: 'Phones read it by touch', help: 'For NFC tags that phones read by touching them. Write the item’s GS1 Digital Link onto the tag, then import the tag IDs from a CSV file.' },
   { key: 'barcode', tab: 'Barcode', label: 'Barcode', icon: ViewWeekIcon, short: 'The product’s GTIN as EAN-13', help: 'The product’s GTIN as an EAN-13 barcode, as printed on packaging and care labels. It names the product model, not one item.' },

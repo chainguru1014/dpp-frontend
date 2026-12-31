@@ -62,11 +62,17 @@ const TAB_STYLES = [{ value: 'underline', label: 'Line under' }, { value: 'pills
 
 // Ready-made looks: a full set of colors and style choices in one click.
 const PRESETS = [
-  { name: 'Yometel blue', swatch: ['#1b4f72', '#f4f7fc'], theme: {} },
+  // In capitals: a brand's colour, not to follow the admin's colour theme.
+  { name: 'Yometel blue', swatch: ['#1B4F72', '#F4F7FC'], theme: {} },
   {
     name: 'Black & white',
     swatch: ['#111111', '#ffffff'],
     theme: { accent: '#111111', pageBg: '#ffffff', cardBg: '#f5f5f5', textColor: '#222222', buttonText: '#ffffff', headerStyle: 'solid', buttonStyle: 'solid', cardStyle: 'flat', buttonRadius: 0, cardRadius: 0 },
+  },
+  {
+    name: 'Grey',
+    swatch: ['#5f6b77', '#f3f4f6'],
+    theme: { accent: '#5f6b77', pageBg: '#f3f4f6', cardBg: '#ffffff', textColor: '#374151', buttonText: '#ffffff' },
   },
   {
     name: 'Forest',

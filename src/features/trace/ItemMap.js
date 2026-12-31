@@ -10,7 +10,7 @@ import SpaIcon from '@mui/icons-material/Spa';
 import useSmallLaptop from '../../hooks/useSmallLaptop';
 import 'leaflet/dist/leaflet.css';
 
-export const LIFECYCLE_COLOR = '#1b4f72';
+export const LIFECYCLE_COLOR = 'var(--y-navy, #1b4f72)';
 
 // What a place on the map is about (the bubble's colour), as in the
 // client's example map.
@@ -19,7 +19,7 @@ export const LIFECYCLE_COLOR = '#1b4f72';
 export const MAP_KINDS = {
   genuine: { color: '#6cb4e4', label: 'Genuine scan' },
   problem: { color: '#0b2545', label: 'Problem found (failed check)' },
-  staff: { color: '#2f80c8', label: 'Staff scan record' },
+  staff: { color: 'var(--y-mid, #2f80c8)', label: 'Staff scan record' },
   transfer: { color: '#3f51b5', label: 'Ownership change' },
   mixed: { color: '#8fa3b8', label: 'Several kinds of activity' },
 };
@@ -395,8 +395,9 @@ export default function ItemMap({ points = [], lifecycle = [], height = 360, foc
   return (
     <MapContainer center={all[0] || [20, 150]} zoom={2} zoomControl={false} scrollWheelZoom={false} worldCopyJump style={{ height, width: '100%', borderRadius: 8 }}>
       <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        // English place names (client 2026-12-24).
+        attribution="&copy; Esri"
+        url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
       />
       <ClusteredBubbles groups={groups} />
       <LifecycleLayer steps={lifecycle} />

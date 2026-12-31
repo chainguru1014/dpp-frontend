@@ -1,9 +1,11 @@
 import './App.css';
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, useParams, useSearchParams, useLocation, Navigate } from 'react-router-dom';
-import { StyledEngineProvider, ThemeProvider } from '@mui/material/styles';
+import { ThemeProvider } from '@mui/material/styles';
+import { CacheProvider } from '@emotion/react';
 import CssBaseline from '@mui/material/CssBaseline';
 import theme from './theme';
+import { themeCache } from './themes/colorThemes';
 import GlobalLoadingBar from './components/GlobalLoadingBar';
 import GlobalFeedback from './components/GlobalFeedback';
 import { ImageCropHost } from './components/ImageCrop';
@@ -54,7 +56,7 @@ function Gs1ProductPageWrapper() {
 function App() {
   return (
     <div className="App">
-      <StyledEngineProvider injectFirst>
+      <CacheProvider value={themeCache}>
         <ThemeProvider theme={theme}>
           <CssBaseline />
           <GlobalLoadingBar />
@@ -78,7 +80,7 @@ function App() {
             </AppErrorBoundary>
           </BrowserRouter>
         </ThemeProvider>
-      </StyledEngineProvider>
+      </CacheProvider>
     </div>
   );
 }

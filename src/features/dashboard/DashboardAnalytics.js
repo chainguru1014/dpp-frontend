@@ -27,7 +27,8 @@ import { fmtDayMonth } from '../../utils/euDate';
 // Clearly different hues (was five similar blue-greys, hard to tell apart,
 // especially for older eyes or colour-blind users). Navy/blue lead so the
 // palette still matches the app.
-const COLORS = ['#1b4f72', '#2f80c8', '#1b4f72', '#1b4f72', '#1b4f72', '#1b4f72', '#6b7a93'];
+const N = 'var(--y-navy, #1b4f72)';
+const COLORS = [N, 'var(--y-mid, #2f80c8)', N, N, N, N, '#6b7a93'];
 
 const CATEGORY_LABELS = {
   denim: 'Denim',
@@ -112,7 +113,7 @@ const EmptyChart = ({ text = 'No scans yet.' }) => (
 // 2026-12-10), one line each with its share, in one column at every size.
 // Seven clearly different blues / grays / black, and a mid gray for Other
 // (client 2026-12-11: two categories had the same colour).
-const PIE_COLORS = ['#13365a', '#2f80c8', '#9ccbf2', '#1f5f99', '#5f8db8', '#c3ccd6', '#4a5866'];
+const PIE_COLORS = ['var(--y-dark, #13365a)', 'var(--y-mid, #2f80c8)', 'var(--y-art-b, #9ccbf2)', 'var(--y-gb, #1f5f99)', 'var(--y-light, #5f8db8)', '#c3ccd6', '#4a5866'];
 const PIE_OTHER = '#8e9aa6';
 const PIE_MAX = 7;
 // `tall`: the card is taller (app users' 8-country card): a bigger pie.

@@ -5,7 +5,7 @@ import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import lake from '../../assets/consent-lake.jpg';
-import logo from '../../assets/yometel-logo-blue-clear.png';
+import { ThemedLogo } from '../AuthShell';
 
 // AI Concierge (client design 2026-11-24): a mountain-lake photo filling the
 // screen and one white card in the middle — the logo, "Welcome / Meet Your
@@ -27,7 +27,7 @@ const FEATURES = [
 const Rule = ({ diamond }) => (
   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, my: 1.75 }}>
     <Box sx={{ flex: 1, height: '1px', bgcolor: '#d8dee8' }} />
-    {diamond && <Box sx={{ width: 6, height: 6, transform: 'rotate(45deg)', bgcolor: '#9aaccb' }} />}
+    {diamond && <Box sx={{ width: 6, height: 6, transform: 'rotate(45deg)', bgcolor: '#4a96dd' }} />}
     {diamond && <Box sx={{ flex: 1, height: '1px', bgcolor: '#d8dee8' }} />}
   </Box>
 );
@@ -44,7 +44,8 @@ const AiConciergeConsentPage = ({ mode, initialConsent, onSubmit, onClose, savin
         sx={{
           flex: 1, height: 46, borderRadius: 23, fontSize: 16,
           border: '2px solid', borderColor: NAVY,
-          bgcolor: on ? NAVY : '#fff', color: on ? '#fff' : '#7a8698',
+          bgcolor: '#fff', color: on ? '#fff' : NAVY,
+          ...(on ? { backgroundImage: 'linear-gradient(135deg,#2a78bd,#1b4f72)', borderColor: 'transparent', backgroundOrigin: 'border-box' } : {}),
           transition: 'background-color 120ms',
         }}
       >
@@ -67,7 +68,7 @@ const AiConciergeConsentPage = ({ mode, initialConsent, onSubmit, onClose, savin
         }}
       >
         <Box sx={{ textAlign: 'center' }}>
-          <Box component="img" src={logo} alt="Yometel" sx={{ height: 42, display: 'inline-block' }} />
+          <ThemedLogo width={180} />
           <Typography sx={{ mt: 1.25, letterSpacing: 3, fontSize: 14, color: NAVY }}>WELCOME</Typography>
           <Typography component="h1" sx={{ fontFamily: SERIF, fontSize: { xs: 28, sm: 36 }, color: NAVY, lineHeight: 1.2 }}>
             {mode === 'review' ? 'Privacy preferences' : 'Meet Your AI Concierge'}
@@ -91,7 +92,7 @@ const AiConciergeConsentPage = ({ mode, initialConsent, onSubmit, onClose, savin
 
         <Rule />
         <Typography sx={{ textAlign: 'center', fontSize: 14.5, color: '#1c2b44', px: { sm: 3 } }}>
-          I agree to let the AI Concierge of this app learn from my scans, favorites, and browsing history to personalize my experience.
+          I agree to let the AI Concierge of this app learn from my scans, favourites and browsing history to personalise my experience.
         </Typography>
 
         <Box role="radiogroup" aria-label="Your choice" sx={{ display: 'flex', gap: 2, mt: 2 }}>
@@ -104,7 +105,7 @@ const AiConciergeConsentPage = ({ mode, initialConsent, onSubmit, onClose, savin
           fullWidth
           onClick={() => onSubmit(consent)}
           disabled={!!saving || consent === null}
-          sx={{ mt: 1.5, height: 46, borderRadius: 23, fontSize: 16, bgcolor: NAVY, '&:hover': { bgcolor: '#173f74' } }}
+          sx={{ mt: 1.5, height: 46, borderRadius: 23, fontSize: 16 }}
         >
           {saving ? 'Saving…' : 'Continue'}
         </Button>

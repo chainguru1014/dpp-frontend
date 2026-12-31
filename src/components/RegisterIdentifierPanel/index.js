@@ -108,6 +108,7 @@ const DEFAULT_VALUE_WIDTH = 240;
 // mixed list with a type dropdown.
 // readOnly: the super admin sees every company's codes but makes, imports,
 // prints or removes none (client 2026-12-21: only the company's Supervisor).
+const PASSPORT_BASE_URL = (process.env.REACT_APP_WEB_BASE_URL || 'https://dpp.innosynch.com').replace(/\/+$/, '');
 const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, product, onProductChange, enableCsvImport: csvAllowed = false, readOnly = false }) => {
   const enableCsvImport = csvAllowed && !readOnly;
   // 8 cards a row, as many rows as fit the window (client 2026-12-09).
@@ -182,7 +183,7 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
   //  - Barcode: EAN-13 numbers in GS1's in-store range (prefix 2), which a
   //    company may use for its own items without registering them;
   //  - GS1 Digital Link: the product's GTIN with a serial number per item
-  //    (https://id.gs1.org/01/<GTIN-14>/21/<serial>).
+  //    (https://dpp.innosynch.com/01/<GTIN-14>/21/<serial>).
   //  - RFID: SGTIN-96 tag numbers (EPCs) to write onto blank tags.
   //  - NFC: as RFID (client 2026-12-11): the item's GS1 Digital Link to
   //    write onto a blank tag, serials N000001… so they never equal a GS1
@@ -245,7 +246,8 @@ const RegisterIdentifierPanel = ({ productId, companyId, lockedSourceType, produ
       let serial = Math.max(0, ...used);
       while (values.length < amount) {
         serial += 1;
-        const link = `https://id.gs1.org/01/${gtin14}/21/${String(serial).padStart(6, '0')}`;
+        // On our own address, so any phone that opens it sees the passport.
+        const link = `${PASSPORT_BASE_URL}/01/${gtin14}/21/${serial}`;
         if (!taken.has(link)) values.push(link);
       }
     }

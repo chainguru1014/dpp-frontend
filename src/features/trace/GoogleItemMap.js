@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Alert, Box } from '@mui/material';
-import { LIFECYCLE_COLOR } from './ItemMap';
+// Google Maps draws on a canvas: it needs the colour itself, not a CSS variable.
+const LIFECYCLE_COLOR = '#1b4f72';
 
 // Set REACT_APP_GOOGLE_MAPS_KEY (a Google Cloud "Maps JavaScript API" key) to
 // show Product Activity on Google Maps. Without it the page uses the

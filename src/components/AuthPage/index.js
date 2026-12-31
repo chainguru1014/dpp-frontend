@@ -8,25 +8,20 @@ import { previewAccounts } from '../../helper';
 import AppleIcon from '@mui/icons-material/Apple';
 import { signInWithGoogle } from '../../features/auth/useGoogleAuth';
 import { useAppleAuth } from '../../features/auth/useAppleAuth';
-import AuthShell from '../AuthShell';
-// The logo in exactly the card's dark blue (#1b4f72), transparent background.
-import yometelLogo from '../../assets/yometel-logo-white.png';
+import AuthShell, { DiamondRule, ThemedLogo } from '../AuthShell';
 import { compactMediaQuery } from '../../theme';
 import { notifyError } from '../../utils/feedbackBus';
 import { LEGAL_URL, PRIVACY_URL, SUPPORT_URL, TERMS_URL } from '../../constants/legal';
 import { CONCIERGE_AGREE, CONCIERGE_LEAD, CONCIERGE_TEXT, CONCIERGE_TITLE } from '../../constants/aiConcierge';
 
-// Colours on the see-through sign-in card: dark blue text, lines and icons;
-// the logo is the dark-blue transparent version.
-const AUTH_BLUE = '#1b4f72'; // dark blue: every text, label and icon on the card
-// Text, lines and icons on the glass are dark blue (CSS variable set by
-// AuthShell).
+// The white sign-in card (client 2026-12-30, as the AI Concierge page): dark
+// blue words and icons, gradient buttons, thin lines.
+const AUTH_BLUE = '#1b4f72';
 const AUTH_TEXT = 'var(--auth-on-glass, #1b4f72)';
-const AUTH_MUTED = AUTH_TEXT;
-// White words on the glass (client 2026-12-09): a faint shadow keeps them
-// readable over the light photos.
-const textShadow = '0 1px 3px rgba(0,0,0,0.35)';
+const AUTH_MUTED = '#2b3a52';
+const textShadow = 'none';
 const onGlass = { color: AUTH_TEXT, textShadow };
+const SERIF = 'Georgia, "Times New Roman", serif';
 
 // A title kept on one line at any window size (client 2026-12-23): the font
 // shrinks from `max` until the words fit the card's width.
@@ -70,27 +65,22 @@ const GoogleIcon = ({ color = AUTH_BLUE }) => (
 // Every control on the sign-in card is at least 48px tall with 16px+ text —
 // easy to read and to tap on an iPad (they used to be 27px with 13px text).
 const CONTROL_HEIGHT = 50;
-// One gray for every field and secondary button on the glass card (the
-// "Use a different email" gray), a step darker on hover. Only the primary
-// submit button stays blue. The Privacy preferences screen uses the same.
-const AUTH_GRAY = '#dde2e8';
-const AUTH_GRAY_HOVER = '#cfd5dd';
-const FIELD_GRAY = AUTH_GRAY;
+const FIELD_BG = '#f4f7fb';
 const fieldSx = {
-  '& .MuiOutlinedInput-root': { borderRadius: 2, bgcolor: FIELD_GRAY, color: AUTH_BLUE },
+  '& .MuiOutlinedInput-root': { borderRadius: '16px', bgcolor: FIELD_BG, color: AUTH_BLUE, '& .MuiOutlinedInput-notchedOutline': { borderColor: '#c9dcef' } },
   // Chrome paints a picked autofill suggestion pale yellow; an inset shadow
-  // is the only way to keep the field gray.
+  // is the only way to keep the field's own colour.
   '& input:-webkit-autofill, & input:-webkit-autofill:hover, & input:-webkit-autofill:focus': {
-    WebkitBoxShadow: `0 0 0 100px ${FIELD_GRAY} inset`,
+    WebkitBoxShadow: '0 0 0 100px #f4f7fb inset',
     WebkitTextFillColor: AUTH_BLUE,
     caretColor: AUTH_BLUE,
     borderRadius: 'inherit',
   },
   '& .MuiInputLabel-root': { color: AUTH_BLUE },
   '& .MuiInputLabel-root.Mui-focused': { color: AUTH_BLUE },
-  '& .MuiInputLabel-shrink': { bgcolor: FIELD_GRAY, px: 0.75, borderRadius: 1 },
+  '& .MuiInputLabel-shrink': { bgcolor: '#ffffff', px: 0.75, borderRadius: 1 },
   '& .MuiSvgIcon-root': { color: AUTH_BLUE },
-  '& .MuiFormHelperText-root': { ...onGlass },
+  '& .MuiFormHelperText-root': { color: AUTH_MUTED },
 };
 const bigFieldSx = {
   ...fieldSx,
@@ -98,23 +88,17 @@ const bigFieldSx = {
 };
 // The laptop density rule in theme.js would shrink these to 40px; the
 // sign-in screen keeps its large controls everywhere.
-const bigButtonSx = { minHeight: CONTROL_HEIGHT, fontSize: '1.05rem', borderRadius: 2, [compactMediaQuery]: { minHeight: CONTROL_HEIGHT, fontSize: '1.05rem' } };
+const bigButtonSx = { minHeight: CONTROL_HEIGHT, fontSize: '1.05rem', borderRadius: '26px', [compactMediaQuery]: { minHeight: CONTROL_HEIGHT, fontSize: '1.05rem' } };
 const outlineButtonSx = {
   ...bigButtonSx,
-  bgcolor: AUTH_GRAY,
+  bgcolor: '#ffffff',
   color: AUTH_BLUE,
-  border: '1px solid #c9d2dd',
-  '&:hover': { bgcolor: AUTH_GRAY_HOVER, borderColor: '#9fb0c3' },
+  border: '1.5px solid #1b4f72',
+  '&:hover': { bgcolor: '#eef5fd', border: '1.5px solid #1b4f72' },
 };
 
 // Back/sign-out actions.
-const quietButtonSx = {
-  minHeight: 44,
-  borderRadius: 2,
-  bgcolor: AUTH_GRAY,
-  color: AUTH_BLUE,
-  '&:hover': { bgcolor: AUTH_GRAY_HOVER },
-};
+const quietButtonSx = { ...outlineButtonSx, minHeight: 46 };
 
 // Must match the backend's per-email resend cooldown (see authController.otpRequest).
 const RESEND_COOLDOWN_SECONDS = 60;
@@ -301,9 +285,14 @@ const AuthPage = ({
 
   const setReg = (key) => (e) => setRegisterData((prev) => ({ ...prev, [key]: e.target.value }));
 
-  const logo = (
-    <Box sx={{ textAlign: 'center', mb: 2.5, flexShrink: 0 }}>
-      <Box component="img" src={yometelLogo} alt="Yometel" sx={{ width: { xs: 140, sm: 170 }, height: 'auto', display: 'inline-block' }} />
+  // The top of the card: the logo, WELCOME, the title in a serif face and a
+  // thin line with a diamond (client 2026-12-30).
+  const head = (title, eyebrow = 'WELCOME') => (
+    <Box sx={{ textAlign: 'center', flexShrink: 0 }}>
+      <ThemedLogo width={{ xs: 140, sm: 168 }} />
+      {!!eyebrow && <Typography sx={{ mt: 1.5, letterSpacing: 3, fontSize: 13, fontWeight: 400, color: AUTH_TEXT }}>{eyebrow}</Typography>}
+      <FitTitle max={30} min={16} sx={{ textAlign: 'center', fontFamily: SERIF, mt: eyebrow ? 0.25 : 1.25, color: AUTH_TEXT }}>{title}</FitTitle>
+      <DiamondRule sx={{ mt: 1.5, mb: 2.25 }} />
     </Box>
   );
 
@@ -311,9 +300,8 @@ const AuthPage = ({
   if (needsProfileCompletion) {
     return (
       <AuthShell activeSlide={activeSlide} cardSx={{ width: { xs: '100%', sm: 560 } }}>
-        {logo}
+        {head('Your details', '')}
         <Box component="form" onSubmit={handleProfileSubmit} sx={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
-          <Typography variant="h5" component="h1" sx={{ mb: 0.5, ...onGlass }}>Your details</Typography>
           <Typography color={AUTH_MUTED} sx={{ textShadow,  mb: 2 }}>
             Almost done. Please fill in these details to finish setting up your account. Fields marked * are required.
           </Typography>
@@ -435,9 +423,8 @@ const AuthPage = ({
     if (picked) {
       return (
         <AuthShell activeSlide={activeSlide}>
-          {logo}
+          {head(`Sign in as ${picked[1]}`)}
           <Box component="form" onSubmit={signIn} sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-            <FitTitle sx={{ textAlign: 'center', ...onGlass }}>Sign in as {picked[1]}</FitTitle>
             <TextField
               id="preview-email"
               placeholder="Email address"
@@ -487,9 +474,8 @@ const AuthPage = ({
     }
     return (
       <AuthShell activeSlide={activeSlide}>
-        {logo}
+        {head('Sign in as')}
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-          <Typography variant="h5" component="h1" sx={{ textAlign: 'center', ...onGlass }}>Sign in as</Typography>
           {choices.map(([role, label, sub]) => (
             <Button
               key={role}
@@ -517,15 +503,12 @@ const AuthPage = ({
   const isSignup = authMode === 'signup';
   return (
     <AuthShell activeSlide={activeSlide}>
-      {logo}
+      {head(emailStep === 'code' ? 'Check your email' : isSignup ? 'Create an account' : 'Sign in')}
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         {emailStep === 'email' ? (
           <>
             <Box>
-              <Typography variant="h5" component="h1" sx={{ textAlign: 'center', ...onGlass }}>
-                {isSignup ? 'Create an account' : 'Sign in'}
-              </Typography>
-              <Typography color={AUTH_MUTED} sx={{ textShadow,  textAlign: 'center', mt: 0.75 }}>
+              <Typography color={AUTH_MUTED} sx={{ textShadow,  textAlign: 'center' }}>
                 Enter your email. We’ll send you a 6-digit code, so you don’t need a password.
               </Typography>
             </Box>
@@ -565,13 +548,13 @@ const AuthPage = ({
                 {isSignup ? 'Already have an account?' : 'New here?'}
                 <Button
                   onClick={() => { setAuthMode(isSignup ? 'signin' : 'signup'); setOtpNotice(''); }}
-                  sx={{ minHeight: 40, ml: 0.5, px: 1, fontWeight: 300, ...onGlass, textDecoration: 'underline', '&:hover': { bgcolor: 'rgba(255,255,255,0.35)', textDecoration: 'underline' } }}
+                  sx={{ minHeight: 40, ml: 0.5, px: 1, fontWeight: 300, ...onGlass, textDecoration: 'underline', '&:hover': { bgcolor: '#eef5fd', textDecoration: 'underline' } }}
                 >
                   {isSignup ? 'Sign in' : 'Create an account'}
                 </Button>
               </Typography>
               {onOpenPrivacyPreferences && (
-                <Button onClick={onOpenPrivacyPreferences} sx={{ minHeight: 40, ...onGlass, textDecoration: 'underline', '&:hover': { bgcolor: 'rgba(255,255,255,0.35)', textDecoration: 'underline' } }}>
+                <Button onClick={onOpenPrivacyPreferences} sx={{ minHeight: 40, ...onGlass, textDecoration: 'underline', '&:hover': { bgcolor: '#eef5fd', textDecoration: 'underline' } }}>
                   Privacy preferences
                 </Button>
               )}
@@ -582,8 +565,7 @@ const AuthPage = ({
         ) : (
           <>
             <Box>
-              <Typography variant="h5" component="h1" sx={{ textAlign: 'center', ...onGlass }}>Check your email</Typography>
-              <Typography color={AUTH_MUTED} sx={{ textShadow,  textAlign: 'center', mt: 0.75 }}>
+              <Typography color={AUTH_MUTED} sx={{ textShadow,  textAlign: 'center' }}>
                 We sent a 6-digit code to <Box component="strong" sx={{ color: AUTH_TEXT, overflowWrap: 'anywhere' }}>{otpEmail}</Box>. Type it below.
               </Typography>
             </Box>
@@ -668,11 +650,10 @@ export const StaffConciergeWelcome = ({ activeSlide, onAgree, onNotNow }) => {
   const body = { fontWeight: 300, fontSize: 'var(--cw)', lineHeight: 1.45, ...onGlass };
   return (
     <AuthShell activeSlide={activeSlide}>
-      <Box sx={{ textAlign: 'center', mb: 1, flexShrink: 0 }}>
-        <Box component="img" src={yometelLogo} alt="Yometel" sx={{ width: { xs: 130, sm: 160 }, height: 'auto', display: 'inline-block' }} />
-      </Box>
+      <ThemedLogo width={{ xs: 130, sm: 160 }} sx={{ mb: 1.25 }} />
       <Typography sx={{ textAlign: 'center', letterSpacing: 3, fontSize: 13, fontWeight: 400, flexShrink: 0, ...onGlass }}>WELCOME</Typography>
-      <FitTitle max={26} min={16} sx={{ textAlign: 'center', fontWeight: 300, mb: 1, flexShrink: 0, ...onGlass }}>{CONCIERGE_TITLE}</FitTitle>
+      <FitTitle max={26} min={16} sx={{ textAlign: 'center', fontFamily: SERIF, flexShrink: 0, ...onGlass }}>{CONCIERGE_TITLE}</FitTitle>
+      <DiamondRule sx={{ my: 1.25 }} />
       <Box ref={textRef} style={{ '--cw': `${size}px` }} sx={{ flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: 'calc(var(--cw) * 0.7)' }}>
         <Typography sx={{ ...body, fontWeight: 400, fontSize: 'calc(var(--cw) + 1px)', lineHeight: 1.35 }}>{CONCIERGE_LEAD}</Typography>
         {CONCIERGE_TEXT.map((t) => <Typography key={t} sx={body}>{t}</Typography>)}

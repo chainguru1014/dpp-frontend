@@ -5,10 +5,10 @@ import React from 'react';
 // a group of people, a cluster of buildings and a checklist. Drawn here so
 // they stay sharp at every size; only pale blues, white and a navy accent.
 
-const L = '#eef5fd'; // lightest face
-const M = '#c3dbf4'; // middle face
-const D = '#93bde9'; // shaded face
-const A = '#3d7fc9'; // accent (codes, windows)
+const L = 'var(--y-tint-light, #eef5fd)'; // lightest face
+const M = 'var(--y-art-a, #c3dbf4)'; // middle face
+const D = 'var(--y-art-b, #93bde9)'; // shaded face
+const A = 'var(--y-mid, #3d7fc9)'; // accent (codes, windows)
 
 function Defs({ id }) {
   return (
@@ -18,16 +18,16 @@ function Defs({ id }) {
         <stop offset="1" stopColor={M} />
       </linearGradient>
       <linearGradient id={`${id}-left`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#b5d2f2" />
+        <stop offset="0" stopColor="var(--y-art-a, #b5d2f2)" />
         <stop offset="1" stopColor={D} />
       </linearGradient>
       <linearGradient id={`${id}-right`} x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stopColor={L} />
-        <stop offset="1" stopColor="#a9cbef" />
+        <stop offset="1" stopColor="var(--y-art-b, #a9cbef)" />
       </linearGradient>
       <linearGradient id={`${id}-soft`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#d4e6f8" />
-        <stop offset="1" stopColor="#8fbbe8" />
+        <stop offset="0" stopColor="var(--y-tint, #d4e6f8)" />
+        <stop offset="1" stopColor="var(--y-art-b, #8fbbe8)" />
       </linearGradient>
       <filter id={`${id}-blur`} x="-50%" y="-50%" width="200%" height="200%">
         <feGaussianBlur stdDeviation="4" />
@@ -37,7 +37,7 @@ function Defs({ id }) {
 }
 
 function Shadow({ id, cx = 82, cy = 118, rx = 46 }) {
-  return <ellipse cx={cx} cy={cy} rx={rx} ry="7" fill="rgba(42,120,189,0.22)" filter={`url(#${id}-blur)`} />;
+  return <ellipse cx={cx} cy={cy} rx={rx} ry="7" fill="rgba(var(--y-mid-rgb, 42,120,189),0.22)" filter={`url(#${id}-blur)`} />;
 }
 
 function Parcel({ id }) {
@@ -51,7 +51,7 @@ function Parcel({ id }) {
       <polygon points="34,46 86,24 132,44 80,66" fill={`url(#${id}-top)`} />
       {/* the tape over the lid */}
       <polygon points="56,36 66,32 112,52 102,56" fill="#ffffff" opacity="0.75" />
-      <polygon points="102,56 112,52 112,64 102,68" fill="#e2eefa" opacity="0.9" />
+      <polygon points="102,56 112,52 112,64 102,68" fill="var(--y-tint, #e2eefa)" opacity="0.9" />
       {/* the barcode label */}
       <polygon points="42,66 74,80 74,102 42,88" fill="#ffffff" opacity="0.92" />
       {bars.map((b) => {
@@ -92,18 +92,18 @@ function CodeTiles({ id }) {
   const m = size / 25; // a quiet border of 2 modules each side
   const cells = [];
   QR.forEach((row, y) => row.forEach((on, x) => {
-    if (on) cells.push(<rect key={`${x}-${y}`} x={(x + 2) * m} y={(y + 2) * m} width={m + 0.15} height={m + 0.15} fill="#2f6fb3" />);
+    if (on) cells.push(<rect key={`${x}-${y}`} x={(x + 2) * m} y={(y + 2) * m} width={m + 0.15} height={m + 0.15} fill="var(--y-mid, #2f6fb3)" />);
   }));
   return (
     <g>
       <Shadow id={id} cy={116} rx={50} />
       {/* the card behind */}
       <g transform="translate(58 30) rotate(10 33 33)">
-        <rect width={size} height={size} rx="9" fill="#b9d5f3" />
+        <rect width={size} height={size} rx="9" fill="var(--y-art-a, #b9d5f3)" />
       </g>
       {/* the code card in front, slightly turned */}
       <g transform="translate(40 26) rotate(-8 33 33)">
-        <rect x="0" y="4" width={size} height={size} rx="9" fill="#93bde9" />
+        <rect x="0" y="4" width={size} height={size} rx="9" fill="var(--y-art-b, #93bde9)" />
         <rect width={size} height={size} rx="9" fill="#ffffff" />
         <rect width={size} height={size} rx="9" fill={`url(#${id}-right)`} opacity="0.35" />
         {cells}
@@ -122,8 +122,8 @@ function People({ id }) {
   return (
     <g>
       <Shadow id={id} cy={114} rx={56} />
-      {person(46, 44, 1, '#c7ddf5')}
-      {person(118, 44, 1, '#c7ddf5')}
+      {person(46, 44, 1, 'var(--y-art-a, #c7ddf5)')}
+      {person(118, 44, 1, 'var(--y-art-a, #c7ddf5)')}
       {person(82, 30, 1.3, `url(#${id}-soft)`)}
     </g>
   );
@@ -143,11 +143,11 @@ function Buildings({ id }) {
     <g>
       <Shadow id={id} cy={116} rx={60} />
       {/* low block, left */}
-      <polygon points="22,72 52,72 52,114 22,114" fill="#cfe2f6" />
+      <polygon points="22,72 52,72 52,114 22,114" fill="var(--y-tint, #cfe2f6)" />
       {windows(27, 80, 2, 4, 6, 5, 8, 6)}
       {/* the tower */}
       <polygon points="62,22 96,14 96,114 62,114" fill={`url(#${id}-left)`} />
-      <polygon points="96,14 112,22 112,114 96,114" fill="#e1edfa" />
+      <polygon points="96,14 112,22 112,114 96,114" fill="var(--y-tint, #e1edfa)" />
       {windows(68, 30, 2, 10, 7, 5, 8, 3.2)}
       {/* block, right */}
       <polygon points="108,56 140,52 140,114 108,114" fill={`url(#${id}-right)`} />
@@ -163,7 +163,7 @@ function Checklist({ id }) {
     <g key={y}>
       <rect x="58" y={y} width="12" height="12" rx="3" fill={done ? A : '#ffffff'} stroke={A} strokeWidth="1.5" opacity={done ? 0.85 : 0.9} />
       {done && <path d={`M60.5 ${y + 6} l3 3 l5 -6`} stroke="#ffffff" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />}
-      <rect x="76" y={y + 3} width="36" height="6" rx="3" fill="#a9cbef" />
+      <rect x="76" y={y + 3} width="36" height="6" rx="3" fill="var(--y-art-b, #a9cbef)" />
     </g>
   );
   return (
@@ -171,8 +171,8 @@ function Checklist({ id }) {
       <Shadow id={id} cy={118} rx={44} />
       <rect x="46" y="22" width="78" height="94" rx="10" fill={`url(#${id}-left)`} transform="rotate(-6 85 70)" />
       <g transform="rotate(-6 85 70)">
-        <rect x="50" y="26" width="70" height="86" rx="8" fill="#f4f9ff" />
-        <rect x="70" y="18" width="30" height="12" rx="5" fill="#93bde9" />
+        <rect x="50" y="26" width="70" height="86" rx="8" fill="var(--y-tint-light, #f4f9ff)" />
+        <rect x="70" y="18" width="30" height="12" rx="5" fill="var(--y-art-b, #93bde9)" />
         {row(44, true)}
         {row(64, true)}
         {row(84, false)}

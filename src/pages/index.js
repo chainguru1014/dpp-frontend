@@ -125,7 +125,6 @@ import AuthPage, { StaffConciergeWelcome } from '../components/AuthPage';
 import AiConciergeConsentPage from '../components/AiConciergeConsentPage';
 import { useAuthBackgroundSlide } from '../components/AuthShell';
 import yometelLogoWhite from '../assets/yometel-logo-white.png';
-import yometelLogoBlue from '../assets/yometel-logo-darkblue.png'; // the app's dark blue #1b4f72 (client 2026-12-10)
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import { onBarTitle } from '../components/PageHeader/barTitle';
 import ProfilePage from '../features/profile/ProfilePage';
@@ -269,17 +268,20 @@ const ITEM_CATEGORY_OPTIONS = [
   { value: 'outerwear', label: 'Outerwear' },
   { value: 'others', label: 'Others' },
 ];
-// Single source of truth for the left bar width — shared by the Drawer and the
-// logo container so the logo is always centered over the bar at every breakpoint.
-// Kept deliberately narrow so the content area gets more room.
-const LEFT_BAR_WIDTH = { md: 252, xl: 280 };
-// Frosted glass (sidebar, toolbar buttons): blurred white over the canvas.
-const GLASS = {
-  backgroundColor: 'rgba(255,255,255,0.7)',
-  backdropFilter: 'blur(22px) saturate(180%)',
-  WebkitBackdropFilter: 'blur(22px) saturate(180%)',
-  border: '1px solid rgba(255,255,255,0.8)',
-  boxShadow: '0 8px 28px rgba(18,58,86,0.10), inset 0 1px 0 rgba(255,255,255,0.9)',
+// The left menu's width; the logo sits centred over it in the top bar.
+const MENU_W = { md: 236, xl: 256 };
+// The top bar and the left menu (client design 2026-12-30): one gradient in
+// the chosen theme's colour, white words, and pills with a thin white line.
+const BAR_BG = 'linear-gradient(90deg, var(--y-bar-a), var(--y-bar-b))';
+const MENU_BG = 'linear-gradient(180deg, var(--y-bar-a), var(--y-bar-b))';
+const BAR_H = { roomy: 72, compact: 64 };
+// Round buttons on the bar.
+const ON_BAR = {
+  color: '#ffffff',
+  backgroundColor: 'rgba(255,255,255,0.16)',
+  border: '1px solid rgba(255,255,255,0.55)',
+  '&:hover': { backgroundColor: 'rgba(255,255,255,0.3)' },
+  '&:focus-visible': { outline: '2px solid #ffffff', outlineOffset: 2 },
 };
 // Menu names, for pages whose header doesn't report its own title.
 const NAV_LABELS = {
@@ -290,7 +292,13 @@ const NAV_LABELS = {
   rentalInventory: 'Rental inventory', rentals: 'Rentals', rentalCleaning: 'Rental care', rentalSettings: 'Rental settings',
   preOwned: 'Resale inventory', recycling: 'Recycling', secondLifeSettings: 'Second life settings',
 };
-const MOBILE_NAV_WIDTH = 260;
+const MOBILE_NAV_WIDTH = 270;
+// The rows inside the menu's Rental management: [page, label, Icon, visible].
+const RENTAL_PAGES = [
+  ['rentals', 'Rentals', EventNoteIcon, true],
+  ['rentalInventory', 'Rental inventory', AllInboxIcon, true],
+  ['rentalCleaning', 'Rental care', DryCleaningIcon, true],
+];
 
 const InnerPage = () => {
   const [registerData, setRegisterData] = useState({
@@ -890,6 +898,8 @@ const InnerPage = () => {
   const [profileMenuAnchor, setProfileMenuAnchor] = useState(null);
   // Privacy and legal opens right in the menu (client 2026-12-20).
   const [legalOpen, setLegalOpen] = useState(false);
+  // Rental management in the menu: null = open while one of its pages is on.
+  const [rentalMenuOpen, setRentalMenuOpen] = useState(null);
   // Mobile/tablet: the left nav becomes a toggleable overlay drawer.
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const theme = useTheme();
@@ -2480,23 +2490,18 @@ const InnerPage = () => {
     setActivePage(backTarget(homePage));
   };
 
-  // Shared styling for both the desktop sidebar and the mobile overlay drawer.
-  // Vertical blue gradient, kept deep enough at the bottom that the white
-  // labels stay readable (the old light-blue bottom stop was ~1.8:1).
-  // macOS-style floating glass sidebar (design WEB_*).
+  // Shared styling for the desktop menu and the phone / tablet one.
   const drawerPaperSx = {
-    ...GLASS,
-    color: '#1c1c1e',
-    border: '1px solid rgba(255,255,255,0.8)',
-    padding: '8px 10px 16px',
+    background: MENU_BG,
+    color: '#ffffff',
+    border: 0,
+    padding: '10px 10px 12px',
     overflowX: 'hidden',
     overflowY: 'auto',
     // No scroll bar on the menu (client 2026-12-06): it still scrolls with
-    // the wheel / touch on a very short window. Small laptops: less room
-    // under the last item.
+    // the wheel / touch on a very short window.
     scrollbarWidth: 'none',
     '&::-webkit-scrollbar': { display: 'none' },
-    '@media (max-width:1366px)': { paddingBottom: '6px' },
   };
   // A page opened from the menu (or the Home page): its chooser first
   // (client 2026-12-09).
@@ -2519,41 +2524,38 @@ const InnerPage = () => {
   };
   // The logo opens the Home page (client 2026-12-16: no Home item in the menu).
   const sideLogo = (
-    // Centred in the menu (client 2026-12-16).
-    <Box sx={{ px: 1.5, pt: 1.5, pb: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <ButtonBase
-        aria-label="Home"
-        onClick={() => openFromMenu(homePage)}
-        sx={{ borderRadius: '12px', p: 0.5, m: -0.5, '&:focus-visible': { outline: '2px solid #2a78bd', outlineOffset: 2 } }}
-      >
-        <Box component="img" src={yometelLogoBlue} alt="Yometel" sx={{ height: 38, width: 'auto', display: 'block' }} />
-      </ButtonBase>
-    </Box>
+    <ButtonBase
+      aria-label="Home"
+      onClick={() => openFromMenu(homePage)}
+      sx={{ borderRadius: '12px', p: 0.5, '&:focus-visible': { outline: '2px solid #ffffff', outlineOffset: 2 } }}
+    >
+      <Box component="img" src={yometelLogoWhite} alt="Yometel" sx={{ height: 36, width: 'auto', display: 'block' }} />
+    </ButtonBase>
   );
   const navSx = {
+    // Every row is a pill with a thin white line; the open page is filled
+    // (client design 2026-12-30). Height and spacing: navList, from the window.
     '& .MuiListItemButton-root': {
-      borderRadius: '21px',
+      borderRadius: '22px',
       mx: 0,
-      px: 1.25,
-      // Height and spacing: set by navList from the window's height.
+      px: 1.5,
+      border: '1px solid rgba(255,255,255,0.5)',
+      color: '#ffffff',
     },
     '& .MuiListItemText-root': { my: 0 },
-    '& .MuiListItemIcon-root': { color: '#1c1c1e', minWidth: 36, justifyContent: 'flex-start' },
-    '& .MuiListItemIcon-root .MuiSvgIcon-root': { fontSize: 22 },
-    '& .MuiListItemText-primary': { fontSize: '1rem', fontWeight: 300, color: '#1c1c1e' },
-    '& .MuiListItemButton-root:hover': { backgroundColor: 'rgba(120,120,128,0.1)' },
-    '& .MuiListItemButton-root:focus-visible': { outline: '2px solid #2a78bd', outlineOffset: -2 },
-    '& .MuiListItemButton-root.Mui-selected': {
-      backgroundImage: 'linear-gradient(135deg,#2a78bd,#1b4f72)',
-      boxShadow: '0 6px 16px rgba(27,79,114,0.25)',
+    '& .MuiListItemIcon-root': { color: '#ffffff', minWidth: 32, justifyContent: 'flex-start' },
+    '& .MuiListItemText-primary': { fontSize: '1rem', fontWeight: 400, color: '#ffffff', whiteSpace: 'nowrap' },
+    '& .MuiListItemButton-root:hover': { backgroundColor: 'rgba(255,255,255,0.16)' },
+    '& .MuiListItemButton-root:focus-visible': { outline: '2px solid #ffffff', outlineOffset: 1 },
+    '& .MuiListItemButton-root.Mui-selected, & .MuiListItemButton-root.Mui-selected:hover': {
+      backgroundColor: '#ffffff',
+      borderColor: '#ffffff',
+      boxShadow: '0 4px 14px rgba(0,0,0,0.18)',
     },
-    '& .MuiListItemButton-root.Mui-selected .MuiListItemIcon-root, & .MuiListItemButton-root.Mui-selected .MuiListItemText-primary': { color: '#ffffff' },
-    '& .MuiListItemButton-root.Mui-selected:hover': { backgroundImage: 'linear-gradient(135deg,#256aa8,#123a56)' },
-    '& .MuiListItemButton-root.Mui-selected .MuiListItemText-primary': { fontWeight: 400 },
-    // Items inside a group sit a step in from the group's own row.
-    '& .nav-sub .MuiListItemButton-root': { pl: 3 },
-    '& .nav-sub .MuiListItemText-primary': { fontSize: '1.02rem', [compactMediaQuery]: { fontSize: '0.98rem' } },
-    '& .nav-sub .MuiListItemIcon-root .MuiSvgIcon-root': { fontSize: 22 },
+    '& .MuiListItemButton-root.Mui-selected .MuiListItemIcon-root, & .MuiListItemButton-root.Mui-selected .MuiListItemText-primary, & .MuiListItemButton-root.Mui-selected .nav-arrow': { color: '#1b4f72' },
+    // The pages inside Rental management sit a step in.
+    '& .nav-sub .MuiListItemButton-root': { ml: 2.25 },
+    '& .nav-sub .MuiListItemText-primary': { fontSize: '0.95rem' },
   };
 
   // Menu: Dashboard, then sections, always open (no folding): Products,
@@ -2614,24 +2616,16 @@ const InnerPage = () => {
         ['rfidScan', 'RFID scanning', RfidIcon, canSeeRfidScan],
       ],
     },
-    // Rented pieces, their rentals and care (client 2026-12-23: own group).
-    {
-      key: 'rental',
-      title: 'Rental management',
-      items: [
-        ['rentalInventory', 'Rental inventory', AllInboxIcon, true],
-        ['rentals', 'Rentals', EventNoteIcon, true],
-        ['rentalCleaning', 'Rental care', DryCleaningIcon, true],
-      ],
-    },
-    // Consumers' own pieces: repair, buy back and recycling, and the pieces
-    // bought back for resale.
+    // Consumers' own pieces: repair, buy back and recycling, the pieces
+    // bought back for resale, and rental last, as one row that opens its
+    // three pages (client 2026-12-30: rental is a second-life service).
     {
       key: 'secondLife',
       title: 'Second life',
       items: [
         ['serviceRequests', 'Second life services', HandymanIcon, canSeeItemSearch, ['recycling', 'secondLifeSettings']],
         ['preOwned', 'Resale inventory', SellOutlinedIcon, canSeeItemSearch],
+        ['rentalMenu', 'Rental management', DryCleaningIcon, true, null, RENTAL_PAGES],
       ],
     },
     isAdmin ? {
@@ -2653,8 +2647,25 @@ const InnerPage = () => {
     },
   ];
 
-  const navItem = ([page, label, Icon, , alsoOn]) => {
+  const rentalOn = RENTAL_PAGES.some(([page]) => page === activePage) || activePage === 'rentalSettings';
+  // Open when chosen, and always while one of its pages is on.
+  const rentalOpen = rentalMenuOpen == null ? rentalOn : rentalMenuOpen;
+  const navItem = ([page, label, Icon, , alsoOn, children]) => {
     const on = activePage === page || (alsoOn || []).includes(activePage);
+    if (children) {
+      return (
+        <React.Fragment key={page}>
+          <ListItem disablePadding>
+            <ListItemButton selected={rentalOn && !rentalOpen} aria-expanded={rentalOpen} onClick={() => setRentalMenuOpen(!rentalOpen)}>
+              <ListItemIcon><Icon /></ListItemIcon>
+              <ListItemText primary={label} />
+              {rentalOpen ? <ExpandLessIcon className="nav-arrow" sx={{ mr: -1, ml: 0.25, fontSize: 20, flex: 'none' }} /> : <ExpandMoreIcon className="nav-arrow" sx={{ mr: -1, ml: 0.25, fontSize: 20, flex: 'none' }} />}
+            </ListItemButton>
+          </ListItem>
+          {rentalOpen && <Box component="li" sx={{ listStyle: 'none' }}><List className="nav-sub" disablePadding aria-label={label}>{children.map(navItem)}</List></Box>}
+        </React.Fragment>
+      );
+    }
     return (
       <ListItem disablePadding key={page}>
         <ListItemButton
@@ -2672,25 +2683,23 @@ const InnerPage = () => {
 
   // The whole menu fits the window at every size, big or small, with no
   // scroll bar (client 2026-12-21): the rows share the height the window
-  // leaves under the logo (between 26 and 40 px; the headings get smaller
-  // first).
-  const navRows = navGroups.reduce((n, g) => n + g.items.filter((it) => it[3]).length, 0);
+  // leaves under the top bar (between 24 and 44 px).
+  const navRows = navGroups.reduce((n, g) => n + g.items.filter((it) => it[3]).reduce((m, it) => m + 1 + (it[5] && rentalOpen ? it[5].length : 0), 0), 0);
   const navHeads = navGroups.filter((g) => g.title && g.items.some((it) => it[3])).length;
-  // Paper (window − 24) − logo and its margins − list padding − a little
-  // air (measured at 720–1080 px high: 122–132 px, so 140).
-  const navRoom = winH - 140;
-  const navFit = (head, gap) => Math.floor((navRoom - navHeads * (head + gap)) / Math.max(1, navRows)) - 2;
-  const roomy = navFit(28, 8) >= 34;
-  const navHeadH = roomy ? 28 : 20;
-  const navHeadGap = roomy ? 8 : 4;
-  const navRowH = Math.max(22, Math.min(40, navFit(navHeadH, navHeadGap)));
+  // The menu's own padding (22) and a little air.
+  const navRoom = winH - (compactBar ? BAR_H.compact : BAR_H.roomy) - 30;
+  const navFit = (head, gap, between) => Math.floor((navRoom - navHeads * (head + gap)) / Math.max(1, navRows)) - between;
+  const roomy = navFit(26, 6, 8) >= 34;
+  const navHeadH = roomy ? 26 : 18;
+  const navHeadGap = roomy ? 6 : 2;
+  const navGap = roomy ? 8 : navFit(18, 2, 4) >= 28 ? 4 : 3;
+  const navRowH = Math.max(22, Math.min(44, navFit(navHeadH, navHeadGap, navGap)));
   const navList = (
     <List component="nav" aria-label="Main menu" sx={{
-      pt: 2,
-      '& .MuiListItemButton-root': { minHeight: navRowH, py: 0, my: '1px' },
-      '& .MuiListItemIcon-root .MuiSvgIcon-root': { fontSize: navRowH < 26 ? 18 : navRowH < 32 ? 20 : 22 },
-      '& .MuiListItemText-root': { my: 0 },
-      '& .MuiListItemText-primary': { lineHeight: navRowH < 26 ? 1.2 : 1.5 },
+      p: 0,
+      '& .MuiListItemButton-root': { minHeight: navRowH, height: navRowH, py: 0, my: `${navGap / 2}px` },
+      '& .MuiListItemIcon-root .MuiSvgIcon-root': { fontSize: navRowH < 26 ? 17 : navRowH < 32 ? 19 : 22 },
+      '&& .MuiListItemText-primary': { lineHeight: 1.2, ...(navRowH < 26 ? { fontSize: 13.5 } : navRowH < 32 ? { fontSize: 14.5 } : {}) },
       '& .MuiListSubheader-root': { lineHeight: `${navHeadH}px`, mt: `${navHeadGap}px` },
     }}>
       {navGroups.map((group) => {
@@ -2702,7 +2711,7 @@ const InnerPage = () => {
             <ListSubheader
               component="div"
               disableSticky
-              sx={{ bgcolor: 'transparent', color: '#5f6b78', fontSize: 12, fontWeight: 300, letterSpacing: '0.4px', textTransform: 'uppercase', px: 1.5 }}
+              sx={{ bgcolor: 'transparent', color: 'rgba(255,255,255,0.92)', fontSize: 12, fontWeight: 400, letterSpacing: '0.4px', textTransform: 'uppercase', px: 1.5 }}
             >
               {group.title}
             </ListSubheader>
@@ -2751,74 +2760,23 @@ const InnerPage = () => {
   return (
     <Box sx={{ height: '100vh', display: 'flex', flexDirection: 'column' }}>
 
-      {/* minHeight 0 lets the content area below be the one scrolling box
-          (menu and top bar stay put, and sticky save bars work). */}
-      <Box sx={{ display: 'flex', flexGrow: 1, minHeight: 0, bgcolor: '#eef1f5' }}>
-        {/* Desktop sidebar (md and up) — narrower (240) from md through lg
-            (covers 1280x720/1366x768 client displays), widening back to 280
-            only at xl (1536px+) where there's room to spare. */}
-        <Drawer
-          variant="permanent"
-          sx={{
-            display: { xs: 'none', md: 'block' },
-            width: { md: 268, xl: 288 },
-            flexShrink: 0,
-            '& .MuiDrawer-paper': { width: { md: 244, xl: 264 }, boxSizing: 'border-box', ...drawerPaperSx, top: 12, left: 12, height: 'calc(100% - 24px)', borderRadius: '26px' },
-            ...navSx,
-          }}
-        >
-          {sideLogo}
-          {navList}
-        </Drawer>
-
-        {/* Mobile / tablet overlay drawer (below md) */}
-        <Drawer
-          variant="temporary"
-          open={mobileNavOpen}
-          onClose={() => setMobileNavOpen(false)}
-          ModalProps={{ keepMounted: true }}
-          // Sit just below the AppBar (drawer+1) so the hamburger stays clickable
-          // to toggle the drawer closed.
-          sx={{
-            display: { xs: 'block', md: 'none' },
-            zIndex: (theme) => theme.zIndex.drawer,
-            '& .MuiDrawer-paper': { width: MOBILE_NAV_WIDTH, boxSizing: 'border-box', ...drawerPaperSx },
-            ...navSx,
-          }}
-        >
-          {sideLogo}
-          {navList}
-        </Drawer>
-
-        <Box
-          sx={{
-            flexGrow: 1,
-            minWidth: 0,
-            p: { xs: 2, md: 4, xl: 5 },
-            [compactMediaQuery]: { p: 2.5 },
-            pt: '0 !important',
-            // Little room under the page, so pages that fit the window do
-            // not scroll (client 2026-12-03).
-            pb: { xs: '16px !important', md: '20px !important' },
-            bgcolor: '#eef1f5',
-            overflow: 'auto',
-          }}
-        >
-          {/* Top of every page (design WEB_*): Back, the page title (never
-              shrinks), then search, help, bell and account. Page buttons,
-              tabs and filters sit in a row underneath (PageHeader). */}
+      {/* The top bar, over the whole width (client design 2026-12-30): the
+          logo over the menu, then Back, the page title, its tabs, search and
+          buttons, the bell and the account. */}
           <Box
+            component="header"
             sx={{
-              position: 'sticky', top: 0, zIndex: 6, display: 'flex', alignItems: 'center', gap: 1.5,
-              minHeight: 76, mx: { xs: -2, md: -4, xl: -5 }, px: { xs: 2, md: 4, xl: 5 }, mb: 1,
-              [compactMediaQuery]: { mx: -2.5, px: 2.5 },
-              background: 'linear-gradient(180deg, rgba(238,241,245,0.96) 70%, rgba(238,241,245,0))',
+              display: 'flex', alignItems: 'center', gap: 1.5, flexShrink: 0, position: 'relative', zIndex: (t) => t.zIndex.drawer + 1,
+              height: BAR_H.roomy, pr: { xs: 1.5, md: 3 }, pl: { xs: 1.5, md: 0 }, [compactMediaQuery]: { pr: 2 },
+              '@media (max-width:1366px)': { height: BAR_H.compact },
+              background: BAR_BG, color: '#ffffff', boxShadow: '0 2px 10px rgba(18,58,86,0.18)',
             }}
           >
+            <Box sx={{ display: { xs: 'none', md: 'flex' }, width: MENU_W, flexShrink: 0, justifyContent: 'center' }}>{sideLogo}</Box>
             <IconButton
               aria-label="Open menu"
               onClick={() => setMobileNavOpen((open) => !open)}
-              sx={{ ...GLASS, display: { xs: 'inline-flex', md: 'none' }, width: 42, height: 42, color: '#1c1c1e' }}
+              sx={{ ...ON_BAR, display: { xs: 'inline-flex', md: 'none' }, width: 42, height: 42 }}
             >
               <MenuIcon />
             </IconButton>
@@ -2826,12 +2784,12 @@ const InnerPage = () => {
               <IconButton
                 aria-label="Back"
                 onClick={backPress}
-                sx={{ ...GLASS, width: 42, height: 42, color: '#1c1c1e', flexShrink: 0 }}
+                sx={{ ...ON_BAR, width: 42, height: 42, flexShrink: 0 }}
               >
                 <ChevronLeftIcon sx={{ fontSize: 28 }} />
               </IconButton>
             )}
-            <Typography component="h1" sx={{ fontSize: { xs: 24, md: 30 }, '@media (min-width:900px) and (max-width:1366px)': { fontSize: 25 }, '@media (min-width:900px) and (max-width:1279px)': { fontSize: 22 }, lineHeight: 1.4 /* room for g, p and y: 1.2 cut their tails off (client 2026-12-21) */, color: '#1c1c1e', whiteSpace: 'nowrap', flexShrink: 0, overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: { xs: '50vw', md: 'none' } }}>
+            <Typography component="h1" sx={{ fontSize: { xs: 24, md: 30 }, '@media (min-width:900px) and (max-width:1366px)': { fontSize: 25 }, '@media (min-width:900px) and (max-width:1279px)': { fontSize: 22 }, lineHeight: 1.4 /* room for g, p and y: 1.2 cut their tails off (client 2026-12-21) */, color: '#ffffff', whiteSpace: 'nowrap', flexShrink: 0, overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: { xs: '50vw', md: 'none' } }}>
               {barTitles[activePage] || (activePage === 'newProduct' && isEditing ? 'Edit product' : navLabelOf(activePage))}
             </Typography>
             {/* The page's tabs and its buttons come up here (PageHeader
@@ -2840,6 +2798,14 @@ const InnerPage = () => {
                 shows in full (client 2026-12-11). */}
             <Box id="toolbar-tabs" sx={{
               display: 'none', '@media (min-width:1024px)': { display: 'flex' }, alignItems: 'center', flexShrink: 1, minWidth: 0,
+              // On the blue bar: white words on a see-through track, the
+              // chosen tab a white pill (client 2026-12-30: easy to see).
+              '& .MuiTabs-root': { backgroundColor: 'rgba(255,255,255,0.18)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.6)' },
+              '& .MuiTab-root': { color: '#ffffff' },
+              '& .MuiTab-root:hover': { backgroundColor: 'rgba(255,255,255,0.2)' },
+              '& .MuiTab-root.Mui-selected, & .MuiTab-root.Mui-selected:hover': { backgroundImage: 'none', backgroundColor: '#ffffff', color: '#1b4f72', boxShadow: '0 3px 10px rgba(0,0,0,0.22)' },
+              '& .MuiTab-root.Mui-disabled': { color: 'rgba(255,255,255,0.6)' },
+              '& .MuiTabs-scrollButtons': { color: '#ffffff' },
               '@media (max-width:1366px)': { '& .MuiTab-root': { padding: '6px 14px', fontSize: '0.9375rem' } },
               '@media (max-width:1300px)': { '& .MuiTab-root': { padding: '6px 11px', fontSize: '0.875rem' } },
             }} />
@@ -2854,6 +2820,12 @@ const InnerPage = () => {
               alignItems: 'center', gap: 1, flexShrink: 1, minWidth: 0, flexWrap: 'nowrap',
               '& > .ask-field, & > :has(.ask-field)': { order: -1 },
               '& .ask-field': { flexShrink: 1, minWidth: 150 },
+              // On the blue bar: the main button white, the others outlined.
+              '& .MuiButton-contained': { backgroundImage: 'none', backgroundColor: '#ffffff', color: '#1b4f72', boxShadow: '0 3px 10px rgba(0,0,0,0.18)' },
+              '& .MuiButton-contained:hover': { backgroundImage: 'none', backgroundColor: '#eef5fd' },
+              '& .MuiButton-outlined, & .MuiButton-text': { backgroundColor: 'rgba(255,255,255,0.14)', color: '#ffffff', border: '1px solid rgba(255,255,255,0.6)' },
+              '& .MuiButton-outlined:hover, & .MuiButton-text:hover': { backgroundColor: 'rgba(255,255,255,0.28)', border: '1px solid rgba(255,255,255,0.6)' },
+              '& .MuiButton-root.Mui-disabled': { backgroundColor: 'rgba(255,255,255,0.2)', color: 'rgba(255,255,255,0.7)', border: 0 },
               // Buttons keep their words on one line; groups never wrap.
               '& .MuiButton-root': { whiteSpace: 'nowrap', flexShrink: 0 },
               '& .MuiStack-root': { flexWrap: 'nowrap' },
@@ -2890,7 +2862,7 @@ const InnerPage = () => {
               />
             </Box>
           )}
-          <Box sx={{ ...GLASS, borderRadius: '21px', display: 'flex', alignItems: 'center', flexShrink: 0, '& .MuiIconButton-root': { color: '#1c1c1e', p: 1 } }}>
+          <Box sx={{ ...ON_BAR, borderRadius: '21px', display: 'flex', alignItems: 'center', flexShrink: 0, '& .MuiIconButton-root': { color: '#ffffff', p: 1 } }}>
             <NotificationBell onShowAll={() => setActivePage('allNotifications')} />
           </Box>
           {/* The account button (client 2026-12-06, "more beautiful"): the
@@ -2901,14 +2873,14 @@ const InnerPage = () => {
             aria-label="Account menu"
             aria-haspopup="menu"
             onClick={(e) => setProfileMenuAnchor(e.currentTarget)}
-            sx={{ ...GLASS, color: '#1c1c1e', textTransform: 'none', minWidth: 0, height: 42, borderRadius: '21px', p: '4px', pr: { xs: '4px', xl: 1.25 }, gap: 1, flexShrink: 0, '&:hover': { bgcolor: 'rgba(255,255,255,0.95)', boxShadow: '0 4px 14px rgba(31,51,97,0.12)' } }}
+            sx={{ ...ON_BAR, textTransform: 'none', minWidth: 0, height: 42, borderRadius: '21px', p: '4px', pr: { xs: '4px', xl: 1.25 }, gap: 1, flexShrink: 0 }}
           >
-            <Avatar src={getSizedFileUrl(company.avatar, 48)} sx={{ width: 34, height: 34, backgroundImage: 'linear-gradient(135deg,#2a78bd,#1b4f72)', color: '#ffffff', fontWeight: 300, fontSize: 16, border: '2px solid #fff', boxShadow: '0 1px 3px rgba(22,50,74,0.18)' }}>
+            <Avatar src={getSizedFileUrl(company.avatar, 48)} sx={{ width: 36, height: 36, bgcolor: '#fff', color: '#1b4f72', fontWeight: 400, fontSize: 16, border: '2px solid #fff' }}>
               {!company.avatar && (company.displayName || company.name)?.[0]?.toUpperCase()}
             </Avatar>
-            <Box component="span" sx={{ display: { xs: 'none', xl: 'inline-flex' }, alignItems: 'center', gap: 0.5, fontWeight: 300, whiteSpace: 'nowrap' }}>
+            <Box component="span" sx={{ display: { xs: 'none', xl: 'inline-flex' }, alignItems: 'center', gap: 0.5, fontWeight: 400, whiteSpace: 'nowrap' }}>
               {company.displayName || company.name}
-              <ExpandMoreIcon sx={{ fontSize: 18, color: '#5f6b78' }} />
+              <ExpandMoreIcon sx={{ fontSize: 18, color: '#ffffff' }} />
             </Box>
           </Button>
           <Menu
@@ -2979,6 +2951,58 @@ const InnerPage = () => {
           </Menu>
           </Box>
 
+
+      {/* minHeight 0 lets the content area below be the one scrolling box
+          (menu and top bar stay put, and sticky save bars work). */}
+      <Box sx={{ display: 'flex', flexGrow: 1, minHeight: 0, bgcolor: '#eef1f5' }}>
+        {/* Desktop sidebar (md and up) — narrower (240) from md through lg
+            (covers 1280x720/1366x768 client displays), widening back to 280
+            only at xl (1536px+) where there's room to spare. */}
+        <Drawer
+          variant="permanent"
+          sx={{
+            display: { xs: 'none', md: 'block' },
+            width: MENU_W,
+            flexShrink: 0,
+            '& .MuiDrawer-paper': { position: 'relative', width: '100%', boxSizing: 'border-box', ...drawerPaperSx, height: '100%' },
+            ...navSx,
+          }}
+        >
+          {navList}
+        </Drawer>
+
+        {/* Mobile / tablet overlay drawer (below md) */}
+        <Drawer
+          variant="temporary"
+          open={mobileNavOpen}
+          onClose={() => setMobileNavOpen(false)}
+          ModalProps={{ keepMounted: true }}
+          // Sit just below the AppBar (drawer+1) so the hamburger stays clickable
+          // to toggle the drawer closed.
+          sx={{
+            display: { xs: 'block', md: 'none' },
+            zIndex: (theme) => theme.zIndex.drawer,
+            '& .MuiDrawer-paper': { width: MOBILE_NAV_WIDTH, boxSizing: 'border-box', ...drawerPaperSx, top: BAR_H.compact, height: `calc(100% - ${BAR_H.compact}px)` },
+            ...navSx,
+          }}
+        >
+          {navList}
+        </Drawer>
+
+        <Box
+          sx={{
+            flexGrow: 1,
+            minWidth: 0,
+            p: { xs: 2, md: 4, xl: 5 },
+            [compactMediaQuery]: { p: 2.5 },
+            pt: { xs: '14px !important', md: '18px !important' },
+            // Little room under the page, so pages that fit the window do
+            // not scroll (client 2026-12-03).
+            pb: { xs: '16px !important', md: '20px !important' },
+            bgcolor: '#eef1f5',
+            overflow: 'auto',
+          }}
+        >
           {activePage === 'home' && (
             <HomePage
               isAdmin={isAdmin}
@@ -3356,7 +3380,7 @@ const InnerPage = () => {
                     {false && canEditProducts && (
                       <>
                         <Tooltip title="Import: add or change many products from a spreadsheet">
-                          <IconButton aria-label="Import products from a spreadsheet" onClick={() => setOpenProductImport(true)} sx={{ ...GLASS, width: 42, height: 42, color: '#1c1c1e' }}>
+                          <IconButton aria-label="Import products from a spreadsheet" onClick={() => setOpenProductImport(true)} sx={{ bgcolor: '#e8f1fb', width: 42, height: 42, color: '#1b4f72', '&:hover': { bgcolor: '#ffffff' } }}>
                             <UploadFileIcon />
                           </IconButton>
                         </Tooltip>
@@ -3369,7 +3393,7 @@ const InnerPage = () => {
                                 `yometel-products-${new Date().toISOString().slice(0, 10)}.csv`,
                                 productsToCsvRows(filteredProducts, itemCategoryOptions),
                               )}
-                              sx={{ ...GLASS, width: 42, height: 42, color: '#1c1c1e' }}
+                              sx={{ bgcolor: '#e8f1fb', width: 42, height: 42, color: '#1b4f72', '&:hover': { bgcolor: '#ffffff' } }}
                             >
                               <DownloadIcon />
                             </IconButton>

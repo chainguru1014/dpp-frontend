@@ -71,7 +71,7 @@ const PageHeader = ({ title: ownTitle, description, actions, moreActions, icon, 
               <Tooltip title={only.label}>
                 <span>
                   <IconButton aria-label={only.label} onClick={run} disabled={only.disabled || busy}
-                    sx={{ bgcolor: 'rgba(120,120,128,0.13)', width: 42, height: 42 }}>
+                    sx={{ bgcolor: wide ? 'rgba(255,255,255,0.16)' : 'rgba(120,120,128,0.13)', color: wide ? '#ffffff' : undefined, border: wide ? '1px solid rgba(255,255,255,0.55)' : 0, width: 42, height: 42 }}>
                     {busy ? <CircularProgress size={20} /> : <Icon />}
                   </IconButton>
                 </span>
@@ -85,7 +85,7 @@ const PageHeader = ({ title: ownTitle, description, actions, moreActions, icon, 
                   aria-label="More actions"
                   aria-haspopup="menu"
                   onClick={(e) => setAnchor(e.currentTarget)}
-                  sx={{ bgcolor: 'rgba(120,120,128,0.13)', width: 42, height: 42 }}
+                  sx={{ bgcolor: wide ? 'rgba(255,255,255,0.16)' : 'rgba(120,120,128,0.13)', color: wide ? '#ffffff' : undefined, border: wide ? '1px solid rgba(255,255,255,0.55)' : 0, width: 42, height: 42 }}
                 >
                   <MoreHorizIcon />
                 </IconButton>

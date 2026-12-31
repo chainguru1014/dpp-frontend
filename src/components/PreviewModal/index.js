@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { ORIGINAL_VARS } from '../../themes/colorThemes';
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -1140,7 +1141,7 @@ export default function PreviewModal({ open, setOpen, productInfo, theme }) {
         }}
       >
         <Box sx={{ width: IPHONE_16.width, height: IPHONE_16.height, borderRadius: `${IPHONE_16.radius}px`, overflow: 'hidden', position: 'relative' }}>
-          <DppPhoneView productInfo={productInfo} theme={theme || loadedTheme} onClose={() => setOpen(false)} device />
+          <div style={{ display: 'contents', ...ORIGINAL_VARS }}><DppPhoneView productInfo={productInfo} theme={theme || loadedTheme} onClose={() => setOpen(false)} device /></div>
         </Box>
       </Box>
     </Modal>
@@ -1177,7 +1178,7 @@ export function IPhonePreview({ productInfo, theme, width = 300 }) {
         }}
       >
         <Box sx={{ width: IPHONE_16.width, height: IPHONE_16.height, borderRadius: `${IPHONE_16.radius}px`, overflow: 'hidden', position: 'relative', bgcolor: '#fff' }}>
-          <DppPhoneView productInfo={productInfo} theme={theme} device />
+          <div style={{ display: 'contents', ...ORIGINAL_VARS }}><DppPhoneView productInfo={productInfo} theme={theme} device /></div>
         </Box>
       </Box>
     </Box>

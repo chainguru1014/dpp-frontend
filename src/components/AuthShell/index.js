@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
-import { alpha } from '@mui/material/styles';
+import yometelLogo from '../../assets/yometel-logo-trans.png';
 import background1 from '../../assets/background-1.jpg';
 import background2 from '../../assets/background-2.jpg';
 import background3 from '../../assets/background-3.jpg';
@@ -68,6 +68,23 @@ const taglineFontFamily = 'Georgia, "Times New Roman", Times, serif';
 // (70% of the original 0.85/1/1.15rem scale, per request).
 // Readable at every size (was 0.6rem ≈ 10px at 1280px wide).
 const taglineFontSize = 'clamp(1.15rem, calc(0.7rem + 0.7vw), 1.9rem)';
+
+// A thin line with a small diamond in the middle.
+export const DiamondRule = ({ sx }) => (
+  <Box aria-hidden sx={{ display: 'flex', alignItems: 'center', gap: 1, my: 2, flexShrink: 0, ...sx }}>
+    <Box sx={{ flex: 1, height: '1px', bgcolor: '#d8dee8' }} />
+    <Box sx={{ width: 6, height: 6, transform: 'rotate(45deg)', bgcolor: '#4a96dd' }} />
+    <Box sx={{ flex: 1, height: '1px', bgcolor: '#d8dee8' }} />
+  </Box>
+);
+
+// The logo painted in the theme's own colour (the picture is its shape).
+export const ThemedLogo = ({ width = 170, sx }) => (
+  <Box role="img" aria-label="Yometel" sx={{
+    width, aspectRatio: '220 / 50', mx: 'auto', bgcolor: '#1b4f72', flexShrink: 0,
+    WebkitMask: `url(${yometelLogo}) center/contain no-repeat`, mask: `url(${yometelLogo}) center/contain no-repeat`, ...sx,
+  }} />
+);
 
 // Shared visual shell for every sign-in surface (consumer/brand AuthPage,
 // the Staff Login page, and the AI Concierge consent/privacy-preferences
@@ -160,9 +177,8 @@ const AuthShell = ({ children, cardSx, activeSlide: controlledActiveSlide }) => 
           }}
         />
       ))}
-      {/* Even tint over every photo so the white slogans stay readable on
-          the bright final slide too. */}
-      <Box sx={{ position: 'absolute', inset: 0, bgcolor: 'rgba(10,25,40,0.38)' }} />
+      {/* The photos in their own brightness (client 2026-12-30: no dark tint
+          over them); the slogans carry their own shadow. */}
     </Box>
 
     {/* Left tagline — its own grid column (not a flex sibling nudged with a
@@ -179,7 +195,7 @@ const AuthShell = ({ children, cardSx, activeSlide: controlledActiveSlide }) => 
         justifySelf: { xs: 'center', md: 'end' },
         textAlign: 'center',
         color: '#fff',
-        textShadow: '0 2px 8px rgba(0,0,0,0.55)',
+        textShadow: '0 0 3px rgba(0,0,0,0.55), 0 2px 10px rgba(0,0,0,0.75), 0 0 28px rgba(0,0,0,0.55)',
         maxWidth: 420,
         fontFamily: taglineFontFamily,
         // Establishes its own stacking context so it paints above the
@@ -211,27 +227,14 @@ const AuthShell = ({ children, cardSx, activeSlide: controlledActiveSlide }) => 
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
-        // Fixed regardless of slide/text color — only the content's own
-        // font color changes (see useAuthShellBright), never the card
-        // container itself.
-        // See-through frosted glass like the original card (which was 20%
-        // white with a 3px blur): 50% white with a 10px blur. Grey helper
-        // text inside is darkened (AUTH_MUTED in AuthPage / consent page) so
-        // it stays readable over the dark photos.
-        // More see-through (client 2026-12-09): 30% white, a 6px blur.
-        // A little more again (client 2026-12-16): 20% white, a 4px blur.
-        bgcolor: alpha('#ffffff', 0.2),
-        backdropFilter: 'blur(4px)',
-        WebkitBackdropFilter: 'blur(4px)',
-        border: '1px solid rgba(255,255,255,0.45)',
-        // Text, lines and icons on the glass are white (client 2026-12-09,
-        // was the app's navy), with a soft shadow so they read on light photos.
-        '--auth-on-glass': '#ffffff',
-        '--auth-line': 'rgba(255,255,255,0.5)',
-        '--auth-icon-bg': 'rgba(255,255,255,0.18)',
-        '& *': { transition: 'color 0.9s ease, border-color 0.9s ease, background-color 0.9s ease' },
-        borderRadius: '24px',
-        boxShadow: '0 24px 60px rgba(0,0,0,0.22)',
+        // A white card, as the AI Concierge page (client 2026-12-30): dark
+        // blue words, thin lines, gradient buttons.
+        bgcolor: 'rgba(255,255,255,0.97)',
+        '--auth-on-glass': 'var(--y-navy)',
+        '--auth-line': '#d8dee8',
+        '--auth-icon-bg': 'var(--y-tint)',
+        borderRadius: '28px',
+        boxShadow: '0 24px 60px rgba(10,30,60,0.28)',
         px: { xs: 3, sm: 5 },
         py: { xs: 3.5, sm: 4.5 },
         position: 'relative',
@@ -269,7 +272,7 @@ const AuthShell = ({ children, cardSx, activeSlide: controlledActiveSlide }) => 
         justifySelf: { xs: 'center', md: 'start' },
         textAlign: 'center',
         color: '#fff',
-        textShadow: '0 2px 8px rgba(0,0,0,0.55)',
+        textShadow: '0 0 3px rgba(0,0,0,0.55), 0 2px 10px rgba(0,0,0,0.75), 0 0 28px rgba(0,0,0,0.55)',
         // Same font/size as the left column (see below) — narrower max
         // width since this phrase has fewer characters.
         maxWidth: 340,

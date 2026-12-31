@@ -157,15 +157,19 @@ const theme = createTheme({
         },
       },
     },
-    // Tabs (client 2026-12-09): the menu's gradient on the chosen tab, white
-    // words, on a light grey track; bigger than before so they are easy to
-    // find. One look on every page (top bar tabs, page tabs, dialog tabs).
+    // Tabs (client 2026-12-30, easy to see): dark words on a coloured track
+    // with a line round it; the chosen one a filled gradient pill. In the blue
+    // top bar they turn round: a white pill on a see-through white track
+    // (pages/index.js, #toolbar-tabs).
     MuiTabs: {
       styleOverrides: {
-        root: { minHeight: 0, display: 'inline-flex', maxWidth: '100%', flexShrink: 0, backgroundColor: 'rgba(120,120,128,0.14)', borderRadius: 24, padding: 3 },
+        root: {
+          minHeight: 0, display: 'inline-flex', maxWidth: '100%', flexShrink: 0, borderRadius: 26, padding: 4,
+          backgroundColor: 'var(--y-track)', boxShadow: 'inset 0 0 0 1px rgba(27,79,114,0.16)',
+        },
         indicator: { display: 'none' },
-        flexContainer: { gap: 2 },
-        scrollButtons: { width: 28, borderRadius: 14 },
+        flexContainer: { gap: 3 },
+        scrollButtons: { width: 28, borderRadius: 14, color: navy },
       },
     },
     MuiTab: {
@@ -178,16 +182,16 @@ const theme = createTheme({
           minWidth: 0,
           borderRadius: 21,
           padding: '6px 24px',
-          color: '#1c1c1e',
+          color: navy,
           [compactMediaQuery]: { padding: '6px 18px', minHeight: 40, fontSize: '1rem' },
-          '&:hover': { backgroundColor: 'rgba(120,120,128,0.12)' },
+          '&:hover': { backgroundColor: 'rgba(255,255,255,0.6)' },
           '&.Mui-selected': {
             backgroundImage: TAB_GRADIENT,
             color: '#ffffff',
-            boxShadow: '0 6px 16px rgba(27,79,114,0.25)',
+            boxShadow: '0 4px 12px rgba(27,79,114,0.35)',
           },
           '&.Mui-selected:hover': { backgroundImage: 'linear-gradient(135deg,#256aa8,#123a56)' },
-          '&.Mui-disabled': { color: 'rgba(60,60,67,0.35)' },
+          '&.Mui-disabled': { color: 'rgba(60,60,67,0.45)' },
         },
       },
     },

@@ -8,6 +8,7 @@ import { Backend_URL } from '../helper';
 import yometelLogo from '../assets/dpp-logo.png';
 import { DppPassportView } from '../features/products/DppPhonePreview';
 import { normalizeDppTheme } from '../utils/dppTheme';
+import { ORIGINAL_VARS } from '../themes/colorThemes';
 
 // The web product page a scanned label opens when the consumer isn't using
 // the app: the product's Digital Product Passport in the brand's own look —
@@ -104,13 +105,13 @@ const PublicProductPage = ({ qrcodeKey, productId, qrcodeId, gtin, serial }) => 
         {/* The passport view is sized for the studio's phone preview; scale
             it up to a comfortable reading size on a real screen. */}
         <Box sx={{ zoom: 1.3 }}>
-          <DppPassportView
+          <div style={{ display: 'contents', ...ORIGINAL_VARS }}><DppPassportView
             product={product}
             theme={theme}
             live
             blocked={product.item_status === 'blocked'}
             itemId={product.pmc_code || (product.token_id != null ? String(product.token_id) : '')}
-          />
+          /></div>
         </Box>
 
         {/* Social share — repost this product to X, LinkedIn or Instagram */}

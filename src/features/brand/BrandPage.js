@@ -1,4 +1,5 @@
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
+import { ORIGINAL_VARS } from '../../themes/colorThemes';
 import {
   Alert, Box, Button, CircularProgress, Dialog, DialogContent, DialogTitle, Grid, IconButton, MenuItem, Stack, TextField, Tooltip, Typography,
 } from '@mui/material';
@@ -505,7 +506,7 @@ export default function BrandPage({
                   )}
                   <Box sx={{ width: 340, maxWidth: '100%', height: 640, mx: 'auto', border: '10px solid #1f2430', borderRadius: '34px', overflow: 'hidden', boxShadow: 4 }}>
                     <Suspense fallback={<Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1.5, bgcolor: '#fff' }}><CircularProgress size={28} /><Typography variant="body2" color="text.secondary">Loading the preview…</Typography></Box>}>
-                      <DppPhoneView productInfo={{ ...previewProduct, brandInfo: { ...(previewProduct.brandInfo || {}), ...details } }} theme={theme} />
+                      <div style={{ display: 'contents', ...ORIGINAL_VARS }}><DppPhoneView productInfo={{ ...previewProduct, brandInfo: { ...(previewProduct.brandInfo || {}), ...details } }} theme={theme} /></div>
                     </Suspense>
                   </Box>
                 </Box>

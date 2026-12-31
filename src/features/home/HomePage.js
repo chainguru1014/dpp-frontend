@@ -52,6 +52,12 @@ import TuneIcon from '@mui/icons-material/Tune';
 // at the right or the bottom.
 
 const NAVY = '#1b4f72';
+const FIGURE_LOOK = [
+  { bg: 'linear-gradient(135deg, var(--y-tint) 0%, var(--y-track) 100%)', frame: 'var(--y-light)' },
+  { bg: 'linear-gradient(135deg, var(--y-track) 0%, var(--y-art-a) 130%)', frame: 'var(--y-mid)' },
+  { bg: 'linear-gradient(135deg, var(--y-tint) 0%, var(--y-track) 100%)', frame: 'var(--y-light)' },
+  { bg: 'linear-gradient(135deg, var(--y-track) 0%, var(--y-art-a) 130%)', frame: 'var(--y-mid)' },
+];
 const SOFT = '0 8px 24px rgba(31,51,97,0.08)';
 const fmt = (n) => (n == null ? '–' : Number(n).toLocaleString('en-GB'));
 const localDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -208,14 +214,13 @@ export default function HomePage({
       ['captureHistory', 'Staff scan records', FactCheckOutlinedIcon, 'Scans recorded by staff in the app'],
       ['rfidScan', 'RFID scanning', NfcIcon, 'Read RFID tags with a connected reader'],
     ] },
-    { title: 'Rentals', line: isAdmin ? 'Follow every company’s rental inventory, rentals and rental care.' : 'Approve rentals, follow each rental piece and its cleaning and repair.', Icon: EventNoteOutlinedIcon, Art: 'people', items: [
-      ['rentals', 'Rentals', EventNoteOutlinedIcon, 'Consumers’ rental requests and every rental until the piece is back', isAdmin ? 'View rentals' : 'Review rentals'],
-      ['rentalInventory', 'Rental inventory', AllInboxOutlinedIcon, 'Every piece for rent, its place and its consumer'],
-      ['rentalCleaning', 'Rental care', DryCleaningOutlinedIcon, 'Cleaning and repair of rental pieces, at the cleaner or the atelier'],
-    ] },
-    { title: 'Second life', line: isAdmin ? 'Follow consumers’ repair, buy-back and recycling requests and the resale inventory.' : 'Answer repair, buy-back and recycling requests and list pieces for resale.', Icon: RecyclingIcon, Art: 'parcel', items: [
+    // Rental is one of the second-life services (client 2026-12-30).
+    { title: 'Second life', line: isAdmin ? 'Follow every company’s repair, buy-back, recycling and rental services.' : 'Answer repair, buy-back and recycling requests, and run your rentals.', Icon: RecyclingIcon, Art: 'people', items: [
       ['serviceRequests', 'Second life services', HandymanOutlinedIcon, 'Consumers’ repair, buy-back and recycling requests', isAdmin ? 'View services' : 'Answer requests'],
       ['preOwned', 'Resale inventory', SellOutlinedIcon, 'Pieces bought back, to list in the boutique'],
+      ['rentals', 'Rentals', EventNoteOutlinedIcon, 'Consumers’ rental requests and every rental until the piece is back'],
+      ['rentalInventory', 'Rental inventory', AllInboxOutlinedIcon, 'Every piece for rent, its place and its consumer'],
+      ['rentalCleaning', 'Rental care', DryCleaningOutlinedIcon, 'Cleaning and repair of rental pieces, at the cleaner or the atelier'],
     ] },
     isAdmin
       ? { title: 'Administration', line: 'Manage companies, staff and consumer accounts, and send announcements.', Icon: BusinessOutlinedIcon, Art: 'buildings', items: [
@@ -452,18 +457,22 @@ export default function HomePage({
           display: 'grid', gap: 'clamp(10px, 1.6vw, 20px)',
           gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: `repeat(${figures.length}, minmax(0, 1fr))` },
         }}>
-          {figures.map(({ label, value, sub, Icon, page }) => (
+          {figures.map(({ label, value, sub, Icon, page }, i) => (
             <ButtonBase key={label} onClick={() => onOpen(page)} aria-label={`${label}: ${fmt(value)}${sub ? `, ${sub}` : ''}`}
               sx={{
                 containerType: 'inline-size', display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 'clamp(8px, 1vw, 16px)', textAlign: 'left',
                 // Lower with Waiting for you under them (client 2026-12-23).
-                height: isAdmin ? 'clamp(74px, 13vh, 150px)' : 'clamp(62px, 9.5vh, 112px)', px: 'clamp(12px, 1.4vw, 28px)', borderRadius: '24px', bgcolor: '#fff', boxShadow: SOFT, minWidth: 0, // no outline on the figures (client 2026-12-16)
-                '&:hover': { bgcolor: '#f6f9fd' }, '&:focus-visible': { outline: `2px solid ${NAVY}`, outlineOffset: 2 },
+                height: isAdmin ? 'clamp(74px, 13vh, 150px)' : 'clamp(62px, 9.5vh, 112px)', px: 'clamp(12px, 1.4vw, 28px)', borderRadius: '24px', minWidth: 0, boxSizing: 'border-box',
+                // A coloured box in a coloured frame, one step deeper from
+                // card to card (client 2026-12-30).
+                backgroundImage: FIGURE_LOOK[i % 4].bg, border: `2px solid ${FIGURE_LOOK[i % 4].frame}`, boxShadow: '0 6px 18px rgba(27,79,114,0.14)',
+                transition: 'box-shadow 140ms, transform 140ms',
+                '&:hover': { boxShadow: '0 10px 24px rgba(27,79,114,0.24)', transform: 'translateY(-1px)' }, '&:focus-visible': { outline: `2px solid ${NAVY}`, outlineOffset: 2 },
               }}>
               {/* Light, not bold (client 2026-12-23): a small icon in a pale round, as the waiting cards. */}
-              <Box sx={{ width: 'clamp(38px, 5.4vh, 48px)', height: 'clamp(38px, 5.4vh, 48px)', flex: 'none', borderRadius: '50%', bgcolor: '#e8f1fb', color: NAVY, display: 'flex', alignItems: 'center', justifyContent: 'center', '@container (max-width: 150px)': { display: 'none' } }}><Icon sx={{ fontSize: 'clamp(19px, 2.6vh, 24px)' }} /></Box>
+              <Box sx={{ width: 'clamp(38px, 5.4vh, 48px)', height: 'clamp(38px, 5.4vh, 48px)', flex: 'none', borderRadius: '50%', backgroundImage: 'linear-gradient(135deg,#2a78bd,#1b4f72)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', '@container (max-width: 150px)': { display: 'none' } }}><Icon sx={{ fontSize: 'clamp(19px, 2.6vh, 24px)' }} /></Box>
               <Box sx={{ minWidth: 0 }}>
-                <Typography sx={{ fontSize: 'clamp(13px, 1.7vh, 18px)', fontWeight: 300, color: '#5f6b7a', lineHeight: 1.25, whiteSpace: 'nowrap' }}>{label}</Typography>
+                <Typography sx={{ fontSize: 'clamp(13px, 1.7vh, 18px)', fontWeight: 400, color: '#3a4757', lineHeight: 1.25, whiteSpace: 'nowrap' }}>{label}</Typography>
                 <Typography sx={{ fontSize: 'clamp(22px, 3.4vh, 34px)', fontWeight: 300, color: '#1c1c1e', lineHeight: 1.2 }}>{fmt(value)}</Typography>
                 <Typography sx={{ fontSize: 'clamp(12px, 1.5vh, 16px)', fontWeight: 300, color: NAVY, lineHeight: 1.25, whiteSpace: 'nowrap' }}>{sub}</Typography>
               </Box>
@@ -497,8 +506,8 @@ export default function HomePage({
 
         {/* "Quick actions" and what it is for (client 2026-12-16 mockup). */}
         {/* Dashboard at the right of this heading (client 2026-12-16). */}
-        <Box sx={{ minWidth: 0, mt: 'clamp(6px, 1.8vh, 22px)', '@media (min-height:700px)': { mb: '10px' } /* 10px more above the cards (client 2026-12-17); short windows unchanged */, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
-          <Box sx={{ minWidth: 0 }}>
+        <Box sx={{ minWidth: 0, mt: 'clamp(6px, 1.8vh, 22px)', '@media (min-height:700px)': { mb: '10px' } /* 10px more above the cards (client 2026-12-17); short windows unchanged */, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: { xs: 'wrap', sm: 'nowrap' } }}>
+          <Box sx={{ minWidth: 0, width: { xs: '100%', sm: 'auto' } }}>
           {/* The same size as "Waiting for you" above (client 2026-12-21). */}
           <Typography component="h2" sx={{ fontSize: 'clamp(18px, 2.4vh, 22px)', fontWeight: 300, color: '#1c1c1e', lineHeight: 1.2 }}>Quick actions</Typography>
           <Typography sx={{ fontSize: 'clamp(13px, 1.8vh, 18px)', fontWeight: 300, color: '#5f6b7a', lineHeight: 1.3, mt: '2px' }}>What would you like to do?</Typography>
@@ -506,7 +515,7 @@ export default function HomePage({
           {/* As wide and tall as a card's main button, with its arrow (client 2026-12-16). */}
           <Button variant="contained" startIcon={<AnalyticsIcon />} endIcon={<ArrowForwardIcon />} onClick={() => onOpen('dashboard')}
             sx={{
-              flexShrink: 0, width: mainBtnW || 'auto', mr: `${dashInset}px`, '&&': { height: 'clamp(38px, 5.4vh, 56px)', minHeight: 38, fontWeight: 300 },
+              flexShrink: 0, width: { xs: '100%', sm: mainBtnW || 'auto' }, mr: { xs: 0, sm: `${dashInset}px` }, '&&': { height: 'clamp(38px, 5.4vh, 56px)', minHeight: 38, fontWeight: 300 },
               justifyContent: 'flex-start', pl: 'clamp(14px, 1.3vw, 24px)', pr: 'clamp(12px, 1.1vw, 20px)', whiteSpace: 'nowrap',
               fontSize: 'clamp(13px, 1.8vh, 17px)', '& .MuiButton-endIcon': { ml: 'auto', pl: 1 },
             }}>View analytics</Button>
@@ -526,8 +535,8 @@ export default function HomePage({
           <Box component="svg" aria-hidden sx={{ position: 'absolute', width: 0, height: 0 }}>
             <defs>
               <radialGradient id="homeWave" cx="1" cy="0" r="0.8">
-                <stop offset="0" stopColor="#d9e8f8" />
-                <stop offset="0.55" stopColor="#e9f2fb" />
+                <stop offset="0" stopColor="var(--y-tint, #d9e8f8)" />
+                <stop offset="0.55" stopColor="var(--y-tint-light, #e9f2fb)" />
                 <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
               </radialGradient>
             </defs>
