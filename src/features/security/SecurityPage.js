@@ -11,7 +11,7 @@ import QrCode2Icon from '@mui/icons-material/QrCode2';
 import ReplayIcon from '@mui/icons-material/Replay';
 import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
 import PublicIcon from '@mui/icons-material/Public';
-import PageHeader, { BarTabs } from '../../components/PageHeader';
+import PageHeader from '../../components/PageHeader';
 import Loader from '../../components/Loader';
 import TopPager from '../../components/TopPager';
 import { getSizedFileUrl, getSecurityInsights, getTraceItem, setItemBlocked } from '../../helper';
@@ -338,7 +338,7 @@ const Section = ({ title, description, action, children }) => (
 // like copies. A genuine label is on one item; a copied one turns up in
 // places the item could not have reached in time. The brand decides what to
 // do with a flagged label — blocking it warns every consumer who scans it.
-export default function SecurityPage({ token, onOpenProducts, onOpenCode, reopenKey, onReopened }) {
+export default function SecurityPage({ token, onOpenCode, reopenKey, onReopened }) {
   // All scans until a period is asked for (client 2026-12-10).
   const [days, setDays] = useState(0);
   const [periodText, setPeriodText] = useState('');
@@ -390,7 +390,7 @@ export default function SecurityPage({ token, onOpenProducts, onOpenCode, reopen
   return (
     <Box>
       <PageHeader
-        title="Traceability"
+        title="Suspected copies"
         description="Codes that behave like copies, and how often your codes are scanned."
         actions={(
           <>
@@ -418,7 +418,6 @@ export default function SecurityPage({ token, onOpenProducts, onOpenCode, reopen
         )}
         moreActions={[{ label: 'Reload', icon: RefreshIcon, onClick: () => load(days) }]}
       />
-      <BarTabs value="copies" onChange={(v) => { if (v === 'products') onOpenProducts(); }} label="Traceability" tabs={[['products', 'Products'], ['copies', 'Suspected copies', kinds.high.length + kinds.medium.length]]} />
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
       {loading && <Loader label="Checking your codes…" />}

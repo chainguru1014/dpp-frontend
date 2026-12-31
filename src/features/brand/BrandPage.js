@@ -450,22 +450,7 @@ export default function BrandPage({
               {/* 2. The company account: who runs it and who may sign in. */}
               <Grid item xs={12} lg={5}>
                 <Stack spacing={small ? 2 : 2.5} sx={{ height: '100%' }}>
-                {/* The brand as consumers meet it, following the fields. */}
-                <Box sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: 1, p: { xs: 2, md: small ? 2 : 3 } }}>
-                  <Typography component="h2" sx={{ fontSize: 20, fontWeight: 300, color: '#16324a', mb: 1.25 }}>How consumers see it</Typography>
-                  <Box sx={{ border: '1px solid #d5dde6', borderRadius: '20px', overflow: 'hidden' }}>
-                    <Box sx={{ height: small ? 60 : 92, background: details.coverUrl ? `url(${getFileUrl(details.coverUrl)}) center/cover no-repeat, #e4eaf1` : 'linear-gradient(120deg, #2b3a4d 0%, #4a6a8a 60%, #9fb8d6 100%)' }} />
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.75, px: 2, py: 1.25 }}>
-                      <BrandMark brand={details} name={details.name || brand.name} size={small ? 48 : 60} />
-                      <Box sx={{ minWidth: 0 }}>
-                        <Typography noWrap sx={{ fontSize: 17, fontWeight: 400, color: '#1c1c1e', lineHeight: 1.3 }}>{details.name || 'Brand name'}</Typography>
-                        {!!details.tagline && <Typography noWrap variant="body2" color="text.secondary">{details.tagline}</Typography>}
-                      </Box>
-                    </Box>
-                    {!!details.detail && <Typography sx={{ px: 2, pb: 1.25, fontSize: 14.5, fontWeight: 300, color: '#1c1c1e', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{details.detail}</Typography>}
-                  </Box>
-                </Box>
-                <Box sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: 1, p: { xs: 2, md: small ? 2 : 3 }, flex: 1 }}>
+                <Box sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: 1, p: { xs: 2, md: small ? 2 : 3 }, flex: isAdmin ? 1 : 'none' }}>
                   <Typography component="h2" sx={{ fontSize: 20, fontWeight: 300, color: '#16324a' }}>Company account</Typography>
                   <Typography variant="body2" color="text.secondary" sx={{ mb: isAdmin ? (small ? 1.5 : 2.5) : 0.5 }}>
                     {isAdmin ? 'Who runs the account and who can sign in as staff.' : 'Managed by Yometel. To change these details, please contact Yometel.'}

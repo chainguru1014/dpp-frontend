@@ -960,7 +960,7 @@ const InnerPage = () => {
     setBarTitles((m) => (m[page] === title ? m : { ...m, [page]: title }));
   }), []);
   const navLabelOf = (page) => {
-    const extra = { editProfile: 'Edit profile', profile: 'My profile', allNotifications: 'Notifications', newProduct: 'New product', editProduct: 'Edit product', itemSearch: 'Traceability', security: 'Traceability', esg: 'Sustainability', chat: 'Consumer app preview', favorites: 'Favourites', privacy: 'Privacy and legal', terms: 'Privacy and legal', legal: 'Privacy and legal', privacyPreferences: 'Privacy and legal' };
+    const extra = { editProfile: 'Edit profile', profile: 'My profile', allNotifications: 'Notifications', newProduct: 'New product', editProduct: 'Edit product', itemSearch: 'Traceability', security: 'Suspected copies', esg: 'Sustainability', chat: 'Consumer app preview', favorites: 'Favourites', privacy: 'Privacy and legal', terms: 'Privacy and legal', legal: 'Privacy and legal', privacyPreferences: 'Privacy and legal' };
     return extra[page] || NAV_LABELS[page] || '';
   };
 
@@ -3231,7 +3231,6 @@ const InnerPage = () => {
           {activePage === 'security' && canSeeItemSearch && (
             <SecurityPage
               token={token}
-              onOpenProducts={() => go('itemSearch')}
               // A code opens in its product, on Suspected copies.
               onOpenCode={(row) => {
                 securityReturnKeyRef.current = `${row.productId}:${row.qrcodeId}`;

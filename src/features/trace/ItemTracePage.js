@@ -8,6 +8,7 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
+import GppMaybeOutlinedIcon from '@mui/icons-material/GppMaybeOutlined';
 import GppBadIcon from '@mui/icons-material/GppBad';
 import AssignmentTurnedInIcon from '@mui/icons-material/AssignmentTurnedIn';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
@@ -424,6 +425,7 @@ export default function ItemTracePage({
     if (openCode && selectedId === openCode.productId) return;
     rememberPageProduct('productAnalysis', selectedId && !pickingProduct ? selectedId : '');
   }, [selectedId, pickingProduct, productsLoading, products.length, loading, openCode]);
+  const copiesToCheck = (suspects || []).filter(toCheck).length;
   // The lifecycle the brand entered for the product, in order.
   const lifecycle = (result && result.type !== 'list' && result.lifecycle) || [];
   const lifecyclePoints = lifecycle
@@ -450,6 +452,10 @@ export default function ItemTracePage({
             onFilters={(r) => applyAsk(r)}
             sx={{ '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }}
           />
+        ) : canSeeCopies && !((selectedId && !pickingProduct) || directOpen || loading) ? (
+          // No tabs over the products to choose from (client 2026-12-31):
+          // every product's suspected copies open from the top bar.
+          <Button variant="outlined" startIcon={<GppMaybeOutlinedIcon />} onClick={onOpenAllCopies}>{`Suspected copies${copiesToCheck ? ` (${copiesToCheck})` : ''}`}</Button>
         ) : undefined}
         moreActions={result && result.type !== 'list' ? [{ label: 'Reload', icon: RefreshIcon, onClick: refresh }] : undefined}
       />
@@ -458,10 +464,6 @@ export default function ItemTracePage({
           code up (Find code). Hidden once a product is chosen. */}
       {(selectedId && !pickingProduct) || directOpen || loading ? null : ( /* a pick hides the chooser at once; only the loader shows (2026-12-10) */
         <>
-        {canSeeCopies && (
-          <BarTabs value="products" onChange={(v) => { if (v === 'copies') onOpenAllCopies(); }} label="Traceability"
-            tabs={[['products', 'Products'], ['copies', 'Suspected copies', (suspects || []).filter(toCheck).length]]} />
-        )}
         <ProductChooser
           searchId="activity-search"
           cardInfo={(p) => {

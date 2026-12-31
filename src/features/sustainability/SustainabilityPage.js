@@ -310,6 +310,7 @@ export default function SustainabilityPage({ view = 'lca', products = [], loadin
   return (
     <Box>
       <PageHeader
+        hideTabs={!current}
         title={v.title}
         icon={isLca ? EcoIcon : BalanceIcon}
         description={isAppUser ? v.appUserDescription : v.description}

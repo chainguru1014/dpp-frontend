@@ -23,12 +23,14 @@ const inSlot = (node, slot) => (slot ? createPortal(node, slot) : node);
 // eslint-disable-next-line no-unused-vars
 // `aboveTabs`: shown between the title and the tabs of a shared header
 // (e.g. Security's figures, which belong to the page, not to one tab).
-const PageHeader = ({ title: ownTitle, description, actions, moreActions, icon, aboveTabs }) => {
+const PageHeader = ({ title: ownTitle, description, actions, moreActions, icon, aboveTabs, hideTabs = false }) => {
   const [anchor, setAnchor] = useState(null);
   const [busy, setBusy] = useState(false);
   const shared = useContext(PageHeaderContext);
   const title = shared?.title || ownTitle;
-  const tabs = (shared?.tabs || []).filter(Boolean);
+  // No tabs while a product or company is still being chosen (client
+  // 2026-12-31): `hideTabs`.
+  const tabs = hideTabs ? [] : (shared?.tabs || []).filter(Boolean);
   // No Reload button on any page (client 2026-12-09): pages load fresh data
   // when opened.
   const more = (moreActions || []).filter(Boolean).filter((a) => a.label !== 'Reload');

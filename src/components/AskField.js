@@ -6,6 +6,10 @@ import MicIcon from '@mui/icons-material/Mic';
 import StopIcon from '@mui/icons-material/Stop';
 import { Backend_URL } from '../helper';
 
+// The microphone's circle: the same colour as the bell's circle in the top
+// bar (client 2026-12-31), in every colour theme.
+const MIC_BG = 'linear-gradient(rgba(255,255,255,0.16), rgba(255,255,255,0.16)), var(--y-bar-b)';
+
 // One search / ask box for the whole admin site (client 2026-12-09, as the
 // app's): type, or press the microphone and speak; the microphone inside
 // the box on the right (no Send icon, client 2026-12-09: Enter sends). Typing still filters as you go.
@@ -227,7 +231,7 @@ export default function AskField({
                   <span>
                     <IconButton onClick={toggleVoice} disabled={voice === 'transcribing' || busy}
                       aria-label={voice === 'recording' ? 'Stop recording and search' : 'Say what you are looking for'}
-                      sx={{ ...iconBtn, color: '#fff', bgcolor: voice === 'recording' ? '#123a56' : '#1b4f72', '&:hover': { bgcolor: '#123a56' }, '&.Mui-disabled': { color: '#fff', bgcolor: '#1b4f72', opacity: 0.6 } }}>
+                      sx={{ ...iconBtn, color: '#fff', background: voice === 'recording' ? '#123a56' : MIC_BG, '&:hover': { background: '#123a56' }, '&.Mui-disabled': { color: '#fff', background: MIC_BG, opacity: 0.6 } }}>
                       {voice === 'transcribing' ? <CircularProgress size={18} sx={{ color: '#fff' }} /> : voice === 'recording' ? <StopIcon fontSize="small" /> : <MicIcon fontSize="small" />}
                     </IconButton>
                   </span>
