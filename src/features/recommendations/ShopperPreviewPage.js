@@ -177,7 +177,22 @@ function prefsFromText(text, groups, products) {
 // A question, rather than a wish (it goes to the assistant too).
 const isQuestion = (text) => /\?\s*$/.test(text) || /^(what|how|where|is|are|can|does|do|why|which|who|when)\b/i.test(text.trim());
 
-const EXAMPLES = ['A warm coat under €700', 'Something casual in denim', 'What is the tweed jacket made of?'];
+// Examples that this catalogue can really answer: a budget, a material and a
+// question about one of its products.
+function examplesFrom(products) {
+  const priced = products.filter((p) => p.price > 0);
+  const kinds = [['coat', /\bcoat|overcoat/i], ['jacket', /jacket|blazer/i], ['dress', /dress|gown/i], ['shirt', /shirt/i], ['trousers', /trousers|jeans/i]];
+  const kind = kinds.map(([word, re]) => [word, priced.filter((p) => re.test(p.name || ''))]).find(([, l]) => l.length);
+  const materials = ['silk', 'cashmere', 'denim', 'linen', 'leather', 'wool'];
+  const words = (p) => [p.name, p.detailFacts?.material, ...(p.materialSize?.materials || []).map((m) => m.material)].join(' ').toLowerCase();
+  const material = materials.find((m) => products.some((p) => words(p).includes(m)));
+  const named = priced.find((p) => (p.name || '').length <= 30) || products[0];
+  return [
+    kind && `${kind[0] === 'trousers' ? 'Trousers' : `A ${kind[0]}`} under €${(Math.floor(Math.min(...kind[1].map((p) => p.price)) / 100) + 1) * 100}`,
+    material && `Something in ${material}`,
+    named && `What is the ${named.name} made of?`,
+  ].filter(Boolean);
+}
 
 // onSelectProduct: a pick chosen here becomes the product selected on the
 // Products page (client 2026-11-26); selectedId marks it in the picks.
@@ -237,6 +252,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
   }, [messages, asking]);
 
   const groups = useMemo(() => optionsFrom(products), [products]);
+  const examples = useMemo(() => examplesFrom(products), [products]);
   const results = useMemo(() => products
     .filter((p) => suits(p, prefs))
     .map((p) => ({ p, ...scoreProduct(p, prefs) }))
@@ -278,9 +294,9 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
       setMessages((m) => [...m, { role: 'assistant', text: reply || 'Thanks for your question! Our team will get back to you shortly.' }]);
       // A reply that asks for more (the words were not clear): a clear note
       // with an example; otherwise the answer itself.
-      const unclear = /incomplete|jumbled|not sure|unclear|could you|can you (please )?(provide|clarify|tell)|more details|didn.t understand|do not understand|specify/i.test(String(reply || ''));
+      const unclear = !isQuestion(text) && /incomplete|jumbled|not sure|unclear|could you|can you (please )?(provide|clarify|tell)|more details|didn.t understand|do not understand|specify/i.test(String(reply || ''));
       setAiNote(unclear
-        ? { kind: 'warning', title: 'That was not enough to find products.', text: 'Say or type what the consumer wants, for example “a warm wool coat under €700”, or tap the preferences below.' }
+        ? { kind: 'warning', title: 'That was not enough to find products.', text: `Say or type what the consumer wants, for example “${examples[0] || 'a wool coat'}”, or tap the preferences below.` }
         : { kind: 'info', title: '', text: reply || 'Thanks for your question! Our team will get back to you shortly.' });
     } catch (e) {
       console.error('Chat request failed:', e?.response?.status, e?.response?.data?.message || e?.message);
@@ -424,7 +440,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
-                placeholder={voice === 'recording' ? 'Listening… press stop when you are done.' : voice === 'transcribing' ? 'Turning your words into text…' : 'e.g. "warm wool coat under €700"'}
+                placeholder={voice === 'recording' ? 'Listening… press stop when you are done.' : voice === 'transcribing' ? 'Turning your words into text…' : `e.g. "${examples[0] || 'A wool coat'}"`}
                 inputProps={{ 'aria-label': forShopper ? 'What you are looking for' : 'What the consumer is looking for' }}
                 sx={{ bgcolor: 'background.paper', borderRadius: '999px', '& .MuiOutlinedInput-root': { borderRadius: '999px', pr: 0.75 }, '& .MuiOutlinedInput-notchedOutline, & .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline': { borderColor: '#1b4f72', borderWidth: '1.5px' }, '& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: '#1b4f72', borderWidth: '2px' } }}
                 InputProps={{
@@ -470,7 +486,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
               // In line with the heading's words, after the step number (client 2026-12-10).
               <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center', mt: small ? 1.25 : 1, ml: 5.25 }}>
                 <Typography variant="body2" color="text.secondary">Examples:</Typography>
-                {EXAMPLES.map((ex) => (
+                {examples.map((ex) => (
                   <Button key={ex} size="small" onClick={() => send(ex)} sx={{ ...pill(false), '&&': { minHeight: small ? 28 : 30, height: small ? 28 : 30, py: 0, px: small ? 1.1 : 1.5, fontSize: small ? '0.82rem' : '0.88rem' } }}>{ex}</Button>
                 ))}
               </Box>
