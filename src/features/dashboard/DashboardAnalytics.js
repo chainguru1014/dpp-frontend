@@ -559,7 +559,7 @@ export default function DashboardAnalytics({
       // 2026-12-16: "Total scans" and "Items scanned" were too alike).
       { key: 'scans', icon: QrCodeScannerIcon, label: 'Consumer scans', value: t.scans ?? 0, delta: t.deltas?.scans, onClick: onNavigateToScanHistory },
       { key: 'skus', icon: SellIcon, label: 'Products (SKUs)', value: t.uniqueSkus ?? 0, delta: t.deltas?.uniqueSkus, onClick: onNavigateToProducts },
-      { key: 'staff', icon: FactCheckOutlinedIcon, label: isWorkingEmployee ? 'My scan records' : 'Staff scans', value: captureStats?.total ?? 0, delta: staffDelta, sub: staffDelta == null ? 'Staff scan records' : undefined, onClick: onNavigateToCaptureHistory },
+      { key: 'staff', icon: FactCheckOutlinedIcon, label: isWorkingEmployee ? 'My scans' : 'Staff scans', value: captureStats?.total ?? 0, delta: staffDelta, sub: staffDelta == null ? 'Staff scan records' : undefined, onClick: onNavigateToCaptureHistory },
       // Was "Stores": different places (internet connection and city) that
       // consumers scanned from — not a count of likes (client 2026-12-16).
       { key: 'stores', icon: StorefrontIcon, label: 'Scan locations', value: t.retailStores ?? 0, delta: t.deltas?.retailStores, sub: t.deltas?.retailStores == null ? 'Places consumers scanned' : undefined },

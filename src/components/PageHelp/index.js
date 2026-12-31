@@ -18,8 +18,8 @@ const PAGE_HELP = {
     appUser: 'The products you own. Click one to see its details and its ownership history.',
   },
   brand: {
-    title: 'Company profile',
-    text: 'Your company on Yometel. “Brand” is what consumers see on every product: the name, tagline, description, website, logo and cover photo; a change reaches every product page when you save. “Company account” shows your industry, Supervisor email and staff email domain (Yometel sets those). The buttons at the top open your Workflows (the steps your staff choose from in the app, for example “Receiving: Frankfurt DC”) and your Employees.',
+    title: 'Company brand',
+    text: 'What consumers see of your company on every product: the name, tagline, description, website, logo and cover image; a change reaches every product page when you save. “Company account” shows your legal name, industry, Supervisor and staff emails (Yometel sets those). “Workflows” at the top opens the steps your staff choose from in the app, for example “Receiving: Frankfurt DC”. Your own name, photo and password are in Edit profile.',
     admin: 'One company. “Brand” is what its consumers see on every product: the name, tagline, description, website, logo and cover photo. “Company account” is its industry, Supervisor email and staff email domain. The buttons at the top open its Products, Workflows and Employees; “Change company” goes back to all companies.',
   },
   newProduct: {
@@ -32,24 +32,24 @@ const PAGE_HELP = {
     admin: 'Choose a product and a code type to see the codes its company has created and whether they have been printed. You can view and copy them; only the company’s Supervisor can create, print or remove codes.',
   },
   itemSearch: {
-    title: 'Product analysis',
-    text: 'Click a product to see everything recorded for it: scans, work steps your employees recorded and changes of owner, with a map of where they happened. It also shows the lifecycle you entered for the product (materials, where it was made, shipping) on the same map. To look up one item, type its code or tag number and press “Find code”.',
+    title: 'Traceability',
+    text: '“Products”: click a product to see everything recorded for it: scans, work steps your employees recorded and changes of owner, with a map of where they happened. It also shows the lifecycle you entered for the product (materials, where it was made, shipping) on the same map. To look up one item, type its code or tag number and press “Find code”. “Suspected copies” lists the codes that behave like copies.',
   },
   security: {
-    title: 'Scans and security: suspected copies',
+    title: 'Traceability: suspected copies',
     text: 'Shows codes that behave like copies, for example one scanned in two distant places minutes apart. Location can be wrong (a VPN, for instance), so look at the code’s history first. “Mark as suspected copy” warns everyone who scans that code.',
   },
   serviceRequests: {
-    title: 'Second life services',
-    text: 'Requests consumers sent from the app for repair, resale, rental or recycling. Press “Answer” to accept, decline or complete one and to write the consumer a message; they are notified each time. Consumers can only send a request for a service you switched on in the product (step 4, “Repair & disposal”).',
+    title: 'Requests',
+    text: 'Requests consumers sent from the app for repair, buy back, recycling or rental, each on its own tab. Open one to answer it; the consumer is notified each time. Consumers can only send a request for a service you switched on in the product (step 4, “Repair & disposal”).',
   },
   history: {
-    title: 'Scans and security',
-    text: '“All scans” lists every scan of your product codes, newest first; type or say what to show in the box at the top, for example “failed checks in Germany”. “Suspected copies” shows codes that behave like copies.',
+    title: 'Consumer scans',
+    text: 'Every scan of your product codes by consumers and visitors, newest first; type or say what to show in the box at the top, for example “failed checks in Germany”.',
     appUser: 'Every product code you have scanned, newest first.',
   },
   captureHistory: {
-    title: 'Staff scan records',
+    title: 'Staff scans',
     text: 'The work steps your employees recorded in the mobile app (receiving, packing and so on), per person. Type or say a person or dates in the box at the top; a flagged entry is one the app marked for review.',
   },
   lca: {
@@ -71,7 +71,7 @@ const PAGE_HELP = {
   },
   processSteps: {
     title: 'Workflows',
-    text: 'The steps staff choose from when they open the app (Select workflow), for example “Receiving: Frankfurt DC”. Each has a place and a step type; you can have 1 to 18, in the order shown. Open them with the Workflows button on the Company profile page (the Yometel admin opens the company on Companies first).',
+    text: 'The steps staff choose from when they open the app (Select workflow), for example “Receiving: Frankfurt DC”. Each has a place and a step type; you can have 1 to 18, in the order shown. Open them with the Workflows button on the Company brand page (the Yometel admin opens the company on Companies first).',
   },
   shipmentInspection: {
     title: 'Shipments',

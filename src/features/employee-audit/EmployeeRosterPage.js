@@ -399,7 +399,7 @@ const EmployeeRosterPage = ({ inviteRequested = false, onInviteOpened, token, sh
   const handleRemove = async (employee) => {
     const sure = await confirmAction({
       title: 'Remove this employee?',
-      message: `${employee.name || employee.email || 'This person'} will no longer be able to sign in. Their past scan records stay in Staff scan records.`,
+      message: `${employee.name || employee.email || 'This person'} will no longer be able to sign in. Their past scans stay in Staff scans.`,
       confirmText: 'Remove',
       danger: true,
     });

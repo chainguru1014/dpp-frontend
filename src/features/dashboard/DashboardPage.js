@@ -54,7 +54,7 @@ const DashboardPage = ({
     : isAppUser
       ? 'Your products and the codes you have scanned.'
       : isWorkingEmployee
-        ? 'Your company’s scan activity and your own scan records.'
+        ? 'Your company’s scan activity and your own scans.'
         : 'How your products are being scanned, and where.';
 
   const askBox = (

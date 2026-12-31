@@ -12,13 +12,14 @@ import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
 import TuneIcon from '@mui/icons-material/Tune';
 import CloseIcon from '@mui/icons-material/Close';
 import AddIcon from '@mui/icons-material/Add';
-import PageHeader, { BarTabs } from '../../components/PageHeader';
+import PageHeader from '../../components/PageHeader';
 import AskField from '../../components/AskField';
 import Loader from '../../components/Loader';
 import TopPager from '../../components/TopPager';
 import { useBackTrail } from '../../utils/pageBack';
 import { notifyError } from '../../utils/feedbackBus';
 import { getSizedFileUrl } from '../../helper';
+import { RequestTabs, requestsKind, startRequestsAt } from './requestKinds';
 import { secondLifeApi, STAGE, HOUSE_TURN, DONE, takeSecondLifeItem, openSecondLifeItem } from './secondLifeApi';
 import {
   ActionBar, Badge, Card, CardHead, Col, Figure, Figures, FocusLine, FormDialog, Grid2, KV, Link, Outlined, PieceCell, Pills, Primary, Steps, Table, Tell, Words, day, euro, when, useFitList, useShrinkRows
@@ -30,7 +31,6 @@ import {
 // pieces back and declines. Older requests sent from a product page were
 // moved into this flow on 2026-12-21 (backup on the host, db-backups/).
 
-const KINDS = [['repair', 'Repair'], ['resell', 'Buy back'], ['recycle', 'Recycle']];
 const DONE_STAGES = DONE.join(',');
 const isoDay = (d) => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
 const handIn = (r) => (r.handIn?.how === 'post' ? 'By post' : r.handIn?.how === 'courier' ? 'Courier' : [r.handIn?.place, r.handIn?.day ? day(r.handIn.day, false) : ''].filter(Boolean).join(', ') || '–');
@@ -232,7 +232,9 @@ function RequestView({ token, rkey, onChanged, onOpenPage }) {
 }
 
 export default function SecondLifeRequestsPage({ token, showCompany, onOpenPage, onOpenProducts }) {
-  const [kind, setKind] = useState('repair');
+  // The tab last seen here, so Back from Rent returns to it.
+  const [kind, setKind] = useState(requestsKind);
+  useEffect(() => { startRequestsAt(kind); }, [kind]);
   useBackTrail(kind, setKind);
   const [seg, setSeg] = useState('todo');
   useBackTrail(seg, setSeg);
@@ -287,14 +289,14 @@ export default function SecondLifeRequestsPage({ token, showCompany, onOpenPage,
       <AskField value={q} onChange={setQ} placeholder="Request, piece, consumer" ariaLabel="Find a request" canNavigate={false} size="small" fitPlaceholder sx={{ '& .MuiOutlinedInput-root': { height: 42, minHeight: 42 } }} />
     </Box>
   );
-  // Behind "⋯", so the top bar never runs under the bell (2026-12-20).
   const more = [
-    { label: 'Second life settings', icon: TuneIcon, onClick: () => onOpenPage('secondLifeSettings') },
+    { label: 'Settings for repair, buy back and recycling', icon: TuneIcon, onClick: () => onOpenPage('secondLifeSettings') },
   ];
   return (
     <>
-      <PageHeader title="Second life services" actions={actions} moreActions={more} />
-      <BarTabs dense value={kind} onChange={(k) => { setKind(k); setSeg('todo'); }} label="Second life services" tabs={KINDS} />
+      <PageHeader title="Requests" actions={actions} moreActions={more} />
+      {/* Rent is its own page behind the same tabs (client 2026-12-31). */}
+      <RequestTabs token={token} value={kind} onChange={(k) => { if (k === 'rent') { onOpenPage('rentals'); return; } setKind(k); setSeg('todo'); }} />
       <Col gap="18px">
         <Figures>{figures.map(([Icon, label, value, sub, what]) => {
           const on = Array.isArray(what) && focus?.[1] === label;
@@ -309,10 +311,10 @@ export default function SecondLifeRequestsPage({ token, showCompany, onOpenPage,
         </Box>
         {!data ? <Loader label="Loading requests…" /> : (
           <>
-            <Table bodyRef={fitList.ref} rowH={62} columns={[['Request', 11], ['Consumer', 17], ['Piece', 30], ['Hand-in', 18], ['Updated', 12], ['Status', 14]].concat(showCompany ? [['Company', 10]] : [])}
+            <Table bodyRef={fitList.ref} rowH={62} columns={showCompany ? [['Request', 10], ['Consumer', 15], ['Piece', 26], ['Hand-in', 17], ['Updated', 9], ['Status', 17], ['Company', 17]] : [['Request', 11], ['Consumer', 17], ['Piece', 30], ['Hand-in', 18], ['Updated', 12], ['Status', 16]]}
               rows={fitList.slice(items).map((r) => ({
                 key: r._id, onClick: () => setSel(r.ref),
-                cells: [<Link onClick={() => setSel(r.ref)}>{r.ref}</Link>, r.contact?.name || 'Name not given', <PieceCell unit={{ ...r, code: r.code || r.productName }} />, handIn(r), day(r.updatedAt, false), <Badge strong={HOUSE_TURN.includes(r.stage)}>{STAGE[r.stage] || r.stage}</Badge>].concat(showCompany ? [r.house || '–'] : []),
+                cells: [<Link onClick={() => setSel(r.ref)}>{r.ref}</Link>, r.contact?.name || 'Name not given', <PieceCell unit={{ ...r, code: r.productName || r.code }} />, handIn(r), day(r.updatedAt, false), <Badge strong={HOUSE_TURN.includes(r.stage)}>{STAGE[r.stage] || r.stage}</Badge>].concat(showCompany ? [r.house || '–'] : []),
               }))}
               empty={seg === 'todo' ? 'Nothing to do now.' : 'No completed requests yet.'} />
           </>

@@ -177,14 +177,15 @@ export function PieceCell({ unit, onClick }) {
   const inner = (
     <>
       <Box component="img" alt="" src={img(unit.image, 88)} sx={{ width: 44, height: 44, flex: 'none', borderRadius: '10px', objectFit: 'contain', bgcolor: '#f5f3ef' }} />
-      <Box component="span" sx={{ whiteSpace: 'nowrap', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+      {/* A long name takes a second line. */}
+      <Box component="span" sx={{ minWidth: 0, whiteSpace: 'normal', lineHeight: 1.2, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
         {unit.code || unit.productName}<Box component="span" sx={{ color: MUTED }}>{unit.size ? ` · ${unit.size}` : ''}</Box>
       </Box>
     </>
   );
   return onClick ? (
     <ButtonBase onClick={(e) => { e.stopPropagation(); onClick(); }} sx={{ display: 'inline-flex', alignItems: 'center', gap: 1.5, color: NAVY, fontSize: 16, minHeight: 40, maxWidth: '100%', justifyContent: 'flex-start' }}>{inner}</ButtonBase>
-  ) : <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1.5, fontSize: 16, minWidth: 0 }}>{inner}</Box>;
+  ) : <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1.5, fontSize: 16, minWidth: 0, maxWidth: '100%', verticalAlign: 'middle' }}>{inner}</Box>;
 }
 export const Link = ({ children, onClick }) => (
   <ButtonBase onClick={(e) => { e.stopPropagation(); onClick?.(); }} sx={{ color: NAVY, fontSize: 16, fontWeight: 400, minHeight: 32, justifyContent: 'flex-start' }}>{children}</ButtonBase>

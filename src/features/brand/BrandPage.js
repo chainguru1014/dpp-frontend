@@ -1,11 +1,20 @@
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { ORIGINAL_VARS } from '../../themes/colorThemes';
 import {
-  Alert, Box, Button, CircularProgress, Dialog, DialogContent, DialogTitle, Grid, IconButton, MenuItem, Stack, TextField, Tooltip, Typography,
+  Alert, Box, Button, CircularProgress, Dialog, DialogContent, DialogTitle, Grid, IconButton, InputAdornment, Link, MenuItem, Stack, TextField, Tooltip, Typography,
 } from '@mui/material';
 import AccountTreeIcon from '@mui/icons-material/AccountTreeOutlined';
 import FactCheckIcon from '@mui/icons-material/FactCheckOutlined';
 import CloseIcon from '@mui/icons-material/Close';
+import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
+import ShortTextIcon from '@mui/icons-material/ShortText';
+import NotesIcon from '@mui/icons-material/Notes';
+import LanguageIcon from '@mui/icons-material/Language';
+import BusinessOutlinedIcon from '@mui/icons-material/BusinessOutlined';
+import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined';
+import BadgeOutlinedIcon from '@mui/icons-material/BadgeOutlined';
+import AlternateEmailIcon from '@mui/icons-material/AlternateEmail';
+import FactRows from '../../components/FactRows';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import SaveIcon from '@mui/icons-material/Save';
 import Inventory2Icon from '@mui/icons-material/Inventory2Outlined';
@@ -47,6 +56,12 @@ const SAMPLE_PRODUCT = {
   size: 'M',
   aboutProduct: 'A short description of your product appears here.',
 };
+// What a finished brand has, in the words of the page.
+const DETAIL_WORDS = { name: 'the brand name', tagline: 'a tagline', detail: 'a few words about the brand', websiteUrl: 'your website', logoUrl: 'a logo', coverUrl: 'a cover image' };
+const stillMissing = (details) => DETAIL_KEYS.filter((k) => !String(details[k] || '').trim()).map((k) => DETAIL_WORDS[k]);
+const inWords = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list[0] || '');
+const icon = (Icon, top) => ({ startAdornment: <InputAdornment position="start" sx={top ? { alignSelf: 'flex-start', mt: '12px', height: 'auto', maxHeight: 'none' } : undefined}><Icon sx={{ color: '#1b4f72' }} /></InputAdornment> });
+const FIELD = { '& .MuiOutlinedInput-root': { borderRadius: '14px' } };
 const domainsText = (list) => (list || []).join(', ');
 
 // Brand profile: each company is a brand company with one brand. Its
@@ -58,7 +73,7 @@ const domainsText = (list) => (list || []).join(', ');
 // only. Super admin: opened from the Brands page (companyId), with a brand
 // picker, and may also change Industry and the sign-in details.
 export default function BrandPage({
-  token, isAdmin = false, products = [], account, companyId, onCompanyChange, onBack, onOpenProducts, onOpenEmployees, onOpenWorkRecords, onBrandsChanged,
+  token, isAdmin = false, products = [], account, companyId, onCompanyChange, onBack, onOpenProducts, onOpenEmployees, onOpenWorkRecords, onBrandsChanged, onOpenProfile,
   // The company's workflows (the app's Select workflow steps) are edited here
   // since 2026-11-25 (no Workflows menu item): super admin, the company
   // account and its Supervisors.
@@ -285,13 +300,34 @@ export default function BrandPage({
 
   if (loading) return <Loader label="Loading the company…" />;
 
+  // Under the fields it saves (client 2026-12-31).
+  const missing = stillMissing(details);
+  const saveBar = (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: 'wrap', borderTop: '1px solid #e3e8ee', mt: small ? 1.25 : 2, pt: small ? 1.25 : 2 }}>
+      <Typography variant="body2" color="text.secondary" sx={{ flex: '1 1 220px' }}>
+        {profileDirty ? 'You have changes that are not saved yet.'
+          : canEdit && missing.length ? `To complete the brand, please add ${inWords(missing)}.`
+            : 'Saved changes appear on every product page at once.'}
+      </Typography>
+      {profileDirty && <Button onClick={undoProfile}>Undo</Button>}
+      <Button variant="contained" startIcon={<SaveIcon />} onClick={saveProfile} disabled={saving === 'profile' || !profileDirty} sx={{ flexShrink: 0 }}>
+        {saving === 'profile' ? 'Saving…' : profileDirty ? 'Save changes' : 'Saved'}
+      </Button>
+    </Box>
+  );
+
   // Super admin: brands to choose from (one per brand company).
   const brandOptions = companyOptionsFrom(companies, brands);
 
   return (
     <Box>
       <PageHeader
-        title={isAdmin ? 'Company' : 'Company profile'}
+        title={isAdmin ? 'Company' : 'Company brand'}
+        // The company bar is the super admin's; a Supervisor's own company
+        // needs none (client 2026-12-31).
+        actions={!isAdmin && brand && canManageWorkflows ? (
+          <Button variant="outlined" startIcon={<AccountTreeIcon />} onClick={() => setWorkflowsOpen(true)}>Workflows</Button>
+        ) : undefined}
         description={isAdmin
           ? 'A company on Yometel: its brand (what consumers see), its account details, workflows and team.'
           : 'Your company on Yometel: your brand (what consumers see), your account details, workflows and team.'}
@@ -306,13 +342,13 @@ export default function BrandPage({
           onPick={(id) => { if (onCompanyChange) onCompanyChange(id); }}
         />
       ) : !brand ? (
-        <Alert severity="info">Your company profile is being set up. Please reload this page in a moment.</Alert>
+        <Alert severity="info">Your company brand is being set up. Please reload this page in a moment.</Alert>
       ) : (
         <>
           {/* The company in one bar (as a chosen product is shown), with
               everything to do with it: its products, workflows, employees,
               Change company and Remove company. */}
-          <BrandBar
+          {isAdmin && <BrandBar
             option={{
               id: String(brand.company_id),
               name: details.name || brand.name,
@@ -335,7 +371,7 @@ export default function BrandPage({
                 )}
                 {/* This company's scan records (client 2026-12-04). */}
                 {onOpenWorkRecords && (
-                  <Button variant="outlined" sx={NAVY_OUTLINED} startIcon={<FactCheckIcon />} onClick={() => onOpenWorkRecords(brand.company_id)}>Staff scan records</Button>
+                  <Button variant="outlined" sx={NAVY_OUTLINED} startIcon={<FactCheckIcon />} onClick={() => onOpenWorkRecords(brand.company_id)}>Staff scans</Button>
                 )}
                 {isAdmin && onBack && <Box aria-hidden />}
                 {canManageWorkflows && (
@@ -343,15 +379,15 @@ export default function BrandPage({
                 )}
               </>
             )}
-          />
+          />}
 
           {tab === 'profile' && (
             <Grid container spacing={small ? 2 : 2.5}>
               {/* 1. The brand: everything consumers see. */}
               <Grid item xs={12} lg={7}>
                 <Box sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: 1, p: { xs: 2, md: small ? 2 : 3 }, height: '100%' }}>
-                  <Typography component="h2" sx={{ fontSize: 20, fontWeight: 300, color: '#16324a', mb: small ? 1 : 0 }}>Brand</Typography>
-                  {!small && <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>What consumers see on every product of {isAdmin ? 'this company' : 'your company'}.</Typography>}
+                  <Typography component="h2" sx={{ fontSize: 20, fontWeight: 300, color: '#16324a', }}>Brand details</Typography>
+                  <Typography variant="body2" color="text.secondary" sx={{ mb: small ? 1 : 2 }}>What consumers see on every product of {isAdmin ? 'this company' : details.name || brand.name}.</Typography>
                   {!canEdit && (
                     <Alert severity="info" sx={{ mb: 2.5 }}>Only a Supervisor of this company can change these.</Alert>
                   )}
@@ -396,52 +432,57 @@ export default function BrandPage({
                   <Stack spacing={small ? 1.5 : 2.25}>
                     {/* Name and tagline side by side, on one line (client 2026-12-03). */}
                     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, alignItems: 'start' }}>
-                      <TextField size={fieldSize} label="Brand name" required fullWidth value={details.name} disabled={!canEdit} onChange={setField('name')}
+                      <TextField size={fieldSize} label="Brand name" required fullWidth InputProps={icon(StorefrontOutlinedIcon)} sx={FIELD} value={details.name} disabled={!canEdit} onChange={setField('name')}
                         error={showErrors && !details.name.trim()}
-                        helperText={showErrors && !details.name.trim() ? 'Please enter the brand name.' : 'The name consumers see on your products.'} />
-                      <TextField size={fieldSize} label="Short tagline" fullWidth placeholder="e.g. Maison Européenne" value={details.tagline} disabled={!canEdit} onChange={setField('tagline')}
+                        helperText={showErrors && !details.name.trim() ? 'Please enter the brand name.' : 'Shown on every product.'} />
+                      <TextField size={fieldSize} label="Tagline" fullWidth InputProps={icon(ShortTextIcon)} sx={FIELD} placeholder="e.g. Maison Européenne" value={details.tagline} disabled={!canEdit} onChange={setField('tagline')}
                         inputProps={{ maxLength: 120 }}
-                        helperText="The line under the brand name when a product is scanned." />
+                        helperText="The line under the brand name." />
                     </Box>
-                    <TextField size={fieldSize} label="About the brand" fullWidth multiline minRows={small ? 2 : 3} maxRows={small ? 2 : undefined} value={details.detail} disabled={!canEdit} onChange={setField('detail')}
-                      helperText="A sentence or two. Consumers see it on your products." />
-                    <TextField size={fieldSize} label="Website" fullWidth placeholder="https://www.example.com" value={details.websiteUrl} disabled={!canEdit} onChange={setField('websiteUrl')} />
+                    <TextField size={fieldSize} label="About the brand" fullWidth InputProps={icon(NotesIcon, true)} sx={FIELD} multiline minRows={small ? 2 : 3} maxRows={small ? 2 : undefined} value={details.detail} disabled={!canEdit} onChange={setField('detail')}
+                      helperText="One or two sentences." />
+                    <TextField size={fieldSize} label="Website" fullWidth InputProps={icon(LanguageIcon)} sx={FIELD} placeholder="https://www.example.com" value={details.websiteUrl} disabled={!canEdit} onChange={setField('websiteUrl')} />
                   </Stack>
+                  {canEdit && saveBar}
                 </Box>
               </Grid>
 
               {/* 2. The company account: who runs it and who may sign in. */}
               <Grid item xs={12} lg={5}>
                 <Stack spacing={small ? 2 : 2.5} sx={{ height: '100%' }}>
-                {/* Save at the top of this column (client 2026-11-28), in
-                    view while editing either card. */}
-                {(canEdit || isAdmin) && (
-                  <Stack direction="row" spacing={1} alignItems="center" sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: 1, px: small ? 2 : 3, py: small ? 1.25 : 1.75 }}>
-                    <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>
-                      {profileDirty ? 'You have unsaved changes.' : 'All changes are saved.'} Saved changes reach every product page at once.
-                    </Typography>
-                    {profileDirty && <Button onClick={undoProfile}>Undo</Button>}
-                    <Button variant="contained" startIcon={<SaveIcon />} onClick={saveProfile} disabled={saving === 'profile' || !profileDirty} sx={{ flexShrink: 0 }}>
-                      {saving === 'profile' ? 'Saving…' : profileDirty ? 'Save changes' : 'Saved'}
-                    </Button>
-                  </Stack>
-                )}
+                {/* The brand as consumers meet it, following the fields. */}
+                <Box sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: 1, p: { xs: 2, md: small ? 2 : 3 } }}>
+                  <Typography component="h2" sx={{ fontSize: 20, fontWeight: 300, color: '#16324a', mb: 1.25 }}>How consumers see it</Typography>
+                  <Box sx={{ border: '1px solid #d5dde6', borderRadius: '20px', overflow: 'hidden' }}>
+                    <Box sx={{ height: small ? 60 : 92, background: details.coverUrl ? `url(${getFileUrl(details.coverUrl)}) center/cover no-repeat, #e4eaf1` : 'linear-gradient(120deg, #2b3a4d 0%, #4a6a8a 60%, #9fb8d6 100%)' }} />
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.75, px: 2, py: 1.25 }}>
+                      <BrandMark brand={details} name={details.name || brand.name} size={small ? 48 : 60} />
+                      <Box sx={{ minWidth: 0 }}>
+                        <Typography noWrap sx={{ fontSize: 17, fontWeight: 400, color: '#1c1c1e', lineHeight: 1.3 }}>{details.name || 'Brand name'}</Typography>
+                        {!!details.tagline && <Typography noWrap variant="body2" color="text.secondary">{details.tagline}</Typography>}
+                      </Box>
+                    </Box>
+                    {!!details.detail && <Typography sx={{ px: 2, pb: 1.25, fontSize: 14.5, fontWeight: 300, color: '#1c1c1e', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{details.detail}</Typography>}
+                  </Box>
+                </Box>
                 <Box sx={{ bgcolor: '#fff', borderRadius: '24px', boxShadow: 1, p: { xs: 2, md: small ? 2 : 3 }, flex: 1 }}>
                   <Typography component="h2" sx={{ fontSize: 20, fontWeight: 300, color: '#16324a' }}>Company account</Typography>
-                  <Typography variant="body2" color="text.secondary" sx={{ mb: small ? 1.5 : 2.5 }}>Who runs the account and who can sign in as staff.</Typography>
-                  {/* Hidden on small laptops (client 2026-12-06). */}
-                  {!isAdmin && !small && (
-                    <Alert severity="info" sx={{ mb: 2.5 }}>Yometel sets these. Ask your Yometel contact to change them.</Alert>
-                  )}
+                  <Typography variant="body2" color="text.secondary" sx={{ mb: isAdmin ? (small ? 1.5 : 2.5) : 0.5 }}>
+                    {isAdmin ? 'Who runs the account and who can sign in as staff.' : 'Managed by Yometel. To change these details, please contact Yometel.'}
+                  </Typography>
+                  {!isAdmin ? (
+                    <FactRows rows={[
+                      [BusinessOutlinedIcon, 'Legal name', companyRecord?.name],
+                      [CategoryOutlinedIcon, 'Industry', companyRecord?.companyType ? companyTypeLabel(companyRecord.companyType) : ''],
+                      [BadgeOutlinedIcon, 'Supervisor', signIn.email],
+                      [AlternateEmailIcon, 'Staff emails', (companyRecord?.allowedEmailDomains || []).map((d) => `@${d}`).join(', ')],
+                    ]} />
+                  ) : (
                   <Stack spacing={small ? 1.5 : 2.25}>
-                    {isAdmin ? (
-                      <TextField size={fieldSize} select label="Industry" fullWidth value={signIn.companyType}
-                        onChange={(e) => setSignIn((s) => ({ ...s, companyType: e.target.value }))}>
-                        {COMPANY_TYPES.map((t) => <MenuItem key={t.key} value={t.key}>{t.label}</MenuItem>)}
-                      </TextField>
-                    ) : (
-                      <TextField size={fieldSize} label="Industry" fullWidth value={companyTypeLabel(companyRecord?.companyType)} disabled />
-                    )}
+                    <TextField size={fieldSize} select label="Industry" fullWidth value={signIn.companyType}
+                      onChange={(e) => setSignIn((s) => ({ ...s, companyType: e.target.value }))}>
+                      {COMPANY_TYPES.map((t) => <MenuItem key={t.key} value={t.key}>{t.label}</MenuItem>)}
+                    </TextField>
                     <TextField size={fieldSize} label="Supervisor email" fullWidth value={signIn.email} disabled={!isAdmin}
                       onChange={(e) => setSignIn((s) => ({ ...s, email: e.target.value }))}
                       helperText="This person signs in as the company’s Supervisor and manages its staff." />
@@ -449,7 +490,14 @@ export default function BrandPage({
                       onChange={(e) => setSignIn((s) => ({ ...s, allowedEmailDomains: e.target.value }))}
                       helperText={`People with ${signIn.allowedEmailDomains ? `an @${signIn.allowedEmailDomains.split(',')[0].trim()}` : 'this'} email can sign in as staff. Separate several with commas.`} />
                   </Stack>
+                  )}
+                  {isAdmin && !canEdit && saveBar}
                 </Box>
+                {!!onOpenProfile && (
+                  <Typography variant="body2" color="text.secondary" sx={{ px: 1 }}>
+                    Your own name, photo and password are in <Link component="button" type="button" onClick={onOpenProfile} sx={{ fontSize: 'inherit', fontWeight: 'inherit', verticalAlign: 'baseline' }}>Edit profile</Link>.
+                  </Typography>
+                )}
                 </Stack>
               </Grid>
 

@@ -141,7 +141,8 @@ const PageHeader = ({ title: ownTitle, description, actions, moreActions, icon, 
 };
 
 // A page's own tabs, in the strip at the top left of the content on every
-// page and window size (client 2026-12-30). tabs: [[value, label]].
+// page and window size (client 2026-12-30). tabs: [[value, label, count?]]:
+// a count shows in a small round beside the name (nothing for 0).
 // The strip draws them on the theme's gradient (pages/index.js, #page-tabs).
 export const SEGMENT_SX = {};
 export function BarTabs({ value, onChange, tabs, label, dense = false }) {
@@ -149,7 +150,14 @@ export function BarTabs({ value, onChange, tabs, label, dense = false }) {
   const node = (
     <Tabs value={value} onChange={(e, v) => onChange(v)} aria-label={label} variant="scrollable" scrollButtons={false}
       sx={{ ...SEGMENT_SX, mb: slot ? 0 : 2, maxWidth: '100%', ...(dense ? { '& .MuiTab-root.MuiTab-root': { px: 2, '@media (max-width:1100px)': { px: 1.25, fontSize: '0.9rem' } } } : {}) }}>
-      {tabs.map(([v, l]) => <Tab key={v} value={v} label={l} />)}
+      {tabs.map(([v, l, n]) => (
+        <Tab key={v} value={v} label={n ? (
+          <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 1 }}>
+            {l}
+            <Box component="span" sx={{ minWidth: 22, height: 22, px: 0.75, boxSizing: 'border-box', borderRadius: '11px', fontSize: 13, lineHeight: '22px', textAlign: 'center', bgcolor: value === v ? '#1b4f72' : '#ffffff', color: value === v ? '#ffffff' : '#1b4f72' }}>{n}</Box>
+          </Box>
+        ) : l} />
+      ))}
     </Tabs>
   );
   return inSlot(node, slot);

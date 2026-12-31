@@ -1,11 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import {
-  Alert, Avatar, Box, Button, Card, CircularProgress, IconButton, InputAdornment, TextField, Typography,
+  Alert, Avatar, Box, Button, Card, CircularProgress, IconButton, InputAdornment, Link, TextField, Typography,
 } from '@mui/material';
 import PhotoCameraOutlinedIcon from '@mui/icons-material/PhotoCameraOutlined';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import MailOutlineIcon from '@mui/icons-material/MailOutline';
+import BadgeOutlinedIcon from '@mui/icons-material/BadgeOutlined';
+import BusinessOutlinedIcon from '@mui/icons-material/BusinessOutlined';
+import PinOutlinedIcon from '@mui/icons-material/PinOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
@@ -16,6 +19,7 @@ import AvatarDialog from './AvatarDialog';
 import { ContactLinksCard, VcardCard } from './ContactCards';
 import { readAsDataUrl } from './contact';
 import PageHeader from '../../components/PageHeader';
+import FactRows from '../../components/FactRows';
 import CoverCropDialog from '../../components/CoverCropDialog';
 import { CROP, cropImage } from '../../components/ImageCrop';
 import { notifyError, notifySuccess } from '../../utils/feedbackBus';
@@ -54,7 +58,8 @@ function PasswordField({ label, value, onChange, autoComplete, show, onToggle })
   );
 }
 
-export default function EditProfilePage() {
+// onOpenBrand (Supervisors): the company's own page, for its brand details.
+export default function EditProfilePage({ onOpenBrand }) {
   const { company, setCompany } = useAuth();
   const [me, setMe] = useState(null);
   const [loadError, setLoadError] = useState('');
@@ -139,13 +144,13 @@ export default function EditProfilePage() {
   const saveName = async (e) => {
     e.preventDefault();
     const clean = name.trim().replace(/\s+/g, ' ');
-    if (!clean) { notifyError('Please enter your user name.'); return; }
+    if (!clean) { notifyError('Please enter your name.'); return; }
     setSavingName(true);
     try {
       await save({ name: clean });
-      notifySuccess('Your user name is saved.');
+      notifySuccess('Your name is saved.');
     } catch (err) {
-      notifyError(errText(err, 'Your user name could not be saved. Please try again.'));
+      notifyError(errText(err, 'Your name could not be saved. Please try again.'));
     } finally {
       setSavingName(false);
     }
@@ -191,7 +196,7 @@ export default function EditProfilePage() {
       {/* Cover image with the profile picture on it. */}
       <Card sx={{ ...CARD, overflow: 'hidden' }}>
         <Box sx={{
-          position: 'relative', height: 'clamp(110px, 22vh, 230px)',
+          position: 'relative', height: coverUrl ? 'clamp(100px, 16vh, 170px)' : 96,
           background: coverUrl ? `url(${coverUrl}) center/cover no-repeat` : 'linear-gradient(135deg,#4a96dd,#1b4f72)',
         }}>
           <Button
@@ -225,8 +230,8 @@ export default function EditProfilePage() {
           </Box>
           <Box sx={{ minWidth: 0, pt: 1.25 }}>
             <Typography noWrap sx={{ fontSize: 22, ...LIGHT, color: '#1c1c1e' }}>{me.name || 'Your name'}</Typography>
-            <Typography noWrap sx={{ fontSize: 14.5, ...LIGHT, color: '#5f6b7a' }}>
-              {[me.role, me.companyName, me.employeeCode && `ID ${me.employeeCode}`, me.email].filter(Boolean).join(' · ')}
+            <Typography sx={{ fontSize: 14.5, ...LIGHT, color: '#5f6b7a' }}>
+              This page is only about you.{onOpenBrand ? ' Nothing here changes your company or its products.' : ''}
             </Typography>
           </Box>
         </Box>
@@ -236,24 +241,16 @@ export default function EditProfilePage() {
       <CoverCropDialog file={coverFile} onCancel={() => setCoverFile(null)} onDone={(cut) => { setCoverFile(null); upload('cover', cut); }} />
 
       <Box sx={{ display: 'grid', gap: 'clamp(12px, 2vh, 20px)', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'repeat(2, minmax(0,1fr))' }, alignItems: 'start' }}>
-        {/* Email (read only) and user name (client 2026-12-24). */}
+        {/* The name, then what cannot be changed here (client 2026-12-31). */}
         <Card component="form" onSubmit={saveName} sx={{ ...CARD, p: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
           <Box>
-            <Typography component="h2" sx={{ fontSize: 20, ...LIGHT, color: '#1c1c1e' }}>Account</Typography>
-            <Typography sx={{ fontSize: 14.5, ...LIGHT, color: '#5f6b7a' }}>You sign in with this email; it cannot be changed here. Your user name is shown at the top of every page and on your records.</Typography>
+            <Typography component="h2" sx={{ fontSize: 20, ...LIGHT, color: '#1c1c1e' }}>Your account</Typography>
+            <Typography sx={{ fontSize: 14.5, ...LIGHT, color: '#5f6b7a' }}>Your name appears at the top of each page and on your records.</Typography>
           </Box>
           <TextField
             fullWidth
             size="small"
-            label="Email"
-            value={me.email || ''}
-            InputProps={{ readOnly: true, startAdornment: <InputAdornment position="start"><MailOutlineIcon sx={{ color: NAVY }} /></InputAdornment> }}
-            sx={{ '& .MuiOutlinedInput-root': { borderRadius: '14px', minHeight: 48, bgcolor: '#f2f4f7' }, '& input': { color: '#5f6b7a' } }}
-          />
-          <TextField
-            fullWidth
-            size="small"
-            label="User name"
+            label="Your name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             inputProps={{ maxLength: 60 }}
@@ -261,9 +258,16 @@ export default function EditProfilePage() {
             InputProps={{ startAdornment: <InputAdornment position="start"><PersonOutlineIcon sx={{ color: NAVY }} /></InputAdornment> }}
             sx={{ '& .MuiOutlinedInput-root': { borderRadius: '14px', minHeight: 48 } }}
           />
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <FactRows rows={[
+            [MailOutlineIcon, 'Email', me.email],
+            [BadgeOutlinedIcon, 'Role', me.role],
+            [BusinessOutlinedIcon, 'Company', me.companyName],
+            [PinOutlinedIcon, 'Employee ID', me.employeeCode],
+          ]} />
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <Typography sx={{ flex: 1, fontSize: 14.5, ...LIGHT, color: '#5f6b7a' }}>You sign in with this email. It cannot be changed here.</Typography>
             <Button type="submit" variant="contained" disabled={savingName || !nameChanged} startIcon={savingName ? spin : null} sx={PILL}>
-              {savingName ? 'Saving…' : 'Save user name'}
+              {savingName ? 'Saving…' : 'Save name'}
             </Button>
           </Box>
         </Card>
@@ -289,6 +293,11 @@ export default function EditProfilePage() {
         <ContactLinksCard me={me} save={save} cardSx={CARD} pillSx={PILL} />
         <VcardCard me={me} save={save} reflect={reflect} cardSx={CARD} pillSx={PILL} />
       </Box>
+      {!!onOpenBrand && (
+        <Typography sx={{ px: 1, fontSize: 14.5, ...LIGHT, color: '#5f6b7a' }}>
+          To change the brand name, logo or website, please open <Link component="button" type="button" onClick={onOpenBrand} sx={{ fontSize: 'inherit', fontWeight: 'inherit', verticalAlign: 'baseline' }}>Company brand</Link>.
+        </Typography>
+      )}
     </Box>
   );
 }

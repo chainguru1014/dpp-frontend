@@ -32,6 +32,7 @@ import ProductBar from '../../components/ProductBar';
 import ProductChooser from '../../components/ProductChooser';
 import Loader from '../../components/Loader';
 import CopyIconButton from '../../components/CopyIconButton';
+import { ProductCopies, toCheck, useSuspects } from '../security/SecurityPage';
 import { getTraceItem, getTraceProduct, searchTrace } from '../../helper';
 import { processStepTypeLabel } from '../../utils/processStepTypes';
 import { METHOD_LABELS } from './TracePage';
@@ -215,7 +216,13 @@ export default function ItemTracePage({
   startPicking = false, onPickingHandled,
   // Back from an item that was opened from another page.
   onReturn,
+  // Suspected copies (client 2026-12-31): a tab beside Products, and a tab of
+  // each product. openCode: { productId, qrcodeId } opens on that code.
+  canSeeCopies = false, canBlock = false, openCode = null, onOpenAllCopies,
 }) {
+  const { suspects, error: copiesError, reload: reloadCopies } = useSuspects(token, canSeeCopies);
+  const [copyCode, setCopyCode] = useState(openCode?.qrcodeId ?? null);
+  const copiesOf = (id) => (suspects || []).filter((r) => String(r.productId) === String(id));
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -368,7 +375,7 @@ export default function ItemTracePage({
   const [activityOpen, setActivityOpen] = useState(false);
   // Journey / Activity as top-bar tabs (client 2026-12-09): Activity is the
   // page's own content, not a window; each map shows only its own circles.
-  const [view, setView] = useState('journey');
+  const [view, setView] = useState(openCode ? 'copies' : 'journey');
   // Set while an item opens or closes: its view change is part of that step.
   const openingRef = useRef(false);
   const pushBackStep = useBackStep();
@@ -412,8 +419,11 @@ export default function ItemTracePage({
   // when it was left on the products to choose from.
   useEffect(() => {
     if (productsLoading || !products.length || loading) return;
+    // Opened from the list of suspected copies: not a choice made here, so
+    // Back leads to that list and then to the products.
+    if (openCode && selectedId === openCode.productId) return;
     rememberPageProduct('productAnalysis', selectedId && !pickingProduct ? selectedId : '');
-  }, [selectedId, pickingProduct, productsLoading, products.length, loading]);
+  }, [selectedId, pickingProduct, productsLoading, products.length, loading, openCode]);
   // The lifecycle the brand entered for the product, in order.
   const lifecycle = (result && result.type !== 'list' && result.lifecycle) || [];
   const lifecyclePoints = lifecycle
@@ -423,7 +433,7 @@ export default function ItemTracePage({
   return (
     <Box>
       <PageHeader
-        title="Product analysis"
+        title="Traceability"
         description="Click a product to see where and when it was scanned, handled by your employees or changed owner."
         // One box to type or say what to show, in the top bar (client
         // 2026-12-10): dates, who, what happened, a place or an item.
@@ -447,8 +457,18 @@ export default function ItemTracePage({
       {/* The same product chooser as on every page; its box also looks a
           code up (Find code). Hidden once a product is chosen. */}
       {(selectedId && !pickingProduct) || directOpen || loading ? null : ( /* a pick hides the chooser at once; only the loader shows (2026-12-10) */
+        <>
+        {canSeeCopies && (
+          <BarTabs value="products" onChange={(v) => { if (v === 'copies') onOpenAllCopies(); }} label="Traceability"
+            tabs={[['products', 'Products'], ['copies', 'Suspected copies', (suspects || []).filter(toCheck).length]]} />
+        )}
         <ProductChooser
           searchId="activity-search"
+          cardInfo={(p) => {
+            const n = copiesOf(p._id).filter(toCheck).length;
+            const codes = Number(p.total_minted_amount) || 0;
+            return [[`${codes.toLocaleString('en-GB')} ${codes === 1 ? 'code' : 'codes'}`, n ? `${n} to check` : ''].filter(Boolean).join(' · ')];
+          }}
           query={input}
           onQueryChange={(v) => { setInput(v); setError(''); }}
           placeholder='e.g. "wool coat" or a code'
@@ -468,6 +488,7 @@ export default function ItemTracePage({
           emptyText="No products yet."
           onSelect={(row) => { setPickingProduct(false); openProduct(row._id); }}
         />
+        </>
       )}
 
       <Box ref={resultRef} sx={{ mt: (selectedId && !pickingProduct) || directOpen ? 0 : 2.5, scrollMarginTop: 16 }}>
@@ -520,8 +541,17 @@ export default function ItemTracePage({
               )}
             </ProductBar>}
 
-            {result.type !== 'item' && <BarTabs value={view} onChange={(v) => { setActPage(1); setView(v); }} label="Journey or activity"
-              tabs={[['journey', 'Journey'], ['activity', `Activity (${filtered ? `${events.length} of ${allEvents.length}` : allEvents.length})`]]} />}
+            {result.type !== 'item' && <BarTabs value={view} onChange={(v) => { setActPage(1); setView(v); }} label="This product"
+              tabs={[['journey', 'Journey'], ['activity', `Activity (${filtered ? `${events.length} of ${allEvents.length}` : allEvents.length})`],
+                ...(canSeeCopies ? [['copies', 'Suspected copies', copiesOf(result.product?._id).filter(toCheck).length]] : [])]} />}
+            {view === 'copies' && result.type !== 'item' ? (
+              copiesError && !suspects ? <Alert severity="info">{copiesError}</Alert>
+                : !suspects ? <Loader label="Checking this product’s codes…" />
+                  : (
+                    <ProductCopies key={result.product?._id} token={token} rows={copiesOf(result.product?._id)} totalCodes={result.product?.totalCodes}
+                      canBlock={canBlock} chosen={copyCode} onChoose={setCopyCode} onChanged={reloadCopies} />
+                  )
+            ) : (<>
             {/* Under the product: its journey as a list (a third) and the
                 map (two thirds), both as tall as the window leaves, so the
                 page needs no scrolling (client 2026-12-03). */}
@@ -631,7 +661,7 @@ export default function ItemTracePage({
                 )}
               </Box>
             </Box>
-
+            </>)}
           </Box>
         )}
       </Box>

@@ -24,7 +24,6 @@ import {
   ListItem,
   ListItemButton,
   ListItemIcon,
-  ListSubheader,
   ListItemText,
   Menu,
   MenuItem,
@@ -60,7 +59,6 @@ import Inventory2Icon from '@mui/icons-material/Inventory2';
 import FormatListNumberedIcon from '@mui/icons-material/FormatListNumbered';
 import PersonIcon from '@mui/icons-material/Person';
 import BadgeIcon from '@mui/icons-material/Badge';
-import BusinessIcon from '@mui/icons-material/Business';
 import HistoryIcon from '@mui/icons-material/History';
 import EnergySavingsLeafIcon from '@mui/icons-material/EnergySavingsLeaf';
 import FactCheckIcon from '@mui/icons-material/FactCheck';
@@ -72,8 +70,13 @@ import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import CloseIcon from '@mui/icons-material/Close';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
-import TravelExploreIcon from '@mui/icons-material/TravelExplore';
-import GppMaybeIcon from '@mui/icons-material/GppMaybe';
+import RouteOutlinedIcon from '@mui/icons-material/RouteOutlined';
+import QueryStatsIcon from '@mui/icons-material/QueryStats';
+import RecyclingIcon from '@mui/icons-material/Recycling';
+import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
+import BusinessIcon from '@mui/icons-material/Business';
+import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
+import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner';
 import InsightsIcon from '@mui/icons-material/Insights';
 import GroupsIcon from '@mui/icons-material/Groups';
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
@@ -158,10 +161,10 @@ import SecondLifeSettingsPage from '../features/secondlife/SecondLifeSettingsPag
 import SellOutlinedIcon from '@mui/icons-material/SellOutlined';
 import RentalInventoryPage from '../features/rental/RentalInventoryPage';
 import RentalsPage from '../features/rental/RentalsPage';
+import { startRequestsAt } from '../features/secondlife/requestKinds';
 import CleaningPage from '../features/rental/CleaningPage';
 import RentalSettingsPage from '../features/rental/RentalSettingsPage';
 import AllInboxIcon from '@mui/icons-material/AllInbox';
-import EventNoteIcon from '@mui/icons-material/EventNote';
 import DryCleaningIcon from '@mui/icons-material/DryCleaning';
 import ShipmentInspectionPage from '../features/shipment/ShipmentInspectionPage';
 import RfidScanPage from '../features/rfid/RfidScanPage';
@@ -270,7 +273,7 @@ const ITEM_CATEGORY_OPTIONS = [
   { value: 'others', label: 'Others' },
 ];
 // The left menu's width; the logo sits centred over it in the top bar.
-const MENU_W = { md: 236, xl: 256 };
+const MENU_W = { md: 250, xl: 262 };
 // The top bar and the left menu (client design 2026-12-30): one gradient in
 // the chosen theme's colour, white words, and pills with a thin white line.
 const BAR_BG = 'linear-gradient(90deg, var(--y-bar-a), var(--y-bar-b))';
@@ -286,20 +289,17 @@ const ON_BAR = {
 };
 // Menu names, for pages whose header doesn't report its own title.
 const NAV_LABELS = {
-  home: 'Home', dashboard: 'Analytics dashboard', products: 'Products', generateCode: 'Generate codes', captureHistory: 'Staff scan records',
-  shipmentInspection: 'Shipments', rfidScan: 'RFID scanning', history: 'Scans and security', lca: 'Sustainability',
-  serviceRequests: 'Second life services', recommendations: 'AI recommendations', notifications: 'Announcements',
-  companies: 'Companies', processSteps: 'Workflows', employeeAuditLog: 'Employees', users: 'Consumers', brand: 'Company profile',
-  rentalInventory: 'Rental inventory', rentals: 'Rentals', rentalCleaning: 'Rental care', rentalSettings: 'Rental settings',
+  home: 'Home', dashboard: 'Analytics dashboard', products: 'Products', generateCode: 'Generate codes', captureHistory: 'Staff scans',
+  shipmentInspection: 'Shipments', rfidScan: 'RFID scanning', history: 'Consumer scans', lca: 'Sustainability',
+  serviceRequests: 'Requests', recommendations: 'AI recommendations', notifications: 'Announcements',
+  companies: 'Companies', processSteps: 'Workflows', employeeAuditLog: 'Employees', users: 'Consumers', brand: 'Company brand',
+  rentalInventory: 'Rental inventory', rentals: 'Requests', rentalCleaning: 'Rental care', rentalSettings: 'Rental settings',
   preOwned: 'Resale inventory', recycling: 'Recycling', secondLifeSettings: 'Second life settings',
 };
 const MOBILE_NAV_WIDTH = 270;
-// The rows inside the menu's Rental management: [page, label, Icon, visible].
-const RENTAL_PAGES = [
-  ['rentals', 'Rentals', EventNoteIcon, true],
-  ['rentalInventory', 'Rental inventory', AllInboxIcon, true],
-  ['rentalCleaning', 'Rental care', DryCleaningIcon, true],
-];
+
+// The super admin's Scans page: every company, all dates.
+const NO_SCAN_FILTER = { companyId: '', from: '', to: '' };
 
 const InnerPage = () => {
   const [registerData, setRegisterData] = useState({
@@ -900,7 +900,12 @@ const InnerPage = () => {
   // Privacy and legal opens right in the menu (client 2026-12-20).
   const [legalOpen, setLegalOpen] = useState(false);
   // Rental management in the menu: null = open while one of its pages is on.
-  const [rentalMenuOpen, setRentalMenuOpen] = useState(null);
+  // The menu group opened by hand ('' = all closed, null = the open page's).
+  const [menuGroup, setMenuGroup] = useState(null);
+  // The super admin's Scans page: one company and period for both its tabs.
+  const [scanFilter, setScanFilter] = useState(NO_SCAN_FILTER);
+  // Suspected copies: the code to open in its product (Traceability).
+  const [itemSearchCode, setItemSearchCode] = useState(null);
   // Mobile/tablet: the left nav becomes a toggleable overlay drawer.
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const theme = useTheme();
@@ -955,13 +960,15 @@ const InnerPage = () => {
     setBarTitles((m) => (m[page] === title ? m : { ...m, [page]: title }));
   }), []);
   const navLabelOf = (page) => {
-    const extra = { editProfile: 'Edit profile', profile: 'My profile', allNotifications: 'Notifications', newProduct: 'New product', editProduct: 'Edit product', itemSearch: 'Product analysis', security: 'Scans and security', esg: 'Sustainability', chat: 'Consumer app preview', favorites: 'Favourites', privacy: 'Privacy and legal', terms: 'Privacy and legal', legal: 'Privacy and legal', privacyPreferences: 'Privacy and legal' };
+    const extra = { editProfile: 'Edit profile', profile: 'My profile', allNotifications: 'Notifications', newProduct: 'New product', editProduct: 'Edit product', itemSearch: 'Traceability', security: 'Traceability', esg: 'Sustainability', chat: 'Consumer app preview', favorites: 'Favourites', privacy: 'Privacy and legal', terms: 'Privacy and legal', legal: 'Privacy and legal', privacyPreferences: 'Privacy and legal' };
     return extra[page] || NAV_LABELS[page] || '';
   };
 
   const sharedHeader = (() => {
-    if ((activePage === 'history' || activePage === 'security') && !isAppUser) {
-      return { title: 'Scans and security', tabs: [['history', 'All scans'], canSeeItemSearch && ['security', 'Suspected copies']], active: activePage, onChange: (p) => go(p) };
+    // Super admin: consumer scans and staff scans are one page with two tabs
+    // (client 2026-12-31); a Supervisor has a page for each.
+    if (isAdmin && (activePage === 'history' || activePage === 'captureHistory')) {
+      return { title: 'Scans', tabs: [['history', 'Consumer scans'], ['captureHistory', 'Staff scans']], active: activePage, onChange: (p) => go(p) };
     }
     if (activePage === 'lca' || activePage === 'esg') {
       return { title: 'Sustainability', tabs: [['lca', 'Life cycle'], ['esg', 'ESG']], active: activePage, onChange: (p) => go(p) };
@@ -976,6 +983,8 @@ const InnerPage = () => {
   // Save state to localStorage whenever it changes
   useEffect(() => {
     saveStateToStorage('activePage', activePage);
+    // The menu opens the group the page is in.
+    setMenuGroup(null);
   }, [activePage]);
 
   useEffect(() => {
@@ -2443,7 +2452,7 @@ const InnerPage = () => {
     setActivePage(page);
     setMobileNavOpen(false);
     // Any other page from the menu: Product analysis no longer returns.
-    if (page !== 'itemSearch') setItemSearchReturn('');
+    if (page !== 'itemSearch') { setItemSearchReturn(''); setItemSearchCode(null); }
     setSecurityReopen('');
   };
   // "Add missing information" (client 2026-12-09): the product editor on its
@@ -2530,6 +2539,9 @@ const InnerPage = () => {
     clearPageChoices();
     // The rental pages start on their list again.
     setMenuStamp(Date.now());
+    setScanFilter(NO_SCAN_FILTER);
+    setItemSearchCode(null);
+    startRequestsAt('repair');
     // Choosers the shell keeps itself start empty too (client
     // 2026-12-09: Sustainability kept its product).
     setSustainProductId('');
@@ -2574,119 +2586,103 @@ const InnerPage = () => {
       boxShadow: '0 4px 14px rgba(0,0,0,0.18)',
     },
     '& .MuiListItemButton-root.Mui-selected .MuiListItemIcon-root, & .MuiListItemButton-root.Mui-selected .MuiListItemText-primary, & .MuiListItemButton-root.Mui-selected .nav-arrow': { color: '#1b4f72' },
-    // The pages inside Rental management sit a step in.
+    // The pages inside a group sit a step in.
     '& .nav-sub .MuiListItemButton-root': { ml: 2.25 },
     '& .nav-sub .MuiListItemText-primary': { fontSize: '0.95rem' },
   };
 
-  // Menu: Dashboard, then sections, always open (no folding): Products,
-  // Consumers, Insights, then Platform / Your company last (with Work Records). Working employees
-  // and consumers get a plain list. Notifications live on the bell.
-  // Each entry: [page, label, Icon, visible, alsoActiveOn?].
+  // Menu (client 2026-12-31): the pages used most on top, then groups that
+  // fold, one open at a time; no group headings. Working employees and
+  // consumers get a plain list. Notifications live on the bell.
+  // Each page: [page, label, Icon, visible, alsoActiveOn?].
   const flatMenu = isWorkingEmployee || isAppUser;
-  // Menu (client 2026-12-02): plain names, each page in the group it
-  // belongs to — products and their data; following products and the
-  // work on them; what consumers see and ask; the organization itself.
-  const navGroups = flatMenu ? [
-    {
-      title: null,
-      items: isAppUser ? [
-        ['dashboard', 'Dashboard', DashboardIcon, true],
-        ['favorites', 'Favourites', FavoriteIcon, true, ['productView']],
-        ['history', 'My scans', HistoryIcon, true],
-        ['recommendations', 'Recommendations', AutoAwesomeIcon, true],
-      ] : [
-        // No Home item: the logo opens Home; the Analytics Dashboard first,
-        // under the logo (client 2026-12-17).
-        ['dashboard', 'Analytics dashboard', AnalyticsIcon, true],
-        ['products', 'Products', Inventory2Icon, true, ['newProduct']],
-        // Each product's journey and activity (client 2026-12-11).
-        ['itemSearch', 'Product analysis', TravelExploreIcon, true],
-        ['generateCode', isAdmin ? 'Product codes' : 'Generate codes', QrCode2Icon, canSeeGenerateCode],
-        // The same inventory, read only (design A37).
-        ['rentalInventory', 'Rental inventory', AllInboxIcon, true],
-        ['captureHistory', 'My scan records', FactCheckIcon, canSeeCaptureHistory],
-        ['rfidScan', 'RFID scanning', RfidIcon, canSeeRfidScan],
-      ],
-    },
+  const navTop = isAppUser ? [
+    ['dashboard', 'Dashboard', DashboardIcon, true],
+    ['favorites', 'Favourites', FavoriteIcon, true, ['productView']],
+    ['history', 'My scans', HistoryIcon, true],
+    ['recommendations', 'Recommendations', AutoAwesomeIcon, true],
   ] : [
-    // No Home item, the logo opens Home; the Analytics Dashboard first,
+    // No Home item: the logo opens Home; the Analytics Dashboard first,
     // under the logo (client 2026-12-17).
-    { title: null, items: [['dashboard', 'Analytics dashboard', AnalyticsIcon, true]] },
-    // One set of groups, the same as the Home page's cards (client
-    // 2026-12-21: each page in the group it belongs to, no confusion).
+    ['dashboard', 'Analytics dashboard', AnalyticsIcon, true],
+    ['products', 'Products', Inventory2Icon, true, ['newProduct']],
+    ['generateCode', isAdmin ? 'Product codes' : 'Generate codes', QrCode2Icon, canSeeGenerateCode],
+    ...(isWorkingEmployee ? [
+      // Each product's journey and activity (client 2026-12-11).
+      ['itemSearch', 'Traceability', RouteOutlinedIcon, true],
+      // The same inventory, read only (design A37).
+      ['rentalInventory', 'Rental inventory', AllInboxIcon, true],
+      ['captureHistory', 'My scans', FactCheckIcon, canSeeCaptureHistory],
+      ['rfidScan', 'RFID scanning', RfidIcon, canSeeRfidScan],
+    ] : []),
+  ].filter((it) => it[3]);
+  const navGroups = (flatMenu ? [] : [
     {
-      key: 'products',
-      title: 'Products',
+      key: 'analysis',
+      title: 'Product analysis',
+      Icon: QueryStatsIcon,
       items: [
-        ['products', 'Products', Inventory2Icon, true, ['newProduct']],
-        ['generateCode', isAdmin ? 'Product codes' : 'Generate codes', QrCode2Icon, canSeeGenerateCode],
+        ['itemSearch', 'Traceability', RouteOutlinedIcon, canSeeItemSearch, ['security']],
         ['lca', 'Sustainability', EnergySavingsLeafIcon, true, ['esg']],
+        isAdmin
+          ? ['history', 'Scans', QrCodeScannerIcon, true, ['captureHistory']]
+          : ['history', 'Consumer scans', QrCodeScannerIcon, true],
         // The products the AI suggests to each consumer (a preview).
         ['recommendations', 'AI recommendations', AutoAwesomeIcon, true, ['chat']],
       ],
     },
-    {
-      key: 'traceability',
-      title: 'Traceability',
-      items: [
-        ['itemSearch', 'Product analysis', TravelExploreIcon, canSeeItemSearch],
-        ['history', 'Scans and security', GppMaybeIcon, true, ['security']],
-        ['captureHistory', 'Staff scan records', FactCheckIcon, canSeeCaptureHistory],
-        // Only in the desktop app (Windows, Mac or Linux): a web browser can't reach the reader.
-        ['rfidScan', 'RFID scanning', RfidIcon, canSeeRfidScan],
-      ],
-    },
-    // Consumers' own pieces: repair, buy back and recycling, the pieces
-    // bought back for resale, and rental last, as one row that opens its
-    // three pages (client 2026-12-30: rental is a second-life service).
+    // Consumers' own pieces and the house's rental pieces: every request in
+    // one page, then the two inventories and the care of rental pieces.
     {
       key: 'secondLife',
-      title: 'Second life',
+      title: 'Second life services',
+      Icon: RecyclingIcon,
       items: [
-        ['serviceRequests', 'Second life services', HandymanIcon, canSeeItemSearch, ['recycling', 'secondLifeSettings']],
+        ['serviceRequests', 'Requests', HandymanIcon, canSeeItemSearch, ['rentals', 'recycling', 'secondLifeSettings', 'rentalSettings']],
         ['preOwned', 'Resale inventory', SellOutlinedIcon, canSeeItemSearch],
-        ['rentalMenu', 'Rental management', DryCleaningIcon, true, null, RENTAL_PAGES],
+        ['rentalInventory', 'Rental inventory', AllInboxIcon, true],
+        ['rentalCleaning', 'Rental care', DryCleaningIcon, true],
+      ],
+    },
+    !isAdmin && {
+      key: 'work',
+      title: 'Daily work',
+      Icon: WorkOutlineIcon,
+      items: [
+        ['captureHistory', 'Staff scans', FactCheckIcon, canSeeCaptureHistory],
+        ['rfidScan', 'RFID scanning', RfidIcon, canSeeRfidScan],
       ],
     },
     isAdmin ? {
       key: 'platform',
       title: 'Administration',
+      Icon: AdminPanelSettingsIcon,
       items: [
         ['companies', 'Companies', StorefrontIcon, !isEmployeeActor, ['brand']],
         ['employeeAuditLog', 'Employees', BadgeIcon, canSeeStaffManagement],
         ['users', 'Consumers', PersonIcon, !isEmployeeActor],
         ['notifications', 'Announcements', CampaignIcon, true],
+        // Only in the desktop app: a web browser can't reach the reader.
+        ['rfidScan', 'RFID scanning', RfidIcon, canSeeRfidScan],
       ],
     } : {
-      key: 'brand',
-      title: 'Your organisation',
+      key: 'organisation',
+      title: 'My organisation',
+      Icon: BusinessIcon,
       items: [
-        ['brand', 'Company profile', StorefrontIcon, canSeeItemSearch],
         ['employeeAuditLog', 'Employees', BadgeIcon, canSeeStaffManagement],
+        ['brand', 'Company brand', StorefrontIcon, canSeeItemSearch],
       ],
     },
-  ];
+  ]).filter(Boolean).map((g) => ({ ...g, items: g.items.filter((it) => it[3]) })).filter((g) => g.items.length);
 
-  const rentalOn = RENTAL_PAGES.some(([page]) => page === activePage) || activePage === 'rentalSettings';
-  // Open when chosen, and always while one of its pages is on.
-  const rentalOpen = rentalMenuOpen == null ? rentalOn : rentalMenuOpen;
-  const navItem = ([page, label, Icon, , alsoOn, children]) => {
-    const on = activePage === page || (alsoOn || []).includes(activePage);
-    if (children) {
-      return (
-        <React.Fragment key={page}>
-          <ListItem disablePadding>
-            <ListItemButton selected={rentalOn && !rentalOpen} aria-expanded={rentalOpen} onClick={() => setRentalMenuOpen(!rentalOpen)}>
-              <ListItemIcon><Icon /></ListItemIcon>
-              <ListItemText primary={label} />
-              {rentalOpen ? <ExpandLessIcon className="nav-arrow" sx={{ mr: -1, ml: 0.25, fontSize: 20, flex: 'none' }} /> : <ExpandMoreIcon className="nav-arrow" sx={{ mr: -1, ml: 0.25, fontSize: 20, flex: 'none' }} />}
-            </ListItemButton>
-          </ListItem>
-          {rentalOpen && <Box component="li" sx={{ listStyle: 'none' }}><List className="nav-sub" disablePadding aria-label={label}>{children.map(navItem)}</List></Box>}
-        </React.Fragment>
-      );
-    }
+  const navOn = ([page, , , , alsoOn]) => activePage === page || (alsoOn || []).includes(activePage);
+  // One group open at a time: the one opened by hand, else the open page's.
+  const pageGroup = navGroups.find((g) => g.items.some(navOn))?.key || '';
+  const openGroup = menuGroup == null ? pageGroup : menuGroup;
+  const navItem = (item) => {
+    const [page, label, Icon] = item;
+    const on = navOn(item);
     return (
       <ListItem disablePadding key={page}>
         <ListItemButton
@@ -2701,45 +2697,42 @@ const InnerPage = () => {
       </ListItem>
     );
   };
+  const navGroup = ({ key, title, Icon, items }) => {
+    const open = openGroup === key;
+    return (
+      <React.Fragment key={key}>
+        <ListItem disablePadding>
+          {/* Closed with its page on screen: the group is filled instead. */}
+          <ListItemButton selected={!open && pageGroup === key} aria-expanded={open} onClick={() => setMenuGroup(open ? '' : key)}>
+            <ListItemIcon><Icon /></ListItemIcon>
+            <ListItemText primary={title} />
+            {React.createElement(open ? ExpandLessIcon : ExpandMoreIcon, { className: 'nav-arrow', sx: { mr: -0.75, ml: 0.25, fontSize: 20, flex: 'none' } })}
+          </ListItemButton>
+        </ListItem>
+        {open && <Box component="li" sx={{ listStyle: 'none' }}><List className="nav-sub" disablePadding aria-label={title}>{items.map(navItem)}</List></Box>}
+      </React.Fragment>
+    );
+  };
 
   // The whole menu fits the window at every size, big or small, with no
   // scroll bar (client 2026-12-21): the rows share the height the window
-  // leaves under the top bar (between 24 and 44 px).
-  const navRows = navGroups.reduce((n, g) => n + g.items.filter((it) => it[3]).reduce((m, it) => m + 1 + (it[5] && rentalOpen ? it[5].length : 0), 0), 0);
-  const navHeads = navGroups.filter((g) => g.title && g.items.some((it) => it[3])).length;
+  // leaves under the top bar. Counted with the longest group open, so rows
+  // keep one height whichever group is open.
+  const navRows = navTop.length + navGroups.length + Math.max(0, ...navGroups.map((g) => g.items.length));
   // The menu's own padding (22) and a little air.
   const navRoom = winH - (compactBar ? BAR_H.compact : BAR_H.roomy) - 30;
-  const navFit = (head, gap, between) => Math.floor((navRoom - navHeads * (head + gap)) / Math.max(1, navRows)) - between;
-  const roomy = navFit(26, 6, 8) >= 34;
-  const navHeadH = roomy ? 26 : 18;
-  const navHeadGap = roomy ? 6 : 2;
-  const navGap = roomy ? 8 : navFit(18, 2, 4) >= 28 ? 4 : 3;
-  const navRowH = Math.max(22, Math.min(44, navFit(navHeadH, navHeadGap, navGap)));
+  const navEach = Math.floor(navRoom / Math.max(1, navRows));
+  const navGap = navEach >= 42 ? 8 : navEach >= 32 ? 5 : 3;
+  const navRowH = Math.max(22, Math.min(44, navEach - navGap));
   const navList = (
     <List component="nav" aria-label="Main menu" sx={{
       p: 0,
       '& .MuiListItemButton-root': { minHeight: navRowH, height: navRowH, py: 0, my: `${navGap / 2}px` },
       '& .MuiListItemIcon-root .MuiSvgIcon-root': { fontSize: navRowH < 26 ? 17 : navRowH < 32 ? 19 : 22 },
       '&& .MuiListItemText-primary': { lineHeight: 1.2, ...(navRowH < 26 ? { fontSize: 13.5 } : navRowH < 32 ? { fontSize: 14.5 } : {}) },
-      '& .MuiListSubheader-root': { lineHeight: `${navHeadH}px`, mt: `${navHeadGap}px` },
     }}>
-      {navGroups.map((group) => {
-        const visible = group.items.filter((item) => item[3]);
-        if (!visible.length) return null;
-        if (!group.title) return visible.map(navItem);
-        return (
-          <React.Fragment key={group.key}>
-            <ListSubheader
-              component="div"
-              disableSticky
-              sx={{ bgcolor: 'transparent', color: 'rgba(255,255,255,0.92)', fontSize: 12, fontWeight: 400, letterSpacing: '0.4px', textTransform: 'uppercase', px: 1.5 }}
-            >
-              {group.title}
-            </ListSubheader>
-            {visible.map(navItem)}
-          </React.Fragment>
-        );
-      })}
+      {navTop.map(navItem)}
+      {navGroups.map(navGroup)}
     </List>
   );
 
@@ -3107,7 +3100,7 @@ const InnerPage = () => {
 
           <PageHeaderContext.Provider value={sharedHeader}>
           {['privacy', 'terms', 'legal', 'privacyPreferences'].includes(activePage) && <LegalPage page={activePage} onOpenPage={go} />}
-          {activePage === 'editProfile' && <EditProfilePage />}
+          {activePage === 'editProfile' && <EditProfilePage onOpenBrand={isSupervisor ? () => go('brand') : undefined} />}
           {/* Staff and super admin: Consumer Preview, one page (choices, typing,
               voice and the assistant). Consumers keep Recommendations and Chat. */}
           {(activePage === 'recommendations' || activePage === 'chat') && !isAppUser && (
@@ -3158,6 +3151,20 @@ const InnerPage = () => {
               ownerKind={isAdmin ? null : ownerScopeKind}
               ownerId={isAdmin ? null : ownerScopeId}
               isAppUser={isAppUser}
+              scanFilter={isAdmin ? scanFilter : undefined}
+              onScanFilter={setScanFilter}
+            />
+          )}
+
+          {activePage === 'captureHistory' && canSeeCaptureHistory && (
+            <CaptureHistoryPage
+              token={token}
+              isAdmin={isAdmin}
+              scanFilter={isAdmin ? scanFilter : undefined}
+              onScanFilter={setScanFilter}
+              selfEmployee={isWorkingEmployee
+                ? { _id: company?.employeeId, name: company?.displayName, company_id: company?._id, employeeType: 'working_employee' }
+                : null}
             />
           )}
 
@@ -3187,6 +3194,12 @@ const InnerPage = () => {
               query={itemSearchQuery}
               onQueryHandled={() => setItemSearchQuery('')}
               onReturn={itemSearchReturn ? returnFromItem : undefined}
+              // Suspected copies belong to the brand and its Supervisors.
+              canSeeCopies={canSeeItemSearch}
+              // Marking a code as a copy: the company account or a Supervisor.
+              canBlock={canSeeItemSearch && !isAdmin && (!isEmployeeActor || isSupervisor)}
+              openCode={itemSearchCode}
+              onOpenAllCopies={() => go('security')}
               productId={itemSearchProductId}
               onProductHandled={() => setItemSearchProductId('')}
               startPicking={itemSearchPick}
@@ -3204,9 +3217,11 @@ const InnerPage = () => {
               onCompanyChange={(id) => { setBrandPageTarget((t) => ({ ...(t || {}), companyId: id })); }}
               onBack={isAdmin ? () => go('companies') : undefined}
               onOpenProducts={isAdmin ? () => go('products') : undefined}
-              // Scan records opens on this company (its own page memory).
-              onOpenWorkRecords={canSeeCaptureHistory ? (id) => { if (isAdmin && id) rememberPageCompany('workRecords', String(id?._id || id)); go('captureHistory'); } : undefined}
-              onOpenEmployees={canSeeStaffManagement ? (id) => { go('employeeAuditLog'); if (isAdmin && id) setEmployeesCompanyId(String(id)); } : undefined}
+              // Super admin: staff scans and employees of this company. For a
+              // Supervisor both are in the menu (client 2026-12-31).
+              onOpenWorkRecords={isAdmin ? (id) => { setScanFilter({ ...NO_SCAN_FILTER, companyId: String(id?._id || id || '') }); go('captureHistory'); } : undefined}
+              onOpenProfile={isEmployeeActor ? () => go('editProfile') : undefined}
+              onOpenEmployees={isAdmin && canSeeStaffManagement ? (id) => { go('employeeAuditLog'); if (isAdmin && id) setEmployeesCompanyId(String(id)); } : undefined}
               onBrandsChanged={setBrands}
               canManageWorkflows={isAdmin || isCompanyAccount || isSupervisor}
               openWorkflowsAt={brandPageTarget?.workflowsAt || 0}
@@ -3216,11 +3231,12 @@ const InnerPage = () => {
           {activePage === 'security' && canSeeItemSearch && (
             <SecurityPage
               token={token}
-              // Marking a label as a copy: the company account or a Supervisor.
-              canBlock={!isEmployeeActor || isSupervisor}
-              onOpenItem={(row) => {
+              onOpenProducts={() => go('itemSearch')}
+              // A code opens in its product, on Suspected copies.
+              onOpenCode={(row) => {
                 securityReturnKeyRef.current = `${row.productId}:${row.qrcodeId}`;
-                setItemSearchQuery(row.pmcCode || `${window.location.origin}/product/${row.productId}/${row.qrcodeId}`);
+                setItemSearchCode({ productId: String(row.productId), qrcodeId: row.qrcodeId });
+                setItemSearchProductId(String(row.productId));
                 go('itemSearch');
                 setItemSearchReturn('security');
               }}
@@ -3285,16 +3301,6 @@ const InnerPage = () => {
             <ProcessStepsPage token={token} isAdmin={isAdmin} companyId={isAdmin ? (brandPageTarget?.companyId || '') : ''} />
           )}
 
-
-          {activePage === 'captureHistory' && canSeeCaptureHistory && (
-            <CaptureHistoryPage
-              token={token}
-              isAdmin={isAdmin}
-              selfEmployee={isWorkingEmployee
-                ? { _id: company?.employeeId, name: company?.displayName, company_id: company?._id, employeeType: 'working_employee' }
-                : null}
-            />
-          )}
 
           {/* Generate Code: the product dialog's Generate & Print panel as a
               full page, with the product picked from a select box at the top. */}
@@ -3898,7 +3904,7 @@ const InnerPage = () => {
                                 {formBrand?.tagline ? <Typography component="span" color="text.secondary">{` · ${formBrand.tagline}`}</Typography> : null}
                               </Typography>
                               <Typography variant="body2" color="text.secondary">
-                                Brand name, logo, website and page design come from {isAdmin ? 'the company’s profile' : 'your Company Profile'}.
+                                Brand name, logo, website and page design come from {isAdmin ? 'the company’s profile' : 'your Company brand page'}.
                               </Typography>
                             </>
                           )}

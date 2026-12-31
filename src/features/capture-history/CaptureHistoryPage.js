@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useBackTrail } from '../../utils/pageBack';
 import TopPager from '../../components/TopPager';
 import { TABLE_CARD_SX } from '../../components/tableStyle';
 import {
@@ -17,8 +16,8 @@ import {
   Button,
   ButtonBase,
 } from '@mui/material';
-import { getAdminUserData, getCaptures, listBrands, listEmployees } from '../../helper';
-import { BrandBar, BrandPickerGrid, companyOptionsFrom } from '../../components/BrandPicker';
+import { getCaptures, listEmployees } from '../../helper';
+import ScanFilterBar from '../history/ScanFilterBar';
 import PageHeader from '../../components/PageHeader';
 import AskField from '../../components/AskField';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
@@ -26,7 +25,6 @@ import FlagIcon from '@mui/icons-material/Flag';
 import useSmallLaptop from '../../hooks/useSmallLaptop';
 import useFitRows from '../../hooks/useFitRows';
 import { processStepTypeLabel } from '../../utils/processStepTypes';
-import { pageCompanyChoice, rememberPageCompany } from '../../utils/selectionMemory';
 import { fmtDateTime } from '../../utils/euDate';
 
 const dayKey = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
@@ -43,39 +41,27 @@ const employeeLabel = (e) => e.name || e.employeeCode || (e.email ? e.email.spli
 
 // Capture activity dashboard + full history list. A Supervisor / Company
 // account sees its own company (GET /captures is scoped server-side); the
-// super admin (isAdmin) first chooses a company (cards, as on Companies;
-// client 2026-11-28), then sees that company's records only.
+// super admin (isAdmin) sees every company, or the one chosen in the filter
+// shared with Consumer scans (scanFilter; client 2026-12-31).
 // The per-employee list is the company's normal staff (working employees,
 // never Supervisors) — including anyone with zero captures so far.
 // selfEmployee ({ _id, name, company_id }) — set for a working employee,
 // who only sees their own captures and isn't allowed to list the roster.
 const CODE_TYPE_LABEL = { qr: 'QR', barcode: 'Barcode', gs1dl: 'GS1 Digital Link', nfc: 'NFC', rfid: 'RFID' };
 
-const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => {
+const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null, scanFilter, onScanFilter }) => {
   const [docs, setDocs] = useState([]);
   const [employees, setEmployees] = useState([]);
   // Supervisors' ids: their own captures are not listed per person.
   const [supervisorIds, setSupervisorIds] = useState(() => new Set());
   const [loading, setLoading] = useState(true);
   const [workerFilter, setWorkerFilter] = useState('all');
-  // Super admin: '' until a company is chosen. Others: their own ('all' = what the server returns).
-  // Super admin: the company last chosen on any page (client 2026-11-30).
-  // Super admin: as this page was left last time (client 2026-12-04).
-  const [companyFilter, setCompanyFilter] = useState(isAdmin ? (pageCompanyChoice('workRecords') || '') : 'all');
-  useEffect(() => { if (isAdmin) rememberPageCompany('workRecords', companyFilter); }, [isAdmin, companyFilter]);
-  // Back in the top bar: from a company to Choose a company (client 2026-12-09).
-  // A company chosen here: Back returns to the chooser; one handed over by
-  // another page (e.g. a company's Scan records): Back returns there.
-  useBackTrail(companyFilter, setCompanyFilter, isAdmin);
-  const [pickOptions, setPickOptions] = useState([]);
-  useEffect(() => {
-    if (!isAdmin) return;
-    Promise.all([listBrands(token), getAdminUserData()]).then(([res, admin]) => {
-      setPickOptions(companyOptionsFrom(admin?.companies || [], res?.brands || []));
-    }).catch(() => {});
-  }, [isAdmin, token]);
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
+  const companyFilter = scanFilter?.companyId || 'all';
+  const [ownFrom, setOwnFrom] = useState('');
+  const [ownTo, setOwnTo] = useState('');
+  const dateFrom = scanFilter ? scanFilter.from : ownFrom;
+  const dateTo = scanFilter ? scanFilter.to : ownTo;
+  const setDates = (from, to) => { if (scanFilter) onScanFilter({ ...scanFilter, from, to }); else { setOwnFrom(from); setOwnTo(to); } };
   const [tablePage, setTablePage] = useState(0);
   const [ask, setAsk] = useState('');
   // Small laptops: two a page and shorter cards above (client 2026-12-05).
@@ -83,7 +69,8 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
   // As many rows as fit the window (client 2026-12-09): no space under the
   // table, no scroll bar. Rows are one line, 50 px; the names 46.
   const [tableRef, rowsPerPage, rowH] = useFitRows(50, 0, 28 + 46, 2);
-  useEffect(() => { setTablePage(0); }, [rowsPerPage]);
+  useEffect(() => { setTablePage(0); }, [rowsPerPage, companyFilter, dateFrom, dateTo]);
+  useEffect(() => { setWorkerFilter('all'); }, [companyFilter]);
 
   useEffect(() => {
     setLoading(true);
@@ -105,9 +92,16 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
 
 
   const inCompany = (companyId) => companyFilter === 'all' || String(companyId) === companyFilter;
-  const companyDocs = useMemo(() => docs.filter((d) => inCompany(d.company_id)),
+  const inRange = (d) => {
+    const at = new Date(d.capturedAt);
+    if (dateFrom && at < new Date(`${dateFrom}T00:00:00`)) return false;
+    if (dateTo && at > new Date(`${dateTo}T23:59:59`)) return false;
+    return true;
+  };
+  // The shared period (super admin) counts for the figures too.
+  const companyDocs = useMemo(() => docs.filter((d) => inCompany(d.company_id) && (!scanFilter || inRange(d))),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [docs, companyFilter]);
+    [docs, companyFilter, scanFilter?.from, scanFilter?.to]);
 
   const byWorker = useMemo(() => {
     const stats = new Map();
@@ -160,13 +154,13 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
     return (
       <Box>
         <PageHeader
-          title={selfEmployee ? 'My scan records' : 'Staff scan records'}
+          title={selfEmployee ? 'My scans' : 'Staff scans'}
           description={selfEmployee
             ? 'Scans you recorded with the mobile app.'
             : 'Scans your employees recorded with the mobile app, per employee.'}
         />
         <Box sx={{ display: 'flex', justifyContent: 'center', mt: 6 }}>
-          <CircularProgress aria-label="Loading scan records" />
+          <CircularProgress aria-label="Loading the scans" />
         </Box>
       </Box>
     );
@@ -177,12 +171,6 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
 
   // Date range + paging for the history table (it used to list every
   // capture ever made on one endless page).
-  const inRange = (d) => {
-    const when = new Date(d.capturedAt);
-    if (dateFrom && when < new Date(`${dateFrom}T00:00:00`)) return false;
-    if (dateTo && when > new Date(`${dateTo}T23:59:59`)) return false;
-    return true;
-  };
   const rangedDocs = filteredDocs.filter(inRange);
   const pageDocs = rangedDocs.slice(tablePage * rowsPerPage, tablePage * rowsPerPage + rowsPerPage);
 
@@ -199,33 +187,32 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
     ...(selfOnly ? [] : [{ key: 'person', label: 'Employee', type: 'choice', options: byWorker.map((w) => ({ key: w.id, label: w.label })) }]),
   ];
   const applyAsk = (r) => {
-    setDateFrom(r.from || '');
-    setDateTo(r.to || '');
+    setDates(r.from || '', r.to || '');
     if (!selfOnly) setWorkerFilter(r.person && byWorker.some((w) => w.id === r.person) ? r.person : 'all');
     setTablePage(0);
   };
-  const clearAsk = () => { setAsk(''); setDateFrom(''); setDateTo(''); setWorkerFilter('all'); setTablePage(0); };
+  const clearAsk = () => { setAsk(''); setDates('', ''); setWorkerFilter('all'); setTablePage(0); };
   const personName = workerFilter !== 'all' ? (byWorker.find((w) => w.id === workerFilter)?.label || '') : '';
   const filterSummary = [
     personName,
-    dateFrom && dateTo ? `${dateFrom} to ${dateTo}` : dateFrom ? `from ${dateFrom}` : dateTo ? `until ${dateTo}` : '',
+    scanFilter ? '' : dateFrom && dateTo ? `${dateFrom} to ${dateTo}` : dateFrom ? `from ${dateFrom}` : dateTo ? `until ${dateTo}` : '',
   ].filter(Boolean).join(' · ');
 
   return (
     <Box>
       <PageHeader
-        title={selfOnly ? 'My scan records' : 'Staff scan records'}
+        title={selfOnly ? 'My scans' : 'Staff scans'}
         description={selfOnly
           ? 'Scans you recorded with the mobile app.'
           : 'Scans your employees recorded with the mobile app, per employee.'}
         // One box in the top bar, typed or said (client 2026-12-10): the
         // dates and the person, read by the AI.
-        actions={isAdmin && !companyFilter ? null : (
+        actions={(
           <AskField
             value={ask}
             onChange={setAsk}
             placeholder={selfOnly ? 'e.g. "last week"' : 'e.g. "Anna, last week"'}
-            ariaLabel="Filter the scan records"
+            ariaLabel="Filter the scans"
             canNavigate={false}
             size="small"
             fitPlaceholder
@@ -236,30 +223,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
         )}
       />
 
-      {isAdmin && !companyFilter ? (
-        <BrandPickerGrid
-          aiPage="captureHistory"
-          title="Choose a company to see its scan records"
-          options={pickOptions.map((o) => {
-            const n = docs.filter((d) => String(d.company_id) === o.id).length;
-            return { ...o, info: `${n} ${n === 1 ? 'scan record' : 'scan records'}` };
-          })}
-          selectedId=""
-          onPick={(id) => { setCompanyFilter(String(id)); setWorkerFilter('all'); setTablePage(0); }}
-        />
-      ) : (
-      <>
-      {isAdmin && (() => {
-        const o = pickOptions.find((x) => x.id === companyFilter);
-        return o ? (
-          <BrandBar
-            half
-            option={{ ...o, info: `${companyDocs.length} ${companyDocs.length === 1 ? 'scan record' : 'scan records'}` }}
-            // Same Change company button as on Employees and Company (client 2026-12-06).
-            onChange={() => { setCompanyFilter(''); setWorkerFilter('all'); }}
-          />
-        ) : null;
-      })()}
+      {scanFilter && <ScanFilterBar token={token} filter={scanFilter} onChange={onScanFilter} />}
 
       {/* Captures per person on the left (click a person to see only their
           recorded steps below; click again for everyone), the four figures
@@ -270,7 +234,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
           {/* Small laptops: one slim line per person, the top four, no scroll bar (client 2026-12-05). */}
           <Paper variant="outlined" sx={{ p: small ? 1.5 : 2, height: '100%', ...(small ? { overflow: 'hidden' } : { maxHeight: { md: 260 }, overflowY: 'auto' }) }}>
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-              <Typography variant="h6" component="h2">Scan records per employee</Typography>
+              <Typography variant="h6" component="h2">Scans per employee</Typography>
               {workerFilter !== 'all' && (
                 <Button size="small" onClick={() => { setWorkerFilter('all'); setTablePage(0); }}>Show everyone</Button>
               )}
@@ -306,7 +270,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
                 })}
                 {byWorker.length > 4 && (
                   <Typography variant="body2" color="text.secondary" sx={{ px: 1, pt: 0.25 }}>
-                    {`and ${byWorker.length - 4} more — type a name in the box at the top.`}
+                    {`and ${byWorker.length - 4} more. Type a name in the box at the top.`}
                   </Typography>
                 )}
               </>
@@ -345,17 +309,17 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
 
         <Grid item xs={12} md={selfOnly ? 12 : 6}>
           <Grid container spacing={2} sx={{ height: { md: 'calc(100% + 16px)' } }}>
-            <Grid item xs={6} md={selfOnly ? 4 : 6}><Stat label="All scan records" value={companyDocs.length} /></Grid>
+            <Grid item xs={6} md={selfOnly ? 4 : 6}><Stat label={selfOnly ? 'All my scans' : scanFilter ? 'Staff scans' : 'All staff scans'} value={companyDocs.length} /></Grid>
             <Grid item xs={6} md={selfOnly ? 4 : 6}><Stat label="Today" value={todayCount} /></Grid>
             {!selfOnly && (
               <Grid item xs={6} md={6}>
                 <Stat
-                  label="Employees with scan records"
+                  label="Employees with scans"
                   value={`${byWorker.filter((w) => !w.removed && w.total > 0).length} of ${byWorker.filter((w) => !w.removed).length}`}
                 />
               </Grid>
             )}
-            <Grid item xs={6} md={selfOnly ? 4 : 6}><Stat label="Flagged for review" value={companyDocs.filter((d) => d.flagged).length} /></Grid>
+            <Grid item xs={6} md={selfOnly ? 4 : 6}><Stat label="To review" value={companyDocs.filter((d) => d.flagged).length} /></Grid>
           </Grid>
         </Grid>
       </Grid>
@@ -370,7 +334,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
             <Button size="small" startIcon={<RestartAltIcon />} onClick={clearAsk}>Show all</Button>
           </>
         )}
-        <TopPager page={tablePage + 1} pageSize={rowsPerPage} total={rangedDocs.length} onChange={(p) => setTablePage(p - 1)} noun="scan records" sx={{ ml: 'auto', mb: 0 }} />
+        <TopPager page={tablePage + 1} pageSize={rowsPerPage} total={rangedDocs.length} onChange={(p) => setTablePage(p - 1)} noun="scans" sx={{ ml: 'auto', mb: 0 }} />
       </Box>
       <Box sx={{ ...TABLE_CARD_SX, '& .MuiTableCell-root': { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 260 } }} ref={tableRef}>
         {/* Each column as wide as its content needs (client 2026-12-11):
@@ -391,7 +355,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
               <TableCell>Workflow</TableCell>
               <TableCell>When</TableCell>
               <TableCell>Code type</TableCell>
-              <TableCell>Flagged</TableCell>
+              <TableCell>To review</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -400,8 +364,8 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
                 <TableCell colSpan={colCount}>
                   <Typography color="text.secondary" sx={{ py: 2, textAlign: 'center' }}>
                     {dateFrom || dateTo || workerFilter !== 'all'
-                      ? 'No scan records match these filters.'
-                      : 'No scan records yet. They appear here when employees save work in the mobile app.'}
+                      ? 'No scans match these filters.'
+                      : 'No scans yet. They appear here when employees save work in the mobile app.'}
                   </Typography>
                 </TableCell>
               </TableRow>
@@ -415,7 +379,10 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
                     <Typography noWrap sx={{ lineHeight: 1.35 }}>{doc.product?.name || doc.refNumber || '—'}</Typography>
                     {!!(doc.product?.name && doc.pmc_code) && <Typography variant="body2" color="text.secondary" noWrap sx={{ lineHeight: 1.35 }}>{doc.pmc_code}</Typography>}
                   </TableCell>
-                  <TableCell>{doc.workerLabel || '—'}</TableCell>
+                  <TableCell>
+                    <Typography noWrap sx={{ lineHeight: 1.35 }}>{doc.workerLabel || '—'}</Typography>
+                    {isAdmin && companyFilter === 'all' && !!doc.companyName && <Typography variant="body2" color="text.secondary" noWrap sx={{ lineHeight: 1.35 }}>{doc.companyName}</Typography>}
+                  </TableCell>
                   <TableCell>{doc.stepEntity || processStepTypeLabel(doc.stepType) || '—'}</TableCell>
                   <TableCell>{fmtDateTime(doc.capturedAt)}</TableCell>
                   {/* The kind of code scanned, as on Scans and security (client
@@ -429,8 +396,6 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null }) => 
           </TableBody>
         </Table>
       </Box>
-      </>
-      )}
     </Box>
   );
 };

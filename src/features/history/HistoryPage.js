@@ -15,7 +15,9 @@ import {
 } from '@mui/material';
 import FilterListIcon from '@mui/icons-material/FilterList';
 import PageHeader from '../../components/PageHeader';
-import { SecurityFiguresLive } from '../security/SecurityPage';
+import ScanFilterBar from './ScanFilterBar';
+import { useAuth } from '../auth/AuthContext';
+import { ScanFigures } from '../security/SecurityPage';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { DataGrid } from '@mui/x-data-grid';
 import TopPager from '../../components/TopPager';
@@ -47,7 +49,11 @@ const SCAN_TYPE_LABEL = {
 };
 
 
-export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUser = false }) {
+// scanFilter (super admin): the company and period shared with Staff scans.
+export default function HistoryPage({ ownerKind: ownKind = null, ownerId: ownId = null, isAppUser = false, scanFilter, onScanFilter }) {
+  const { token } = useAuth();
+  const ownerKind = scanFilter?.companyId ? 'Company' : ownKind;
+  const ownerId = scanFilter?.companyId || ownId;
   const [rows, setRows] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -60,8 +66,8 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
     setPaginationModel((m) => (m.pageSize === fitRows ? m : { page: 0, pageSize: fitRows }));
   }, [fitRows]);
   const [filters, setFilters] = useState({
-    from: '',
-    to: '',
+    from: scanFilter?.from || '',
+    to: scanFilter?.to || '',
     source: '',
     security: '',
     reaction: '',
@@ -69,6 +75,15 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
     location: '',
     product_id: '',
   });
+  // The shared period changed: this list too, from its first page.
+  useEffect(() => {
+    if (!scanFilter) return;
+    setFilters((f) => (f.from === scanFilter.from && f.to === scanFilter.to ? f : { ...f, from: scanFilter.from, to: scanFilter.to }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scanFilter?.from, scanFilter?.to]);
+  useEffect(() => {
+    setPaginationModel((m) => (m.page ? { ...m, page: 0 } : m));
+  }, [scanFilter?.from, scanFilter?.to, scanFilter?.companyId]);
   const [usernameInput, setUsernameInput] = useState('');
   const [locationInput, setLocationInput] = useState('');
   const [productOptions, setProductOptions] = useState([]);
@@ -139,7 +154,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
     if (!fitReady || paginationModel.pageSize !== fitRows) return;
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paginationModel, filters, fitReady, fitRows]);
+  }, [paginationModel, filters, fitReady, fitRows, ownerKind, ownerId]);
 
   const setF = (key) => (e) => {
     setFilters((f) => ({ ...f, [key]: e.target.value }));
@@ -171,9 +186,11 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
       source: oneOf(SOURCES, r.source), security: oneOf(SECURITY, r.security), reaction: oneOf(REACTIONS, r.reaction),
       username: String(r.username || '').trim(), location: String(r.location || '').trim(),
     });
+    if (scanFilter) onScanFilter({ ...scanFilter, from: day(r.from), to: day(r.to) });
     setPaginationModel((m) => ({ ...m, page: 0 }));
   };
   const clearAsk = () => {
+    if (scanFilter) onScanFilter({ ...scanFilter, from: '', to: '' });
     setAsk(''); setUsernameInput(''); setLocationInput('');
     setFilters({ from: '', to: '', source: '', security: '', reaction: '', username: '', location: '', product_id: '' });
     setPaginationModel((m) => ({ ...m, page: 0 }));
@@ -269,9 +286,11 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
   );
 
   // How many filters are on (shown on the Filters button).
-  const activeFilterCount = Object.values(filters).filter(Boolean).length;
+  // The shared period shows in its own box, so it is not counted again.
+  const dated = !scanFilter && (filters.from || filters.to);
+  const activeFilterCount = Object.entries(filters).filter(([k, v]) => v && (!scanFilter || !['from', 'to'].includes(k))).length;
   const summary = [
-    filters.from || filters.to ? (filters.from && filters.to ? (filters.from === filters.to ? filters.from : `${filters.from} – ${filters.to}`) : filters.from ? `from ${filters.from}` : `until ${filters.to}`) : '',
+    dated ? (filters.from && filters.to ? (filters.from === filters.to ? filters.from : `${filters.from} – ${filters.to}`) : filters.from ? `from ${filters.from}` : `until ${filters.to}`) : '',
     filters.product_id ? (productOptions.find((p) => String(p._id) === filters.product_id) || {}).name : '',
     filters.username ? `by “${filters.username}”` : '',
     labelOf(SOURCES, filters.source), labelOf(SECURITY, filters.security), labelOf(REACTIONS, filters.reaction),
@@ -281,7 +300,7 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
   return (
     <Box>
       <PageHeader
-        title={isAppUser ? 'My scans' : 'Scan history'}
+        title={isAppUser ? 'My scans' : 'Consumer scans'}
         description={isAppUser
           ? 'Every product code you have scanned, newest first.'
           : 'Every time someone scanned one of your product codes, newest first.'}
@@ -302,9 +321,9 @@ export default function HistoryPage({ ownerKind = null, ownerId = null, isAppUse
           />
         )}
         moreActions={[{ label: 'Reload', icon: RefreshIcon, onClick: () => fetchData(true) }]}
-        // Scans & Security: the same four figures as on Suspected copies.
-        aboveTabs={!isAppUser ? <SecurityFiguresLive /> : null}
       />
+      {scanFilter && <ScanFilterBar token={token} filter={scanFilter} onChange={onScanFilter} />}
+      {!isAppUser && <Box sx={{ mb: 2 }}><ScanFigures token={token} from={filters.from} to={filters.to} companyId={scanFilter?.companyId} /></Box>}
       {/* What the box is showing, with Show all, only while it filters. */}
       {activeFilterCount > 0 && (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>

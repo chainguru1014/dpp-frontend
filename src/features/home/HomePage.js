@@ -14,7 +14,8 @@ import ScheduleIcon from '@mui/icons-material/Schedule';
 import EventRepeatIcon from '@mui/icons-material/EventRepeat';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
 import EnergySavingsLeafOutlinedIcon from '@mui/icons-material/EnergySavingsLeafOutlined';
-import TravelExploreIcon from '@mui/icons-material/TravelExplore';
+import QueryStatsIcon from '@mui/icons-material/QueryStats';
+import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
 import GppMaybeOutlinedIcon from '@mui/icons-material/GppMaybeOutlined';
 import RouteOutlinedIcon from '@mui/icons-material/RouteOutlined';
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
@@ -23,7 +24,6 @@ import BusinessOutlinedIcon from '@mui/icons-material/BusinessOutlined';
 import CampaignOutlinedIcon from '@mui/icons-material/CampaignOutlined';
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import NfcIcon from '@mui/icons-material/Nfc';
-import BarChartIcon from '@mui/icons-material/BarChart';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import PageHeader from '../../components/PageHeader';
 import HomeArt from './HomeArt';
@@ -32,6 +32,7 @@ import FitLine from '../../components/FitLine';
 import { useRoomHeight } from '../../hooks/useFitRows';
 import { fmtDayMonth } from '../../utils/euDate';
 import { getAllCompanies, getAnalytics, getCaptureStats, getServiceRequests, listBrands } from '../../helper';
+import { useSuspects } from '../security/SecurityPage';
 import { useAuth } from '../auth/AuthContext';
 import { rentalApi, openRentalItem } from '../rental/rentalApi';
 import { secondLifeApi } from '../secondlife/secondLifeApi';
@@ -43,7 +44,6 @@ import EventNoteOutlinedIcon from '@mui/icons-material/EventNoteOutlined';
 import DryCleaningOutlinedIcon from '@mui/icons-material/DryCleaningOutlined';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import MoveToInboxOutlinedIcon from '@mui/icons-material/MoveToInboxOutlined';
-import TuneIcon from '@mui/icons-material/Tune';
 
 // The first page after signing in (client 2026-12-16, mockup "Yometel admin
 // Home page by role"): a welcome, the few figures that matter to this role
@@ -57,6 +57,10 @@ const FIGURE_LOOK = [
   { bg: 'linear-gradient(135deg, var(--y-track) 0%, var(--y-art-a) 130%)', frame: 'var(--y-mid)' },
   { bg: 'linear-gradient(135deg, var(--y-tint) 0%, var(--y-track) 100%)', frame: 'var(--y-light)' },
   { bg: 'linear-gradient(135deg, var(--y-track) 0%, var(--y-art-a) 130%)', frame: 'var(--y-mid)' },
+];
+const ANALYSIS = [
+  ['itemSearch', 'Traceability', RouteOutlinedIcon, 'Each product’s journey, activity and suspected copies'],
+  ['lca', 'Sustainability', EnergySavingsLeafOutlinedIcon, 'Life cycle and ESG figures'],
 ];
 const SOFT = '0 8px 24px rgba(31,51,97,0.08)';
 const fmt = (n) => (n == null ? '–' : Number(n).toLocaleString('en-GB'));
@@ -131,6 +135,10 @@ export default function HomePage({
   }, [token, isAdmin, ownerId, isWorkingEmployee, leads, liveTick]);
 
 
+  // A code that looks copied, for the brand to check first.
+  const { suspects } = useSuspects(token, leads && !isAdmin);
+  const copies = (suspects || []).filter((r) => r.level === 'high' && !r.blocked);
+
   const days = staff?.capturesByDay || [];
   const today = localDay(new Date());
   const staffToday = staff ? (days.find((d) => d.date === today)?.count || 0) : null;
@@ -148,9 +156,9 @@ export default function HomePage({
   // Four figures, a quick summary (client 2026-12-17); every figure in detail
   // is on the Analytics Dashboard.
   const figures = (isWorkingEmployee ? [
-    { label: 'Today', value: staffToday, sub: 'My scan records', Icon: ScheduleIcon, page: 'captureHistory' },
-    { label: 'This week', value: staffWeek, sub: 'My scan records', Icon: EventRepeatIcon, page: 'captureHistory' },
-    { label: 'All my records', value: staff?.total, sub: 'Since you started', Icon: FactCheckOutlinedIcon, page: 'captureHistory' },
+    { label: 'Today', value: staffToday, sub: 'My scans', Icon: ScheduleIcon, page: 'captureHistory' },
+    { label: 'This week', value: staffWeek, sub: 'My scans', Icon: EventRepeatIcon, page: 'captureHistory' },
+    { label: 'All my scans', value: staff?.total, sub: 'Since you started', Icon: FactCheckOutlinedIcon, page: 'captureHistory' },
     { label: 'Products', value: productCount, sub: 'Your company', Icon: Inventory2OutlinedIcon, page: 'products' },
   ] : isAdmin ? [
     { label: 'Products', value: productCount, sub: 'All companies', Icon: Inventory2OutlinedIcon, page: 'products' },
@@ -159,9 +167,9 @@ export default function HomePage({
     { label: 'Companies', value: totals?.companies, sub: 'On the platform', Icon: ApartmentOutlinedIcon, page: 'companies' },
   ] : rental?.units?.total ? [
     // A house that rents (design A02_Home): its pieces first.
-    { label: 'All pieces', value: rental.units.total, sub: `${fmt(rental.units.available || 0)} available`, Icon: AllInboxOutlinedIcon, page: 'rentalInventory' },
+    { label: 'All rental pieces', value: rental.units.total, sub: `${fmt(rental.units.available || 0)} ready to rent`, Icon: AllInboxOutlinedIcon, page: 'rentalInventory' },
     { label: 'On rent', value: rental.units.on_rent || 0, sub: `${fmt(rental.rentals.onRent)} consumers`, Icon: EventNoteOutlinedIcon, page: 'rentals' },
-    { label: 'Cleaning and repair', value: (rental.units.cleaning || 0) + (rental.units.repair || 0), sub: `${fmt(rental.units.cleaning || 0)} cleaning, ${fmt(rental.units.repair || 0)} repair`, Icon: DryCleaningOutlinedIcon, page: 'rentalCleaning' },
+    { label: 'Rental care', value: (rental.units.cleaning || 0) + (rental.units.repair || 0), sub: `${fmt(rental.units.cleaning || 0)} cleaning, ${fmt(rental.units.repair || 0)} repair`, Icon: DryCleaningOutlinedIcon, page: 'rentalCleaning' },
     // Every request still open; the line says what they are (2026-12-21:
     // "5 rentals, 1 to extend" did not add up to the 21 shown).
     { label: 'Open requests', value: rental.rentals.requests + rental.rentals.extensionAsked + (requests || 0), sub: (() => { const r = rental.rentals.requests + rental.rentals.extensionAsked; const q = requests || 0; return `${fmt(r)} ${r === 1 ? 'rental' : 'rentals'}, ${fmt(q)} ${q === 1 ? 'service request' : 'service requests'}`; })(), Icon: HandymanOutlinedIcon, page: 'rentals' },
@@ -178,64 +186,65 @@ export default function HomePage({
   // do, one line of detail and ›.
   const todo = [
     ...(rentalTodo || []).slice(0, 2),
+    copies.length ? { key: 'copy', title: copies.length === 1 ? 'Check a likely copy' : `Check ${fmt(copies.length)} likely copies`, sub: `${copies[0].productName}, code #${copies[0].qrcodeId}`, Icon: GppMaybeOutlinedIcon, page: 'security' } : null,
     ...(slTodo || []),
     ...(rentalTodo || []).slice(2),
     requests && !(slTodo || []).length && (rentalTodo || []).length < 4 ? { key: 'req', title: isAdmin ? (requests === 1 ? 'A service request to answer' : `${fmt(requests)} service requests to answer`) : requests === 1 ? 'Answer a service request' : `Answer ${fmt(requests)} service requests`, sub: 'Repair, resale and recycling', Icon: HandymanOutlinedIcon, page: 'serviceRequests' } : null,
-    staffToday ? { key: 'scans', title: `${fmt(staffToday)} scans recorded today`, sub: isWorkingEmployee ? 'My scan records' : 'Staff scan records', Icon: FactCheckOutlinedIcon, page: 'captureHistory' } : null,
+    staffToday ? { key: 'scans', title: `${fmt(staffToday)} scans recorded today`, sub: isWorkingEmployee ? 'My scans' : 'Staff scans', Icon: FactCheckOutlinedIcon, page: 'captureHistory' } : null,
   ].filter((x) => x && canSee(x.page)).slice(0, 4);
 
   // ----- Tasks, in the menu's groups (client 2026-12-16 "Quick actions"
   // mockup): each card's first task is its main button, the others are rows
   // under it. [page, menu label, Icon, what it is for (search), card label]
   const groups = (isWorkingEmployee ? [
-    { title: 'My work', line: 'See your app scans by date and read RFID tags with a connected reader.', Icon: FactCheckOutlinedIcon, Art: 'checklist', items: [
-      ['captureHistory', 'My scan records', FactCheckOutlinedIcon, 'All scans you recorded, by date', 'View my scan records'],
-      ['rfidScan', 'RFID scanning', NfcIcon, 'Read RFID tags with a connected reader'],
-    ] },
-    // Rental inventory on the employee's Home too (client 2026-12-23).
-    { title: 'Rental inventory', line: 'Each rental piece’s status, place and due date. You receive and send them in the app.', Icon: AllInboxOutlinedIcon, Art: 'people', items: [
-      ['rentalInventory', 'Rental inventory', AllInboxOutlinedIcon, 'Every piece for rent, its place and its consumer', 'View rental inventory'],
-    ] },
-    { title: 'Products', line: 'Your company’s products, and where, when and by whom each was scanned.', Icon: Inventory2OutlinedIcon, Art: 'parcel', items: [
+    // One card for each task (client 2026-12-31).
+    { title: 'Products', line: 'See your company’s products and their details.', Icon: Inventory2OutlinedIcon, Art: 'parcel', items: [
       ['products', 'Products', Inventory2OutlinedIcon, 'Your company’s product list', 'View products'],
-      ['itemSearch', 'Product analysis', TravelExploreIcon, 'See where each of your products was scanned, when, and by whom'],
+    ] },
+    { title: 'Rental inventory', line: 'See each rental piece, its place and when it is due back.', Icon: AllInboxOutlinedIcon, Art: 'people', items: [
+      ['rentalInventory', 'Rental inventory', AllInboxOutlinedIcon, 'Every piece for rent, its place and its consumer', 'View inventory'],
+    ] },
+    { title: 'My scans', line: 'See every scan you recorded, by date.', Icon: FactCheckOutlinedIcon, Art: 'checklist', items: [
+      ['captureHistory', 'My scans', FactCheckOutlinedIcon, 'All scans you recorded, by date', 'View my scans'],
+    ] },
+    { title: 'RFID scanning', line: 'Read RFID tags with a connected reader.', Icon: NfcIcon, Art: 'codes', items: [
+      ['rfidScan', 'RFID scanning', NfcIcon, 'Read RFID tags with a connected reader', 'Start scanning'],
     ] },
   ] : [
-    // The same groups as the menu (client 2026-12-21).
-    { title: 'Products', line: isAdmin ? 'View every company’s products, codes, impact and AI suggestions. Each Supervisor edits their own.' : 'Add and update products, create QR, GS1, RFID and NFC codes, and track impact and AI suggestions.', Icon: Inventory2OutlinedIcon, Art: 'parcel', items: [
+    // A Supervisor's Traceability and Sustainability sit with the products
+    // (client 2026-12-31); the super admin has a card for Product analysis.
+    { title: 'Products', line: isAdmin ? 'View every company’s products and codes. Each Supervisor edits their own.' : 'Add products, create their codes, and follow each product and its impact.', Icon: Inventory2OutlinedIcon, Art: 'parcel', items: [
       ['products', 'Products', Inventory2OutlinedIcon, isAdmin ? 'Every company’s products' : 'Add, edit and review your products', isAdmin ? 'View products' : 'Manage products'],
       ['generateCode', isAdmin ? 'Product codes' : 'Generate codes', QrCode2Icon, isAdmin ? 'View the codes each company created' : 'QR, GS1, RFID, NFC and barcodes'],
-      ['lca', 'Sustainability', EnergySavingsLeafOutlinedIcon, 'Life cycle and ESG figures'],
+      ...(isAdmin ? [] : ANALYSIS),
+    ] },
+    isAdmin && { title: 'Product analysis', line: 'Follow products, scans and suspected copies across all companies.', Icon: QueryStatsIcon, Art: 'codes', items: [
+      ...ANALYSIS,
+      ['history', 'Scans', QrCodeScannerIcon, 'Consumer scans and staff scans'],
       ['recommendations', 'AI recommendations', AutoAwesomeOutlinedIcon, 'Products the AI suggests to each consumer'],
     ] },
-    { title: 'Traceability', line: 'Follow each product’s journey, consumer scans, suspected copies and your staff’s scans.', Icon: RouteOutlinedIcon, Art: 'codes', items: [
-      ['itemSearch', 'Product analysis', BarChartIcon, 'Each product’s journey and activity', 'View product analysis'],
-      ['history', 'Scans and security', GppMaybeOutlinedIcon, 'Consumer scans and suspected copies', 'Scans & security'],
-      ['captureHistory', 'Staff scan records', FactCheckOutlinedIcon, 'Scans recorded by staff in the app'],
-      ['rfidScan', 'RFID scanning', NfcIcon, 'Read RFID tags with a connected reader'],
-    ] },
-    // Rental is one of the second-life services (client 2026-12-30).
-    { title: 'Second life', line: isAdmin ? 'Follow every company’s repair, buy-back, recycling and rental services.' : 'Answer repair, buy-back and recycling requests, and run your rentals.', Icon: RecyclingIcon, Art: 'people', items: [
-      ['serviceRequests', 'Second life services', HandymanOutlinedIcon, 'Consumers’ repair, buy-back and recycling requests', isAdmin ? 'View services' : 'Answer requests'],
+    { title: 'Second life services', line: isAdmin ? 'Follow repair, buy-back, recycling and rental at every company.' : 'Answer consumers’ requests and care for pieces.', Icon: RecyclingIcon, Art: 'people', items: [
+      ['serviceRequests', 'Requests', HandymanOutlinedIcon, 'Consumers’ repair, buy-back, recycling and rental requests', isAdmin ? 'View requests' : 'Answer requests'],
       ['preOwned', 'Resale inventory', SellOutlinedIcon, 'Pieces bought back, to list in the boutique'],
-      ['rentals', 'Rentals', EventNoteOutlinedIcon, 'Consumers’ rental requests and every rental until the piece is back'],
       ['rentalInventory', 'Rental inventory', AllInboxOutlinedIcon, 'Every piece for rent, its place and its consumer'],
       ['rentalCleaning', 'Rental care', DryCleaningOutlinedIcon, 'Cleaning and repair of rental pieces, at the cleaner or the atelier'],
     ] },
+    !isAdmin && { title: 'Daily work', line: 'Follow your staff’s scans and read RFID tags.', Icon: WorkOutlineIcon, Art: 'checklist', items: [
+      ['captureHistory', 'Staff scans', FactCheckOutlinedIcon, 'Scans recorded by staff in the app'],
+      ['rfidScan', 'RFID scanning', NfcIcon, 'Read RFID tags with a connected reader'],
+    ] },
     isAdmin
-      ? { title: 'Administration', line: 'Manage companies, staff and consumer accounts, and send announcements.', Icon: BusinessOutlinedIcon, Art: 'buildings', items: [
+      ? { title: 'Administration', line: 'Manage companies, employees and consumers, and send announcements.', Icon: BusinessOutlinedIcon, Art: 'buildings', items: [
         ['companies', 'Companies', ApartmentOutlinedIcon, 'Brand companies on the platform', 'Manage companies'],
-        ['employeeAuditLog', 'Employees', GroupsOutlinedIcon, 'Staff accounts of each company', 'Manage employees'],
-        ['users', 'Consumers', PersonOutlineIcon, 'Consumer app accounts', 'Manage consumers'],
+        ['employeeAuditLog', 'Employees', GroupsOutlinedIcon, 'Staff accounts of each company'],
+        ['users', 'Consumers', PersonOutlineIcon, 'Consumer app accounts'],
         ['notifications', 'Announcements', CampaignOutlinedIcon, 'Messages to every app user'],
       ] }
-      : { title: 'Your organisation', line: 'Update your company profile, manage staff, and set rental and second life rules.', Icon: BusinessOutlinedIcon, Art: 'buildings', items: [
-        ['brand', 'Company profile', StorefrontOutlinedIcon, 'What consumers see of your brand', 'Manage company profile'],
+      : { title: 'My organisation', line: 'Manage your team and your brand.', Icon: BusinessOutlinedIcon, Art: 'buildings', items: [
         ['employeeAuditLog', 'Employees', GroupsOutlinedIcon, 'Staff accounts and passwords', 'Manage employees'],
-        ['rentalSettings', 'Rental settings', TuneIcon, 'Prices, deposits, cleaning partners and fees'],
-        ['secondLifeSettings', 'Second life', RecyclingIcon, 'Repair, resale prices and recycling vouchers'],
+        ['brand', 'Company brand', StorefrontOutlinedIcon, 'What consumers see of your brand'],
       ] },
-  ]).map((g) => ({ ...g, items: g.items.filter(([page]) => canSee(page)) })).filter((g) => g.items.length);
+  ]).filter(Boolean).map((g) => ({ ...g, items: g.items.filter(([page]) => canSee(page)) })).filter((g) => g.items.length);
   const rows = Math.max(1, ...groups.map((g) => g.items.length));
 
   // ----- Search: pages and functions -----
@@ -243,6 +252,14 @@ export default function HomePage({
     const list = [['dashboard', 'Analytics dashboard', 'figures charts analytics dashboard trends countries reports statistics']];
     groups.forEach((g) => g.items.forEach(([page, label, , what]) => list.push([page, label, `${g.title} ${what}`])));
     if (onNewProduct) list.push(['newProduct', 'Add a product', 'new product create']);
+    // Pages in the menu that no card shows.
+    if (canSee('itemSearch')) list.push(['itemSearch', 'Traceability', 'product analysis journey activity origin']);
+    if (!isWorkingEmployee && canSee('history')) list.push(['history', 'Consumer scans', 'scans history places']);
+    if (!isWorkingEmployee && canSee('captureHistory')) list.push(['captureHistory', 'Staff scans', 'scan records employees work']);
+    if (canSee('recommendations')) list.push(['recommendations', 'AI recommendations', 'products the ai suggests consumer preview']);
+    if (canSee('rentals')) list.push(['rentals', 'Rental requests', 'rent rentals due back']);
+    if (canSee('rentalSettings')) list.push(['rentalSettings', 'Rental settings', 'prices deposits cleaning partners fees']);
+    if (canSee('secondLifeSettings')) list.push(['secondLifeSettings', 'Second life settings', 'repair resale prices recycling vouchers']);
     if (canSee('security')) list.push(['security', 'Suspected copies', 'counterfeit fake security copy']);
     if (canSee('esg')) list.push(['esg', 'ESG', 'environment social governance sustainability']);
     if (canSee('allNotifications')) list.push(['allNotifications', 'Notifications', 'messages inbox bell']);
@@ -282,9 +299,9 @@ export default function HomePage({
       .map((pr) => ({ key: `r:${pr._id}`, label: pr.name || pr.product_name || 'Product', sub: ['Product', pr.brand_name || pr.skuStyleNumber].filter(Boolean).join(' · '), run: () => onOpenProduct(pr) })),
     ...(isAdmin && onOpenCompany ? (companyList || []) : [])
       .filter((c) => hit(`${c?.name || ''} ${c?.displayName || ''}`)).slice(0, 3)
-      .map((c) => ({ key: `c:${c._id}`, label: c.displayName || c.name || 'Company', sub: ['Company profile', c.name && c.name !== c.displayName ? c.name : ''].filter(Boolean).join(' · '), run: () => onOpenCompany(c) })),
+      .map((c) => ({ key: `c:${c._id}`, label: c.displayName || c.name || 'Company', sub: ['Company', c.name && c.name !== c.displayName ? c.name : ''].filter(Boolean).join(' · '), run: () => onOpenCompany(c) })),
     ...(!isAdmin && canSee('brand') && companyName && hit(companyName)
-      ? [{ key: 'c:own', label: companyName, sub: 'Company profile', run: () => onOpen('brand') }] : []),
+      ? [{ key: 'c:own', label: companyName, sub: 'Company brand', run: () => onOpen('brand') }] : []),
   ];
   const open = (m) => {
     setQ('');

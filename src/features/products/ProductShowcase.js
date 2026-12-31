@@ -133,7 +133,7 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
     onCodes && { label: codesLabel, icon: <QrCodeIcon fontSize="small" />, onClick: onCodes },
     // Opens Product analysis: where its items went and what was done with
     // them (client 2026-12-11: named after the page it opens).
-    onAnalyze && { label: 'Product analysis', icon: <TravelExploreIcon fontSize="small" />, onClick: onAnalyze },
+    onAnalyze && { label: 'Traceability', icon: <TravelExploreIcon fontSize="small" />, onClick: onAnalyze },
     onSustainability && { label: 'Sustainability', icon: <EnergySavingsLeafIcon fontSize="small" />, onClick: onSustainability },
     onRemove && { label: 'Remove', icon: <DeleteOutlineIcon fontSize="small" />, onClick: onRemove, danger: true },
   ].filter(Boolean);
@@ -146,7 +146,7 @@ export default function ProductShowcase({ product, onEdit, onPreview, onCodes, o
   ].filter(Boolean);
   // A free place beside Preview (no Edit, e.g. a working employee): the next
   // button moves there, the same width (client 2026-12-11).
-  const besidePreview = buttons.find((b) => b.label === 'Product analysis' || b.label === 'Sustainability');
+  const besidePreview = buttons.find((b) => b.label === 'Traceability' || b.label === 'Sustainability');
   if (!allUnderPhotos && !actionsLeft && leftButtons.length === 1 && besidePreview) leftButtons.push(besidePreview);
   const underPhotos = buttons.filter((b) => !leftButtons.some((l) => l.label === b.label));
   // No buttons under the photos: the photos fill the card's whole height,

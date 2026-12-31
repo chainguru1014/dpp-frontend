@@ -1307,10 +1307,11 @@ export const getTraceItem = (token, productId, qrcodeId) =>
 export const getTraceProduct = (token, productId) => traceGet(token, `product/${encodeURIComponent(productId)}`);
 
 // ----- Security (repeat scans, suspected copies, blocked labels) -----
-export const getSecurityInsights = async (token, days = 90) => {
+// more: { from, to, company_id, consumers } (see securityController).
+export const getSecurityInsights = async (token, days = 90, more = {}) => {
     try {
         const res = await axios.get(`${Backend_URL}security/insights`, {
-            params: { days },
+            params: { days, ...more },
             headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         });
         return { ok: true, data: res.data?.data || null };
