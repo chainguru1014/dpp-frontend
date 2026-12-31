@@ -188,7 +188,7 @@ function examplesFrom(products) {
   const material = materials.find((m) => products.some((p) => words(p).includes(m)));
   const named = priced.find((p) => (p.name || '').length <= 30) || products[0];
   return [
-    kind && `${kind[0] === 'trousers' ? 'Trousers' : `A ${kind[0]}`} under €${(Math.floor(Math.min(...kind[1].map((p) => p.price)) / 100) + 1) * 100}`,
+    kind && `${kind[0] === 'trousers' ? 'Trousers' : `A ${kind[0]}`} under €${((Math.floor(Math.min(...kind[1].map((p) => p.price)) / 100) + 1) * 100).toLocaleString('en-GB')}`,
     material && `Something in ${material}`,
     named && `What is the ${named.name} made of?`,
   ].filter(Boolean);
@@ -253,11 +253,15 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
 
   const groups = useMemo(() => optionsFrom(products), [products]);
   const examples = useMemo(() => examplesFrom(products), [products]);
-  const results = useMemo(() => products
+  const results = useMemo(() => {
+    // A kind of piece was asked for ("coat"): only those, when there are any.
+    const named = prefs.words.length ? products.filter((p) => prefs.words.some((w) => new RegExp(`\\b\\w*${w}`).test(`${p.name || ''} ${p.productType || ''}`.toLowerCase()))) : [];
+    return (named.length ? named : products)
     .filter((p) => suits(p, prefs))
     .map((p) => ({ p, ...scoreProduct(p, prefs) }))
     .sort((a, b) => b.score - a.score)
-    .slice(0, 9), [products, prefs]);
+    .slice(0, 9);
+  }, [products, prefs]);
   useEffect(() => { setPickPage(1); }, [results]);
   const chosen = [
     ...groups.flatMap((g) => g.options.filter(([k]) => prefs[g.key].includes(k)).map(([k, label]) => ({ group: g.key, k, label }))),
@@ -289,7 +293,7 @@ export default function ShopperPreviewPage({ company, onSelectProduct, selectedI
     }
     setAsking(true);
     try {
-      const { data } = await axios.post(`${Backend_URL}chat`, { message: text, history, brandId: company?._id, language: 'en' });
+      const { data } = await axios.post(`${Backend_URL}chat`, { message: text, history, language: 'en' });
       const reply = data?.reply || data?.message || data?.data?.reply;
       setMessages((m) => [...m, { role: 'assistant', text: reply || 'Thanks for your question! Our team will get back to you shortly.' }]);
       // A reply that asks for more (the words were not clear): a clear note
