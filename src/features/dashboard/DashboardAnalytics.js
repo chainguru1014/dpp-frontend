@@ -11,14 +11,12 @@ import QrCode2Icon from '@mui/icons-material/QrCode2';
 import Inventory2Icon from '@mui/icons-material/Inventory2';
 import PublicIcon from '@mui/icons-material/Public';
 import VerifiedIcon from '@mui/icons-material/Verified';
-import GppMaybeOutlinedIcon from '@mui/icons-material/GppMaybeOutlined';
 import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined';
 import CameraAltIcon from '@mui/icons-material/CameraAlt';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import useSaveCounts from '../products/useSaveCounts';
 import axios from 'axios';
 import { getAnalytics, getCaptureStats, Backend_URL } from '../../helper';
-import { toCheck, useSuspects } from '../security/SecurityPage';
 import { useAuth } from '../auth/AuthContext';
 import FitLine from '../../components/FitLine';
 import Loader from '../../components/Loader';
@@ -419,8 +417,6 @@ export default function DashboardAnalytics({
   // of the first row, the six figures on the right in two columns (scans,
   // captures), the two charts below.
   attention = null,
-  // Opens Suspected copies.
-  onNavigateToSecurity,
   // Opens a product's Product Journey (a Traceability overview row).
   onOpenProduct,
 }) {
@@ -489,9 +485,6 @@ export default function DashboardAnalytics({
     getCaptureStats(token, { mine: isWorkingEmployee }).then(setCaptureStats);
   }, [showCaptures, token, isWorkingEmployee]);
 
-  // Codes that look copied, still to check (brands and the super admin).
-  const { suspects } = useSuspects(token, showCaptures && !isWorkingEmployee);
-
   // Countries with at least one scan (from the backend, most-scanned first).
   // Older backends don't send destinationColumns — fall back to the country
   // keys they already put in each row's destinationBreakdown (incl. Others).
@@ -557,8 +550,8 @@ export default function DashboardAnalytics({
       { key: 'favorites', icon: FavoriteIcon, label: 'Favourites', value: favCount, onClick: onNavigateToFavorites || onNavigateToProducts },
       { key: 'countries', icon: PublicIcon, label: 'Countries', value: t.countries ?? 0 },
     ]
-    // Five figures, each role its own (client 2026-12-31: no Data integrity,
-    // which showed 100% with nothing checked, and no Scan locations).
+    // Each role its own figures (client 2026-12-31: no Data integrity, which
+    // showed 100% with nothing checked, no Scan locations, no Suspected copies).
     : isWorkingEmployee ? [
       { key: 'mine', icon: FactCheckOutlinedIcon, label: 'My scans', value: captureStats?.total ?? '–', sub: captureStats ? last30(staffLast30) : undefined, onClick: onNavigateToCaptureHistory },
       { key: 'myProducts', icon: Inventory2Icon, label: 'Products I scanned', value: captureStats?.uniqueProducts ?? '–', sub: 'Different products', onClick: onNavigateToCaptureHistory },
@@ -572,7 +565,6 @@ export default function DashboardAnalytics({
       { key: 'codes', icon: QrCode2Icon, label: 'Codes scanned', value: t.uniqueItems ?? 0, sub: t.codes != null ? `Of ${t.codes.toLocaleString('en-GB')} codes` : undefined, onClick: onNavigateToScanHistory },
       { key: 'staff', icon: FactCheckOutlinedIcon, label: 'Staff scans', value: captureStats?.total ?? '–', sub: captureStats ? last30(staffLast30) : undefined, onClick: onNavigateToCaptureHistory },
       { key: 'countries', icon: PublicIcon, label: 'Countries', value: t.countries ?? 0, sub: 'Where consumers scanned', onClick: onNavigateToScanHistory },
-      { key: 'copies', icon: GppMaybeOutlinedIcon, label: 'Suspected copies', value: suspects ? suspects.filter(toCheck).length : '–', sub: 'To check', onClick: onNavigateToSecurity },
     ];
 
   const set = (k) => (e) => setFilters((f) => ({ ...f, [k]: e.target.value }));
