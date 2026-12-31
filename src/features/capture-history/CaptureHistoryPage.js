@@ -49,6 +49,10 @@ const employeeLabel = (e) => e.name || e.employeeCode || (e.email ? e.email.spli
 // who only sees their own captures and isn't allowed to list the roster.
 const CODE_TYPE_LABEL = { qr: 'QR', barcode: 'Barcode', gs1dl: 'GS1 Digital Link', nfc: 'NFC', rfid: 'RFID' };
 
+// A figure on another page asked for the scans to review only; used once.
+let startToReview = false;
+export const openScansToReview = () => { startToReview = true; };
+
 const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null, scanFilter, onScanFilter }) => {
   const [docs, setDocs] = useState([]);
   const [employees, setEmployees] = useState([]);
@@ -63,6 +67,8 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null, scanF
   const dateTo = scanFilter ? scanFilter.to : ownTo;
   const setDates = (from, to) => { if (scanFilter) onScanFilter({ ...scanFilter, from, to }); else { setOwnFrom(from); setOwnTo(to); } };
   const [tablePage, setTablePage] = useState(0);
+  const [reviewOnly, setReviewOnly] = useState(() => startToReview);
+  useEffect(() => { startToReview = false; }, []);
   const [ask, setAsk] = useState('');
   // Small laptops: two a page and shorter cards above (client 2026-12-05).
   const small = useSmallLaptop();
@@ -171,7 +177,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null, scanF
 
   // Date range + paging for the history table (it used to list every
   // capture ever made on one endless page).
-  const rangedDocs = filteredDocs.filter(inRange);
+  const rangedDocs = filteredDocs.filter((d) => inRange(d) && (!reviewOnly || d.flagged));
   const pageDocs = rangedDocs.slice(tablePage * rowsPerPage, tablePage * rowsPerPage + rowsPerPage);
 
   const Stat = ({ label, value }) => (
@@ -191,9 +197,10 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null, scanF
     if (!selfOnly) setWorkerFilter(r.person && byWorker.some((w) => w.id === r.person) ? r.person : 'all');
     setTablePage(0);
   };
-  const clearAsk = () => { setAsk(''); setDates('', ''); setWorkerFilter('all'); setTablePage(0); };
+  const clearAsk = () => { setAsk(''); setDates('', ''); setWorkerFilter('all'); setReviewOnly(false); setTablePage(0); };
   const personName = workerFilter !== 'all' ? (byWorker.find((w) => w.id === workerFilter)?.label || '') : '';
   const filterSummary = [
+    reviewOnly ? 'To review' : '',
     personName,
     scanFilter ? '' : dateFrom && dateTo ? `${dateFrom} to ${dateTo}` : dateFrom ? `from ${dateFrom}` : dateTo ? `until ${dateTo}` : '',
   ].filter(Boolean).join(' · ');
@@ -363,7 +370,7 @@ const CaptureHistoryPage = ({ token, isAdmin = false, selfEmployee = null, scanF
               <TableRow>
                 <TableCell colSpan={colCount}>
                   <Typography color="text.secondary" sx={{ py: 2, textAlign: 'center' }}>
-                    {dateFrom || dateTo || workerFilter !== 'all'
+                    {dateFrom || dateTo || reviewOnly || workerFilter !== 'all'
                       ? 'No scans match these filters.'
                       : 'No scans yet. They appear here when employees save work in the mobile app.'}
                   </Typography>

@@ -454,10 +454,12 @@ function RentalView({ token, rkey, onBack, onOpenUnit, onChanged, onNext }) {
 
 export default function RentalsPage({ token, onOpenPage = () => {} }) {
   const viewOnly = useViewOnly();
-  const [tab, setTabRaw] = useState('requests');
+  // Opened from a figure on Home: [tab, list, label], e.g. the late returns.
+  const [start] = useState(() => takeRentalItem('rentalsList'));
+  const [tab, setTabRaw] = useState(start?.[0] || 'requests');
   // focus: a figure clicked, the table shows just the rentals it counts
   // (client 2026-12-24); [list tab, label].
-  const [focus, setFocus] = useState(null);
+  const [focus, setFocus] = useState(start ? [start[1], start[2]] : null);
   const setTab = (t) => { setFocus(null); setTabRaw(t); };
   useBackTrail(tab, setTabRaw);
   const [sel, setSel] = useState(() => takeRentalItem('rentals'));

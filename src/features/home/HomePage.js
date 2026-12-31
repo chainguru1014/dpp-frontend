@@ -10,6 +10,7 @@ import ApartmentOutlinedIcon from '@mui/icons-material/ApartmentOutlined';
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import HandymanOutlinedIcon from '@mui/icons-material/HandymanOutlined';
+import FlagOutlinedIcon from '@mui/icons-material/FlagOutlined';
 import ScheduleIcon from '@mui/icons-material/Schedule';
 import EventRepeatIcon from '@mui/icons-material/EventRepeat';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
@@ -32,6 +33,8 @@ import FitLine from '../../components/FitLine';
 import { useRoomHeight } from '../../hooks/useFitRows';
 import { fmtDayMonth } from '../../utils/euDate';
 import { getAllCompanies, getAnalytics, getCaptureStats, getServiceRequests, listBrands } from '../../helper';
+import { startRequestsAt } from '../secondlife/requestKinds';
+import { openScansToReview } from '../capture-history/CaptureHistoryPage';
 import { useSuspects } from '../security/SecurityPage';
 import { useAuth } from '../auth/AuthContext';
 import { rentalApi, openRentalItem } from '../rental/rentalApi';
@@ -69,7 +72,7 @@ const localDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(
 export default function HomePage({
   isAdmin = false, isSupervisor = false, isWorkingEmployee = false, isCompanyAccount = false,
   company, products = [],
-  canSee = () => true, onOpen = () => {}, onNewProduct, onOpenProduct, onOpenCompany,
+  canSee = () => true, onOpen = () => {}, onOpenScans, onNewProduct, onOpenProduct, onOpenCompany,
 }) {
   const { token } = useAuth();
   const ownerId = company?._id || company?.id;
@@ -82,6 +85,8 @@ export default function HomePage({
   const [totals, setTotals] = useState(null);
   const [staff, setStaff] = useState(null);
   const [requests, setRequests] = useState(null);
+  // The Requests tab that has something open (Repair first).
+  const [requestKind, setRequestKind] = useState('');
   // Rental work waiting (approve, late, not back, returns to decide).
   const [rentalTodo, setRentalTodo] = useState(null);
   const [rental, setRental] = useState(null);
@@ -98,7 +103,12 @@ export default function HomePage({
     // Not for the super admin: no "Waiting at the companies" (client 2026-12-22).
     if (leads && !isAdmin) {
       // Rentals have their own pages: Service requests counts the others.
-      getServiceRequests(token, { status: 'open' }).then((r) => { if (live) setRequests(r?.ok ? r.data.filter((x) => x.kind !== 'rent').length : null); });
+      getServiceRequests(token, { status: 'open' }).then((r) => { 
+        if (!live) return;
+        const open = r?.ok ? r.data.filter((x) => x.kind !== 'rent') : null;
+        setRequests(open ? open.length : null);
+        setRequestKind(['repair', 'resell', 'recycle'].find((k) => (open || []).some((x) => x.kind === k)) || '');
+      });
     }
     if (leads && !isAdmin) {
       // To do today (design A02_Home): approve a rental, a piece not back,
@@ -109,12 +119,12 @@ export default function HomePage({
         const list = [];
         const first = req.ok ? req.data.items[0] : null;
         const one = (r) => (r?.items?.length > 1 ? `${r.items.length} pieces` : [r?.items?.[0]?.productName?.split(' ').slice(-1)[0]?.toLowerCase(), r?.items?.[0]?.size ? `size ${r.items[0].size}` : ''].filter(Boolean).join(', '));
+        const items = due.ok ? due.data.items : [];
+        const late = items.find((r) => r.overdue);
+        if (late) list.push({ key: 'rn-late', title: sum.data.rentals.overdue > 1 ? `${sum.data.rentals.overdue} returns are late` : 'A return is late', sub: `${late.ref}, ${late.daysLate} ${late.daysLate === 1 ? 'day' : 'days'} late`, Icon: ScheduleIcon, page: 'rentals', before: () => (sum.data.rentals.overdue > 1 ? openRentalItem('rentalsList', ['due', 'overdue', 'Overdue']) : openRentalItem('rentals', late.ref)) });
         if (first) list.push({ key: 'rn-req', title: (sum.data.rentals.requests + sum.data.rentals.extensionAsked) > 1 ? (isAdmin ? `${sum.data.rentals.requests + sum.data.rentals.extensionAsked} rentals to approve` : `Approve ${sum.data.rentals.requests + sum.data.rentals.extensionAsked} rentals`) : (isAdmin ? 'A rental to approve' : 'Approve a rental'), sub: `Oldest: ${first.ref}, ${one(first)}`, Icon: EventNoteOutlinedIcon, page: 'rentals', before: () => openRentalItem('rentals', first.ref) });
         const nb = (sum.data.batches.open || []).find((b) => b.status === 'sent' && b.back < b.total && b.backBy && new Date(b.backBy) <= new Date());
         if (nb) list.push({ key: 'rn-nb', title: `${nb.total - nb.back > 1 ? `${nb.total - nb.back} pieces` : 'A piece'} not back from ${nb.kind === 'repair' ? 'repair' : 'cleaning'}`, sub: `${nb.ref}, due back ${fmtDayMonth(nb.backBy)}`, Icon: ErrorOutlineIcon, page: 'rentalCleaning', before: () => openRentalItem('cleaning', nb.ref) });
-        const items = due.ok ? due.data.items : [];
-        const late = items.find((r) => r.overdue);
-        if (late) list.push({ key: 'rn-late', title: sum.data.rentals.overdue > 1 ? `${sum.data.rentals.overdue} returns are late` : 'A return is late', sub: `${late.ref}, ${late.daysLate} ${late.daysLate === 1 ? 'day' : 'days'} late`, Icon: ScheduleIcon, page: 'rentals', before: () => openRentalItem('rentals', late.ref) });
         const dec = items.find((r) => r.status === 'inspection');
         if (dec) list.push({ key: 'rn-dec', title: isAdmin ? 'A returned rental to check' : 'Check a returned rental', sub: `${dec.ref}, ${dec.items.length} ${dec.items.length === 1 ? 'piece' : 'pieces'} back in the boutique`, Icon: MoveToInboxOutlinedIcon, page: 'rentals', before: () => openRentalItem('rentals', dec.ref) });
         setRentalTodo(list);
@@ -143,8 +153,27 @@ export default function HomePage({
   const today = localDay(new Date());
   const staffToday = staff ? (days.find((d) => d.date === today)?.count || 0) : null;
   const staffWeek = staff ? days.slice(-7).reduce((n, d) => n + (d.count || 0), 0) : null;
+  const toReview = staff?.toReview || 0;
   const productCount = totals?.products ?? (products.length || null);
-  const scanDelta = totals?.deltas?.scans;
+  // Consumer scans of the last 30 days, compared with the 30 days before
+  // (client 2026-12-31; it was the growth of the all-time total).
+  const monthAgo = new Date();
+  monthAgo.setDate(monthAgo.getDate() - 29);
+  const scans30 = totals?.scansLast30;
+  const scanDelta = totals?.scansPrev30 ? Math.round((100 * (scans30 - totals.scansPrev30)) / totals.scansPrev30) : null;
+  const scansFigure = {
+    label: 'Consumer scans', value: scans30, sub: `Last 30 days${scanDelta != null ? `, ${scanDelta > 0 ? '+' : ''}${scanDelta}%` : ''}`,
+    hint: scanDelta != null ? 'Compared with the 30 days before' : '',
+    Icon: QrCodeScannerIcon, page: 'history', open: onOpenScans ? () => onOpenScans(localDay(monthAgo)) : undefined,
+  };
+  const rentalAsks = (rental?.rentals?.requests || 0) + (rental?.rentals?.extensionAsked || 0);
+  const requestsFigure = {
+    label: 'Open requests', value: rental?.units?.total ? rentalAsks + (requests || 0) : requests,
+    sub: rental?.units?.total ? `${fmt(rentalAsks)} ${rentalAsks === 1 ? 'rental' : 'rentals'}, ${fmt(requests || 0)} ${requests === 1 ? 'service request' : 'service requests'}` : 'Repair, buy-back, recycling',
+    Icon: HandymanOutlinedIcon,
+    // Opens on a tab that has something open.
+    ...(requestKind || !rentalAsks ? { page: 'serviceRequests', after: () => startRequestsAt(requestKind || 'repair') } : { page: 'rentals' }),
+  };
   // Codes made for the products (client 2026-12-16): all, and the new ones.
   const codesFigure = {
     label: 'Codes created', value: totals?.codes,
@@ -154,30 +183,28 @@ export default function HomePage({
   };
 
   // Four figures, a quick summary (client 2026-12-17); every figure in detail
-  // is on the Analytics Dashboard.
+  // is on the Analytics Dashboard. Each role its own work (client 2026-12-31).
   const figures = (isWorkingEmployee ? [
-    { label: 'Today', value: staffToday, sub: 'My scans', Icon: ScheduleIcon, page: 'captureHistory' },
-    { label: 'This week', value: staffWeek, sub: 'My scans', Icon: EventRepeatIcon, page: 'captureHistory' },
+    { label: 'My scans today', value: staffToday, sub: 'Recorded in the app', Icon: ScheduleIcon, page: 'captureHistory' },
+    { label: 'My scans this week', value: staffWeek, sub: 'Last 7 days', Icon: EventRepeatIcon, page: 'captureHistory' },
+    { label: 'To review', value: staff ? toReview : null, sub: 'Flagged scans', Icon: FlagOutlinedIcon, page: 'captureHistory', before: toReview ? openScansToReview : undefined },
     { label: 'All my scans', value: staff?.total, sub: 'Since you started', Icon: FactCheckOutlinedIcon, page: 'captureHistory' },
-    { label: 'Products', value: productCount, sub: 'Your company', Icon: Inventory2OutlinedIcon, page: 'products' },
   ] : isAdmin ? [
+    { label: 'Companies', value: totals?.companies, sub: 'On the platform', Icon: ApartmentOutlinedIcon, page: 'companies' },
     { label: 'Products', value: productCount, sub: 'All companies', Icon: Inventory2OutlinedIcon, page: 'products' },
     codesFigure,
-    { label: 'Consumer scans', value: totals?.scans, sub: scanDelta != null ? `${scanDelta > 0 ? '+' : ''}${Math.round(scanDelta)}% in 30 days` : 'All time', Icon: QrCodeScannerIcon, page: 'history' },
-    { label: 'Companies', value: totals?.companies, sub: 'On the platform', Icon: ApartmentOutlinedIcon, page: 'companies' },
+    scansFigure,
   ] : rental?.units?.total ? [
-    // A house that rents (design A02_Home): its pieces first.
-    { label: 'All rental pieces', value: rental.units.total, sub: `${fmt(rental.units.available || 0)} ready to rent`, Icon: AllInboxOutlinedIcon, page: 'rentalInventory' },
-    { label: 'On rent', value: rental.units.on_rent || 0, sub: `${fmt(rental.rentals.onRent)} consumers`, Icon: EventNoteOutlinedIcon, page: 'rentals' },
-    { label: 'Rental care', value: (rental.units.cleaning || 0) + (rental.units.repair || 0), sub: `${fmt(rental.units.cleaning || 0)} cleaning, ${fmt(rental.units.repair || 0)} repair`, Icon: DryCleaningOutlinedIcon, page: 'rentalCleaning' },
-    // Every request still open; the line says what they are (2026-12-21:
-    // "5 rentals, 1 to extend" did not add up to the 21 shown).
-    { label: 'Open requests', value: rental.rentals.requests + rental.rentals.extensionAsked + (requests || 0), sub: (() => { const r = rental.rentals.requests + rental.rentals.extensionAsked; const q = requests || 0; return `${fmt(r)} ${r === 1 ? 'rental' : 'rentals'}, ${fmt(q)} ${q === 1 ? 'service request' : 'service requests'}`; })(), Icon: HandymanOutlinedIcon, page: 'rentals' },
+    // A house that rents: what waits for an answer, what is late, what is out.
+    requestsFigure,
+    { label: 'Late returns', value: rental.rentals.overdue || 0, sub: rental.rentals.oldestOverdue ? `Oldest due ${fmtDayMonth(rental.rentals.oldestOverdue)}` : 'Every piece on time', Icon: ScheduleIcon, page: 'rentals', before: rental.rentals.overdue ? () => openRentalItem('rentalsList', ['due', 'overdue', 'Overdue']) : undefined },
+    { label: 'On rent', value: rental.rentals.onRent || 0, sub: `${fmt(rental.units.available || 0)} pieces ready to rent`, Icon: EventNoteOutlinedIcon, page: 'rentals', before: rental.rentals.onRent ? () => openRentalItem('rentalsList', ['active', 'out', 'With consumers now']) : undefined },
+    scansFigure,
   ] : [
+    requestsFigure,
     { label: 'Products', value: productCount, sub: 'Your company', Icon: Inventory2OutlinedIcon, page: 'products' },
     codesFigure,
-    { label: 'Consumer scans', value: totals?.scans, sub: scanDelta != null ? `${scanDelta > 0 ? '+' : ''}${Math.round(scanDelta)}% in 30 days` : 'Your products', Icon: QrCodeScannerIcon, page: 'history' },
-    { label: 'Open requests', value: requests, sub: 'Repair, buy-back, recycling', Icon: HandymanOutlinedIcon, page: 'serviceRequests' },
+    scansFigure,
   ]).filter((f) => canSee(f.page));
 
   // ----- To do today (client 2026-12-20: on top of Quick actions) -----
@@ -185,6 +212,8 @@ export default function HomePage({
   // As the design (A02_Home): up to four cards, each a round icon, what to
   // do, one line of detail and ›.
   const todo = [
+    // An employee's own flagged scans (client 2026-12-31).
+    isWorkingEmployee && toReview ? { key: 'review', title: toReview === 1 ? 'Review a scan' : `Review ${fmt(toReview)} scans`, sub: 'Flagged when it was recorded', Icon: FlagOutlinedIcon, page: 'captureHistory', before: openScansToReview } : null,
     ...(rentalTodo || []).slice(0, 2),
     copies.length ? { key: 'copy', title: copies.length === 1 ? 'Check a likely copy' : `Check ${fmt(copies.length)} likely copies`, sub: `${copies[0].productName}, code #${copies[0].qrcodeId}`, Icon: GppMaybeOutlinedIcon, page: 'security' } : null,
     ...(slTodo || []),
@@ -474,8 +503,8 @@ export default function HomePage({
           display: 'grid', gap: 'clamp(10px, 1.6vw, 20px)',
           gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: `repeat(${figures.length}, minmax(0, 1fr))` },
         }}>
-          {figures.map(({ label, value, sub, Icon, page }, i) => (
-            <ButtonBase key={label} onClick={() => onOpen(page)} aria-label={`${label}: ${fmt(value)}${sub ? `, ${sub}` : ''}`}
+          {figures.map(({ label, value, sub, hint, Icon, page, before, open: openIt, after }, i) => (
+            <ButtonBase key={label} title={hint || undefined} onClick={() => { if (openIt) { openIt(); return; } before?.(); onOpen(page); after?.(); }} aria-label={`${label}: ${fmt(value)}${sub ? `, ${sub}` : ''}`}
               sx={{
                 containerType: 'inline-size', display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 'clamp(8px, 1vw, 16px)', textAlign: 'left',
                 // Lower with Waiting for you under them (client 2026-12-23).

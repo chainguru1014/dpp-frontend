@@ -74,8 +74,6 @@ import RouteOutlinedIcon from '@mui/icons-material/RouteOutlined';
 import QueryStatsIcon from '@mui/icons-material/QueryStats';
 import RecyclingIcon from '@mui/icons-material/Recycling';
 import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
-import BusinessIcon from '@mui/icons-material/Business';
-import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner';
 import InsightsIcon from '@mui/icons-material/Insights';
 import GroupsIcon from '@mui/icons-material/Groups';
@@ -150,7 +148,7 @@ import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import DashboardPage from '../features/dashboard/DashboardPage';
 import HomePage from '../features/home/HomePage';
-import HistoryPage from '../features/history/HistoryPage';
+import HistoryPage, { openScansWith } from '../features/history/HistoryPage';
 import SustainabilityPage from '../features/sustainability/SustainabilityPage';
 import ItemTracePage from '../features/trace/ItemTracePage';
 import SecurityPage from '../features/security/SecurityPage';
@@ -299,6 +297,7 @@ const NAV_LABELS = {
 const MOBILE_NAV_WIDTH = 270;
 
 // The super admin's Scans page: every company, all dates.
+const localDayOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const NO_SCAN_FILTER = { companyId: '', from: '', to: '' };
 
 const InnerPage = () => {
@@ -2548,6 +2547,12 @@ const InnerPage = () => {
     if (isAdmin && page === 'brand') setBrandPageTarget((t) => ({ ...(t || {}), companyId: '' }));
     go(page);
   };
+  // The Consumer scans figure opens the scans it counts (client 2026-12-31).
+  const openConsumerScans = (from = '') => {
+    openScansWith({ source: 'scan', from });
+    openFromMenu('history');
+    if (isAdmin && from) setScanFilter({ ...NO_SCAN_FILTER, from, to: localDayOf(new Date()) });
+  };
   // The Home page's tasks and figures: only what this role's menu offers.
   const homeCanSee = (page) => {
     if (page === 'generateCode' && !canSeeGenerateCode) return false;
@@ -2614,7 +2619,24 @@ const InnerPage = () => {
       ['rentalInventory', 'Rental inventory', AllInboxIcon, true],
       ['captureHistory', 'My scans', FactCheckIcon, canSeeCaptureHistory],
       ['rfidScan', 'RFID scanning', RfidIcon, canSeeRfidScan],
-    ] : []),
+    ] : [
+      // Scans under Product codes, then the administration pages, no longer
+      // in a group (client 2026-12-31).
+      isAdmin
+        ? ['history', 'Scans', QrCodeScannerIcon, true, ['captureHistory']]
+        : ['history', 'Consumer scans', QrCodeScannerIcon, true],
+      ...(isAdmin ? [
+        ['companies', 'Companies', StorefrontIcon, !isEmployeeActor, ['brand']],
+        ['employeeAuditLog', 'Employees', BadgeIcon, canSeeStaffManagement],
+        ['users', 'Consumers', PersonIcon, !isEmployeeActor],
+        ['notifications', 'Announcements', CampaignIcon, true],
+        // Only in the desktop app: a web browser can't reach the reader.
+        ['rfidScan', 'RFID scanning', RfidIcon, canSeeRfidScan],
+      ] : [
+        ['employeeAuditLog', 'Employees', BadgeIcon, canSeeStaffManagement],
+        ['brand', 'Company brand', StorefrontIcon, canSeeItemSearch],
+      ]),
+    ]),
   ].filter((it) => it[3]);
   const navGroups = (flatMenu ? [] : [
     {
@@ -2624,9 +2646,6 @@ const InnerPage = () => {
       items: [
         ['itemSearch', 'Traceability', RouteOutlinedIcon, canSeeItemSearch, ['security']],
         ['lca', 'Sustainability', EnergySavingsLeafIcon, true, ['esg']],
-        isAdmin
-          ? ['history', 'Scans', QrCodeScannerIcon, true, ['captureHistory']]
-          : ['history', 'Consumer scans', QrCodeScannerIcon, true],
         // The products the AI suggests to each consumer (a preview).
         ['recommendations', 'AI recommendations', AutoAwesomeIcon, true, ['chat']],
       ],
@@ -2651,27 +2670,6 @@ const InnerPage = () => {
       items: [
         ['captureHistory', 'Staff scans', FactCheckIcon, canSeeCaptureHistory],
         ['rfidScan', 'RFID scanning', RfidIcon, canSeeRfidScan],
-      ],
-    },
-    isAdmin ? {
-      key: 'platform',
-      title: 'Administration',
-      Icon: AdminPanelSettingsIcon,
-      items: [
-        ['companies', 'Companies', StorefrontIcon, !isEmployeeActor, ['brand']],
-        ['employeeAuditLog', 'Employees', BadgeIcon, canSeeStaffManagement],
-        ['users', 'Consumers', PersonIcon, !isEmployeeActor],
-        ['notifications', 'Announcements', CampaignIcon, true],
-        // Only in the desktop app: a web browser can't reach the reader.
-        ['rfidScan', 'RFID scanning', RfidIcon, canSeeRfidScan],
-      ],
-    } : {
-      key: 'organisation',
-      title: 'My organisation',
-      Icon: BusinessIcon,
-      items: [
-        ['employeeAuditLog', 'Employees', BadgeIcon, canSeeStaffManagement],
-        ['brand', 'Company brand', StorefrontIcon, canSeeItemSearch],
       ],
     },
   ]).filter(Boolean).map((g) => ({ ...g, items: g.items.filter((it) => it[3]) })).filter((g) => g.items.length);
@@ -3035,6 +3033,7 @@ const InnerPage = () => {
               products={products}
               canSee={homeCanSee}
               onOpen={openFromMenu}
+              onOpenScans={openConsumerScans}
               // The Home search's products and companies (client 2026-12-16).
               onOpenProduct={(p) => {
                 const known = products.find((x) => String(x._id) === String(p._id)) || p;
@@ -3092,7 +3091,7 @@ const InnerPage = () => {
               onNavigateToFavorites={isAppUser ? () => go('favorites') : undefined}
               // KPI cards link to their source page -- only when the current
               // role can actually see that page (same gates as the sidebar).
-              onNavigateToScanHistory={!isWorkingEmployee ? () => go('history') : undefined}
+              onNavigateToScanHistory={isWorkingEmployee ? undefined : isAppUser ? () => go('history') : () => openConsumerScans()}
               onNavigateToCaptureHistory={canSeeCaptureHistory ? () => go('captureHistory') : undefined}
               onNavigateToGenerateCode={canSeeGenerateCode && canMakeCodes ? () => go('generateCode') : undefined}
             />

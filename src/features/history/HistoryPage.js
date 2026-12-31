@@ -49,6 +49,11 @@ const SCAN_TYPE_LABEL = {
 };
 
 
+// What a figure on another page asks this list to show when it opens, e.g.
+// { source: 'scan', from: '2026-12-02' }; used once.
+let startWith = null;
+export const openScansWith = (filters) => { startWith = filters; };
+
 // scanFilter (super admin): the company and period shared with Staff scans.
 export default function HistoryPage({ ownerKind: ownKind = null, ownerId: ownId = null, isAppUser = false, scanFilter, onScanFilter }) {
   const { token } = useAuth();
@@ -65,10 +70,12 @@ export default function HistoryPage({ ownerKind: ownKind = null, ownerId: ownId 
   useEffect(() => {
     setPaginationModel((m) => (m.pageSize === fitRows ? m : { page: 0, pageSize: fitRows }));
   }, [fitRows]);
+  const [asked] = useState(() => startWith || {});
+  useEffect(() => { startWith = null; }, []);
   const [filters, setFilters] = useState({
-    from: scanFilter?.from || '',
+    from: scanFilter?.from || asked.from || '',
     to: scanFilter?.to || '',
-    source: '',
+    source: asked.source || '',
     security: '',
     reaction: '',
     username: '',
@@ -132,7 +139,7 @@ export default function HistoryPage({ ownerKind: ownKind = null, ownerId: ownId 
     if (!force && pending && pending.key === key && pending.page === paginationModel.page && paginationModel.pageSize <= pending.limit) return;
     const seq = ++fetchSeq.current;
     if (force || !sameView) setLoading(true);
-    const params = { page: paginationModel.page + 1, limit: paginationModel.pageSize };
+    const params = { page: paginationModel.page + 1, limit: paginationModel.pageSize, tz: new Date().getTimezoneOffset() };
     Object.entries(filters).forEach(([k, v]) => {
       if (v) params[k] = v;
     });
@@ -323,7 +330,7 @@ export default function HistoryPage({ ownerKind: ownKind = null, ownerId: ownId 
         moreActions={[{ label: 'Reload', icon: RefreshIcon, onClick: () => fetchData(true) }]}
       />
       {scanFilter && <ScanFilterBar token={token} filter={scanFilter} onChange={onScanFilter} />}
-      {!isAppUser && <Box sx={{ mb: 2 }}><ScanFigures token={token} from={filters.from} to={filters.to} companyId={scanFilter?.companyId} /></Box>}
+      {!isAppUser && <Box sx={{ mb: 2 }}><ScanFigures token={token} from={filters.from} to={filters.to} companyId={scanFilter?.companyId} source={filters.source} /></Box>}
       {/* What the box is showing, with Show all, only while it filters. */}
       {activeFilterCount > 0 && (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>

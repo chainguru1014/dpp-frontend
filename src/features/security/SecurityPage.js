@@ -86,8 +86,8 @@ export function useSuspects(token, enabled = true) {
 
 // The Consumer scans figures: scans by country on the left, how much on the
 // right. `from`, `to` and `companyId` as the page's filter.
-export function ScanFigures({ token, from = '', to = '', companyId = '' }) {
-  const more = { consumers: 1, ...(from ? { from } : {}), ...(to ? { to } : {}), ...(companyId ? { company_id: companyId } : {}) };
+export function ScanFigures({ token, from = '', to = '', companyId = '', source = '' }) {
+  const more = { consumers: 1, ...(from ? { from } : {}), ...(to ? { to } : {}), ...(companyId ? { company_id: companyId } : {}), ...(source ? { source } : {}) };
   const key = JSON.stringify(more);
   const [data, setData] = useState(() => cached(0, more));
   const small = useSmallLaptop();

@@ -9,18 +9,18 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
 import Inventory2Icon from '@mui/icons-material/Inventory2';
-import SellIcon from '@mui/icons-material/Sell';
 import PublicIcon from '@mui/icons-material/Public';
 import VerifiedIcon from '@mui/icons-material/Verified';
-import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
-import StorefrontIcon from '@mui/icons-material/StorefrontOutlined';
+import GppMaybeOutlinedIcon from '@mui/icons-material/GppMaybeOutlined';
 import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined';
 import CameraAltIcon from '@mui/icons-material/CameraAlt';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import useSaveCounts from '../products/useSaveCounts';
 import axios from 'axios';
 import { getAnalytics, getCaptureStats, Backend_URL } from '../../helper';
+import { toCheck, useSuspects } from '../security/SecurityPage';
 import { useAuth } from '../auth/AuthContext';
+import FitLine from '../../components/FitLine';
 import Loader from '../../components/Loader';
 import { fmtDayMonth } from '../../utils/euDate';
 
@@ -321,7 +321,7 @@ const Stat = ({ icon: Icon, label, value, delta, sub, onClick, compact = false }
     <CardContent sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 1.5, '&:last-child': { pb: 1.5 } }}>
       {!compact && <Icon sx={{ fontSize: 34, color: 'primary.main', flexShrink: 0 }} />}
       <Box sx={{ minWidth: 0 }}>
-        <Typography sx={{ fontSize: compact ? 15 : 13.5, color: 'text.secondary', lineHeight: 1.25 }} noWrap>{label}</Typography>
+        <FitLine max={compact ? 15 : 13.5} min={10} sx={{ color: 'text.secondary', lineHeight: 1.25 }}>{label}</FitLine>
         <Typography sx={{ fontSize: 24, fontWeight: 300, color: '#1c2430', lineHeight: 1.25 }} noWrap>{typeof value === 'number' ? value.toLocaleString('en-GB') : value}</Typography>
         {compact ? null : delta != null ? (
           <Typography className="stat-sub" sx={{ fontSize: 12.5, color: delta >= 0 ? 'primary.main' : 'error.main' }} noWrap>{delta === 0 ? 'No change (30 days)' : `${delta > 0 ? '+' : ''}${delta}% (30 days)`}</Typography>
@@ -419,6 +419,8 @@ export default function DashboardAnalytics({
   // of the first row, the six figures on the right in two columns (scans,
   // captures), the two charts below.
   attention = null,
+  // Opens Suspected copies.
+  onNavigateToSecurity,
   // Opens a product's Product Journey (a Traceability overview row).
   onOpenProduct,
 }) {
@@ -487,6 +489,9 @@ export default function DashboardAnalytics({
     getCaptureStats(token, { mine: isWorkingEmployee }).then(setCaptureStats);
   }, [showCaptures, token, isWorkingEmployee]);
 
+  // Codes that look copied, still to check (brands and the super admin).
+  const { suspects } = useSuspects(token, showCaptures && !isWorkingEmployee);
+
   // Countries with at least one scan (from the backend, most-scanned first).
   // Older backends don't send destinationColumns — fall back to the country
   // keys they already put in each row's destinationBreakdown (incl. Others).
@@ -540,31 +545,34 @@ export default function DashboardAnalytics({
 
   const t = a.totals || {};
   const applied = appliedCount;
-  // Staff scans: change since 30 days ago, from the last 30 days' counts.
+  const last30 = (n) => (n == null ? undefined : `${Number(n).toLocaleString('en-GB')} in the last 30 days`);
   const staffLast30 = (captureStats?.capturesByDay || []).reduce((n, d) => n + (d.count || 0), 0);
-  const staffBefore = (captureStats?.total || 0) - staffLast30;
-  const staffDelta = captureStats && staffBefore > 0 ? Math.round((staffLast30 / staffBefore) * 1000) / 10 : null;
 
   // The client's dashboard (2026-11-24): six figures in a row; scans by
   // category, the 30-day trend and scans by country side by side; the
   // filters; then the traceability table.
-  const sixStats = isAppUser
+  const topStats = isAppUser
     ? [
       { key: 'scans', icon: QrCodeScannerIcon, label: 'My scans', value: t.scans ?? 0, delta: t.deltas?.scans, onClick: onNavigateToScanHistory },
       { key: 'favorites', icon: FavoriteIcon, label: 'Favourites', value: favCount, onClick: onNavigateToFavorites || onNavigateToProducts },
       { key: 'countries', icon: PublicIcon, label: 'Countries', value: t.countries ?? 0 },
     ]
-    : [
+    // Five figures, each role its own (client 2026-12-31: no Data integrity,
+    // which showed 100% with nothing checked, and no Scan locations).
+    : isWorkingEmployee ? [
+      { key: 'mine', icon: FactCheckOutlinedIcon, label: 'My scans', value: captureStats?.total ?? '–', sub: captureStats ? last30(staffLast30) : undefined, onClick: onNavigateToCaptureHistory },
+      { key: 'myProducts', icon: Inventory2Icon, label: 'Products I scanned', value: captureStats?.uniqueProducts ?? '–', sub: 'Different products', onClick: onNavigateToCaptureHistory },
+      { key: 'myCodes', icon: QrCode2Icon, label: 'Codes I scanned', value: captureStats?.uniqueCodes ?? '–', sub: 'Different codes', onClick: onNavigateToCaptureHistory },
+      { key: 'scans', icon: QrCodeScannerIcon, label: 'Consumer scans', value: t.scans ?? 0, sub: last30(t.scansLast30) },
+      { key: 'countries', icon: PublicIcon, label: 'Countries', value: t.countries ?? 0, sub: 'Where consumers scanned' },
+    ] : [
       // Consumer scans and staff scans, each opening its own page (client
       // 2026-12-16: "Total scans" and "Items scanned" were too alike).
-      { key: 'scans', icon: QrCodeScannerIcon, label: 'Consumer scans', value: t.scans ?? 0, delta: t.deltas?.scans, onClick: onNavigateToScanHistory },
-      { key: 'skus', icon: SellIcon, label: 'Products (SKUs)', value: t.uniqueSkus ?? 0, delta: t.deltas?.uniqueSkus, onClick: onNavigateToProducts },
-      { key: 'staff', icon: FactCheckOutlinedIcon, label: isWorkingEmployee ? 'My scans' : 'Staff scans', value: captureStats?.total ?? 0, delta: staffDelta, sub: staffDelta == null ? 'Staff scan records' : undefined, onClick: onNavigateToCaptureHistory },
-      // Was "Stores": different places (internet connection and city) that
-      // consumers scanned from — not a count of likes (client 2026-12-16).
-      { key: 'stores', icon: StorefrontIcon, label: 'Scan locations', value: t.retailStores ?? 0, delta: t.deltas?.retailStores, sub: t.deltas?.retailStores == null ? 'Places consumers scanned' : undefined },
-      { key: 'countries', icon: PublicIcon, label: 'Countries', value: t.countries ?? 0, sub: 'Where scans happened' },
-      { key: 'integrity', icon: VerifiedUserOutlinedIcon, label: 'Data integrity', value: `${t.dataIntegrity ?? 100}%`, sub: 'Records verified', onClick: onNavigateToScanHistory },
+      { key: 'scans', icon: QrCodeScannerIcon, label: 'Consumer scans', value: t.scans ?? 0, sub: last30(t.scansLast30), onClick: onNavigateToScanHistory },
+      { key: 'codes', icon: QrCode2Icon, label: 'Codes scanned', value: t.uniqueItems ?? 0, sub: t.codes != null ? `Of ${t.codes.toLocaleString('en-GB')} codes` : undefined, onClick: onNavigateToScanHistory },
+      { key: 'staff', icon: FactCheckOutlinedIcon, label: 'Staff scans', value: captureStats?.total ?? '–', sub: captureStats ? last30(staffLast30) : undefined, onClick: onNavigateToCaptureHistory },
+      { key: 'countries', icon: PublicIcon, label: 'Countries', value: t.countries ?? 0, sub: 'Where consumers scanned', onClick: onNavigateToScanHistory },
+      { key: 'copies', icon: GppMaybeOutlinedIcon, label: 'Suspected copies', value: suspects ? suspects.filter(toCheck).length : '–', sub: 'To check', onClick: onNavigateToSecurity },
     ];
 
   const set = (k) => (e) => setFilters((f) => ({ ...f, [k]: e.target.value }));
@@ -614,8 +622,8 @@ export default function DashboardAnalytics({
       {/* If any card's bottom line would be cut with …, none shows it
           (client 2026-12-09). */}
       <Grid container spacing={2} sx={{ mb: 1.5, ...(hideStatSubs ? { '& .stat-sub': { display: 'none' } } : {}) }} className="dash-figures" ref={statsRef}>
-        {sixStats.map((c) => (
-          <Grid item key={c.key} xs={12} sm={6} md={4} lg={12 / sixStats.length}>
+        {topStats.map((c) => (
+          <Grid item key={c.key} xs={12} sm={6} md={12 / topStats.length}>
             <Stat {...c} compact={compact} />
           </Grid>
         ))}

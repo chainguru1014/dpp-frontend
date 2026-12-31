@@ -1311,7 +1311,7 @@ export const getTraceProduct = (token, productId) => traceGet(token, `product/${
 export const getSecurityInsights = async (token, days = 90, more = {}) => {
     try {
         const res = await axios.get(`${Backend_URL}security/insights`, {
-            params: { days, ...more },
+            params: { days, tz: new Date().getTimezoneOffset(), ...more },
             headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         });
         return { ok: true, data: res.data?.data || null };
