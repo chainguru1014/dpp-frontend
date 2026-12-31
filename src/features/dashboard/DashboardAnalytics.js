@@ -18,7 +18,7 @@ import useSaveCounts from '../products/useSaveCounts';
 import axios from 'axios';
 import { getAnalytics, getCaptureStats, Backend_URL } from '../../helper';
 import { useAuth } from '../auth/AuthContext';
-import FitLine from '../../components/FitLine';
+import FigureCards from '../../components/FigureCards';
 import Loader from '../../components/Loader';
 import { fmtDayMonth } from '../../utils/euDate';
 
@@ -313,29 +313,6 @@ const CountryBars = ({ items }) => {
   );
 };
 
-// A figure card (client dashboard): line icon, label, the number, the change.
-const Stat = ({ icon: Icon, label, value, delta, sub, onClick, compact = false }) => {
-  const body = (
-    <CardContent sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 1.5, '&:last-child': { pb: 1.5 } }}>
-      {!compact && <Icon sx={{ fontSize: 34, color: 'primary.main', flexShrink: 0 }} />}
-      <Box sx={{ minWidth: 0 }}>
-        <FitLine max={compact ? 15 : 13.5} min={10} sx={{ color: 'text.secondary', lineHeight: 1.25 }}>{label}</FitLine>
-        <Typography sx={{ fontSize: 24, fontWeight: 300, color: '#1c2430', lineHeight: 1.25 }} noWrap>{typeof value === 'number' ? value.toLocaleString('en-GB') : value}</Typography>
-        {compact ? null : delta != null ? (
-          <Typography className="stat-sub" sx={{ fontSize: 12.5, color: delta >= 0 ? 'primary.main' : 'error.main' }} noWrap>{delta === 0 ? 'No change (30 days)' : `${delta > 0 ? '+' : ''}${delta}% (30 days)`}</Typography>
-        ) : sub ? (
-          <Typography className="stat-sub" sx={{ fontSize: 12.5, color: 'text.secondary' }} noWrap>{sub}</Typography>
-        ) : null}
-      </Box>
-    </CardContent>
-  );
-  return (
-    <Card sx={{ height: '100%' }}>
-      {onClick ? <CardActionArea onClick={onClick} sx={{ height: '100%' }} aria-label={`${label}: ${value}`}>{body}</CardActionArea> : body}
-    </Card>
-  );
-};
-
 // Scans by country: name, bar, number and share on one line each.
 const CountryRows = ({ items, compact = false, limit }) => {
   // As many countries as the card's height holds, close together (client
@@ -422,18 +399,6 @@ export default function DashboardAnalytics({
 }) {
   const [a, setA] = useState(null);
   const compact = useMediaQuery(COMPACT_QUERY);
-  const statsRef = useRef(null);
-  const [hideStatSubs, setHideStatSubs] = useState(false);
-  useLayoutEffect(() => {
-    if (hideStatSubs || !statsRef.current) return;
-    const cut = [...statsRef.current.querySelectorAll('.stat-sub')].some((el) => el.scrollWidth > el.clientWidth + 1);
-    if (cut) setHideStatSubs(true);
-  });
-  useEffect(() => {
-    const onResize = () => setHideStatSubs(false);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
   // As many overview rows as fill the window (client 2026-12-09: no empty
   // space under the table, no scroll bar).
   const [traceBodyRef, traceRows, traceRowH] = useFitRows(38, 0, 44, TRACE_PAGE_WIDE);
@@ -546,7 +511,7 @@ export default function DashboardAnalytics({
   // filters; then the traceability table.
   const topStats = isAppUser
     ? [
-      { key: 'scans', icon: QrCodeScannerIcon, label: 'My scans', value: t.scans ?? 0, delta: t.deltas?.scans, onClick: onNavigateToScanHistory },
+      { key: 'scans', icon: QrCodeScannerIcon, label: 'My scans', value: t.scans ?? 0, sub: last30(t.scansLast30), onClick: onNavigateToScanHistory },
       { key: 'favorites', icon: FavoriteIcon, label: 'Favourites', value: favCount, onClick: onNavigateToFavorites || onNavigateToProducts },
       { key: 'countries', icon: PublicIcon, label: 'Countries', value: t.countries ?? 0 },
     ]
@@ -557,14 +522,14 @@ export default function DashboardAnalytics({
       { key: 'myProducts', icon: Inventory2Icon, label: 'Products I scanned', value: captureStats?.uniqueProducts ?? '–', sub: 'Different products', onClick: onNavigateToCaptureHistory },
       { key: 'myCodes', icon: QrCode2Icon, label: 'Codes I scanned', value: captureStats?.uniqueCodes ?? '–', sub: 'Different codes', onClick: onNavigateToCaptureHistory },
       { key: 'scans', icon: QrCodeScannerIcon, label: 'Consumer scans', value: t.scans ?? 0, sub: last30(t.scansLast30) },
-      { key: 'countries', icon: PublicIcon, label: 'Countries', value: t.countries ?? 0, sub: 'Where consumers scanned' },
+      { key: 'countries', icon: PublicIcon, label: 'Countries', value: t.countries ?? 0, sub: 'With a scan' },
     ] : [
       // Consumer scans and staff scans, each opening its own page (client
       // 2026-12-16: "Total scans" and "Items scanned" were too alike).
       { key: 'scans', icon: QrCodeScannerIcon, label: 'Consumer scans', value: t.scans ?? 0, sub: last30(t.scansLast30), onClick: onNavigateToScanHistory },
       { key: 'codes', icon: QrCode2Icon, label: 'Codes scanned', value: t.uniqueItems ?? 0, sub: t.codes != null ? `Of ${t.codes.toLocaleString('en-GB')} codes` : undefined, onClick: onNavigateToScanHistory },
       { key: 'staff', icon: FactCheckOutlinedIcon, label: 'Staff scans', value: captureStats?.total ?? '–', sub: captureStats ? last30(staffLast30) : undefined, onClick: onNavigateToCaptureHistory },
-      { key: 'countries', icon: PublicIcon, label: 'Countries', value: t.countries ?? 0, sub: 'Where consumers scanned', onClick: onNavigateToScanHistory },
+      { key: 'countries', icon: PublicIcon, label: 'Countries', value: t.countries ?? 0, sub: 'With a scan', onClick: onNavigateToScanHistory },
     ];
 
   const set = (k) => (e) => setFilters((f) => ({ ...f, [k]: e.target.value }));
@@ -611,15 +576,8 @@ export default function DashboardAnalytics({
           <Button size="small" onClick={() => { setFilters(EMPTY_FILTERS); onClearAsk?.(); }}>Show all</Button>
         </Box>
       )}
-      {/* If any card's bottom line would be cut with …, none shows it
-          (client 2026-12-09). */}
-      <Grid container spacing={2} sx={{ mb: 1.5, ...(hideStatSubs ? { '& .stat-sub': { display: 'none' } } : {}) }} className="dash-figures" ref={statsRef}>
-        {topStats.map((c) => (
-          <Grid item key={c.key} xs={12} sm={6} md={12 / topStats.length}>
-            <Stat {...c} compact={compact} />
-          </Grid>
-        ))}
-      </Grid>
+      {/* The same cards as Home (client 2026-12-31). */}
+      <FigureCards label="Figures" tall={!ownerKind} className="dash-figures" sx={{ mb: 1.5 }} figures={topStats.map(({ key, icon, ...f }) => ({ ...f, Icon: icon }))} />
 
       <Grid container spacing={2} sx={{ mb: 1.5 }} className="dash-figures">
         <Grid item xs={12} md={4}>

@@ -30,6 +30,7 @@ import PageHeader from '../../components/PageHeader';
 import HomeArt from './HomeArt';
 import AskField from '../../components/AskField';
 import FitLine from '../../components/FitLine';
+import FigureCards from '../../components/FigureCards';
 import { useRoomHeight } from '../../hooks/useFitRows';
 import { fmtDayMonth } from '../../utils/euDate';
 import { getAllCompanies, getAnalytics, getCaptureStats, getServiceRequests, listBrands } from '../../helper';
@@ -55,12 +56,6 @@ import MoveToInboxOutlinedIcon from '@mui/icons-material/MoveToInboxOutlined';
 // at the right or the bottom.
 
 const NAVY = '#1b4f72';
-const FIGURE_LOOK = [
-  { bg: 'linear-gradient(135deg, var(--y-tint) 0%, var(--y-track) 100%)', frame: 'var(--y-light)' },
-  { bg: 'linear-gradient(135deg, var(--y-track) 0%, var(--y-art-a) 130%)', frame: 'var(--y-mid)' },
-  { bg: 'linear-gradient(135deg, var(--y-tint) 0%, var(--y-track) 100%)', frame: 'var(--y-light)' },
-  { bg: 'linear-gradient(135deg, var(--y-track) 0%, var(--y-art-a) 130%)', frame: 'var(--y-mid)' },
-];
 const ANALYSIS = [
   ['itemSearch', 'Traceability', RouteOutlinedIcon, 'Each product’s journey, activity and suspected copies'],
   ['lca', 'Sustainability', EnergySavingsLeafOutlinedIcon, 'Life cycle and ESG figures'],
@@ -498,33 +493,8 @@ export default function HomePage({
         }}
       >
         {/* The figures; each opens its page. */}
-        <Box component="section" aria-label="Your figures" sx={{
-          mt: '10px', // 10px under the page title (client 2026-12-16)
-          display: 'grid', gap: 'clamp(10px, 1.6vw, 20px)',
-          gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: `repeat(${figures.length}, minmax(0, 1fr))` },
-        }}>
-          {figures.map(({ label, value, sub, hint, Icon, page, before, open: openIt, after }, i) => (
-            <ButtonBase key={label} title={hint || undefined} onClick={() => { if (openIt) { openIt(); return; } before?.(); onOpen(page); after?.(); }} aria-label={`${label}: ${fmt(value)}${sub ? `, ${sub}` : ''}`}
-              sx={{
-                containerType: 'inline-size', display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 'clamp(8px, 1vw, 16px)', textAlign: 'left',
-                // Lower with Waiting for you under them (client 2026-12-23).
-                height: isAdmin ? 'clamp(74px, 13vh, 150px)' : 'clamp(62px, 9.5vh, 112px)', px: 'clamp(12px, 1.4vw, 28px)', borderRadius: '24px', minWidth: 0, boxSizing: 'border-box',
-                // A coloured box in a coloured frame, one step deeper from
-                // card to card (client 2026-12-30).
-                backgroundImage: FIGURE_LOOK[i % 4].bg, border: `2px solid ${FIGURE_LOOK[i % 4].frame}`, boxShadow: '0 6px 18px rgba(27,79,114,0.14)',
-                transition: 'box-shadow 140ms, transform 140ms',
-                '&:hover': { boxShadow: '0 10px 24px rgba(27,79,114,0.24)', transform: 'translateY(-1px)' }, '&:focus-visible': { outline: `2px solid ${NAVY}`, outlineOffset: 2 },
-              }}>
-              {/* Light, not bold (client 2026-12-23): a small icon in a pale round, as the waiting cards. */}
-              <Box sx={{ width: 'clamp(38px, 5.4vh, 48px)', height: 'clamp(38px, 5.4vh, 48px)', flex: 'none', borderRadius: '50%', backgroundImage: 'linear-gradient(135deg,#2a78bd,#1b4f72)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', '@container (max-width: 150px)': { display: 'none' } }}><Icon sx={{ fontSize: 'clamp(19px, 2.6vh, 24px)' }} /></Box>
-              <Box sx={{ minWidth: 0 }}>
-                <Typography sx={{ fontSize: 'clamp(13px, 1.7vh, 18px)', fontWeight: 400, color: '#3a4757', lineHeight: 1.25, whiteSpace: 'nowrap' }}>{label}</Typography>
-                <Typography sx={{ fontSize: 'clamp(22px, 3.4vh, 34px)', fontWeight: 300, color: '#1c1c1e', lineHeight: 1.2 }}>{fmt(value)}</Typography>
-                <Typography sx={{ fontSize: 'clamp(12px, 1.5vh, 16px)', fontWeight: 300, color: NAVY, lineHeight: 1.25, whiteSpace: 'nowrap' }}>{sub}</Typography>
-              </Box>
-            </ButtonBase>
-          ))}
-        </Box>
+        <FigureCards label="Your figures" tall={isAdmin} sx={{ mt: '10px' /* 10px under the page title (client 2026-12-16) */ }}
+          figures={figures.map(({ page, before, open: openIt, after, ...f }) => ({ ...f, onClick: () => { if (openIt) { openIt(); return; } before?.(); onOpen(page); after?.(); } }))} />
 
         {/* To do today, on top of Quick actions (client 2026-12-20); hidden for
             the super admin (client 2026-12-22). */}
