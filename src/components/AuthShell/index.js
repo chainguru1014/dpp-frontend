@@ -230,7 +230,7 @@ const AuthShell = ({ children, cardSx, activeSlide: controlledActiveSlide }) => 
         // A white card, as the AI Concierge page (client 2026-12-30): dark
         // blue words, thin lines, gradient buttons.
         // The photo shows through a little (client 2026-12-31).
-        bgcolor: 'rgba(255,255,255,0.86)',
+        bgcolor: 'rgba(255,255,255,0.72)',
         '--auth-on-glass': 'var(--y-navy)',
         '--auth-line': '#d8dee8',
         '--auth-icon-bg': 'var(--y-tint)',
